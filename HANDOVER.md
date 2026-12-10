@@ -158,6 +158,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 5 | 2026-12-10 16:22 | 04a9af8 | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
 | 6 | 2026-12-10 ~20:30 | (see git log) | hub 3.3.1: Vaporwave + Forest themes, new sounds (theme chord, demo blip, blocked buzz, flip whoosh), handover v2.2. |
 | 7 | 2026-12-10 ~20:25 | (release merge; see git log) | hub 3.4.0: 4-way rating replaces Vouch (backend Code.gs updated, Wes to redeploy), 3D cartridge into console, less repeated info, no NEW tags, captures banner experimental, Echo promoted from demo. |
+| 8 | 2026-12-10 ~20:58 | (release merge; see git log) | hub 3.5.2: 3D console with slot, voted ideas sink in + Undo, scroll with pull-out, version at top, bookcase Classic, tactile sounds. Flood your town 0.2.0 and Rattle 0.2.0, both out of demo. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -475,6 +476,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.4 (2026-12-10 20:58): publish #8, hub 3.5.2 (3D console slot, voted ideas leave shelf with Undo, localStorage hubVoted), Flood your town 0.2.0 + Rattle 0.2.0 promoted out of demo. Warhead next.
 - v2.3 (2026-12-10 20:25): publish #7, hub 3.4.0: 4-way rating (vote kind "rate", value 2/1/-1/-2) replaces Vouch; tools/backend/Code.gs updated for it and needs Wes to redeploy (paste + Manage deployments > New version) (until then ratings fall back to "[rating]" feedback rows). Captures banner now Settings > Experimental. Echo promoted out of demo.
 - v2.2 (2026-12-10 20:30): publish #6 (hub 3.3.1: Vaporwave + Forest themes, new sounds). New rule: hub version bumps on every push to main. Publish #5 main = 04a9af8.
 - v2.1 (2026-12-10 17:00): publish #5. Demo category + rule, hub 3.3.0 (DEMOS section, platform limits), 3 demo games (7.9), Netlify retired, branches updated.
