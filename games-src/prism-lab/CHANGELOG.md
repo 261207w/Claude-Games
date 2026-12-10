@@ -8,6 +8,7 @@ Review of v0.8 (new levels on phone and laptop, solver re-check with realistic p
 - Hints: the level note (i button) has "Show a hint". Each press shows a glowing ghost of where one more piece goes and how it's turned. Keyboard: H. If you've been on a level for 2½ minutes the game suggests it. Hints don't cost stars.
 - Fair stars: the solver now only accepts solutions a player can actually set (0.5° steps, with a little slack). Both ways and Sunset had 3-star targets that needed pixel-perfect aim; they're now 3 pieces.
 - Every level stores a checked solution, and a test places it in the real game and confirms a 3-star win (all 20 pass).
+- Hub art: new cartridge back (back.jpg, 1000x800): plain lab-board navy with a faint dot grid and a soft spectrum in one corner, for the description text to sit on.
 - Phone: the level title no longer gets cut off ("Seco…"); the chapter sits on a small line above it.
 
 ## v0.8.0 (2026-12-10) — chapters, lens tutorial, Master levels
