@@ -10,12 +10,14 @@ function layout(){
   const aw=vw-sl-sr-8, showLeg=!matchMedia('(pointer:coarse)').matches; leg.style.display=showLeg?'block':'none';
   const ah=vh-st-sb-8-(showLeg?22:0);
   let u;
-  if(land){ u=Math.min(aw/190, ah/100); } else { u=Math.min(aw/100, ah/170); }
+  if(land){ u=Math.min(aw/200, ah/100); } else { u=Math.min(aw/100, ah/178); }
   sh.style.fontSize=u+'px';
-  // snap the screen to whole device pixels per game pixel, so the pixel art stays crisp
-  const dpr=window.devicePixelRatio||1, want=72*u, k=Math.floor(want*dpr/160);
-  const w=k>=2?k*160/dpr:want; cv.style.width=w+'px'; cv.style.height=(w*0.9)+'px';
-  cv.style.left=(8*u+(want-w)/2)+'px'; cv.style.top=(6*u+(want-w)*0.45)+'px';
+  // screen size in em: portrait 88 wide in a 96 bezel, landscape 95.5 wide in a 103 bezel
+  const CW=land?95.5:88, CL=land?3.75:4, CT=land?3:4;
+  // snap to whole device pixels per game pixel only when the screen is small (keeps pixels even)
+  const dpr=window.devicePixelRatio||1, want=CW*u, k=Math.floor(want*dpr/160);
+  const snap=k*160/dpr, w=(k>=2&&snap/want>=0.92)?snap:want; cv.style.width=w+'px'; cv.style.height=(w*0.9)+'px';
+  cv.style.left=(CL*u+(want-w)/2)+'px'; cv.style.top=(CT*u+(want-w)*0.45)+'px';
 }
 window.addEventListener('resize',layout); if(window.visualViewport) visualViewport.addEventListener('resize',layout);
 window.addEventListener('orientationchange',()=>setTimeout(layout,250));

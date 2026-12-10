@@ -1,5 +1,5 @@
 // ===== Core engine: loop, input, scenes, UI helpers =====
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const W=160, H=144;
 const SAVE_KEY='glimmerkin-save-v1', SHELL_KEY='glimmerkin-shell-v1';
 let cv, ctx, S=null;
