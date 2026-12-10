@@ -8,7 +8,7 @@ JS=r'''
 (spec)=>{
  const [w,h,kind]=spec; const S=kind==='spine'?4:kind==='cover'?6:5; const lw=Math.ceil(w/S), lh=Math.ceil(h/S);
  const c=document.createElement('canvas'); c.width=lw; c.height=lh; const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
- const grd=g.createLinearGradient(0,0,0,lh); grd.addColorStop(0,'#1a1440'); grd.addColorStop(0.7,'#4a2a6a'); grd.addColorStop(1,'#6a3a7a'); g.fillStyle=grd; g.fillRect(0,0,lw,lh);
+ if(kind==='back'){} const grd=g.createLinearGradient(0,0,0,lh); grd.addColorStop(0,'#1a1440'); grd.addColorStop(0.7,'#4a2a6a'); grd.addColorStop(1,'#6a3a7a'); g.fillStyle=grd; g.fillRect(0,0,lw,lh);
  let seed=7; const R=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296;};
  for(let i=0;i<lw*lh/60;i++){ g.fillStyle=R()<0.5?'#fff6c0':'#8a7ab8'; g.fillRect(R()*lw|0,R()*lh*0.7|0,1,1); }
  const hills=(y)=>{ g.fillStyle='#2a6a4a'; g.beginPath(); g.ellipse(lw*0.25,y+lh*0.25,lw*0.6,lh*0.3,0,0,7); g.fill(); g.fillStyle='#1c4a3a'; g.beginPath(); g.ellipse(lw*0.85,y+lh*0.3,lw*0.6,lh*0.3,0,0,7); g.fill(); };
@@ -21,6 +21,11 @@ JS=r'''
    kin('sprigg',lw*0.2,lh*0.45,48); kin('cindle',lw/2-28,lh*0.4,56); kin('puddlit',lw*0.68,lh*0.45,48); kin('zapple',lw*0.06,lh*0.62,32); kin('fluffin',lw*0.86,lh*0.6,32); lantern(lw/2-4,lh*0.86); }
  if(kind==='label'){ hills(lh*0.5); logo(lw/2,22,3); drawText(g,'CATCH THE LIGHT',Math.round(lw/2-textWidth('CATCH THE LIGHT')/2),48,'#e4a8ff');
    kin('sprigg',lw*0.16,lh*0.48,44); kin('cindle',lw/2-28,lh*0.42,56); kin('puddlit',lw*0.64,lh*0.48,44); lantern(lw/2-4,lh*0.82); kin('lumira',lw*0.8,lh*0.34,24); }
+ if(kind==='back'){ // plain cartridge back with a faint star-and-lantern pattern
+   g.fillStyle='#2a2246'; g.fillRect(0,0,lw,lh);
+   for(let y=6;y<lh;y+=16) for(let x=((y/16)%2)*12+6;x<lw;x+=24){ const st=(x+y)%3===0; g.fillStyle='rgba(255,216,106,0.10)'; if(st){ g.fillRect(x,y-1,1,3); g.fillRect(x-1,y,3,1);} else { g.fillRect(x-1,y-1,3,4); g.fillRect(x,y-3,1,2);} }
+   g.fillStyle='rgba(255,216,106,0.25)'; g.fillRect(4,4,lw-8,1); g.fillRect(4,lh-5,lw-8,1);
+ }
  if(kind==='spine'){ // name bottom-to-top, art square near top
    g.fillStyle='#ffd86a'; g.fillRect(0,0,lw,3); g.fillRect(0,lh-3,lw,3);
    kin('cindle',lw/2-15,21,30);
@@ -35,7 +40,7 @@ async def main():
         pg=await b.new_page()
         await pg.goto('file://'+os.path.join(OUT,'index.html')); await pg.wait_for_timeout(400)
         from PIL import Image; import io
-        for w,h,kind in [(900,900,'cover'),(1200,630,'banner'),(1000,800,'label'),(160,800,'spine')]:
+        for w,h,kind in [(900,900,'cover'),(1200,630,'banner'),(1000,800,'label'),(160,800,'spine'),(1000,800,'back')]:
             d=await pg.evaluate(JS,[w,h,kind])
             im=Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB')
             im.save(os.path.join(OUT,kind+'.jpg'),quality=90)
