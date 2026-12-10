@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16122a">
+<title>Glimmerkin</title>
+<meta name="claude:search" content="Glimmerkin is a retro creature-catching adventure played inside a drawn pocket handheld. You explore towns, a route and a dark forest, battle and catch original kin with lanterns, beat a Warden, and decorate the handheld with shells, buttons, screen tints and stickers you unlock. A monster-collecting RPG in a chunky pixel-art style.">
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16122a;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Trebuchet MS",Verdana,system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 30%,#2e2652 0%,#16122a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(var(--sat) + 4px) calc(var(--sar) + 4px) calc(var(--sab) + 4px) calc(var(--sal) + 4px)}
+button{font:inherit;border:0;padding:0;margin:0;cursor:pointer;color:inherit;background:none}
+#shell{--main:#c9c6bd;--dark:#a19d92;--light:#e8e5dc;--btn:#8a2a5a;--ink:#3a3850;--label:rgba(40,36,70,.75);
+  position:relative;flex:none;font-size:3px;
+  background:linear-gradient(155deg,var(--light) 0%,var(--main) 30%,var(--main) 70%,var(--dark) 100%);
+  box-shadow:inset .5em .5em 0 rgba(255,255,255,.35),inset -.8em -1.2em 0 rgba(0,0,0,.14),inset 0 0 0 .4em rgba(0,0,0,.08),0 2.5em 6em rgba(0,0,0,.55);
+  transition:background .3s}
+#shell.port{width:100em;height:170em;border-radius:7em 7em 9em 9em}
+#shell.land{width:190em;height:100em;border-radius:20em 20em 20em 20em/40em 40em 40em 40em}
+#shell.darkshell{--ink:#e8e4f8;--label:rgba(235,230,255,.8)}
+#shell.clear::before{content:"";position:absolute;inset:3em;border-radius:inherit;opacity:.5;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 9em,rgba(255,220,120,.35) 9em 9.4em),repeating-linear-gradient(0deg,transparent 0 13em,rgba(255,220,120,.3) 13em 13.4em),
+  radial-gradient(circle at 30% 70%,rgba(30,90,40,.6) 0 7em,transparent 7.2em),radial-gradient(circle at 75% 65%,rgba(20,20,20,.55) 0 5em,transparent 5.2em)}
+#shell.metal{background:linear-gradient(115deg,var(--dark) 0%,var(--light) 18%,var(--main) 35%,var(--dark) 55%,var(--light) 72%,var(--main) 85%,var(--dark) 100%)}
+.ctl{position:absolute;touch-action:none}
+/* corner pills */
+.pill{position:absolute;height:12em;border-radius:6em;background:linear-gradient(#4a4860,#2a2838);color:#f0eef8;
+  box-shadow:0 .7em 0 rgba(0,0,0,.35),inset 0 .5em 0 rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;letter-spacing:.05em}
+.pill:active,.pill.down{transform:translateY(.5em);box-shadow:0 .2em 0 rgba(0,0,0,.35)}
+.pill:focus-visible,#shell button:focus-visible{outline:.8em solid #ffd86a;outline-offset:.6em}
+#homeBtn{width:27em;font-size:1em;font-weight:bold}
+#homeBtn span{font-size:3.6em}
+#verBtn{width:30em;height:13em;background:linear-gradient(color-mix(in srgb,var(--btn) 80%,white),var(--btn))}
+#verBtn .v{font-size:4.2em;font-weight:bold}
+#verBtn .l{font-size:2.3em;margin-top:.45em;opacity:.9}
+#shell.port #homeBtn{left:5em;top:3.5em} #shell.port #verBtn{right:5em;top:2.5em}
+#shell.land #homeBtn{left:16em;top:6em} #shell.land #verBtn{right:16em;top:5em}
+/* screen */
+#bezel{position:absolute;width:88em;height:82em;background:linear-gradient(#4a4e5e,#353845);border-radius:3em 3em 10em 10em;
+  box-shadow:inset 0 .6em 0 rgba(255,255,255,.12),inset 0 -.6em 0 rgba(0,0,0,.3),0 .5em 0 rgba(0,0,0,.15)}
+#shell.port #bezel{left:6em;top:17.5em} #shell.land #bezel{left:51em;top:5em}
+#screen{position:absolute;left:8em;top:6em;width:72em;height:64.8em;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;border-radius:.6em;
+  box-shadow:0 0 0 .5em #1a1c24,inset 0 0 2em rgba(0,0,0,.5)}
+#led{position:absolute;left:2.4em;top:26em;width:3em;height:3em;border-radius:50%;background:#ff3a4a;box-shadow:0 0 1.5em #ff3a4a}
+#led.flash{animation:ledf 1.4s}
+@keyframes ledf{0%,30%,60%{background:#7affb0;box-shadow:0 0 3em #7affb0}15%,45%,80%{background:#ffd86a;box-shadow:0 0 3em #ffd86a}100%{background:#ff3a4a}}
+#ledLbl{position:absolute;left:.6em;top:30.5em;width:7em;text-align:center;}#ledLbl span{font-size:1.7em;color:#9aa0b8;letter-spacing:.05em}
+#bezelLbl{position:absolute;left:0;right:0;bottom:3.6em;text-align:center;color:#9aa0b8;letter-spacing:.2em;font-style:italic;line-height:1}#bezelLbl span{font-size:2.4em}
+#logo{position:absolute;color:var(--ink);font-weight:bold;font-style:italic;letter-spacing:.02em;white-space:nowrap;opacity:.85}
+#logo b{font-weight:900;letter-spacing:.12em;margin-left:.15em}
+#shell.port #logo{left:0;right:0;text-align:center;top:102em;line-height:1}#shell.port #logo span{font-size:5.6em}
+#shell.land #logo{left:51em;width:88em;text-align:center;top:89.5em;line-height:1}#shell.land #logo span{font-size:4.6em}
+/* d-pad */
+#dpad{width:34em;height:34em}
+#shell.port #dpad{left:7em;top:115em} #shell.land #dpad{left:9em;top:33em}
+#dpad::before{content:"";position:absolute;inset:-2.5em;border-radius:50%;background:rgba(0,0,0,.08);box-shadow:inset 0 .6em 1em rgba(0,0,0,.12)}
+#dpad i{position:absolute;background:linear-gradient(#3a3a46,#24242c);box-shadow:0 .8em 0 #111117}
+#dpad .h{left:0;top:11.5em;width:34em;height:11em;border-radius:1.6em}
+#dpad .v{left:11.5em;top:0;width:11em;height:34em;border-radius:1.6em}
+#dpad .c{left:13.5em;top:13.5em;width:7em;height:7em;border-radius:50%;background:radial-gradient(#2a2a32,#1c1c22);box-shadow:none}
+#dpad b{position:absolute;width:0;height:0;border:2.2em solid transparent;opacity:.45}
+#dpad .bu{left:14.8em;top:2.5em;border-bottom:3em solid #9a9ab0;border-top:0}
+#dpad .bd{left:14.8em;bottom:2.5em;border-top:3em solid #9a9ab0;border-bottom:0}
+#dpad .bl{top:14.8em;left:2.5em;border-right:3em solid #9a9ab0;border-left:0}
+#dpad .br{top:14.8em;right:2.5em;border-left:3em solid #9a9ab0;border-right:0}
+#dpad.d-up{transform:perspective(60em) rotateX(10deg)} #dpad.d-down{transform:perspective(60em) rotateX(-10deg)}
+#dpad.d-left{transform:perspective(60em) rotateY(-10deg)} #dpad.d-right{transform:perspective(60em) rotateY(10deg)}
+/* A B */
+.rb{width:17em;height:17em;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--btn) 60%,white),var(--btn) 55%,color-mix(in srgb,var(--btn) 70%,black));
+  box-shadow:0 1em 0 color-mix(in srgb,var(--btn) 45%,black),0 1.4em 1.5em rgba(0,0,0,.3);color:rgba(255,255,255,.55);font-weight:bold;font-size:1em}
+.rb span{font-size:5em}
+.rb.down{transform:translateY(.8em);box-shadow:0 .2em 0 color-mix(in srgb,var(--btn) 45%,black)}
+#abWell{position:absolute;width:44em;height:22em;border-radius:12em;background:rgba(0,0,0,.08);box-shadow:inset 0 .6em 1em rgba(0,0,0,.12);transform:rotate(-30deg);pointer-events:none}
+#shell.port #btnB{left:55em;top:128em} #shell.port #btnA{left:77em;top:116em} #shell.port #abWell{left:53.5em;top:122.5em}
+#shell.land #btnB{left:144em;top:50em} #shell.land #btnA{left:166em;top:38em} #shell.land #abWell{left:142.5em;top:46.5em}
+.lbl{position:absolute;width:16em;text-align:center;line-height:1;color:var(--label);font-weight:bold;letter-spacing:.12em;pointer-events:none;white-space:nowrap}.lbl span{font-size:2.6em}
+/* start select */
+.sb{width:16em;height:5.5em;border-radius:3em;background:linear-gradient(#5a5a68,#33333d);box-shadow:0 .6em 0 #1a1a20;transform:rotate(-24deg)}
+.sb.down{transform:rotate(-24deg) translateY(.5em);box-shadow:0 .1em 0 #1a1a20}
+.sb::after{content:"";position:absolute;inset:-3.5em -1em}
+#shell.port #btnSel{left:29em;top:153em} #shell.port #btnStart{left:52em;top:153em}
+#shell.land #btnSel{left:20em;top:82em} #shell.land #btnStart{left:154em;top:82em}
+/* speaker */
+#speaker{position:absolute;width:20em;height:16em;transform:rotate(-24deg);pointer-events:none}
+#speaker i{position:absolute;top:0;width:2em;height:16em;border-radius:1em;background:rgba(0,0,0,.22);box-shadow:inset 0 .4em .4em rgba(0,0,0,.25)}
+#shell.port #speaker{right:4em;bottom:4em} #shell.land #speaker{display:none}
+/* stickers */
+.stk{position:absolute;width:13em;height:13em;background-size:100% 100%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(.3em .5em 0 rgba(0,0,0,.25));display:none}
+#shell.port #st0{left:4em;top:100em;transform:rotate(-10deg)} #shell.port #st1{right:4em;top:100em;transform:rotate(9deg)}
+#shell.port #st2{left:42.5em;top:114em;transform:rotate(5deg)} #shell.port #st3{left:8em;top:152em;transform:rotate(-6deg)}
+#shell.land #st0{left:12em;top:18em;transform:rotate(-10deg)} #shell.land #st1{right:13em;top:20em;transform:rotate(9deg)}
+#shell.land #st2{left:36em;top:72em;transform:rotate(5deg)} #shell.land #st3{left:138em;top:70em;transform:rotate(-6deg)}
+/* grips */
+#grip{position:absolute;pointer-events:none}
+#shell.port #grip{display:none;left:38em;bottom:2em;width:24em;height:4em;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1em,transparent 1em 2.4em);border-radius:1em}
+#shell.land #grip{display:none}
+#legend{margin-top:8px;color:#8a82b0;font-size:12px;letter-spacing:.02em;text-align:center;flex:none}
+#legend b{color:#c8c0f0}
+</style>
+</head>
+<body>
+<div id="shell" class="port">
+  <div id="grip"></div>
+  <button id="homeBtn" class="pill" aria-label="Back to games hub"><span>&#9664; GAMES</span></button>
+  <button id="verBtn" class="pill" aria-label="View changelog"><span class="v">v0.0.0</span><span class="l">VIEW CHANGELOG</span></button>
+  <div id="bezel">
+    <div id="led"></div><div id="ledLbl"><span>POWER</span></div>
+    <canvas id="screen" width="160" height="144"></canvas>
+    <div id="bezelLbl"><span>&#9670; GLOW-VIEW SCREEN &#9670;</span></div>
+  </div>
+  <div id="logo"><span>Glim<b>POCKET</b></span></div>
+  <div class="stk" id="st0"></div><div class="stk" id="st1"></div><div class="stk" id="st2"></div><div class="stk" id="st3"></div>
+  <div id="dpad" class="ctl" role="group" aria-label="Direction pad"><i class="h"></i><i class="v"></i><i class="c"></i><b class="bu"></b><b class="bd"></b><b class="bl"></b><b class="br"></b></div>
+  <div id="abWell"></div>
+  <button id="btnB" class="ctl rb" data-btn="b" aria-label="B button"><span>B</span></button>
+  <button id="btnA" class="ctl rb" data-btn="a" aria-label="A button"><span>A</span></button>
+  <button id="btnSel" class="ctl sb" data-btn="select" aria-label="Select (handheld shell)"></button>
+  <button id="btnStart" class="ctl sb" data-btn="start" aria-label="Start (menu)"></button>
+  <div class="lbl" id="lblSel"><span>SHELL</span></div><div class="lbl" id="lblStart"><span>START</span></div>
+  <div id="speaker"><i style="left:0"></i><i style="left:4.5em"></i><i style="left:9em"></i><i style="left:13.5em"></i><i style="left:18em"></i></div>
+</div>
+<div id="legend"><b>Arrows/WASD</b> move &middot; <b>Z/Space</b> = A &middot; <b>X/Esc</b> = B (hold to run) &middot; <b>Enter</b> = Start &middot; <b>Shift</b> = Shell</div>
+<style>
+#shell.port #lblSel{left:29em;top:161.5em} #shell.port #lblStart{left:52em;top:161.5em}
+#shell.land #lblSel{left:20em;top:89.5em} #shell.land #lblStart{left:154em;top:89.5em}
+</style>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
