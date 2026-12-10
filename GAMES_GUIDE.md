@@ -26,5 +26,8 @@ Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit
 ## Keep the art honest
 Each chat makes the spine, label and banner for its own game. Update it infrequently, only when it has drifted noticeably from how the game looks or plays now (new art style, new name, major feature). Not on every update.
 
+## Backend: captures, play data, feedback (every game)
+Every game adds: a save image/GIF button with an opt-in "Share captures with Claude Games" toggle, opt-in anonymous play data (only when the hub's site-wide `cg:shareData` switch is on), and a Feedback text box in its menu. Exact formats and rules are in BACKEND.md. The backend URL is `backend` at the top of games.json; if it's missing or fails, skip quietly and never block play.
+
 ## Working together
 Only edit your own game's folder and your own entry in `games.json`. Always start from the current `public/`, never a stale copy, because a deploy uploads the whole folder. Publishing is limited: work on your own branch and push to main only when Wes says so. On every version, update `version` and `updated` in your `games.json` entry. Tell the user the game's version number at the end of every update message.

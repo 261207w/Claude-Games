@@ -28,6 +28,9 @@ Source is in `/home/claude/game-lab`. Its `tools/deploy.sh` rebuilds it and copi
 ## Repo
 GitHub: 261207w/Claude-Games (branch main). Layout: `public/` is the live site; `games-src/<id>/` holds each game's source code (Exo Core v1.7.2 is in `games-src/exo-core/`). Only `public/` is published. Netlify credits are limited, so avoid pushing many tiny commits: batch changes into one push per update.
 
+## Backend and hosting
+Player captures, opt-in play data, feedback, suggestions and vouches all go to one free Google Apps Script web app on the claudebackend0 account (URL = `backend` at the top of games.json). Formats: BACKEND.md. Hosting: GitHub Pages builds from main via `.github/workflows/pages.yml` (also builds the "download all games" zip); Netlify still publishes too until Wes switches. Picking what to build next: DECISIONS.md.
+
 ## Concept games (ideas.json)
 The idea generator thread owns `public/ideas.json` and `public/ideas/<id>/`. When someone ticks Settings > "Show unreleased games", the hub adds these concepts after the real games, marked IDEA / CONCEPT with see-through shells and a disabled "Not built yet" button. Missing, empty or broken `ideas.json` = no concepts ("No ideas yet"). Max 50 shown, in file order.
 

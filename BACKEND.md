@@ -1,0 +1,46 @@
+# Claude Games backend: what every game and the hub send
+
+The site itself is static files (GitHub Pages / Netlify). The only moving part is one free Google Apps Script web app on the claudebackend0 Google account, which stores everything in that account's Drive. No Claude, no tokens and no paid service are needed for any of it to keep running. Script and setup: `tools/backend/` (Code.gs, SETUP.md).
+
+## Where the URL lives
+`public/games.json`, top level: `"backend": "https://script.google.com/macros/s/.../exec"`. The same URL is also written as `"captures"` and `"usage"` for the hub's older field names. Read it with `fetch("../../games.json")` from a game. **If it's missing or the request fails, skip quietly: never block play, never show an error screen.**
+
+Every POST is `fetch(url, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({...})})` (text/plain avoids a CORS preflight, which Apps Script can't answer). Replies are JSON `{ok:true}` or `{ok:false, error}`.
+
+## The three things every game adds
+
+### 1. Save + share captures
+As written in GAMES_GUIDE.md "Captures and sharing": a Save image button (and Make GIF where motion matters), and an opt-in toggle, off by default, **"Share captures with Claude Games"** (localStorage `<game-id>:shareCaps`). When on, after a save also send
+`{action:"capture", game:"<id>", version:"<x.y.z>", data:"data:image/jpeg;base64,..."}`. png/jpeg/gif/webp, max 2 MB (downscale stills to 1280 px wide JPEG; GIFs about 4 s at 480 px).
+
+### 2. Opt-in usage data
+The hub owns one site-wide switch in its Settings: **"Help improve the games (send anonymous play data)"**, off by default, stored as localStorage `cg:shareData` = `"1"`. Games are on the same site, so they read it directly. A game may show the same toggle in its own settings, writing the same key. Only when it's `"1"`:
+```js
+{action:"usage", game:"<id>", version:"<x.y.z>", session:"<random id per page load>", platform:"phone"|"tablet"|"pc", data:{...}}
+```
+`data` is the game's own summary (under 40 KB as JSON), the same things its Claude-artifact play data already records (see project memory gameplay-data): run length, score, how far they got, how they died or quit, input type, screen size. Send at natural ends (game over, leaving to the menu, `pagehide`); for `pagehide` use `navigator.sendBeacon(url, new Blob([body], {type:"text/plain"}))`. Nothing personal: no names, no typed text, no exact location, no device IDs. Random session id only.
+
+### 3. Feedback box
+In the game's menu/settings: a **Feedback** section with a text box (max 2000 characters) and a Send button. Sending is the player's own choice, so it needs no extra toggle. Send `{action:"feedback", game:"<id>", version:"<x.y.z>", platform, text}`, then clear the box and show "Thanks, sent ✓" (or "Couldn't send, try later"). Later this becomes short preset questionnaires; keep the box anyway. A line under it: "Don't include personal info."
+
+All three must keep the usual rules: 44 px targets, touch/keyboard/mouse, `user-select:none` on buttons (but the text box must stay typeable).
+
+## What the hub sends and reads
+- `GET <backend>?limit=120[&game=<id>]` -> `{items:[{game,url,type,created}]}` for the captures banner (newest first, cached 5 min).
+- `GET <backend>?action=votes` -> `{votes:{"<idea-id>":{vouch:n, interest:n}}}`.
+- `POST {action:"suggest", name, text, platforms:["pc","phone"]}` -> `{ok, id}` from "+ Suggest a game". Stored as a human-written suggestion.
+- `POST {action:"vote", kind:"vouch"|"interest", id:"<idea-id>", session}` from "Vouch for this game" / "I'm interested".
+- `POST {action:"feedback", game:"hub", ...}` if the hub has its own feedback box.
+- The `cg:shareData` toggle above.
+These replace the Netlify Forms (which don't work on GitHub Pages).
+
+## Storage (Drive of claudebackend0, folder "Claude Games backend")
+- `captures/<game-id>/` one folder per game, public pictures. `captures/_pending/` waits for approval when approval mode is on.
+- Spreadsheet "Claude Games data": tabs `usage`, `feedback`, `suggestions`, `votes`, `captures`, every row tagged with its game, plus a `summary` tab of counts by game.
+- Limits per day for the whole site: 300 captures, 20,000 usage rows, 1,000 feedback, 300 suggestions, 5,000 votes. Apps Script's free quota is far above this.
+
+## Moderation risk
+Captures, feedback and suggestions are public write endpoints: anyone who finds the URL can send things. Daily limits stop floods. Captures go live automatically by default (games only send their own canvas, but a determined person could post any image). If that ever happens, set `AUTO_APPROVE_CAPTURES = false` (SETUP.md) so nothing shows until Wes approves it. Feedback and suggestions are never shown publicly by the backend; a suggestion only appears on the hub for everyone once it's added to `ideas.json`.
+
+## How Claude reads the data
+`CG_BACKEND_URL=<url> CG_BACKEND_KEY=<read key> python3 -I tools/backend/pull.py` downloads every tab to `data-pull/all/<type>.json` and splits usage/feedback/captures into `data-pull/games/<id>/`. The URL and read key are in project memory (backend.md). `data-pull/` is git-ignored; never commit it. The read key only allows reading; the export endpoint refuses anything without it.

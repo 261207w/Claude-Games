@@ -1,0 +1,28 @@
+{
+  "_about": "Weights Claude uses to pick what to work on next. Wes can change any number. Read by tools/decisions/rank.py; explained in DECISIONS.md.",
+  "version": 1,
+  "new_game": {
+    "source": { "human": 3.0, "claude": 1.0 },
+    "per_vouch": 1.0,
+    "per_interest": 0.4,
+    "generator_score": 0.04,
+    "age_bonus_per_week": 0.1,
+    "age_bonus_max": 1.0,
+    "platform_bonus": { "both": 0.3, "phone": 0.1, "pc": 0.0 },
+    "max_votes_counted": 50
+  },
+  "improve_game": {
+    "per_session_7d": 0.05,
+    "per_feedback_30d": 0.6,
+    "per_capture_30d": 0.1,
+    "few_iterations_bonus": 1.5,
+    "few_iterations_below": 5,
+    "back_burner": ["glimmerkin"],
+    "back_burner_factor": 0.1
+  },
+  "pick": {
+    "mode": "weighted_random",
+    "temperature": 1.0,
+    "top_n": 10
+  }
+}
