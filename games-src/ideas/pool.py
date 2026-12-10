@@ -1,6 +1,6 @@
 # Batch pool: every seed drawn, its score (Novelty, Toy, Fit, Buildable, Pitch) and verdict.
 # build.py turns the kept ones into public/ideas.json + art, and writes batches/batch-N.md.
-BATCH = 1
+BATCH = 2
 
 POOL = [
  # id, name, seed, scores N T F B P, note (why kept/rejected)
@@ -11,9 +11,9 @@ POOL = [
  ("night-dial","Night Dial","tune + constraint: story told only through radio",(5,4,5,4,4),""),
  ("porchlight","Porchlight","dim + inversion: you are the light, not the moth",(4,4,5,5,4),""),
  ("gravity-choir","Gravity Choir","fling + system: orbits that sing",(4,5,4,4,4),""),
- ("the-last-lift","The Last Lift","stop + inversion: you are the lift operator NPC",(5,3,5,4,4),""),
- ("continental","Continental","push + system: plate tectonics",(4,5,4,3,5),""),
- ("snowglobe-society","Snowglobe Society","shake + system: a tiny town's day",(4,5,4,4,4),""),
+ ("the-last-lift","The Last Lift","stop + inversion: you are the lift operator NPC",(5,3,5,4,4),"retired in batch 2 (21, weakest toy)"),
+ ("continental","Continental","push + system: plate tectonics",(4,5,4,3,5),"retired in batch 2 (21, hardest to build)"),
+ ("snowglobe-society","Snowglobe Society","shake + system: a tiny town's day",(4,5,4,4,4),"retired in batch 2 (21, beaten by new seeds)"),
  ("lighthouse","Lighthouse","rotate + constraint: ships only visible in the beam",(3,4,5,5,5),"clashes with Echo (revealing the dark)"),
  ("mirror-twin","Mirror Twin","move + constraint: two bodies, one input",(2,3,5,5,5),"novelty too low"),
  ("tide-clock","Tide Clock","hold + constraint: one button moves the moon",(4,3,5,4,4),"too close to Exo Core's one-button feel"),
@@ -28,6 +28,29 @@ POOL = [
  ("ghost-writer","Ghost Writer","type + inversion: you are the haunted typewriter",(4,2,2,4,4),"typing is bad on phones"),
  ("sock-sorter","Sock Sorter","sort + system: a laundrette",(2,3,5,5,4),"novelty too low"),
  ("sourdough","Sourdough","wait + system: bread rising",(3,2,5,5,4),"clashes with Red Button (idle)"),
+ # ---- batch 2 seeds (6th field = batch drawn in) ----
+ ("magnet-fishing","Magnet Fishing","dangle + system: magnetism in a murky canal",(4,4,5,5,4),"",2),
+ ("tumbler","Tumbler","feel + system: real pin-tumbler locks",(4,5,4,5,4),"",2),
+ ("shepherds-whistle","Shepherd's Whistle","whistle + inversion: command the dog, not the sheep",(4,4,5,4,5),"",2),
+ ("sleepwalker","Sleepwalker","rearrange + inversion: move the house, not the sleeper",(4,4,5,4,5),"",2),
+ ("bonsai","Bonsai","prune + system: a tree that grows back from every cut",(4,5,5,4,5),"23, but too close to Rootbound on the shelf; benched",2),
+ ("ferry-pilot","Ferry Pilot","angle + system: river currents",(4,4,5,5,4),"22, cut for variety (another steering game)",2),
+ ("lost-and-found","Lost Property","match + inversion: return things from owners' descriptions",(4,3,5,5,4),"scored 21",2),
+ ("sandbar","Sandbar","dig + system: the tide coming in",(3,5,5,4,4),"scored 21",2),
+ ("kintsugi","Kintsugi","fit + system: gold-seam pottery repair",(4,4,4,3,5),"rescored 20, still benched",2),
+ ("thread","One Thread","sew + constraint: one unbroken line",(4,4,4,4,4),"scored 20",2),
+ ("avalanche-patrol","Avalanche Patrol","trigger + system: snowpack layers",(5,4,4,3,4),"scored 20, hard to build well",2),
+ ("crowd-conductor","Crowd Conductor","tap tempo + system: an orchestra",(3,4,4,4,5),"rescored 20",2),
+ ("fold-map","Fold Map","fold + constraint: roads must meet when folded",(5,4,3,3,4),"scored 19, fiddly on phones",2),
+ ("kiln","Kiln","time + system: glaze chemistry in a kiln",(4,3,5,4,3),"scored 19",2),
+ ("stop-motion","Stop Motion","nudge + constraint: play one frame at a time",(5,3,4,3,4),"scored 19",2),
+ ("typesetter","Typesetter","arrange + constraint: everything is mirror-written",(5,3,4,4,3),"scored 19",2),
+ ("clockwork-heist","Clockwork Heist","scrub time + inversion: plan, then watch",(4,4,4,3,4),"rescored 19",2),
+ ("tightrope","Tightrope","balance + system: wind on a high wire",(3,4,5,5,4),"same verb as Counterweight",2),
+ ("pipe-pressure","Pressure","pour + system: water pressure in pipes",(2,4,5,5,3),"novelty too low (pipe puzzles)",2),
+ ("echo-canyon","Echo Canyon","shout + system: echoes off cliffs",(4,4,4,4,4),"clashes with Echo",2),
+ ("weathervane","Weathervane","spin + system: wind direction",(3,3,5,5,3),"scored 19, thin loop",2),
+ ("seed-bank","Seed Bank","sort + constraint: one seed per square, forever",(4,2,5,5,3),"toy not fun",2),
 ]
 
 # Shelf details for the kept ideas.
@@ -62,4 +85,16 @@ SHELF = {
  "snowglobe-society": dict(tag="Toy · shake the town", color="#cfe6ff", color2="#4a6fa5",
    description="A tiny town lives inside a snowglobe on your desk. Shake it and the snow falls on whoever's out. Snow makes snowmen, closes the road, delights the kids, annoys the baker. Shake well and the town has a great day.",
    loop="Seconds: shake and watch it settle. Minutes: hit the town's wishes for the day. Visits: the town grows, new globes."),
+ "magnet-fishing": dict(tag="Junk hunt · canal stories", color="#6f8f5a", color2="#1d2a24",
+   description="Drop a big magnet on a rope off an old canal bridge and drag it through the murk. Feel it clunk and snag, then haul up bikes, keys, coins and stranger things, each with a little story that links to the others.",
+   loop="Seconds: dangle, drag, feel for a bite. Minutes: one stretch of canal per trip. Visits: a museum of finds and the mystery they add up to."),
+ "tumbler": dict(tag="Touch puzzle · feel the pins", color="#c8a35a", color2="#1b1b22",
+   description="A locksmith's apprentice on their first week. Ease each pin up until it sets with a tiny click you can feel and hear, while keeping just the right pressure on the lock. Every lock is built like a real one, and harder ones fight back.",
+   loop="Seconds: lift a pin, feel for the set. Minutes: open the day's jobs. Visits: tougher locks and your own key ring."),
+ "shepherds-whistle": dict(tag="Herding · you're the whistle", color="#9cc66b", color2="#2f5130",
+   description="You never touch the sheep. You whistle to your dog: left, right, walk on, lie down. The dog does its best, the sheep do what sheep do, and you try to get the whole flock through the gate before the rain.",
+   loop="Seconds: whistle a command. Minutes: pen one flock. Visits: new fields, smarter dogs, trickier sheep."),
+ "sleepwalker": dict(tag="Puzzle · keep them asleep", color="#7a8cd6", color2="#151a33",
+   description="Someone is sleepwalking through the house and you can't wake them. Slide rugs, open doors, move the cat and stack cushions so their wandering path takes them safely back to bed.",
+   loop="Seconds: move one thing. Minutes: get them back to bed by dawn. Visits: bigger houses, more sleepers."),
 }
