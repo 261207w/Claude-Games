@@ -1,5 +1,8 @@
 # Glimmerkin changelog
 
+## v0.1.1
+- Much bigger game screen: the handheld's frame is slimmer, so the screen is about a quarter bigger on iPhone (portrait and landscape) and on laptops.
+
 ## v0.1.0 (first test build)
 - A brand-new creature-catching adventure inside a pocket handheld you can decorate.
 - 19 original kin to find, catch and grow, with evolutions at set levels.
