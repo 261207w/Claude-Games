@@ -96,6 +96,7 @@
 
   #heat { width: min(340px, 92%); display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   #heatBar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
+  #heatFill.wake { background: linear-gradient(90deg, #fff4c2, #ffd166 60%, #ffffff); }
   #heatFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb347, #ff5a1f 60%, #ff1f1f); border-radius: 6px; }
   #heatMult { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
   #heat.hot #heatMult { color: #ffb347; }
@@ -123,6 +124,10 @@
   #big.m2 { background: radial-gradient(circle at 38% 28%, #fff1c0 0%, #e2b450 30%, #9a6c1c 80%, #5e4010 100%); box-shadow: 0 10px 0 #4a3108, 0 16px 30px rgba(0,0,0,.55), inset 0 6px 14px rgba(255,255,255,.4); color: #3a2400; text-shadow: none; }
   #big.m3 { background: radial-gradient(circle at 36% 28%, rgba(255,255,255,.95) 0%, rgba(255,120,130,.55) 22%, rgba(200,20,40,.55) 70%, rgba(110,0,20,.8) 100%); box-shadow: 0 10px 0 rgba(90,0,15,.7), 0 16px 30px rgba(0,0,0,.5), inset 0 0 30px rgba(255,60,80,.9), inset 0 6px 14px rgba(255,255,255,.6); }
   #big.m4 { background: radial-gradient(circle at 38% 28%, #a08cc0 0%, #3d2e52 32%, #140c1e 85%); box-shadow: 0 10px 0 #07040b, 0 16px 30px rgba(0,0,0,.6), inset 0 6px 14px rgba(200,170,255,.25), 0 0 26px rgba(150,90,255,.35); }
+  .base:has(#big.star) { animation: starGlow 3s ease-in-out infinite; }
+  @keyframes starGlow { 0%,100% { filter: drop-shadow(0 0 14px rgba(255,240,200,.25)); } 50% { filter: drop-shadow(0 0 34px rgba(255,240,200,.6)); } }
+  body.finale #shop { opacity: .35; pointer-events: none; }
+  .endPanel .endStats { font-size: 13px; color: #ffd166; } .endPanel .credits { font-size: 12px; color: var(--muted); margin: 8px 0 14px; }
   #big.m5 { background: radial-gradient(circle at 38% 28%, #fffbe0 0%, #ffd34d 30%, #c18a00 78%, #7a5300 100%); box-shadow: 0 10px 0 #5c3f00, 0 16px 30px rgba(0,0,0,.55), 0 0 40px rgba(255,210,80,.5), inset 0 6px 14px rgba(255,255,255,.5); color: #4a3000; text-shadow: none; }
   #big.gold { background: radial-gradient(circle at 38% 30%, #fff6c8 0%, #ffc93c 35%, #a87400 88%); box-shadow: 0 10px 0 #6b4a00, 0 16px 30px rgba(0,0,0,.55), 0 0 50px 10px rgba(255,201,60,.55); }
   #big.dark { background: radial-gradient(circle at 38% 30%, #5a4a4c 0%, #2e2224 40%, #160e0f 88%); color: rgba(255,255,255,.5); box-shadow: 0 10px 0 #0b0607, 0 16px 30px rgba(0,0,0,.55); }
@@ -269,6 +274,17 @@
     </div>
   </div>
 
+  <div class="overlay" id="ending" hidden>
+    <div class="panel endPanel">
+      <div class="logo"></div>
+      <h2>The machine is awake</h2>
+      <p class="sub">The needle hit the end of the dial. Downstairs, the huge dark machine took every press you ever made and played them back, all at once, as one enormous song. Every light in the building came on. Then, very quietly, the button said: "That was us. All of it."</p>
+      <p class="sub endStats" id="endStats"></p>
+      <p class="sub" id="endTxt2"></p>
+      <p class="credits">Designed, built, tested and directed by Claude, for Wes.</p>
+      <button class="primary" id="endOk">Keep pressing</button>
+    </div>
+  </div>
   <div class="overlay" id="rebuilt" hidden>
     <div class="panel">
       <div class="logo" id="rbLogo"></div>
@@ -412,6 +428,9 @@
 const VERSION = "0.7.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
+const _w = new Map();   // only touch the DOM when a value actually changes (keeps phones cool)
+const setTxt = (id, v) => { const k = id + ":t"; if (_w.get(k) !== v) { _w.set(k, v); $(id).textContent = v; } };
+const setSty = (el, prop, v) => { const k = (el.id || "") + ":" + prop; if (_w.get(k) !== v) { _w.set(k, v); if (prop[0] === "-") el.style.setProperty(prop, v); else el.style[prop] = v; } };
 
 // ================= config =================
 const GENS = [
@@ -487,7 +506,7 @@ const ACHS = [
   ["Hundred million", s => s.allTotal >= 1e8], ["Ten billion", s => s.allTotal >= 1e10], ["A trillion presses", s => s.allTotal >= 1e12],
   ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
   ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
-  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5], ["Brass band", s => s.rebuilds >= 2], ["Glass act", s => s.rebuilds >= 3], ["Heart of gold", s => s.rebuilds >= 5],
+  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5], ["Brass band", s => s.rebuilds >= 2], ["Glass act", s => s.rebuilds >= 3], ["Heart of gold", s => s.rebuilds >= 5], ["The last press", s => s.ended > 0],
   ["Patience", s => s.patience], ["Caught the decoy", s => s.decoys >= 1], ["Gold digger", s => s.rushes >= 1], ["Electrician", s => s.fixes >= 1],
   ["Archivist", s => s.logs >= 7], ["Night shift", s => s.night], ["Speed demon", s => s.speed],
   ["Let off steam", s => s.vents >= 1], ["Pressure cooker", s => s.vents >= 50], ["Meltdown x10", s => s.overheats >= 10],
@@ -503,6 +522,9 @@ const MATS = [
   { name: "Obsidian",    cls: "m4", mech: "Deep vent", desc: "Every vent also gives 30 seconds of x2 helpers.", hi: "Obsidian. Heavy, dark, mysterious. My vents go deep now." },
   { name: "Gold",        cls: "m5", mech: "Golden",    desc: "Lucky buttons and events come twice as often.", hi: "GOLD. Solid gold. The machine downstairs just went very, very quiet." },
 ];
+const FINAL_AT = 1e11, FINAL_N = 150;
+const canWake = () => S.rebuilds >= MATS.length - 1 && S.runTotal >= FINAL_AT;
+let finaleOn = false, finaleN = 0;
 const mat = (n = S.rebuilds) => MATS[Math.min(n, MATS.length - 1)];
 const hasMech = n => S.rebuilds >= n;
 
@@ -520,6 +542,9 @@ const LOGS = [
   [-3,    "Glass. You can see right through it. There's a tiny red light inside, the same light as the first button. Same light every time.", "That light is me. It's always been me."],
   [-4,    "Obsidian. Heavy. The hum downstairs has turned into a word. Just one, over and over: 'almost'.", "Almost what? Almost what?!"],
   [-5,    "Gold. The machine downstairs has stopped humming. It's waiting. For the next press, I think. Or for whoever's been pressing.", "It's waiting for you. I can feel it."],
+  [{ r: 5, run: 1e9 },  "Went down the stairs at last. The machine has a slot exactly the shape of the button, and a big brass dial counting presses. The needle is creeping toward the end."],
+  [{ r: 5, run: 1e10 }, "Under the dial, the old handwriting again: 'When the needle reaches the end, press it with everything you've got. It has been learning your rhythm the whole time.'"],
+  [{ end: 1 },          "A new page, in your handwriting this time: 'Pressed it. It sang. I kept pressing anyway.' The button has drawn a small smiley face next to it."],
 ];
 const MUSINGS = [
   [0, "Do other buttons have this much fun? Probably not."], [0, "Fun fact: I am the only button. That I know of."],
@@ -538,7 +563,7 @@ const TICKER = [
 
 // ================= state =================
 const KEY = "redbutton.v2";
-const fresh = () => ({ autoVent: true, turbo: 0, v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+const fresh = () => ({ autoVent: true, turbo: 0, ended: 0, endTime: 0, v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
   ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
 let S = fresh();
 function load() {
@@ -715,27 +740,31 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let rings = [], flash = 0, flashCol = "255,255,255", shakeAmt = 0;
 function floatText(t, x, y, col = "#fff4ef", size = 18) { if (floats.length < 40) floats.push({ t, x: x + (Math.random() - .5) * 110, y: y + (Math.random() - .5) * 36, life: 1, col, size }); }
 function ring(col, power = 1) { const [x, y, w] = center(); rings.push({ x, y, r: w * .42, life: 1, col, power }); }
+let fxDirty = true, fxT = now();
 function drawFx() {
-  ctx.clearRect(0, 0, fx.width, fx.height);
+  const t = now(), k = Math.min(3, (t - fxT) / (1000 / 60)); fxT = t;   // frame-rate independent (iPhone Pro runs at 120Hz)
+  const any = parts.length || rings.length || floats.length || flash > .01;
+  if (!any && !fxDirty) return;
+  ctx.clearRect(0, 0, fx.width, fx.height); fxDirty = any;
   parts = parts.filter(p => p.life > 0);
   for (const p of parts) {
-    p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .985; p.life -= .02;
+    p.x += p.vx * k; p.y += p.vy * k; p.vy += .25 * k; p.vx *= Math.pow(.985, k); p.life -= .02 * k;
     ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c; ctx.fillRect(p.x * dpr, p.y * dpr, p.sz * dpr, p.sz * dpr);
   }
   rings = rings.filter(r => r.life > 0);
   for (const r of rings) {
-    r.r += 4 * r.power; r.life -= .045 / r.power;
+    r.r += 4 * r.power * k; r.life -= .045 / r.power * k;
     ctx.globalAlpha = Math.max(r.life, 0) * .7; ctx.strokeStyle = r.col; ctx.lineWidth = (2 + 4 * r.life) * dpr * r.power;
     ctx.beginPath(); ctx.arc(r.x * dpr, r.y * dpr, r.r * dpr, 0, 6.283); ctx.stroke();
   }
   floats = floats.filter(f => f.life > 0);
   ctx.textAlign = "center";
   for (const f of floats) {
-    f.y -= 1.3; f.life -= .018; const pop = f.life > .85 ? 1 + (f.life - .85) * 3 : 1;   // pops in big, settles
+    f.y -= 1.3 * k; f.life -= .018 * k; const pop = f.life > .85 ? 1 + (f.life - .85) * 3 : 1;   // pops in big, settles
     ctx.font = `800 ${f.size * pop * dpr}px -apple-system, Segoe UI, sans-serif`;
     ctx.globalAlpha = Math.max(f.life, 0); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x * dpr, f.y * dpr);
   }
-  if (flash > .01) { ctx.globalAlpha = flash; ctx.fillStyle = `rgb(${flashCol})`; ctx.fillRect(0, 0, fx.width, fx.height); flash *= .82; }
+  if (flash > .01) { ctx.globalAlpha = flash; ctx.fillStyle = `rgb(${flashCol})`; ctx.fillRect(0, 0, fx.width, fx.height); flash *= Math.pow(.82, k); }
   ctx.globalAlpha = 1;
 }
 const toastQ = []; let toastBusy = false;
@@ -763,11 +792,12 @@ const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. U
 // ================= actions =================
 const big = $("big");
 let dirty = true;
-const blocked = () => !$("rebuilt").hidden || !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
+const blocked = () => !$("ending").hidden || !$("rebuilt").hidden || !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
 function press(x, y) {
   if (blocked()) return;
   const t = now(); lastPressT = t;
   recent.push(t); while (recent.length && t - recent[0] > 2000) recent.shift(); if (recent.length >= 15) S.speed = true;
+  if (finaleOn) { finalePress(x, y); return; }
   if (t < cutUntil) { pressFix(); }
   if (t < meltUntil) { tone(90, .15, "sawtooth", .12, .8); return; }
   heat = Math.min(heatCap(), heat + 6);
@@ -801,6 +831,7 @@ const recent = [];
 let eventAt = 0;
 const scheduleEvent = () => { eventAt = now() + (180 + Math.random() * 240) * 1000 / (hasMech(5) ? 2 : 1); };
 function startEvent(kind) {
+  if (finaleOn) return;
   const t = now();
   kind = kind || ["decoy", "gold", "cut"][Math.floor(Math.random() * 3)]; TL.log("e:" + kind);
   if (kind === "decoy") { decoyHits = 0; moveDecoy(); $("decoy").hidden = false; decoyGone = t + 10000; say("Wait. Who's that? That's not me. CATCH IT!", "", true); }
@@ -842,7 +873,7 @@ function useTurbo() {
 }
 $("turbo").addEventListener("pointerdown", e => { e.preventDefault(); useTurbo(); });
 $("turbo").addEventListener("click", e => { if (e.detail === 0) useTurbo(); });
-function applyMat() { MATS.forEach(m => m.cls && big.classList.remove(m.cls)); const c = mat().cls; if (c) big.classList.add(c); $("turbo").hidden = !hasMech(2); $("autoRow").hidden = !hasMech(1); }
+function applyMat() { MATS.forEach(m => m.cls && big.classList.remove(m.cls)); const c = mat().cls; if (c) big.classList.add(c); big.classList.toggle("star", S.ended > 0); $("turbo").hidden = !hasMech(2); $("autoRow").hidden = !hasMech(1); }
 $("decoy").addEventListener("pointerdown", e => { e.preventDefault(); hitDecoy(); });
 $("decoy").addEventListener("click", e => { if (e.detail === 0) hitDecoy(); });
 
@@ -897,10 +928,50 @@ function rebuild() {
   chord([523, 659, 784, 1047, 1319]); burst(120, 2);
 }
 
+// ---------- the ending ----------
+function startFinale() {
+  if (!canWake() || finaleOn) return;
+  finaleOn = true; finaleN = 0; dirty = true; heat = 0; meltUntil = 0; big.classList.remove("melt", "gold", "dark"); endCut();
+  $("decoy").hidden = true; lucky.hidden = true;
+  document.body.classList.add("finale");
+  say(`This is it. Press me ${FINAL_N} times. Everything you've got!`, "", true);
+  chord([196, 262, 330]); shakeAmt = 6; ring("#ffd166", 3);
+}
+function finalePress(x, y) {
+  finaleN++; S.clicks++;
+  const k = finaleN / FINAL_N, v = clickValue() * (1 + k * 9); earn(v);
+  if (x == null) { const c = center(); x = c[0]; y = c[1] - c[2] * .4; }
+  floatText(`${FINAL_N - finaleN}`, x, y, k > .8 ? "#ffffff" : "#ffd166", 18 + k * 26);
+  tone(220 * Math.pow(2, k * 2), .12, "square", .1 + k * .08, 1.02); vibrate(10 + Math.round(k * 20));
+  squash(k > .9); burst(4 + Math.round(k * 20), .8 + k); ring(`rgba(255,${Math.round(220 - k * 120)},120,.8)`, .8 + k * 2);
+  flash = Math.max(flash, k * .25); flashCol = "255,240,200"; shakeAmt = Math.max(shakeAmt, k * 9);
+  big.style.filter = `brightness(${1 + k * .6}) saturate(${1 + k})`;
+  const tk = $("ticker"); tk.classList.remove("voice"); tk.textContent = `The machine is waking up: ${finaleN} / ${FINAL_N}`; voiceUntil = now() + 3000;
+  if (finaleN >= FINAL_N) endGame();
+}
+function endGame() {
+  finaleOn = false; document.body.classList.remove("finale"); big.style.filter = "";
+  const first = !S.ended; S.ended = (S.ended || 0) + 1; if (first) S.endTime = S.played;
+  flash = 1; flashCol = "255,255,255"; shakeAmt = 14; burst(220, 2.6); ring("#ffffff", 4); vibrate([80, 40, 80, 40, 200]);
+  big.classList.add("star"); playSong();
+  $("endStats").textContent = `${fmtTime(S.played)} played · ${S.clicks.toLocaleString("en-US")} presses by hand · ${fmt(S.allTotal)} presses in all · ${S.rebuilds} rebuilds · ${S.vents.toLocaleString("en-US")} vents · ${S.overheats} melts`;
+  $("endTxt2").textContent = first ? "That's the ending. The button would like you to know you can keep pressing it forever, and that it would like that very much." : `You woke the machine again (that's ${S.ended} times). It played the song again, a little louder.`;
+  setTimeout(() => { $("ending").hidden = false; if (kbUser) $("endOk").focus(); }, 900);
+  checkAch(); dirty = true; save();
+}
+function playSong() {
+  const a = buses(); if (!a) return; const t0 = a.currentTime + .2;
+  const mel = [523, 659, 784, 1047, 988, 784, 659, 784, 880, 1047, 1175, 1319, 1175, 1047, 784, 1047];
+  mel.forEach((f, i) => { tone(f, .5, "triangle", .14, 1, t0 + i * .24); if (i % 4 === 0) tone(f / 4, 1, "sine", .12, 1, t0 + i * .24); });
+  tone(523, 2.4, "sine", .12, 1, t0 + mel.length * .24); tone(659, 2.4, "sine", .1, 1, t0 + mel.length * .24); tone(784, 2.4, "sine", .1, 1, t0 + mel.length * .24);
+}
+$("endOk").addEventListener("click", () => { $("ending").hidden = true; burst(100, 2); say(S.ended > 1 ? "Again! Again!" : "Still here. Still me. Shall we keep going?", "", true); if (kbUser) big.focus({ preventScroll: true }); });
+
 // ---------- lucky button ----------
 const lucky = $("lucky"); let luckyAt = 0, luckyGone = 0;
 function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1) / (hasMech(5) ? 2 : 1); }
 function showLucky(persist) {
+  if (finaleOn) return;
   const st = $("stage").getBoundingClientRect();
   const avoid = [baseEl, $("heat"), $("bank"), $("ticker")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
   let x, y;
@@ -957,12 +1028,16 @@ function build() {
         <br><br>You have <b>${S.rubber}</b> rubber (+${Math.round(S.rubber * RUB * 100)}%). Rebuilding now gives <b>+${g}</b>.
         ${g < 1 ? `<br>Ready at ${fmt(RUB_AT)} presses this run (${Math.floor(rubberProgress() * 100)}% there). Push further for more: 2 rubber at ${fmt(RUB_AT * 4)}, 3 at ${fmt(RUB_AT * 9)}.` : `<br>Push further for more: ${g + 1} rubber at ${fmt(RUB_AT * (g + 1) ** 2)} this run.`}
         <button id="rebuildBtn" ${g < 1 ? "disabled" : ""}>${g < 1 ? "Not yet" : "Rebuild (+" + g + " rubber)"}</button></div>
+      ${S.rebuilds >= MATS.length - 1 ? `<div class="sect">The machine downstairs</div>
+      <div class="rebuild">${canWake() ? `The needle is at the end of the dial. The machine is ready.` : `Its dial fills with presses made in a single run. ${fmt(S.runTotal)} of ${fmt(FINAL_AT)} (${Math.floor(Math.min(1, S.runTotal / FINAL_AT) * 100)}%). Rebuilding resets the dial.`}
+        <button id="wakeBtn" ${canWake() ? "" : "disabled"}>${canWake() ? (S.ended ? "Wake it again" : "Wake the machine") : "Not yet"}</button></div>` : ""}
       <div class="sect">Maintenance log (${S.logs}/${LOGS.length})</div>
       ${LOGS.map(([, txt], i) => i < S.logs ? `<div class="log"><b>LOG ${i + 1}</b>${txt}</div>` : i === S.logs ? `<div class="log locked"><b>LOG ${i + 1}</b>Not found yet. Keep pressing.</div>` : "").join("")}
       <div class="sect">Stats</div>
       <div class="stats" id="statGrid"></div>
       <div class="sect">Achievements (${S.ach.length}/${ACHS.length}, +${S.ach.length}% income)</div>
       <div class="achs">${ACHS.map(([n]) => `<span class="ach ${got.has(n) ? "got" : ""}">${got.has(n) ? "★ " : ""}${n}</span>`).join("")}</div>`;
+    const wk = $("wakeBtn"); if (wk) wk.addEventListener("click", startFinale);
     const rb = $("rebuildBtn"); let arm = false;
     if (rb) rb.addEventListener("click", () => { if (!arm) { arm = true; rb.textContent = "Tap again to confirm"; setTimeout(() => { arm = false; dirty = true; }, 3000); return; } rebuild(); });
   }
@@ -1028,7 +1103,7 @@ function unfold() {
   // maintenance log
   while (S.logs < LOGS.length) {
     const [at, , line] = LOGS[S.logs];
-    const ok = at < 0 ? S.rebuilds >= -at : S.allTotal >= at;
+    const ok = typeof at === "object" ? (at.end ? S.ended > 0 : S.rebuilds >= at.r && S.runTotal >= at.run) : at < 0 ? S.rebuilds >= -at : S.allTotal >= at;
     if (!ok) break;
     S.logs++; toast(`📜 Maintenance log ${S.logs} found (Stats tab)`); say(line); if (tab === "stats") dirty = true;
   }
@@ -1059,7 +1134,10 @@ function unfold() {
     gl.hidden = false; $("goalTxt").textContent = "Next: " + nxt.n; $("goalFill").style.width = Math.min(100, S.p / nxt.c * 100).toFixed(1) + "%";
   } else gl.hidden = true;
   const rp = rubberProgress();
-  if (sn.stats && rp >= .25) {
+  if (S.rebuilds >= MATS.length - 1 && !S.ended && !finaleOn) {
+    const rb = $("rbGoal"); rb.hidden = false; rb.textContent = canWake() ? "The machine is ready (Stats)" : `Machine ${Math.floor(Math.min(1, S.runTotal / FINAL_AT) * 100)}%`;
+  } else if (finaleOn) $("rbGoal").hidden = true;
+  else if (sn.stats && rp >= .25) {
     const rb = $("rbGoal"); rb.hidden = false;
     rb.textContent = rp >= 1 ? `Rebuild ready → ${S.rebuilds < MATS.length - 1 ? mat(S.rebuilds + 1).name : "more rubber"}` : `Rebuild ${Math.floor(rp * 100)}%`;
   } else $("rbGoal").hidden = true;
@@ -1088,16 +1166,17 @@ function render() {
     $("stage").style.transform = `translate(${(Math.random() - .5) * shakeAmt}px, ${(Math.random() - .5) * shakeAmt}px)`;
     shakeAmt *= .86;
   } else if (shakeAmt) { shakeAmt = 0; $("stage").style.transform = ""; }
-  $("bank").textContent = fmt(S.p);
-  $("ppsTxt").textContent = fmt(pps(), true) + " per second";
-  $("heatFill").style.width = heat + "%";
-  $("heatMult").textContent = t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1);
+  setTxt("bank", fmt(S.p));
+  setTxt("ppsTxt", fmt(pps(), true) + " per second");
+  setSty($("heatFill"), "width", (finaleOn ? finaleN / FINAL_N * 100 : heat).toFixed(1) + "%");
+  setTxt("heatMult", finaleOn ? "WAKE" : t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1));
+  $("heatFill").classList.toggle("wake", finaleOn);
   $("heat").classList.toggle("hot", heat > 60);
   const vb = $("vent"), can = heat >= 30 && t >= meltUntil;
   if (vb.disabled === can) vb.disabled = !can;
   vb.classList.toggle("ready", heat >= 75 && t >= meltUntil);
-  big.style.setProperty("--glow", (heat / 100).toFixed(2));
-  if (hasMech(2)) { const tb = $("turbo"), c = S.turbo || 0; tb.style.setProperty("--c", c.toFixed(3)); tb.disabled = c < 1; tb.classList.toggle("full", c >= 1 && t >= turboUntil); }
+  setSty(big, "--glow", (heat / 100).toFixed(2));
+  if (hasMech(2)) { const tb = $("turbo"), c = S.turbo || 0; setSty(tb, "--c", c.toFixed(2)); tb.disabled = c < 1; tb.classList.toggle("full", c >= 1 && t >= turboUntil); }
   // danger warning once the safety valve is off
   const danger = has("valve") && heat >= 85 && t >= meltUntil;
   $("heat").classList.toggle("danger", danger);
@@ -1278,7 +1357,7 @@ applyMat(); unfold(); fitButton();
 requestAnimationFrame(frame);
 
 // test hooks (harmless in normal play)
-window.__rb = { get S() { return S; }, set S(v) { S = v; }, TL, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
+window.__rb = { get S() { return S; }, set S(v) { S = v; }, TL, startFinale, endGame, canWake, FINAL_AT, get finaleOn() { return finaleOn; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
   rubberGain, fmt, step, vent, unfold, say, heatCap, startEvent, hitDecoy, LOGS, upCost, useTurbo, MATS, rubberProgress, get cutUntil() { return cutUntil; }, get surgeUntil() { return surgeUntil; }, get goldUntil() { return goldUntil; }, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
   get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
   get frenzyUntil() { return frenzyUntil; } };
