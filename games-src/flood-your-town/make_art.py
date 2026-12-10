@@ -10,12 +10,15 @@ def shot(b, w, h, name, cam, liq='clear'):
     pg = b.new_page(viewport={'width': w, 'height': h})
     pg.goto(GAME); time.sleep(1)
     pg.evaluate(f"window.__fyt.S.liq='{liq}'; window.__fyt.S.speed=40; window.__fyt.S.stats=false; window.__fyt.S.glass=true")
-    pg.evaluate("window.__fyt.startDemo()")
+    for _ in range(30):
+        if pg.evaluate("!!(window.__fyt.world && window.__fyt.sim)"): break
+        time.sleep(1)
+    pg.evaluate("window.__fyt.playDemo()")
     for _ in range(40):
         time.sleep(1)
         if pg.evaluate("document.getElementById('game').style.display") == 'block': break
     pg.evaluate("window.__fyt.setTap(true)"); time.sleep(28)
-    pg.evaluate("document.querySelectorAll('#tl,#tr,#bot,#stats,#hint,#place').forEach(e=>e.style.display='none')")
+    pg.evaluate("document.querySelectorAll('#tl,#tr,#dock,#stats,#hint,#place,#cgk-b,#cgk,#cgk-t').forEach(e=>e.style.display='none')")
     pg.evaluate(cam); time.sleep(1.5)
     pg.screenshot(path=f'{TMP}/{name}.png'); pg.close()
     return Image.open(f'{TMP}/{name}.png').convert('RGB')
