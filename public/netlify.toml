@@ -1,0 +1,5 @@
+# Netlify is retired (Wes, 2026-12-10). The site now lives on GitHub Pages:
+# https://261207w.github.io/Claude-Games/
+# This makes Netlify skip every build, so the old site stays frozen. Delete the Netlify site whenever you like.
+[build]
+  ignore = "exit 0"
