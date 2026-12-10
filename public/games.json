@@ -1,4 +1,8 @@
 {
+  "backend": "https://script.google.com/macros/s/AKfycbxJgxkBcLjkrW6BlHccRh3IG28JgMMuI689B08qOiTA9_oYR3yH1_2ezwlOMAiA7HTX/exec",
+  "captures": "https://script.google.com/macros/s/AKfycbxJgxkBcLjkrW6BlHccRh3IG28JgMMuI689B08qOiTA9_oYR3yH1_2ezwlOMAiA7HTX/exec",
+  "usage": "https://script.google.com/macros/s/AKfycbxJgxkBcLjkrW6BlHccRh3IG28JgMMuI689B08qOiTA9_oYR3yH1_2ezwlOMAiA7HTX/exec",
+  "download": "https://261207w.github.io/Claude-Games/claude-games.zip",
   "title": "Claude Games",
   "footer": "This is all my games I made with Claude.",
   "games": [
