@@ -103,6 +103,23 @@
       "color": "#7fb3c8",
       "color2": "#28465a",
       "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below before the fog comes back and the bus pulls away. Ride routes through markets, theatres, the seafront and snow, and fill your sketchbook. Works on phone and laptop."
+    },
+    {
+      "id": "rattle",
+      "name": "Rattle",
+      "tag": "3D toy \u00b7 tilt to roll",
+      "status": "live",
+      "path": "games/rattle/",
+      "cover": "games/rattle/cover.jpg",
+      "banner": "games/rattle/banner.jpg",
+      "spine": "games/rattle/spine.jpg",
+      "label": "games/rattle/label.jpg",
+      "back": "games/rattle/back.jpg",
+      "color": "#ff7a59",
+      "color2": "#1a2236",
+      "description": "Two real 3D dice trapped in a glass box the size of your screen. Tilt and shake your phone to roll them, or drag, flick and press Roll on a laptop. Clacky sounds, a running total, up to six dice. Works on phone and laptop.",
+      "version": "0.1.0",
+      "updated": "2026-12-10T10:40:00Z"
     }
   ]
 }
