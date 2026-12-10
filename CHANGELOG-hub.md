@@ -1,5 +1,15 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.8.0 (2026-12-10)
+- Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).
+- Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.
+- Version number printed on the cartridge.
+- Cartridges tilt depending on where you hold them while turning, and tilt more on mouse hover.
+- The console now always peeks up from the bottom of the screen and rises when used. Cartridges go into the slot itself, not behind the console.
+- Real games go in halfway, then fade to black. Idea cartridges have a Vouch for this game button: the cartridge gets sucked all the way in, confetti pops out and you get a Vouched! message.
+- New + Suggest a game button: write a title and description and it appears on the shelf as an idea cartridge anyone can vouch for.
+- Live site: suggestions and vouches go to Netlify Forms (forms "suggest" and "interest"); they show for the person who made them, others see them once added to ideas.json. Test page: shared through the artifact database.
+
 ## Hub v2.7.0 (2026-12-10)
 - PC and mobile badges on each cartridge (from a new games.json "platforms" field).
 - Shelf now starts with the most worked-on games first. Dragging still sets your own order.

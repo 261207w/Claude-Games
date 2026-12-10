@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v2.7.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v2.8.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -141,11 +141,20 @@ footer b{color:var(--fg);font-weight:600}
 .flip>.back{position:absolute;inset:0;transform:translateZ(calc(var(--t) / -2)) rotateY(180deg)}
 .flip>.face::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.18),rgba(0,0,0,.55));opacity:var(--shF,0)}
 .flip>.back::before{opacity:var(--shB,.75)}
-.side{position:absolute;top:18px;bottom:0;width:var(--t);background:linear-gradient(180deg,#575b68,#3a3c46 60%,#2a2c33);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px}
-.side::after{content:"";position:absolute;left:5px;right:5px;bottom:14px;height:40%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 2px,rgba(255,255,255,.07) 2px 4px,transparent 4px 8px);border-radius:2px}
-.side.l{left:0;transform-origin:left center;transform:translateZ(calc(var(--t) / 2)) rotateY(90deg);filter:brightness(.8)}
-.side.r{right:0;transform-origin:right center;transform:translateZ(calc(var(--t) / 2)) rotateY(-90deg);filter:brightness(1.15)}
-.side.top{top:0;left:18px;right:18px;bottom:auto;width:auto;height:var(--t);transform-origin:center top;transform:translateZ(calc(var(--t) / 2)) rotateX(-90deg);background:linear-gradient(90deg,#4a4d59,#5c6070,#4a4d59)}
+.flip .cart{clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);border-radius:0}
+/* solid box: every face points outward from the centre (sizes --W/--H set by script), chamfered top corners get their own faces */
+.bx{position:absolute;left:50%;top:50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:linear-gradient(180deg,#5b5f6c,#3d3f49 60%,#2c2e35)}
+.bx.r,.bx.l{width:var(--t);height:calc(var(--H) - 18px);margin:calc((var(--H) - 18px) / -2) 0 0 calc(var(--t) / -2)}
+.bx.r::after,.bx.l::after{content:"";position:absolute;left:5px;right:5px;bottom:14px;height:40%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 2px,rgba(255,255,255,.07) 2px 4px,transparent 4px 8px);border-radius:2px}
+.bx.r{transform:translate3d(calc(var(--W) / 2),9px,0) rotateY(90deg);filter:brightness(1.12)}
+.bx.l{transform:translate3d(calc(var(--W) / -2),9px,0) rotateY(-90deg);filter:brightness(.78)}
+.bx.t{width:calc(var(--W) - 36px);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc((var(--W) - 36px) / -2);transform:translate3d(0,calc(var(--H) / -2),0) rotateX(90deg);background:linear-gradient(90deg,#4d505c,#646876,#4d505c)}
+.bx.b{width:var(--W);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc(var(--W) / -2);transform:translate3d(0,calc(var(--H) / 2),0) rotateX(-90deg);background:#23242a}
+.bx.cr,.bx.cl{width:25.5px;height:var(--t);margin:calc(var(--t) / -2) 0 0 -12.75px;background:linear-gradient(90deg,#4f525e,#5d6170)}
+.bx.cr{transform:translate3d(calc(var(--W) / 2 - 9px),calc(var(--H) / -2 + 9px),0) rotateZ(45deg) rotateX(90deg)}
+.bx.cl{transform:translate3d(calc(var(--W) / -2 + 9px),calc(var(--H) / -2 + 9px),0) rotateZ(-45deg) rotateX(90deg);filter:brightness(.85)}
+.cart.bp~.bx{background:rgba(70,80,100,.85)}
+.cver{position:absolute;top:8px;left:26px;z-index:2;font:900 11px/1 system-ui,sans-serif;letter-spacing:.04em;color:var(--gold)}
 .drawer.open .pullwrap{animation:pull .55s var(--ease)}
 .drawer.open .cart{animation:none}
 .cart.back{padding:30px 16px 44px;display:flex}
@@ -171,20 +180,44 @@ footer b{color:var(--fg);font-weight:600}
 .interest:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .interest.done{background:rgba(255,255,255,.1);color:var(--gold);cursor:default}
 /* loading: a receptacle rises, the cartridge slots in, fade to black */
-#loader{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;display:none}
-#loader.on{display:block;pointer-events:auto}
-#loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.55);opacity:0;animation:fadeIn .35s forwards}
-#loader .rec{position:absolute;left:50%;bottom:0;width:min(300px,72vw);height:min(170px,30vh);margin-left:calc(min(300px,72vw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -10px 40px rgba(0,0,0,.6);transform:translateY(105%);animation:recUp .5s cubic-bezier(.2,.9,.3,1.1) .05s forwards;z-index:3}
-#loader .rec::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:#0c0c0f;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
-#loader .rec::after{content:"CLAUDE GAMES";position:absolute;left:0;right:0;bottom:22%;text-align:center;font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.3)}
-#loader .led{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;animation:led .2s .95s forwards}
-#loader .lc{position:absolute;left:50%;bottom:calc(min(170px,30vh) - 14px);width:min(200px,50vw);aspect-ratio:330/330;margin-left:calc(min(200px,50vw) / -2);border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,#4a4d59,#2c2e36);box-shadow:0 18px 30px rgba(0,0,0,.5);padding:16px 12px 0;transform:translateY(-110vh);animation:lcIn 1s cubic-bezier(.5,0,.3,1) .3s forwards;z-index:2}
+:root{--dw:min(300px,72vw);--hd:min(170px,30vh)}
+#loader{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+#loader.on{pointer-events:auto}
+#loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.6);opacity:0;transition:opacity .35s;z-index:1}
+#loader.on .dim{opacity:1}
+/* the console: always peeking up from the bottom of the screen, rises when a cartridge goes in */
+#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -6px 24px rgba(0,0,0,.55);transform:translateY(calc(var(--hd) - 30px - env(safe-area-inset-bottom,0px)));transition:transform .5s cubic-bezier(.2,.9,.3,1.1)}
+#dock.up{transform:translateY(0)}
+#dock::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:#0c0c0f;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+#dock::after{content:"CLAUDE GAMES";position:absolute;left:0;right:0;bottom:22%;text-align:center;font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.3)}
+#dock .led{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;transition:background .2s,box-shadow .2s}
+#dock.lit .led{background:#5dff7a;box-shadow:0 0 12px #5dff7a}
+/* the cartridge is clipped at the slot line, so it really goes INTO the slot */
+#loader .lcw{position:absolute;left:50%;top:0;bottom:calc(var(--hd) - 21px);width:calc(var(--dw) * .76 - 10px);margin-left:calc((var(--dw) * .76 - 10px) / -2);overflow:hidden;z-index:3}
+#loader .lc{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#4a4d59,#2c2e36);padding:14px 10px 0;transform:translateY(-110vh)}
 #loader .lc i{display:block;height:100%;border-radius:6px 6px 0 0;background:var(--art,none) center/cover,var(--grad,#555)}
-#loader .blk{position:absolute;inset:0;background:#000;opacity:0;animation:fadeIn .45s 1.05s forwards;z-index:4}
+#loader.half .lc{animation:lcHalf 1s cubic-bezier(.5,0,.3,1) .45s forwards}
+#loader.full .lc{animation:lcFull 1.15s cubic-bezier(.5,0,.3,1) .45s forwards}
+#loader .blk{position:absolute;inset:0;background:#000;opacity:0;z-index:6;pointer-events:none}
+#loader.half .blk{animation:fadeIn .45s 1.5s forwards}
+#loader .cf{position:absolute;z-index:4;width:8px;height:12px;border-radius:2px;left:50%;bottom:calc(var(--hd) - 21px)}
+#loader .ok{position:absolute;left:50%;bottom:calc(var(--hd) + 30px);z-index:5;transform:translateX(-50%) scale(.6);opacity:0;padding:12px 20px;border-radius:14px;background:var(--gold);color:#1b1c22;font:900 20px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+#loader .ok.on{transform:translateX(-50%) scale(1);opacity:1}
 @keyframes fadeIn{to{opacity:1}}
-@keyframes recUp{to{transform:translateY(0)}}
-@keyframes lcIn{0%{transform:translateY(-110vh)}45%{transform:translateY(-6px)}58%{transform:translateY(0)}100%{transform:translateY(70%)}}
-@keyframes led{to{background:#5dff7a;box-shadow:0 0 12px #5dff7a}}
+@keyframes lcHalf{0%{transform:translateY(-110vh)}50%{transform:translateY(-4px)}60%{transform:translateY(0)}100%{transform:translateY(50%)}}
+@keyframes lcFull{0%{transform:translateY(-110vh)}45%{transform:translateY(-4px)}55%{transform:translateY(0)}75%{transform:translateY(30%)}100%{transform:translateY(102%)}}
+/* suggest a game */
+.sugrow{display:flex;justify-content:center;padding:6px 16px 0;position:relative;z-index:1}
+.sugbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 22px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--gold);font-weight:900;font-size:16px;box-shadow:inset 0 0 0 2px rgba(240,190,90,.45)}
+.sugbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sugform label{display:block;margin:14px 0 6px;font-weight:700}
+.sugform input,.sugform textarea{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:0;background:rgba(0,0,0,.3);color:#fff;font:16px/1.4 system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.sugform textarea{min-height:110px;resize:vertical}
+.sugform .row{display:flex;gap:10px;margin-top:16px}
+.sugform .row button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:48px;border-radius:10px;text-align:center;font-weight:900;background:rgba(255,255,255,.1)}
+.sugform .row .go{background:var(--gold);color:#1b1c22}
+.sugform .row button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sugform .fine{margin:10px 0 0;color:var(--dim);font-size:13px}
 /* drag to rearrange */
 .spine{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .spine.holding{transform:translateY(-6px) scale(1.04);filter:brightness(1.15)}
@@ -228,9 +261,18 @@ body.dragging{cursor:grabbing}
 <header><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
 <div class="dropmark" id="dropmark"></div>
 <main id="shelves" aria-label="Game shelf"></main>
-<div id="loader" aria-hidden="true"></div>
+<div class="sugrow"><button class="sugbtn" id="sugBtn">+ Suggest a game</button></div>
+<div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="led"></span></div></div>
+<form name="suggest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><textarea name="description"></textarea><input name="bot-field"></form>
+<div class="scrim" id="sugScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sugTitle"><form class="sugform" id="sugForm">
+  <h2 id="sugTitle" style="margin:0">Suggest a game</h2>
+  <label for="sugName">Game title</label><input id="sugName" maxlength="40" required autocomplete="off">
+  <label for="sugDesc">What is it? How do you play?</label><textarea id="sugDesc" maxlength="300" required></textarea>
+  <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show unreleased games) that anyone can vouch for.</p>
+  <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
+</form></div></div>
 <form name="interest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="idea"><input name="when"><input name="bot-field"></form>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.7.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.8.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -245,6 +287,7 @@ body.dragging{cursor:grabbing}
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v2.8.0</h3><ul><li>Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).</li><li>Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.</li><li>Version number printed on the cartridge.</li><li>Cartridges tilt depending on where you hold them while turning, and tilt more on mouse hover.</li><li>The console now always peeks up from the bottom of the screen and rises when used. Cartridges go into the slot itself, not behind the console.</li><li>Real games go in halfway, then fade to black. Idea cartridges have a Vouch for this game button: the cartridge gets sucked all the way in, confetti pops out and you get a Vouched! message.</li><li>New + Suggest a game button: write a title and description and it appears on the shelf as an idea cartridge anyone can vouch for.</li></ul>
       <h3>v2.7.0</h3><ul><li>PC and mobile badges on each cartridge (from a new games.json &quot;platforms&quot; field).</li><li>Shelf now starts with the most worked-on games first. Dragging still sets your own order.</li><li>Game ideas get an &quot;I'm interested&quot; button, so Claude can see which ideas people want built.</li><li>3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.</li><li>Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.</li><li>Removed the flip instruction text; the little gold flip symbol is the button now.</li></ul>
       <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>No more text highlighting when tapping buttons and cartridges on iPhone.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
       <h3>v2.6.0</h3><ul><li>Descriptions are on the back of each cartridge: hover to flip on a computer, tap to flip on a phone, or use the Flip button. Cartridges spin when you first pull them out.</li><li>Drag cartridges to rearrange your shelf (hold, then drag on a phone). Saved on this device; Reset shelf order is here in Settings.</li></ul>
@@ -256,7 +299,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v2.7.0</p>
+    <p class="setver">Hub v2.8.0</p>
   </div>
 </div>
 <script>
@@ -365,7 +408,8 @@ body.dragging{cursor:grabbing}
   function build(){
     var per=perShelf();lastPer=per;shelves.innerHTML="";
     var real=games.filter(function(g){return g.status!=="soon"});
-    list=applyOrder(showProto&&ideas?real.concat(ideas):real);
+    list=applyOrder(showProto?real.concat(ideas||[],allSugs()):real);
+    if(pendingKey){var pj=list.map(key).indexOf(pendingKey);if(pj>=0)sel=pj}
     for(var k=0;k*per<list.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
@@ -405,19 +449,19 @@ body.dragging{cursor:grabbing}
     if(g.proto){
       var c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
       front='<div class="cart bp face"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"'+(g.color?' style="background-color:'+esc(g.color)+'"':''))+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>';
-      back='<div class="cart bp back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(g.name)+'</h3><p class="bmeta">Concept, not a real game yet'+esc(when)+'</p><p>'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'</div><span class="grip"></span></div>';
-      info='<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2>';
-      var btn=interested(g)?'<button class="interest done" disabled>Interest noted, thanks</button>':'<button class="interest">I\'m interested in this one</button>';
+      back='<div class="cart bp back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(g.name)+'</h3><p class="bmeta">'+(g.suggested?"Suggested by a player":"Concept, not a real game yet")+esc(when)+'</p><p>'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'</div><span class="grip"></span></div>';
+      info='<p class="tag">'+esc(g.suggested?"Player suggestion":(g.tag||"Game idea"))+'</p><h2>'+esc(g.name)+'</h2>';
+      var btn=interested(g)?'<button class="interest done" disabled>Vouched, thanks</button>':'<button class="interest">Vouch for this game</button>';
     }else{
       var nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
       var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>':'<div class="label soon-label">?</div>';
       var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");var pl=live?plats(g):"";
-      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+label+'<span class="grip"></span>'+(pl?'<span class="plats">'+pl+'</span>':'')+'</div>';
+      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+(v?'<span class="cver">'+esc(v)+'</span>':'')+label+'<span class="grip"></span>'+(pl?'<span class="plats">'+pl+'</span>':'')+'</div>';
       back='<div class="cart back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(live&&g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(nm)+'</h3>'+(meta.length?'<p class="bmeta">'+meta.join(" · ")+'</p>':'')+'<p>'+esc(g.description||"")+'</p></div><span class="grip"></span></div>';
       info='<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length||pl?'<p class="meta">'+meta.join(" · ")+(pl?" "+pl:"")+'</p>':'');
       var btn=live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>';
     }
-    return '<div class="dpad"><div class="pullwrap"><div class="flipwrap" aria-hidden="true"><div class="flip">'+front+back+'<span class="side l"></span><span class="side r"></span><span class="side top"></span></div></div><button class="fliphint" aria-label="Flip the cartridge" aria-pressed="false">↻</button></div>'+info+
+    return '<div class="dpad"><div class="pullwrap"><div class="flipwrap" aria-hidden="true"><div class="flip">'+front+back+'<span class="bx r"></span><span class="bx l"></span><span class="bx t"></span><span class="bx b"></span><span class="bx cr"></span><span class="bx cl"></span></div></div><button class="fliphint" aria-label="Flip the cartridge" aria-pressed="false">↻</button></div>'+info+
       '<p class="desc sr">'+esc(g.description||"")+'</p>'+btn+'</div>';
   }
   /* flip engine: the angle is driven by script, so it works the same on every browser.
@@ -426,6 +470,7 @@ body.dragging{cursor:grabbing}
   function wireFlip(d,spin){
     var w=d.querySelector(".flipwrap"),f=d.querySelector(".flip"),btn=d.querySelector(".fliphint"),fr=f.children[0],bk=f.children[1];
     var a=0,tx=0,ty=0,gx=0,gy=0,anim=null,loop=0,pd=null;
+    function size(){f.style.setProperty("--W",fr.offsetWidth+"px");f.style.setProperty("--H",fr.offsetHeight+"px")}size();addEventListener("resize",size);
     function render(){
       var n=((a%360)+360)%360,front=n<90||n>270,s=Math.abs(Math.sin(a*Math.PI/180));
       f.style.transform="rotateX("+tx.toFixed(2)+"deg) rotateY("+(a+ty).toFixed(2)+"deg)";
@@ -443,19 +488,19 @@ body.dragging{cursor:grabbing}
     function settle(){var on=Math.round(a/180)%2!==0;btn.setAttribute("aria-pressed",on?"true":"false")}
     function flip(){var base=Math.round(a/180)*180;to(base+180,650,function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2},0,settle);play("tick")}
     btn.addEventListener("click",flip);
-    w.addEventListener("pointerdown",function(e){if(e.button>0)return;pd={id:e.pointerId,x:e.clientX,y:e.clientY,a0:a,moved:false,lx:e.clientX,lt:performance.now(),v:0,type:e.pointerType};anim=null});
+    w.addEventListener("pointerdown",function(e){if(e.button>0)return;var rr=w.getBoundingClientRect();pd={id:e.pointerId,x:e.clientX,y:e.clientY,ry:(e.clientY-rr.top)/rr.height,a0:a,moved:false,lx:e.clientX,lt:performance.now(),v:0,type:e.pointerType};anim=null});
     w.addEventListener("pointermove",function(e){
       if(pd&&e.pointerId===pd.id){
         var dx=e.clientX-pd.x,dy=e.clientY-pd.y;
         if(!pd.moved){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){pd.moved=true;try{w.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>10&&pd.type!=="mouse"){pd=null;return}else return}
         var now=performance.now(),dt=Math.max(1,now-pd.lt);pd.v=pd.v*.6+((e.clientX-pd.lx)/dt)*.4;pd.lx=e.clientX;pd.lt=now;
-        a=pd.a0+dx*(180/Math.max(160,w.clientWidth*.75));gx=0;gy=0;tx=0;ty=0;render();return;
+        a=pd.a0+dx*(180/Math.max(160,w.clientWidth*.75));gy=0;ty=0;tx=gx=(pd.ry-.5)*26*Math.min(1,Math.abs(dx)/50);render();return;
       }
-      if(e.pointerType==="mouse"&&!pd&&!reduced){var r=w.getBoundingClientRect();gy=((e.clientX-r.left)/r.width-.5)*16;gx=-((e.clientY-r.top)/r.height-.5)*12;kick()}
+      if(e.pointerType==="mouse"&&!pd&&!reduced){var r=w.getBoundingClientRect();gy=((e.clientX-r.left)/r.width-.5)*28;gx=-((e.clientY-r.top)/r.height-.5)*18;kick()}
     });
     function up(e){
       if(!pd||e.pointerId!==pd.id)return;var st=pd;pd=null;
-      if(!st.moved){if(e.type==="pointerup")flip();return}
+      gx=0;kick();if(!st.moved){if(e.type==="pointerup")flip();return}
       var proj=a+st.v*(180/Math.max(160,w.clientWidth*.75))*160,target=Math.round(proj/180)*180;
       to(target,420,function(k){var c=1.5;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)},0,settle);play("tick");
     }
@@ -524,19 +569,56 @@ body.dragging{cursor:grabbing}
     var body="form-name=interest&idea="+encodeURIComponent(rec.idea)+"&when="+encodeURIComponent(rec.when);
     return fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(function(r){if(!r.ok)throw new Error(r.status)});
   }
+  var L=document.getElementById("loader"),dock=document.getElementById("dock");
+  function resetLoader(){L.className="";dock.className="";[].slice.call(L.querySelectorAll(".lcw,.blk,.cf,.ok")).forEach(function(x){x.remove()})}
+  function go(h){if(typeof window.hubGo==="function"){window.hubGo(h);setTimeout(resetLoader,700)}else location.href=h}
+  /* the cartridge drops into the console: real games go in halfway then fade to black, ideas get sucked all the way in with confetti */
+  function insert(g,mode,after){
+    resetLoader();var art=g.label||g.banner||g.cover;
+    L.insertAdjacentHTML("beforeend",'<div class="lcw"><div class="lc" style="--grad:'+grad(g)+';--art:'+(art?url(art):"none")+'"><i></i></div></div><div class="blk"></div>');
+    L.offsetWidth;L.className="on "+mode;dock.className="up";play("pull");
+    setTimeout(function(){dock.classList.add("lit");play("start")},mode==="half"?1350:1500);
+    setTimeout(after,mode==="half"?2000:1550);
+  }
+  function confetti(){
+    var cols=["#f0be5a","#ff6b8b","#5de0ff","#7dff8a","#b48bff","#fff"];
+    for(var i=0;i<46;i++){var c=document.createElement("span");c.className="cf";c.style.background=cols[i%cols.length];L.appendChild(c);
+      var dx=(Math.random()-.5)*Math.min(innerWidth,520),up=-(140+Math.random()*260),rot=(Math.random()-.5)*900;
+      if(c.animate)c.animate([{transform:"translate(-50%,0) rotate(0)",opacity:1},{transform:"translate(calc(-50% + "+dx*.6+"px),"+up+"px) rotate("+rot/2+"deg)",opacity:1,offset:.45},{transform:"translate(calc(-50% + "+dx+"px),"+(up+260)+"px) rotate("+rot+"deg)",opacity:0}],{duration:1300+Math.random()*500,easing:"cubic-bezier(.2,.7,.4,1)",fill:"forwards"})}
+  }
   shelves.addEventListener("click",function(e){
     var ib=e.target.closest(".interest:not(.done)");
-    if(ib&&sel>=0){var g=list[sel];ib.disabled=true;ib.textContent="Sending...";play("pick");
-      sendInterest(g).then(function(){try{localStorage.setItem("hubInt:"+(g.id||g.name),"1")}catch(_){}ib.classList.add("done");ib.textContent="Interest noted, thanks";play("start")},
-        function(){ib.disabled=false;ib.textContent="Couldn't send. Tap to try again"});return}
+    if(ib&&sel>=0){var g=list[sel],res=null;ib.disabled=true;ib.textContent="Vouching...";
+      var sent=sendInterest(g).then(function(){res=true;try{localStorage.setItem("hubInt:"+(g.id||g.name),"1")}catch(_){}},function(){res=false});
+      if(reduced){sent.then(function(){fin()})}else insert(g,"full",function(){confetti();var ok=document.createElement("div");ok.className="ok";ok.textContent="✓ Vouched! Thanks";L.appendChild(ok);ok.offsetWidth;ok.classList.add("on");
+        setTimeout(function(){sent.then(function(){L.classList.remove("on");dock.className="";setTimeout(resetLoader,600);fin()})},1600)});
+      function fin(){if(res){ib.classList.add("done");ib.textContent="Vouched, thanks"}else{ib.disabled=false;ib.textContent="Couldn't send. Tap to try again"}}
+      return}
     var p=e.target.closest(".play:not(.off)");
     if(!p||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
-    e.preventDefault();var h=p.href;if(reduced){location.href=h;return}
-    var g2=list[sel]||{},L=document.getElementById("loader"),art=g2.label||g2.banner||g2.cover;
-    L.innerHTML='<div class="dim"></div><div class="lc" style="--grad:'+grad(g2)+';--art:'+(art?url(art):"none")+'"><i></i></div><div class="rec"><span class="led"></span></div><div class="blk"></div>';
-    L.classList.add("on");play("pull");setTimeout(function(){play("start")},950);setTimeout(function(){location.href=h},1550);
+    e.preventDefault();var h=p.href;if(reduced){go(h);return}
+    insert(list[sel]||{},"half",function(){go(h)});
   });
-  addEventListener("pageshow",function(e){var L=document.getElementById("loader");L.classList.remove("on");L.innerHTML=""});
+  addEventListener("pageshow",function(){resetLoader()});
+  /* suggest a game: saved on this device, sent to Netlify Forms (form "suggest") on the live site, or to the test page's database */
+  var pendingKey=null,localSugs=[],remoteSugs=[];try{localSugs=JSON.parse(localStorage.getItem("hubSug")||"[]")}catch(e){}
+  function allSugs(){var seen={},out=[];(remoteSugs||[]).concat(localSugs||[]).forEach(function(x){if(x&&x.id&&x.name&&!seen[x.id]){seen[x.id]=1;out.push({id:String(x.id),name:String(x.name).slice(0,40),description:String(x.description||"").slice(0,300),created:x.created,suggested:true,proto:true,status:"concept",color:"#2a3f6b"})}});return out}
+  if(window.hubSuggest&&hubSuggest.list)hubSuggest.list().then(function(a){remoteSugs=Array.isArray(a)?a:[];if(showProto)safeBuild()},function(){});
+  var sugScrim=document.getElementById("sugScrim"),sugForm=document.getElementById("sugForm"),sugBtn=document.getElementById("sugBtn");
+  function sugOpen(on){sugScrim.classList.toggle("on",on);if(on){play("open");setTimeout(function(){document.getElementById("sugName").focus()},60)}else{play("close");sugBtn.focus()}}
+  sugBtn.addEventListener("click",function(){sugOpen(true)});
+  document.getElementById("sugCancel").addEventListener("click",function(){sugOpen(false)});
+  sugScrim.addEventListener("click",function(e){if(e.target===sugScrim)sugOpen(false)});
+  sugScrim.addEventListener("keydown",function(e){if(e.key==="Escape")sugOpen(false)});
+  sugForm.addEventListener("submit",function(e){
+    e.preventDefault();var n=document.getElementById("sugName").value.trim(),d=document.getElementById("sugDesc").value.trim();if(!n||!d)return;
+    var rec={id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,40),description:d.slice(0,300),created:new Date().toISOString()};
+    localSugs.push(rec);try{localStorage.setItem("hubSug",JSON.stringify(localSugs))}catch(_){}
+    var send=window.hubSuggest&&hubSuggest.add?Promise.resolve(hubSuggest.add(rec)):fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"form-name=suggest&name="+encodeURIComponent(rec.name)+"&description="+encodeURIComponent(rec.description)});
+    send.catch(function(){});sugForm.reset();sugOpen(false);
+    if(!showProto){showProto=true;var t=document.getElementById("tProto");if(t)t.checked=true;try{localStorage.setItem("hubProto","1")}catch(_){}}
+    pendingKey="idea:"+rec.id;setTimeout(function(){pendingKey=null},5000);loadIdeas();sel=-1;safeBuild();
+  });
   var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(perShelf()!==lastPer)build()},120)});
 
   /* ---------- settings ---------- */
