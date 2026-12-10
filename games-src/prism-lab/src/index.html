@@ -82,7 +82,8 @@
   #game { flex-direction:column; }
   #top { display:flex; align-items:center; gap:8px; padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); }
   #lvTitle { flex:1; min-width:0; text-align:center; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #lvTitle small { color:var(--muted); font-weight:400; margin-right:6px; }
+  #lvTitle { line-height:1.15; }
+  #lvTitle small { display:block; color:var(--muted); font-weight:500; font-size:11px; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; }
   #mid { flex:1; display:flex; flex-direction:column; min-height:0; }
   #stage { flex:1; position:relative; min-width:0; min-height:0; }
   #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
@@ -215,7 +216,7 @@
     <div class="lab">Lab note</div>
     <h3 id="noteTitle"></h3>
     <p id="noteText"></p>
-    <button class="primary" id="noteGo">Start</button>
+    <div class="row"><button id="noteHint" hidden>Show a hint</button><button class="primary" id="noteGo">Start</button></div>
   </div>
 </div>
 
@@ -240,7 +241,7 @@
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
       <b>Drag</b> a piece (or drag it out of the tray) to move it; drop it on the tray to put it back. To turn the selected piece: drag its dial ring, drag anywhere on empty board, twist with two fingers, or slide the strip under the board for fine control.<br>
-      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back, <b>H</b> hint. Sandbox: <b>A</b> add.
     </div>
     <div class="setrow"><span>Version</span><button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn v"></span><small>View changelog</small></button></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>

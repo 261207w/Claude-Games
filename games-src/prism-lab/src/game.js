@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.8.0";
+  const VERSION = "0.9.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -219,7 +219,7 @@
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
     tutor("start");
-    TEL.begin(lvIdx);
+    TEL.begin(lvIdx); hintN = 0; stuckNudge = performance.now(); updHintBtn();
     updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
@@ -633,6 +633,7 @@
   $("gInfo").onclick = () => { TEL.bump("info"); overlay("ovNote", true); };
   $("gReset").onclick = () => { const keep = lvIdx; loadLevel(keep); overlay("ovNote", false); };
   $("gSet").onclick = () => openSettings();
+  $("noteHint").onclick = () => { overlay("ovNote", false); showHint(); };
   $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
   $("rL5").onclick = () => rotate(-5); $("rR5").onclick = () => rotate(5);
   $("winRetry").onclick = () => { overlay("ovWin", false); loadLevel(lvIdx); overlay("ovNote", false); };
@@ -731,6 +732,7 @@
     else if (k === "ArrowUp") d = [0, -step]; else if (k === "ArrowDown") d = [0, step];
     if (d) { const [wx, wy] = screenDelta(d[0], d[1]); moveBy(wx, wy); ev.preventDefault(); return; }
     const kl = k.toLowerCase();
+    if (kl === "h") { showHint(); ev.preventDefault(); return; }
     if (kl === "q" || k === "[") { rotate(-rs); ev.preventDefault(); }
     else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
     else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
@@ -830,6 +832,33 @@
     const ag = ctx.createRadialGradient(26, 0, 1, 26, 0, 16);
     ag.addColorStop(0, "#fff"); ag.addColorStop(0.3, rgba(col, pulse)); ag.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(26, 0, 16, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // ---------- Hints: ghost pieces from the level's stored solution ----------
+  let hintN = 0, stuckNudge = 0;
+  function ghostList() { const raw = PL_LEVELS[lvIdx]; return sandbox || !raw || !raw.sol ? [] : raw.sol.slice(0, hintN); }
+  function showHint() {
+    const sol = PL_LEVELS[lvIdx].sol || [];
+    if (!sol.length) return;
+    hintN = Math.min(sol.length, hintN + 1); TEL.bump("hints"); dirty = true;
+    const [i] = sol[hintN - 1];
+    setHint(`Hint ${hintN}/${sol.length}: the ghost shows where a ${pieceName(PL_LEVELS[lvIdx].pieces[i]).toLowerCase()} goes`);
+    updHintBtn();
+  }
+  function updHintBtn() {
+    const n = (PL_LEVELS[lvIdx] && PL_LEVELS[lvIdx].sol || []).length;
+    $("noteHint").hidden = sandbox || !n || hintN >= n;
+    $("noteHint").textContent = hintN ? `Show another hint (${hintN}/${n})` : "Show a hint";
+  }
+  function drawGhosts(t) {
+    const gl = ghostList(); if (!gl.length || won) return;
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.14 * Math.sin(t / 300);
+    gl.forEach(([i, x, y, a]) => {
+      const q = { ...PL_LEVELS[lvIdx].pieces[i], x, y, a: a * D, off: false, tray: false };
+      drawPiece(q, 100 + i, t);
+      ctx.beginPath(); ctx.arc(x, y, 52, 0, 7); ctx.setLineDash([5, 7]); ctx.strokeStyle = "rgba(255,240,170,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    });
     ctx.restore();
   }
   function drawPiece(p, i, t) {
@@ -978,6 +1007,7 @@
     drawBeams(px, t);
     for (const s of L.sources) drawSource(s, t);
     pieces.forEach((p, i) => !p.off && p.type !== "target" && drawPiece(p, i, t));
+    drawGhosts(t);
     // particles
     if (parts.length) {
       ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -1091,6 +1121,7 @@
         wasOk[i] = full;
         if (!full) all = false;
       });
+      if (!sandbox && !won && !hintN && stuckNudge && performance.now() - stuckNudge > 150000) { stuckNudge = 0; setHint("Stuck? Tap i for a hint"); }
       if (!sandbox && L.targets.length) TEL.lit(wasOk.filter(Boolean).length / L.targets.length);
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;

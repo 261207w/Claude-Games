@@ -52,7 +52,15 @@ function solve(L, iters = 4000, restarts = 60) {
     let cur = score(L, P);
     let temp = 60;
     for (let it = 0; it < iters; it++) {
-      if (cur.all) return P;
+      if (cur.all) { // only accept solutions a player could actually set: whole-unit positions, 0.5° angles, with a little slack
+        const ok = [0, -0.5, 0.5].every(da => {
+          const Q = P.map(p => ({ ...p, x: Math.round(p.x), y: Math.round(p.y), a: (Math.round(p.a / D * 2) / 2) * D }));
+          if (da) mov.forEach(i => (Q[i].a += da * D));
+          return score(L, Q).all;
+        });
+        if (ok) return P.map(p => ({ ...p, x: Math.round(p.x), y: Math.round(p.y), a: (Math.round(p.a / D * 2) / 2) * D }));
+        cur = { ...cur, all: false, s: cur.s + 1 };
+      }
       const i = mov[Math.floor(Math.random() * mov.length)];
       const old = { ...P[i] };
       const big = Math.random() < 0.1;
@@ -98,11 +106,12 @@ LV.forEach((raw, idx) => {
     }
   }
   let par = found ? found.filter(p => p.tray && !p.off).length : -1;
-  if (raw.proof && (par < 0 || raw.proof.length < par)) { // hand-checked solution the random search missed
+  if (raw.sol && (par < 0 || raw.sol.length <= par)) { // hand-checked solution the random search missed
     const P = L.pieces.map(p => ({ ...p }));
-    raw.proof.forEach(([i, x, y, a]) => Object.assign(P[i], { off: false, x, y, a: a * D }));
-    const valid = raw.proof.every(([i, x, y]) => PL.validPos(L, P, i, x, y));
-    if (valid && score(L, P).all) { found = P; par = raw.proof.length; } else console.log(`   proof for ${raw.name} FAILS`);
+    raw.sol.forEach(([i, x, y, a]) => Object.assign(P[i], { off: false, x, y, a: a * D }));
+    const valid = raw.sol.every(([i, x, y]) => PL.validPos(L, P, i, x, y));
+    if (valid && score(L, P).all) { found = P; par = raw.sol.length; } else console.log(`   stored solution for ${raw.name} FAILS`);
   }
   console.log(`${idx + 1}. ${raw.name}: ${start.all ? "ALREADY SOLVED! " : ""}par ${par} (level says ${raw.par})${par !== raw.par ? " <-- MISMATCH" : ""} | ${found ? fmt(found) : "NO SOLUTION"} [${Date.now() - t0}ms]`);
+  if (found && process.env.SOL) console.log("SOL " + idx + " " + JSON.stringify(found.map((p, i) => [i, p]).filter(([, p]) => p.tray && !p.off).map(([i, p]) => [i, Math.round(p.x), Math.round(p.y), Math.round(((p.a / D) % 360 + 360) % 360 * 10) / 10])));
 });

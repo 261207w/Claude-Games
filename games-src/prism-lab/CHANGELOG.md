@@ -3,6 +3,13 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.9.0 (2026-12-10) — review round: hints, fair stars
+Review of v0.8 (new levels on phone and laptop, solver re-check with realistic precision). Fixes:
+- Hints: the level note (i button) has "Show a hint". Each press shows a glowing ghost of where one more piece goes and how it's turned. Keyboard: H. If you've been on a level for 2½ minutes the game suggests it. Hints don't cost stars.
+- Fair stars: the solver now only accepts solutions a player can actually set (0.5° steps, with a little slack). Both ways and Sunset had 3-star targets that needed pixel-perfect aim; they're now 3 pieces.
+- Every level stores a checked solution, and a test places it in the real game and confirms a 3-star win (all 20 pass).
+- Phone: the level title no longer gets cut off ("Seco…"); the chapter sits on a small line above it.
+
 ## v0.8.0 (2026-12-10) — chapters, lens tutorial, Master levels
 - Levels are now grouped into 5 chapters: Mirrors, Colour, Splitters, Lenses and Master. Each chapter shows your stars out of the total, and finishing a chapter says so.
 - New lens tutorial, "Focus": two beams, one lens, step-by-step hints. Lenses now show their two focal points (F) with a dashed axis while selected, so you can see where light will meet.

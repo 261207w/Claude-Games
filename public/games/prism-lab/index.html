@@ -82,7 +82,8 @@
   #game { flex-direction:column; }
   #top { display:flex; align-items:center; gap:8px; padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); }
   #lvTitle { flex:1; min-width:0; text-align:center; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #lvTitle small { color:var(--muted); font-weight:400; margin-right:6px; }
+  #lvTitle { line-height:1.15; }
+  #lvTitle small { display:block; color:var(--muted); font-weight:500; font-size:11px; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; }
   #mid { flex:1; display:flex; flex-direction:column; min-height:0; }
   #stage { flex:1; position:relative; min-width:0; min-height:0; }
   #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
@@ -215,7 +216,7 @@
     <div class="lab">Lab note</div>
     <h3 id="noteTitle"></h3>
     <p id="noteText"></p>
-    <button class="primary" id="noteGo">Start</button>
+    <div class="row"><button id="noteHint" hidden>Show a hint</button><button class="primary" id="noteGo">Start</button></div>
   </div>
 </div>
 
@@ -240,7 +241,7 @@
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
       <b>Drag</b> a piece (or drag it out of the tray) to move it; drop it on the tray to put it back. To turn the selected piece: drag its dial ring, drag anywhere on empty board, twist with two fingers, or slide the strip under the board for fine control.<br>
-      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back, <b>H</b> hint. Sandbox: <b>A</b> add.
     </div>
     <div class="setrow"><span>Version</span><button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn v"></span><small>View changelog</small></button></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
@@ -490,7 +491,7 @@ if (typeof module !== "undefined") module.exports = PL;
 <script>// Prism Lab levels. World is 1000 x 700. Angles in degrees here; converted on load.
 // Pieces with tray:true start in the tray; place only what you need. par = fewest pieces that solve it
 // (found by tools/solve.js) and earns 3 stars.
-// proof: a hand-checked solution [pieceIndex, x, y, angle] used by tools/solve.js when random search misses it.
+// sol: a hand-checked solution [pieceIndex, x, y, angle] used by tools/solve.js when random search misses it.
 // Piece flags: fixed (can't move or turn), pinned (can turn, can't move).
 const PLT = (type, extra) => ({ type, tray: true, x: 0, y: 0, a: 0, ...extra });
 const PL_CHAPTERS = [
@@ -502,7 +503,7 @@ const PL_CHAPTERS = [
 ];
 const PL_LEVELS = [
   {
-    chapter: 0, name: "Bounce", par: 1,
+    chapter: 0, name: "Bounce", par: 1, sol: [[0,  911,  311,  121]],
     note: "Mirrors reflect light at the same angle it arrives: angle in = angle out. Tap the mirror in the tray to place it, drag it into the beam, then turn it so the light lands on the white dot.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("mirror")],
@@ -510,7 +511,7 @@ const PL_LEVELS = [
     targets: [{ x: 780, y: 110, need: "W" }],
   },
   {
-    chapter: 0, name: "Around the wall", par: 2,
+    chapter: 0, name: "Around the wall", par: 2, sol: [[0,  145,  581,  335.5],  [1,  588,  62,  342.5]],
     note: "Two reflections take light round a corner. Each mirror turns the beam by twice the angle between the beam and the mirror.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
     pieces: [PLT("mirror"), PLT("mirror")],
@@ -518,7 +519,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 140, need: "W" }],
   },
   {
-    chapter: 0, name: "Periscope", par: 2, proof: [[0, 200, 620, -45], [1, 200, 200, -30]],
+    chapter: 0, name: "Periscope", par: 2, sol: [[0,  200,  620,  315],  [1,  200,  200,  330]],
     note: "A periscope uses two mirrors to look over a wall. Get the light up and over.",
     sources: [{ x: 70, y: 620, a: 0, color: "W" }],
     pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror")],
@@ -526,7 +527,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 600, need: "W" }],
   },
   {
-    chapter: 1, name: "Split the light", par: 1,
+    chapter: 1, name: "Split the light", par: 1, sol: [[0,  444,  213,  153.5]],
     note: "White light is a mix of colours. Glass slows each colour by a different amount (its refractive index n), so a prism bends them by different angles. Red bends least, blue bends most. Catch only the red.",
     sources: [{ x: 70, y: 200, a: 0, color: "W" }],
     pieces: [PLT("prism")],
@@ -534,7 +535,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 560, need: "R" }],
   },
   {
-    chapter: 1, name: "Rainbow", par: 1,
+    chapter: 1, name: "Rainbow", par: 1, sol: [[0,  470,  194,  143]],
     note: "Dispersion: the gap between colours grows the further the light travels after the prism. Fill all three dots at once.",
     sources: [{ x: 70, y: 160, a: 0, color: "W" }],
     pieces: [PLT("prism")],
@@ -542,7 +543,7 @@ const PL_LEVELS = [
     targets: [{ x: 860, y: 420, need: "R" }, { x: 860, y: 520, need: "G" }, { x: 860, y: 620, need: "B" }],
   },
   {
-    chapter: 1, name: "Filter", par: 2,
+    chapter: 1, name: "Filter", par: 2, sol: [[0,  779,  593,  104.5],  [1,  539,  349,  200.5]],
     note: "A coloured filter absorbs the colours it doesn't let through. A yellow filter passes red and green and blocks blue. Red + green light looks yellow.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("filter", { color: "Y" }), PLT("mirror")],
@@ -550,7 +551,7 @@ const PL_LEVELS = [
     targets: [{ x: 860, y: 620, need: "Y" }],
   },
   {
-    chapter: 1, name: "Adding colours", par: 1,
+    chapter: 1, name: "Adding colours", par: 1, sol: [[0,  477,  410,  313.5]],
     note: "Light adds up (additive mixing). Red and green beams landing on the same dot make yellow. That's how your phone screen makes yellow too. Dots accept light from any direction.",
     sources: [{ x: 70, y: 350, a: 0, color: "R" }, { x: 500, y: 650, a: -90, color: "G" }],
     pieces: [PLT("mirror")],
@@ -558,7 +559,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "Y" }],
   },
   {
-    chapter: 1, name: "Magenta", par: 1,
+    chapter: 1, name: "Magenta", par: 1, sol: [[0,  547,  110,  136.5]],
     note: "There's no single wavelength for magenta. It only exists when red and blue light mix. Split white, then bring red and blue together, without the green.",
     sources: [{ x: 70, y: 120, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("mirror")],
@@ -566,7 +567,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "M" }],
   },
   {
-    chapter: 2, name: "Half and half", par: 1,
+    chapter: 2, name: "Half and half", par: 1, sol: [[0,  369,  358,  327.5]],
     note: "A beam splitter is a half-silvered mirror: half the light reflects, half goes straight through. One beam, two places.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter")],
@@ -574,7 +575,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 350, need: "W" }, { x: 500, y: 80, need: "W" }],
   },
   {
-    chapter: 2, name: "Both ways", par: 2,
+    chapter: 2, name: "Both ways", par: 3, sol: [[0,  457,  164,  351.5],  [1,  191,  327,  157.5],  [2,  518,  74,  73.5]],
     note: "Split the beam first, then treat each half differently.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("prism"), PLT("mirror")],
@@ -582,7 +583,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 350, need: "R" }, { x: 420, y: 70, need: "W" }],
   },
   {
-    chapter: 2, name: "Three lasers", par: 3,
+    chapter: 2, name: "Three lasers", par: 3, sol: [[0,  758,  612,  146],  [1,  712,  88,  210.5],  [2,  472,  202,  148]],
     note: "Red + green + blue light = white. Get all three lasers onto the same dot.",
     sources: [{ x: 70, y: 100, a: 0, color: "R" }, { x: 70, y: 600, a: 0, color: "G" }, { x: 500, y: 650, a: -90, color: "B" }],
     pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror"), PLT("splitter")],
@@ -590,7 +591,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "W" }],
   },
   {
-    chapter: 2, name: "Yellow and blue", par: 2,
+    chapter: 2, name: "Yellow and blue", par: 2, sol: [[0,  715,  221,  9],  [4,  665,  326,  140.5]],
     note: "Filters only take colours away. To get yellow and blue from one white beam, you need two copies of it.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("filter", { color: "Y" }), PLT("filter", { color: "B" }), PLT("mirror"), PLT("prism")],
@@ -598,7 +599,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 120, need: "Y" }, { x: 900, y: 580, need: "B" }],
   },
   {
-    chapter: 3, name: "Focus", par: 1,
+    chapter: 3, name: "Focus", par: 1, sol: [[0,  595,  350,  79]],
     note: "A convex lens is thicker in the middle. Light hitting near its edge bends more than light near its centre, so parallel beams all meet at one point: the focus. Put the lens across both beams so red and blue meet on the dot and make magenta. The faint F marks show where its focus is.",
     sources: [{ x: 70, y: 315, a: 0, color: "R" }, { x: 70, y: 385, a: 0, color: "B" }],
     pieces: [PLT("lens")],
@@ -606,7 +607,7 @@ const PL_LEVELS = [
     targets: [{ x: 760, y: 350, need: "M" }],
   },
   {
-    chapter: 3, name: "Newton's trick", par: 2,
+    chapter: 3, name: "Newton's trick", par: 2, sol: [[1,  424,  239,  113],  [2,  108,  337,  247]],
     note: "In 1666 Isaac Newton split sunlight with a prism, then brought the colours back together and got white again. A convex lens bends every ray towards one point (its focus).",
     sources: [{ x: 70, y: 120, a: 0, color: "W" }],
     pieces: [{ type: "prism", x: 220, y: 120, a: 0, fixed: true }, PLT("lens"), PLT("mirror")],
@@ -614,7 +615,7 @@ const PL_LEVELS = [
     targets: [{ x: 860, y: 560, need: "W" }],
   },
   {
-    chapter: 3, name: "Wider", par: 2,
+    chapter: 3, name: "Wider", par: 2, sol: [[0,  533,  307,  16.5],  [2,  806,  73,  189]],
     note: "A concave lens spreads light out, so colours that are close together get further apart.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("lens", { concave: true }), PLT("mirror")],
@@ -622,7 +623,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 140, need: "R" }, { x: 900, y: 350, need: "G" }, { x: 900, y: 560, need: "B" }],
   },
   {
-    chapter: 3, name: "Cyan", par: 1,
+    chapter: 3, name: "Cyan", par: 1, sol: [[0,  402,  608,  278.5]],
     note: "Cyan is green + blue. Find a way to land exactly those two colours on the dot, and no red.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("lens"), PLT("filter", { color: "C" })],
@@ -630,7 +631,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 140, need: "C" }],
   },
   {
-    chapter: 4, name: "Upside down", par: 2,
+    chapter: 4, name: "Upside down", par: 2, sol: [[0,  269,  567,  33],  [1,  432,  448,  327.5]],
     note: "A prism always puts red on the outside of the bend. These dots want the colours in the other order. Mirrors flip the order of a fan.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("mirror"), PLT("mirror")],
@@ -638,7 +639,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 140, need: "R" }, { x: 880, y: 240, need: "G" }, { x: 880, y: 340, need: "B" }],
   },
   {
-    chapter: 4, name: "Zigzag", par: 4, proof: [[0, 180, 90, 224.4], [1, 190, 560, 22.9], [2, 640, 140, 192.7], [3, 830, 620, -7]],
+    chapter: 4, name: "Zigzag", par: 4, sol: [[0,  180,  90,  224.4],  [1,  190,  560,  22.9],  [2,  640,  140,  192.7],  [3,  830,  620,  353]],
     note: "Three walls, three bounces. Plan the path before you place anything.",
     sources: [{ x: 70, y: 90, a: 0, color: "W" }],
     pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror"), PLT("mirror")],
@@ -646,7 +647,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 90, need: "W" }],
   },
   {
-    chapter: 4, name: "Sunset", par: 2,
+    chapter: 4, name: "Sunset", par: 3, sol: [[0,  347,  355,  352.5],  [1,  417,  390,  313],  [2,  494,  445,  328]],
     note: "Red on one dot, yellow on the other, from one white beam. Yellow is red + green.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("prism"), PLT("filter", { color: "Y" }), PLT("mirror"), PLT("mirror")],
@@ -654,7 +655,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 100, need: "R" }, { x: 900, y: 600, need: "Y" }],
   },
   {
-    chapter: 4, name: "Secondary", par: 5, proof: [[0, 244, 349, 189.9], [1, 616, 496, -18.8], [2, 683, 418, 25.1], [3, 836, 330, 52.4], [4, 728, 535, -177.8]],
+    chapter: 4, name: "Secondary", par: 5, sol: [[0,  244,  349,  189.9],  [1,  616,  496,  341.2],  [2,  683,  418,  25.1],  [3,  836,  330,  52.4],  [4,  728,  535,  182.2]],
     note: "Yellow, cyan and magenta are the secondary colours of light. Make all three from one white beam.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("splitter"), PLT("filter", { color: "Y" }), PLT("filter", { color: "C" }), PLT("filter", { color: "M" }), PLT("mirror"), PLT("mirror")],
@@ -726,7 +727,7 @@ window.PLArt = function (ctx, w, h, full) {
 };
 
 (() => {
-  const VERSION = "0.8.0";
+  const VERSION = "0.9.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -946,7 +947,7 @@ window.PLArt = function (ctx, w, h, full) {
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
     tutor("start");
-    TEL.begin(lvIdx);
+    TEL.begin(lvIdx); hintN = 0; stuckNudge = performance.now(); updHintBtn();
     updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
@@ -1360,6 +1361,7 @@ window.PLArt = function (ctx, w, h, full) {
   $("gInfo").onclick = () => { TEL.bump("info"); overlay("ovNote", true); };
   $("gReset").onclick = () => { const keep = lvIdx; loadLevel(keep); overlay("ovNote", false); };
   $("gSet").onclick = () => openSettings();
+  $("noteHint").onclick = () => { overlay("ovNote", false); showHint(); };
   $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
   $("rL5").onclick = () => rotate(-5); $("rR5").onclick = () => rotate(5);
   $("winRetry").onclick = () => { overlay("ovWin", false); loadLevel(lvIdx); overlay("ovNote", false); };
@@ -1416,7 +1418,7 @@ window.PLArt = function (ctx, w, h, full) {
   $("sClose").onclick = () => overlay("ovSet", false);
 
   // ---------- In-game changelog ----------
-  const CHANGELOG = [{"v": "0.8.0", "date": "2026-12-10", "title": "chapters, lens tutorial, Master levels", "items": ["Levels are now grouped into 5 chapters: Mirrors, Colour, Splitters, Lenses and Master. Each chapter shows your stars out of the total, and finishing a chapter says so.", "New lens tutorial, \"Focus\": two beams, one lens, step-by-step hints. Lenses now show their two focal points (F) with a dashed axis while selected, so you can see where light will meet.", "New levels: Periscope (Mirrors), and a new Master chapter: Upside down, Zigzag, Sunset and Secondary (make yellow, cyan and magenta from one beam). 20 levels in total.", "Your progress and stars carry over from older versions.", "Fixed: \"Reset progress\" now clears stars too.", "Anonymous play data: each level attempt saves a small record (time, number of moves and turns, undos, how close you got, outcome, stars, screen size). No names or accounts. In the Claude test version it goes to the artifact's private database so the next review can use it; on the website it only stays on your device. Summary tool: tools/analyse.js."]}, {"v": "0.7.0", "date": "2026-12-10", "title": "changelog in the game", "items": ["The version number is now a glass button (title screen and Settings) with \"View changelog\" under it. It opens this changelog inside the game, newest first, in a scrollable panel.", "The in-game changelog is built straight from this file, so it always matches."]}, {"v": "0.6.0", "date": "2026-12-10", "title": "graphics settings, dial handles, new tray, live menu, glass buttons", "items": ["Graphics setting: Auto, Low, Medium, High, Ultra. Controls screen sharpness, how many rainbow wavelengths are drawn, glow layers, sparks, particles, floating dust and (Ultra) bloom. Auto picks High on laptops and Medium on phones, and steps down by itself if the frame rate drops under 40.", "New handles: the selected piece gets a dial ring with 15° ticks and a glowing knob; grab anywhere on the ring to turn. A grip with four arrows in the middle shows it can be moved. Angle shows in a pill. Tapping another piece inside the ring still selects it.", "New tray: each piece shows a real picture of itself with a count badge. Drag a piece straight out of the tray onto the board, or tap to drop it in a free spot. Drag a piece back onto the tray to return it (the tray lights up).", "Main menu: a live light show runs behind the title using the real physics (prisms, lens, splitter and mirror drifting). Touch or move the mouse to aim the light. Shimmering animated logo, buttons slide in.", "Glass buttons everywhere: frosted blur, a highlight that follows your finger/mouse, slow sheen, slight 3D tilt and a jelly wobble when pressed. Low graphics turns the blur off."]}, {"v": "0.5.0", "date": "2026-12-10", "title": "review round fixes", "items": ["~Review of v0.4 (controls, feel, art, difficulty curve, onboarding). Top fixes:", "Fixed: tapping empty board could nudge or snap the selected piece's angle. Turning by dragging the board now waits for an 8px move and ignores grabs right on the piece's centre.", "Undo: ↶ button under the board (and Z key) steps back through moves, turns, placing and returning pieces.", "Step-by-step hints on level 1 (place → drag into beam → turn → aim) and a tip on the first prism level.", "Tray shows the 3-star target (\"★★★ = 2 pieces\"). The win card has \"Try for ★★★\" when you got fewer than 3.", "Light that has gone through a beam splitter is drawn dimmer (it's half the light).", "iPhone: sound also unlocks on touch end (Safari sometimes needs it).", "Slide-to-turn strip label shortened on narrow phones.", "Noted for later: drag pieces straight out of the tray; level select by chapter; harder late levels; a tutorial for lenses."]}, {"v": "0.4.0", "date": "2026-12-10", "title": "splitters, lenses, tray and stars", "items": ["New optics: beam splitter (half-silvered mirror, light goes both ways) and lenses (convex focuses, concave spreads) using the thin-lens rule: a ray is bent by its distance from the lens centre divided by the focal length (160).", "Piece tray: pieces start off the board. Tap one in the tray (or press T) to place it; ↩ (or Delete) puts the selected piece back. Placed pieces land in a free spot near the middle.", "Star ratings: 3 stars for solving with par pieces or fewer, 2 for one more, 1 otherwise. Best stars shown in the level list.", "New level set of 14: Bounce, Around the wall, Split the light, Rainbow, Filter, Adding colours, Half and half, Magenta, Newton's trick, Wider, Both ways, Three lasers, Yellow and blue, Cyan. The solver now searches the fewest tray pieces first and sets each par.", "Sandbox has splitters and both lenses."]}, {"v": "0.3.0", "date": "2026-12-10", "title": "iPhone controls, sound, smoother rainbow", "items": ["Controls rebuilt for phones: a dragged piece lifts above your finger so you can see it; drag anywhere on empty board to turn the selected piece (a guide line shows the lever); two-finger twist turns it; a \"slide to turn\" strip under the board gives fine control (5px = 1°); turned pieces click into multiples of 15°. Pinned pieces turn when dragged. Bigger handle and touch targets. The 1° buttons and next-piece button were replaced by the strip (N still picks the next piece on a keyboard).", "Sound design, all synthesised: ambient lab pad that gains a note for each dot you light, pick-up and drop sounds, ratchet ticks while turning, a rising hum while a dot charges, bell chimes on an A-major scale when a dot fills, a soft drop-off when you lose one, and a bell arpeggio with sparkles on a win. Reverb on everything. Separate Sound effects and Music switches in Settings.", "Rainbow now drawn as filled colour strips with gradients between neighbouring wavelengths, so the spectrum is one smooth band.", "Cartridge spine (160x800) and label (1000x800) art for the new hub shelf; games.json now carries version and updated."]}, {"v": "0.2.0", "date": "2026-12-10", "title": "rainbow, sandbox, new look", "items": ["Prisms now throw a smooth rainbow: 24 extra wavelengths (420–690nm) are traced with real dispersion and drawn blended between the beams. They're visual only; targets still count red, green and blue.", "Dev mode switch in Settings. Turns on a Sandbox (button on the title screen and top of the level list): add prisms, mirrors, six filters, four light colours and seven target colours, move and turn anything, delete with ✕ (or Delete key), clear the board. The sandbox is saved between visits.", "New art: glowing lab board with dotted grid, glass prisms with a rainbow sheen and highlight, metal mirrors on mounts, framed filter glass, laser emitters with a pulsing aperture, sensor-style targets with a segmented ring that fills as they charge, sparks where beams hit, and a particle burst when a dot fills."]}, {"v": "0.1.0", "date": "2026-12-10", "title": "first beta", "items": ["Light puzzle with real 2D optics: mirrors (angle in = angle out), prisms that refract with Snell's law, total internal reflection, and dispersion (refractive index from Cauchy's equation, exaggerated so colours fan out visibly). Light is red 650nm, green 532nm and blue 450nm; white is all three.", "Colour filters (absorb what they don't pass) and additive mixing (red + green = yellow, red + blue = magenta, all three = white).", "10 levels with a short \"lab note\" explaining the physics in each; every level checked solvable by an automatic solver.", "Drag pieces to move, drag the blue handle to turn (1° snaps), or use the ⟲/⟳ buttons. Keyboard: N next piece, arrows move, Q/E turn (Shift = fine), R reset, Esc back.", "Board turns sideways in portrait so it fills a phone screen.", "Title and settings show the version; \"Back to games hub\" on both. Sound and angle display toggles; progress saved.", "Cover and banner art."]}];
+  const CHANGELOG = [{"v": "0.9.0", "date": "2026-12-10", "title": "review round: hints, fair stars", "items": ["~Review of v0.8 (new levels on phone and laptop, solver re-check with realistic precision). Fixes:", "Hints: the level note (i button) has \"Show a hint\". Each press shows a glowing ghost of where one more piece goes and how it's turned. Keyboard: H. If you've been on a level for 2½ minutes the game suggests it. Hints don't cost stars.", "Fair stars: the solver now only accepts solutions a player can actually set (0.5° steps, with a little slack). Both ways and Sunset had 3-star targets that needed pixel-perfect aim; they're now 3 pieces.", "Every level stores a checked solution, and a test places it in the real game and confirms a 3-star win (all 20 pass).", "Phone: the level title no longer gets cut off (\"Seco…\"); the chapter sits on a small line above it."]}, {"v": "0.8.0", "date": "2026-12-10", "title": "chapters, lens tutorial, Master levels", "items": ["Levels are now grouped into 5 chapters: Mirrors, Colour, Splitters, Lenses and Master. Each chapter shows your stars out of the total, and finishing a chapter says so.", "New lens tutorial, \"Focus\": two beams, one lens, step-by-step hints. Lenses now show their two focal points (F) with a dashed axis while selected, so you can see where light will meet.", "New levels: Periscope (Mirrors), and a new Master chapter: Upside down, Zigzag, Sunset and Secondary (make yellow, cyan and magenta from one beam). 20 levels in total.", "Your progress and stars carry over from older versions.", "Fixed: \"Reset progress\" now clears stars too.", "Anonymous play data: each level attempt saves a small record (time, number of moves and turns, undos, how close you got, outcome, stars, screen size). No names or accounts. In the Claude test version it goes to the artifact's private database so the next review can use it; on the website it only stays on your device. Summary tool: tools/analyse.js."]}, {"v": "0.7.0", "date": "2026-12-10", "title": "changelog in the game", "items": ["The version number is now a glass button (title screen and Settings) with \"View changelog\" under it. It opens this changelog inside the game, newest first, in a scrollable panel.", "The in-game changelog is built straight from this file, so it always matches."]}, {"v": "0.6.0", "date": "2026-12-10", "title": "graphics settings, dial handles, new tray, live menu, glass buttons", "items": ["Graphics setting: Auto, Low, Medium, High, Ultra. Controls screen sharpness, how many rainbow wavelengths are drawn, glow layers, sparks, particles, floating dust and (Ultra) bloom. Auto picks High on laptops and Medium on phones, and steps down by itself if the frame rate drops under 40.", "New handles: the selected piece gets a dial ring with 15° ticks and a glowing knob; grab anywhere on the ring to turn. A grip with four arrows in the middle shows it can be moved. Angle shows in a pill. Tapping another piece inside the ring still selects it.", "New tray: each piece shows a real picture of itself with a count badge. Drag a piece straight out of the tray onto the board, or tap to drop it in a free spot. Drag a piece back onto the tray to return it (the tray lights up).", "Main menu: a live light show runs behind the title using the real physics (prisms, lens, splitter and mirror drifting). Touch or move the mouse to aim the light. Shimmering animated logo, buttons slide in.", "Glass buttons everywhere: frosted blur, a highlight that follows your finger/mouse, slow sheen, slight 3D tilt and a jelly wobble when pressed. Low graphics turns the blur off."]}, {"v": "0.5.0", "date": "2026-12-10", "title": "review round fixes", "items": ["~Review of v0.4 (controls, feel, art, difficulty curve, onboarding). Top fixes:", "Fixed: tapping empty board could nudge or snap the selected piece's angle. Turning by dragging the board now waits for an 8px move and ignores grabs right on the piece's centre.", "Undo: ↶ button under the board (and Z key) steps back through moves, turns, placing and returning pieces.", "Step-by-step hints on level 1 (place → drag into beam → turn → aim) and a tip on the first prism level.", "Tray shows the 3-star target (\"★★★ = 2 pieces\"). The win card has \"Try for ★★★\" when you got fewer than 3.", "Light that has gone through a beam splitter is drawn dimmer (it's half the light).", "iPhone: sound also unlocks on touch end (Safari sometimes needs it).", "Slide-to-turn strip label shortened on narrow phones.", "Noted for later: drag pieces straight out of the tray; level select by chapter; harder late levels; a tutorial for lenses."]}, {"v": "0.4.0", "date": "2026-12-10", "title": "splitters, lenses, tray and stars", "items": ["New optics: beam splitter (half-silvered mirror, light goes both ways) and lenses (convex focuses, concave spreads) using the thin-lens rule: a ray is bent by its distance from the lens centre divided by the focal length (160).", "Piece tray: pieces start off the board. Tap one in the tray (or press T) to place it; ↩ (or Delete) puts the selected piece back. Placed pieces land in a free spot near the middle.", "Star ratings: 3 stars for solving with par pieces or fewer, 2 for one more, 1 otherwise. Best stars shown in the level list.", "New level set of 14: Bounce, Around the wall, Split the light, Rainbow, Filter, Adding colours, Half and half, Magenta, Newton's trick, Wider, Both ways, Three lasers, Yellow and blue, Cyan. The solver now searches the fewest tray pieces first and sets each par.", "Sandbox has splitters and both lenses."]}, {"v": "0.3.0", "date": "2026-12-10", "title": "iPhone controls, sound, smoother rainbow", "items": ["Controls rebuilt for phones: a dragged piece lifts above your finger so you can see it; drag anywhere on empty board to turn the selected piece (a guide line shows the lever); two-finger twist turns it; a \"slide to turn\" strip under the board gives fine control (5px = 1°); turned pieces click into multiples of 15°. Pinned pieces turn when dragged. Bigger handle and touch targets. The 1° buttons and next-piece button were replaced by the strip (N still picks the next piece on a keyboard).", "Sound design, all synthesised: ambient lab pad that gains a note for each dot you light, pick-up and drop sounds, ratchet ticks while turning, a rising hum while a dot charges, bell chimes on an A-major scale when a dot fills, a soft drop-off when you lose one, and a bell arpeggio with sparkles on a win. Reverb on everything. Separate Sound effects and Music switches in Settings.", "Rainbow now drawn as filled colour strips with gradients between neighbouring wavelengths, so the spectrum is one smooth band.", "Cartridge spine (160x800) and label (1000x800) art for the new hub shelf; games.json now carries version and updated."]}, {"v": "0.2.0", "date": "2026-12-10", "title": "rainbow, sandbox, new look", "items": ["Prisms now throw a smooth rainbow: 24 extra wavelengths (420–690nm) are traced with real dispersion and drawn blended between the beams. They're visual only; targets still count red, green and blue.", "Dev mode switch in Settings. Turns on a Sandbox (button on the title screen and top of the level list): add prisms, mirrors, six filters, four light colours and seven target colours, move and turn anything, delete with ✕ (or Delete key), clear the board. The sandbox is saved between visits.", "New art: glowing lab board with dotted grid, glass prisms with a rainbow sheen and highlight, metal mirrors on mounts, framed filter glass, laser emitters with a pulsing aperture, sensor-style targets with a segmented ring that fills as they charge, sparks where beams hit, and a particle burst when a dot fills."]}, {"v": "0.1.0", "date": "2026-12-10", "title": "first beta", "items": ["Light puzzle with real 2D optics: mirrors (angle in = angle out), prisms that refract with Snell's law, total internal reflection, and dispersion (refractive index from Cauchy's equation, exaggerated so colours fan out visibly). Light is red 650nm, green 532nm and blue 450nm; white is all three.", "Colour filters (absorb what they don't pass) and additive mixing (red + green = yellow, red + blue = magenta, all three = white).", "10 levels with a short \"lab note\" explaining the physics in each; every level checked solvable by an automatic solver.", "Drag pieces to move, drag the blue handle to turn (1° snaps), or use the ⟲/⟳ buttons. Keyboard: N next piece, arrows move, Q/E turn (Shift = fine), R reset, Esc back.", "Board turns sideways in portrait so it fills a phone screen.", "Title and settings show the version; \"Back to games hub\" on both. Sound and angle display toggles; progress saved.", "Cover and banner art."]}];
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<b>$1</b>");
   let logFrom = null;
@@ -1458,6 +1460,7 @@ window.PLArt = function (ctx, w, h, full) {
     else if (k === "ArrowUp") d = [0, -step]; else if (k === "ArrowDown") d = [0, step];
     if (d) { const [wx, wy] = screenDelta(d[0], d[1]); moveBy(wx, wy); ev.preventDefault(); return; }
     const kl = k.toLowerCase();
+    if (kl === "h") { showHint(); ev.preventDefault(); return; }
     if (kl === "q" || k === "[") { rotate(-rs); ev.preventDefault(); }
     else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
     else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
@@ -1557,6 +1560,33 @@ window.PLArt = function (ctx, w, h, full) {
     const ag = ctx.createRadialGradient(26, 0, 1, 26, 0, 16);
     ag.addColorStop(0, "#fff"); ag.addColorStop(0.3, rgba(col, pulse)); ag.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(26, 0, 16, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // ---------- Hints: ghost pieces from the level's stored solution ----------
+  let hintN = 0, stuckNudge = 0;
+  function ghostList() { const raw = PL_LEVELS[lvIdx]; return sandbox || !raw || !raw.sol ? [] : raw.sol.slice(0, hintN); }
+  function showHint() {
+    const sol = PL_LEVELS[lvIdx].sol || [];
+    if (!sol.length) return;
+    hintN = Math.min(sol.length, hintN + 1); TEL.bump("hints"); dirty = true;
+    const [i] = sol[hintN - 1];
+    setHint(`Hint ${hintN}/${sol.length}: the ghost shows where a ${pieceName(PL_LEVELS[lvIdx].pieces[i]).toLowerCase()} goes`);
+    updHintBtn();
+  }
+  function updHintBtn() {
+    const n = (PL_LEVELS[lvIdx] && PL_LEVELS[lvIdx].sol || []).length;
+    $("noteHint").hidden = sandbox || !n || hintN >= n;
+    $("noteHint").textContent = hintN ? `Show another hint (${hintN}/${n})` : "Show a hint";
+  }
+  function drawGhosts(t) {
+    const gl = ghostList(); if (!gl.length || won) return;
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.14 * Math.sin(t / 300);
+    gl.forEach(([i, x, y, a]) => {
+      const q = { ...PL_LEVELS[lvIdx].pieces[i], x, y, a: a * D, off: false, tray: false };
+      drawPiece(q, 100 + i, t);
+      ctx.beginPath(); ctx.arc(x, y, 52, 0, 7); ctx.setLineDash([5, 7]); ctx.strokeStyle = "rgba(255,240,170,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    });
     ctx.restore();
   }
   function drawPiece(p, i, t) {
@@ -1705,6 +1735,7 @@ window.PLArt = function (ctx, w, h, full) {
     drawBeams(px, t);
     for (const s of L.sources) drawSource(s, t);
     pieces.forEach((p, i) => !p.off && p.type !== "target" && drawPiece(p, i, t));
+    drawGhosts(t);
     // particles
     if (parts.length) {
       ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -1818,6 +1849,7 @@ window.PLArt = function (ctx, w, h, full) {
         wasOk[i] = full;
         if (!full) all = false;
       });
+      if (!sandbox && !won && !hintN && stuckNudge && performance.now() - stuckNudge > 150000) { stuckNudge = 0; setHint("Stuck? Tap i for a hint"); }
       if (!sandbox && L.targets.length) TEL.lit(wasOk.filter(Boolean).length / L.targets.length);
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;
