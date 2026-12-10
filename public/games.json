@@ -44,7 +44,11 @@
       "banner": "games/echo/banner.jpg",
       "color": "#7fe6ff",
       "color2": "#ff4a5a",
-      "description": "You can't see. Tap to send out a sound pulse and the dark answers in glowing dots. Find the humming crystals and reach the exit while blind Listeners hunt by sound. Best with headphones. Works on phone and laptop."
+      "description": "You can't see. Tap to send out a sound pulse and the dark answers in glowing dots. Find the humming crystals and reach the exit while blind Listeners hunt by sound. Best with headphones. Works on phone and laptop.",
+      "version": "0.1.0",
+      "updated": "2026-12-10T01:56:06Z",
+      "spine": "games/echo/spine.jpg",
+      "label": "games/echo/label.jpg"
     },
     {
       "id": "soon-4",
