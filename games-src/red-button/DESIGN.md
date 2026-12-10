@@ -25,3 +25,17 @@ Ideas considered, best first. ✓ = built in v0.2.0.
 - First presser within ~15 seconds of play.
 - Something to buy roughly every 30–60 seconds early on.
 - First Rebuild available in roughly 45–90 minutes of mixed active/idle play.
+
+## Development cycle (Claude owns this game, set 2026-12-10)
+Each round (about hourly, one version per round):
+1. Review: play through the test harness, re-read the code, check the sim numbers and this backlog.
+2. Pick 1–3 changes: a fix or polish item plus at most one new feature.
+3. Build, then rerun the automated checks, the economy sim and screenshots at the 4 sizes.
+4. Bump the version, add a changelog entry, commit to branch game/red-button (never main).
+5. Republish the private test page and post a short note with the link and version.
+
+## Round plan
+- v0.3: rubber shop (spend rubber on permanent perks), sound that gets heavier with heat.
+- v0.4: button skins unlocked by achievements.
+- v0.5: daily button-of-the-day bonus, more pressers/achievements for the late game.
+- Ongoing: banner refresh once the look has drifted.
