@@ -1,3 +1,4 @@
 node_modules/
 *.zip
 games-src/echo/dist/
+data-pull/

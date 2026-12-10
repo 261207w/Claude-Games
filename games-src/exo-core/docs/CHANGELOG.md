@@ -22,6 +22,10 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.9.0 | Netlify | Review fixes, batch 2: balance | 10 Dec |
 | 2.0.0 | Netlify | Reasons to come back | 10 Dec |
 | 2.1.0 | Netlify | Bombs, laser, death screen | 10 Dec |
+| 2.1.1 | Netlify + GitHub Pages | Hub button fix | 10 Dec |
+
+## 2.1.1 "Tidal": hub button fix
+- The ALL GAMES button now works wherever the hub is hosted (including the new GitHub Pages site), not only on Netlify.
 
 ## 2.1.0 "Tidal": bombs, laser and a better death screen
 - Carrier enemies: some enemies carry something, shown by a ring. Bombs (orange ring with a fuse, from wave 2, about 1 in 20) blow up the enemies around them when you block them. Coin carriers (gold ring) pay 5 bonus coins. Ward carriers (blue ring, rare, from wave 4) give you a layer of armour.

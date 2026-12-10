@@ -199,7 +199,7 @@
   }
 
   // ---------------------------------------------------------------- menu + shop input. Pointer: tap selects/acts, hold on the selected item buys. Keys / single switch: tap = next, hold = select.
-  const HOLD_MS = 450, GAME_VERSION = "2.1.0 TIDAL";
+  const HOLD_MS = 450, GAME_VERSION = "2.1.1 TIDAL";
   // checkpoints: you can start a run from any wave that is a multiple of 5, plus 1, once you have reached it
   const cpList = (ui) => { const out = [1]; for (let w = 6; w <= ui.bestwave; w += 5) out.push(w); return out; };
   const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "daily", "missions", "bots", "back"] };
@@ -735,7 +735,8 @@
   // back to the Claude Games hub (site root). Works from /games/exo-core/ or /games/exo-core/index.html.
   // the changelog returns to wherever it was opened from (the title screen version button, or Settings)
   function logBack(ui) { if (V.logFrom === "title") ui.go("title"); else ui.go("settings"); }
-  function goHub() { const h = location.hostname; if (!/netlify\.app$|^localhost$|^127\./.test(h)) { const a = document.createElement("a"); a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; } let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
+  // inside the hub (any host: Netlify, GitHub Pages under /Claude-Games/, localhost) the game lives at .../games/<id>/, so ../../ is the hub; anywhere else (a Claude artifact) open the live hub in a new tab
+  function goHub() { if (/\/games\/[^/]+\/?(index\.html)?$/.test(location.pathname)) { location.href = "../../"; return; } const a = document.createElement("a"); a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
   function drawHubBtn(ctx, r, u, F) {
     rrect(ctx, r.x, r.y, r.w, r.h, r.h / 2); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.font = F(900, r.h * 0.62); ctx.fillText("\u2039", r.x + r.h * 0.42, r.y + r.h * 0.68); ctx.font = F(800, Math.min(u * 0.8, r.h * 0.38)); ctx.fillText("ALL GAMES", r.x + r.h * 0.95, r.y + r.h * 0.63);

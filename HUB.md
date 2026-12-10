@@ -3,7 +3,8 @@
 Live at https://exo-core-tidal.netlify.app (Netlify site `exo-core-tidal`, ID 7eebf7ea-29e6-44ab-ab96-3e8b0846f24e).
 
 ## How it is organised
-- `public/index.html`: the home screen. Never edit it to add a game.
+- `public/hub/`: the hub (home screen) and only the hub: `index.html` plus its icons. Never edit it to add a game. `public/index.html` is just a forwarder to `hub/` (keeps old links and every game's `../../` Back to hub link working).
+- `public/games.json`, `public/ideas.json`, `public/ideas/`: shared data, stay at the `public/` root.
 - `public/games.json`: the list of games. This is the only shared file.
 - `public/games/<game-id>/`: one folder per game. The game's own `index.html` plus its art: `spine.jpg` (160x800 cartridge spine), `label.jpg` (1000x800 cartridge label), `cover.jpg` (900x900) and `banner.jpg` (1200x630). See GAMES_GUIDE.md.
 
@@ -28,6 +29,9 @@ Source is in `/home/claude/game-lab`. Its `tools/deploy.sh` rebuilds it and copi
 ## Repo
 GitHub: 261207w/Claude-Games (branch main). Layout: `public/` is the live site; `games-src/<id>/` holds each game's source code (Exo Core v1.7.2 is in `games-src/exo-core/`). Only `public/` is published. Netlify credits are limited, so avoid pushing many tiny commits: batch changes into one push per update.
 
+## Backend and hosting
+Player captures, opt-in play data, feedback, suggestions and vouches all go to one free Google Apps Script web app on the claudebackend0 account (URL = `backend` at the top of games.json). Formats: BACKEND.md. Hosting: GitHub Pages builds from main via `.github/workflows/pages.yml` (also builds the "download all games" zip); Netlify still publishes too until Wes switches. Picking what to build next: DECISIONS.md.
+
 ## Concept games (ideas.json)
 The idea generator thread owns `public/ideas.json` and `public/ideas/<id>/`. When someone ticks Settings > "Show unreleased games", the hub adds these concepts after the real games, marked IDEA / CONCEPT with see-through shells and a disabled "Not built yet" button. Missing, empty or broken `ideas.json` = no concepts ("No ideas yet"). Max 50 shown, in file order.
 
@@ -48,3 +52,10 @@ The idea generator thread owns `public/ideas.json` and `public/ideas/<id>/`. Whe
 }
 ```
 Required: `id` (lowercase-hyphen, unique), `name`. Also read if present: `back` (1000x800), `loop` (one-line core loop, shown as "Loop:"), `seed` (how the idea was generated, shown as "How it was made:"), `color`/`color2` (hex, tints the auto-drawn sticker when there is no art); `score` is ignored by the hub. Optional but expected: `tag`, `description`, `spine` (160x800, same rules as a game spine), `label` (1000x800, same rules as a game label), `created` (ISO UTC, shown as "added 5m ago"/date). Without art the hub draws a blueprint sticker with the name. Paths are relative to `public/`. When an idea becomes a real game, remove it from `ideas.json` and add the game to `games.json`.
+
+## Player captures and backend (hub v3.2)
+- One Google Apps Script backend for everything (captures, play data, feedback, suggestions, votes): tools/backend/Code.gs, formats in BACKEND.md (branch infra/backend, owned by the backend thread).
+- games.json top-level config the hub reads: "backend" (main URL), "captures" and "usage" (same URL unless split), "download" (all-games zip).
+- Captures band: GET <captures>?limit=120 -> {items:[{game,url,type,created}]}; sample art from each game until real captures exist. Opening a game moves the band under its shelf and filters to that game.
+- Opt-in play data: Settings "Help improve the games", localStorage cg:shareData = "1" (games read the same key).
+- Offline / download-all zip: python3 tools/offline.py <public dir> <zip path> (same layout as public/, works from disk).

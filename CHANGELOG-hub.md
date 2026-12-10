@@ -1,5 +1,58 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.2.2 (2026-12-10)
+- Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json "backend"); Netlify Forms removed. The play data switch is now "Help improve the games". Opt-in key is localStorage cg:shareData. Formats: BACKEND.md (infra/backend).
+
+## Hub v3.2.1 (2026-12-10)
+- Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work. Hub page is public/hub/index.html (uses <base href="../"> so data paths stay root-relative); icons in public/hub/. games.json, ideas.json and ideas/ stay at public/ root.
+
+## Hub v3.2.0 (2026-12-10)
+- Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.
+- Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.
+- Ideas now fill shelves completely: the rest of the last games shelf, plus a whole new shelf if fewer than 3 fit.
+- Roadmap button under the shelves.
+- Settings: Share usage data switch (off by default) and a Download all games button (live once the download is set up).
+- games.json top-level config the hub reads: "captures", "usage" (POST text/plain JSON events), "download" (zip URL). Opt-in flag shared with games: localStorage "claudeGamesShareData" = "1".
+
+## Hub v3.1.0 (2026-12-10)
+- Player captures band under the title: a slow-scrolling strip of screenshots and GIFs shared from the games. It shows sample art from each game until real captures arrive.
+- Open a game and the strip glides down under its shelf and shows only that game's pictures.
+- Removed the Tilted games option.
+- Captures come from a Google Apps Script web app that saves into Wes's Google Drive (games.json "captures" = its URL). See HUB.md "Player captures".
+
+## Hub v3.0.0 (2026-12-10)
+- 8 themes in Settings to celebrate 3.0: Classic, 80s Neon, Retro 70s, Modern, Arcade, Deep Space, Toybox and Noir.
+- Ideas now fill the rest of the shelf to suit your screen (at least 3), re-picked each visit.
+- New "Tilted games" option in Settings (off by default): cartridges lean a bit at random.
+- New look for the IDEAS marker: a glowing lightbulb with a dashed line.
+- Ideas show PC / MOBILE labels like the real games.
+- Console: finished base with feet, no drag bar, and a gentler scroll wobble that moves the right way.
+
+## Hub v2.9.0 (2026-12-10)
+- Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now "Show ALL ideas".
+- Cartridges line up exactly with the console slot and slide into the opening.
+- The console at the bottom has a new look, wobbles a little as you scroll, and you can drag it up to look at it; it pulls back down when you let go.
+- A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.
+
+## Hub v2.8.0 (2026-12-10)
+- Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).
+- Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.
+- Version number printed on the cartridge.
+- Cartridges tilt depending on where you hold them while turning, and tilt more on mouse hover.
+- The console now always peeks up from the bottom of the screen and rises when used. Cartridges go into the slot itself, not behind the console.
+- Real games go in halfway, then fade to black. Idea cartridges have a Vouch for this game button: the cartridge gets sucked all the way in, confetti pops out and you get a Vouched! message.
+- New + Suggest a game button: write a title and description and it appears on the shelf as an idea cartridge anyone can vouch for.
+- Live site: suggestions and vouches go to Netlify Forms (forms "suggest" and "interest"); they show for the person who made them, others see them once added to ideas.json. Test page: shared through the artifact database.
+
+## Hub v2.7.0 (2026-12-10)
+- PC and mobile badges on each cartridge (from a new games.json "platforms" field).
+- Shelf now starts with the most worked-on games first. Dragging still sets your own order.
+- Game ideas get an "I'm interested" button, so Claude can see which ideas people want built.
+- 3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.
+- Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.
+- Removed the flip instruction text; the little gold flip symbol is the button now.
+- Live site: interest clicks go to Netlify Forms (form "interest"); needs form detection switched on in Netlify. Default order uses games.json "iterations" (falls back to the version number).
+
 ## Hub v2.6.1 (2026-12-10)
 - Cartridges are solid 3D blocks when they spin and flip: 24px thick, plastic side and top edges with grip ridges show mid-turn, deeper perspective, a slight tilt in the spin, faces darken as they turn away, and the floor shadow narrows edge-on.
 - iOS: tapping buttons, the mute/settings icons and cartridges no longer selects or highlights text.

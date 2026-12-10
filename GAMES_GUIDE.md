@@ -11,7 +11,7 @@ Every game must work on BOTH iPhone (Safari, portrait and landscape, notch/safe 
 Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit=cover` plus `env(safe-area-inset-*)`, no hover-only features, tap targets at least 44px, no reliance on right-click, scroll, or hold-to-select, `touch-action:none` on game canvases, prevent iOS zoom/scroll gestures during play, sound starts only after a first tap or key press, and the game scales to any window size without clipping text. Test at 390x844, 844x390, 768x1024 and 1280x720 before publishing.
 
 ## Files each game provides
-- `public/games/<id>/index.html` (relative paths only)
+- `public/games/<id>/index.html` (relative paths only). Everything a game needs lives inside its own folder: no files shared with other games or the hub, so one game breaking can't break another. The only links out are Back to hub (`../../`) and reading `../../games.json`.
 - `spine.jpg`: **160x800** portrait, the cartridge spine people see on the shelf. Template: `games-src/_templates/spine-template.png`.
   - Put the game's name in its own lettering, running bottom to top (rotate the text 90° anticlockwise), big and bold: on a phone the spine is only about 38px wide.
   - Keep everything important inside the white box (12px in from the sides, 80px in from top and bottom); the ends may be cropped on some screens.
@@ -26,5 +26,19 @@ Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit
 ## Keep the art honest
 Each chat makes the spine, label and banner for its own game. Update it infrequently, only when it has drifted noticeably from how the game looks or plays now (new art style, new name, major feature). Not on every update.
 
+## Backend: captures, play data, feedback (every game)
+Every game adds: a save image/GIF button with an opt-in "Share captures with Claude Games" toggle, opt-in anonymous play data (only when the hub's site-wide `cg:shareData` switch is on), and a Feedback text box in its menu. Exact formats and rules are in BACKEND.md. The backend URL is `backend` at the top of games.json; if it's missing or fails, skip quietly and never block play.
+
 ## Working together
 Only edit your own game's folder and your own entry in `games.json`. Always start from the current `public/`, never a stale copy, because a deploy uploads the whole folder. Publishing is limited: work on your own branch and push to main only when Wes says so. On every version, update `version` and `updated` in your `games.json` entry. Tell the user the game's version number at the end of every update message.
+
+## Captures and sharing (every game, from hub v3.1)
+1. **Save a picture.** Every game has a way to save what's on screen: a "Save image" button (PNG/JPEG from the game canvas, `canvas.toBlob`) and, where motion matters, "Make GIF" (a short clip, at most about 4 s and 480 px wide, made in the browser, for example with gif.js or a small built-in encoder). Saving downloads to the player's device. On iPhone use the share sheet (`navigator.share({files})`) with a download link as the fallback.
+2. **Share section.** Put these in the game's share/settings area with an opt-in toggle, off by default: **"Share captures with Claude Games"**, and a line saying shared pictures appear publicly on the hub. Remember the choice in localStorage (`<game-id>:shareCaps`). Anonymous play data is a separate, hub-wide opt-in: send it only when localStorage `cg:shareData` is `"1"`.
+3. **Upload when the toggle is on.** After a save, also send it to the Claude Games backend. Read the URL from games.json (`fetch("../../games.json")` -> `captures`, else `backend`). If there isn't one, skip quietly. Full formats are in BACKEND.md (branch infra/backend).
+   ```js
+   fetch(url, {method: "POST", headers: {"Content-Type": "text/plain"},
+     body: JSON.stringify({action: "capture", game: "<game-id>", version: "<x.y.z>", data: dataUrl})})  // data:image/png|jpeg|gif|webp;base64,...
+   ```
+   Keep each file under 2 MB: downscale stills to 1280 px wide and save them as JPEG. Show a small "Shared ✓" or "Couldn't share" message, and never block play on it.
+4. Only send the game's own canvas: no camera, no player-typed text, nothing personal.
