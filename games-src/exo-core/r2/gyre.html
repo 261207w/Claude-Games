@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0f1c"><title>Gyre R2</title>
+<style>html,body{margin:0;height:100%;background:#0c0f1c;overflow:hidden;overscroll-behavior:none}
+canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style>
+</head><body><canvas id="c"></canvas><script>
+/* ---- shared/shell.js ---- */
+// Shared browser shell: one input signal, fixed-timestep loop, contain-fit canvas.
+// A game supplies: LW, LH, bg, init(seed)->state, step(state, held), draw(ctx, state, ui), isOver(state)
+(function (root) {
+  function boot(G) {
+    const cv = document.getElementById("c");
+    const ctx = cv.getContext("2d");
+    const q = new URLSearchParams(location.search);
+    const LOG = q.has("log");
+    const ui = { mode: "ready", t: 0, overAt: 0, best: 0, scale: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0, shake: 0 };
+    root.__lab = { heldLog: [], ui, get state() { return state; } };
+
+    // ---------- input: everything collapses to a single boolean ----------
+    const keys = new Set();
+    const pointers = new Set();
+    let latch = false; // a press that began and ended between two sim ticks still counts for one tick
+    const isHeld = () => keys.size > 0 || pointers.size > 0;
+    const IGNORE = new Set(["Escape", "Tab", "F5", "F11", "F12", "MetaLeft", "MetaRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight"]);
+    addEventListener("keydown", (e) => {
+      if (IGNORE.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "KeyP") { togglePause(); return; }
+      keys.add(e.code); latch = true; onPress();
+    });
+    addEventListener("keyup", (e) => { keys.delete(e.code); });
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); pointers.add(e.pointerId); latch = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} onPress(); });
+    const up = (e) => { pointers.delete(e.pointerId); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("lostpointercapture", up);
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
+    addEventListener("blur", () => { keys.clear(); pointers.clear(); if (ui.mode === "play") pause(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && ui.mode === "play") pause(); });
+
+    let state = G.init(1);
+    let seedCounter = (Date.now() & 0xffff) | 1;
+    if (q.has("seed")) seedCounter = +q.get("seed") | 0;
+
+    function start() { state = G.init(seedCounter++); ui.mode = "play"; ui.t = 0; if (G.onStart) G.onStart(state, ui); }
+    function pause() { ui.mode = "paused"; }
+    function togglePause() { if (ui.mode === "play") pause(); else if (ui.mode === "paused") ui.mode = "play"; }
+    function onPress() {
+      if (G.onAnyPress) G.onAnyPress(state, ui);
+      if (ui.mode === "ready") start();
+      else if (ui.mode === "paused") ui.mode = "play";
+      else if (ui.mode === "over" && performance.now() > ui.overAt) start();
+    }
+
+    // ---------- layout ----------
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 3);
+      const w = innerWidth, h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + "px"; cv.style.height = h + "px";
+      ui.dpr = dpr; ui.w = w; ui.h = h;
+      ui.scale = Math.min(w / G.LW, h / G.LH);
+      ui.ox = (w - G.LW * ui.scale) / 2; ui.oy = (h - G.LH * ui.scale) / 2;
+    }
+    addEventListener("resize", resize); resize();
+
+    // ---------- loop ----------
+    const DT = 1000 / 60;
+    let acc = 0, last = performance.now();
+    function frame(now) {
+      acc += Math.min(100, now - last); last = now;
+      let n = 0;
+      while (acc >= DT && n < 6) {
+        acc -= DT; n++;
+        if (ui.mode === "play") {
+          const held = isHeld() || latch; latch = false;
+          if (LOG) root.__lab.heldLog.push(held ? 1 : 0);
+          G.step(state, held);
+          ui.t++;
+          if (G.isOver(state)) { ui.mode = "over"; ui.overAt = performance.now() + 600; ui.best = Math.max(ui.best, G.score(state)); if (G.onOver) G.onOver(state, ui); }
+        }
+      }
+      ctx.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0);
+      ctx.fillStyle = G.bg; ctx.fillRect(0, 0, ui.w, ui.h);
+      ctx.save(); ctx.translate(ui.ox, ui.oy); ctx.scale(ui.scale, ui.scale);
+      G.draw(ctx, state, ui, acc / DT);
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  root.Shell = { boot };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* ---- r2/gyre-core.js ---- */
+// GYRE R2 core: a warden on a tether circles a fragile core. Hold = reel in (tight + fast), release = pay out (wide + slow).
+// The tether is a blade: anything it touches is destroyed. Pure + deterministic; step(state, held) at 60 Hz.
+(function (root) {
+  const DT = 1 / 60, LW = 440, LH = 440, CX = 220, CY = 220, TAU = Math.PI * 2;
+  const P = { CORE: 20, RMIN: 46, RMAX: 150, REEL_IN: 170, PAYOUT: 120, W0: 2.1, RREF: 105, ARC: 110, SHOT: 7, SPAWN_R: 214, LIVES: 3, FAR1: 110, FAR2: 140,
+              V0: 80, VRAMP: 0.8, VMAX: 210, GAP0: 1.7, GAPMIN: 0.45, GAPRAMP: 0.0055, BURST: 0.1 };
+  function rnd(s) { s.rng = (s.rng + 0x6d2b79f5) | 0; let t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return Math.abs(d); };
+  function init(seed) {
+    return { seed, rng: (seed * 2654435761) | 0, t: 0, th: 0, r: 100, prev: false, shots: [], queue: [], nextSpawn: 80, lives: P.LIVES, score: 0, combo: 0, over: false, nospawn: false,
+             ev: { presses: 0, kills: 0, hits: 0, near: 0, holdTicks: 0, far: 0 } };
+  }
+  function spawn(s) {
+    const secs = s.t * DT, v = Math.min(P.VMAX, P.V0 + secs * P.VRAMP);
+    if (rnd(s) < P.BURST) { const base = rnd(s) * TAU, n = 3; for (let i = 0; i < n; i++) s.queue.push({ at: s.t + i * 10, a: base + (i - 1) * 0.35, v }); }
+    else s.shots.push({ a: rnd(s) * TAU, r: P.SPAWN_R, v });
+    const gap = Math.max(P.GAPMIN, P.GAP0 - secs * P.GAPRAMP);
+    s.nextSpawn = s.t + Math.round(gap * 60 * (0.8 + rnd(s) * 0.4));
+  }
+  function step(s, held) {
+    if (s.over) return;
+    s.t++;
+    if (held && !s.prev) s.ev.presses++;
+    if (held) s.ev.holdTicks++;
+    s.prev = held;
+    const rPrev = s.r;
+    s.r = Math.max(P.RMIN, Math.min(P.RMAX, s.r + (held ? -P.REEL_IN : P.PAYOUT) * DT));
+    s.th = (s.th + (P.W0 * P.RREF / s.r) * DT) % TAU;
+    if (!s.nospawn) {
+      if (s.t >= s.nextSpawn) spawn(s);
+      for (let i = s.queue.length - 1; i >= 0; i--) if (s.t >= s.queue[i].at) { const q = s.queue[i]; s.shots.push({ a: q.a, r: P.SPAWN_R, v: q.v }); s.queue.splice(i, 1); }
+    }
+    for (let i = s.shots.length - 1; i >= 0; i--) {
+      const sh = s.shots[i]; const prevGap = sh.r - rPrev; sh.r -= sh.v * DT;
+      const gap = sh.r - s.r;
+      if ((prevGap > 0 && gap <= 0) || (prevGap < 0 && gap >= 0)) { // shot and shield passed through each other's radius this tick
+        const half = (P.ARC / 2 + P.SHOT) / s.r, d = angDiff(sh.a, s.th);
+        if (d <= half) {
+          s.shots.splice(i, 1); s.combo++;
+          const far = sh.r >= P.FAR2 ? 2 : sh.r >= P.FAR1 ? 1 : 0;
+          s.score += Math.min(s.combo, 10) + far; s.ev.kills++; if (half - d < 0.12) s.ev.near++; s.ev.far += far > 0 ? 1 : 0; continue;
+        }
+      }
+      if (sh.r <= P.CORE + P.SHOT) { s.shots.splice(i, 1); s.lives--; s.combo = 0; s.ev.hits++; if (s.lives <= 0) s.over = true; }
+    }
+  }
+  const clone = (s) => ({ ...s, shots: s.shots.map((x) => ({ ...x })), queue: s.queue.map((x) => ({ ...x })), ev: { ...s.ev } });
+  const api = { LW, LH, CX, CY, P, DT, TAU, init, step, clone, angDiff, isOver: (s) => s.over, score: (s) => s.score };
+  if (typeof module !== "undefined") module.exports = api; else root.GyreCore = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* ---- r2/gyre-view.js ---- */
+(function (root) {
+  const C = root.GyreCore; const { LW, LH, CX, CY, P } = C;
+  const G = {
+    LW, LH, bg: "#0c0f1c", init: C.init, step: C.step, isOver: C.isOver, score: C.score,
+    draw(ctx, s, ui) {
+      ctx.save(); ctx.translate(CX, CY);
+      const R = Math.max(ui.w, ui.h) / ui.scale; // enough to cover the whole screen
+      ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1.5;
+      for (let r = 60; r < R; r += 60) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
+      // reach ring
+      ctx.strokeStyle = "rgba(125,249,196,.18)"; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(0, 0, s.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      for (const sh of s.shots) { ctx.beginPath(); ctx.arc(Math.cos(sh.a) * sh.r, Math.sin(sh.a) * sh.r, P.SHOT, 0, 7); ctx.fillStyle = "#ff6b5a"; ctx.fill(); }
+      const half = (P.ARC / 2) / s.r;
+      ctx.strokeStyle = "rgba(125,249,196,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.cos(s.th) * P.CORE, Math.sin(s.th) * P.CORE); ctx.lineTo(Math.cos(s.th) * s.r, Math.sin(s.th) * s.r); ctx.stroke();
+      ctx.strokeStyle = "#7df9c4"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(0, 0, s.r, s.th - half, s.th + half); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, P.CORE, 0, 7); ctx.fillStyle = s.lives > 2 ? "#ffd34d" : s.lives > 1 ? "#ff9f4d" : "#ff5a5a"; ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#fff"; ctx.font = "700 26px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.fillText(String(s.score), 14, 36);
+      ctx.textAlign = "right"; ctx.fillText("♥".repeat(Math.max(0, s.lives)), LW - 14, 36);
+      ctx.textAlign = "center"; ctx.font = "600 20px system-ui,sans-serif";
+      if (s.combo > 2) ctx.fillText("x" + s.combo, CX, LH - 14);
+      if (ui.mode === "ready") { ctx.fillText("HOLD to reel in", CX, LH - 70); ctx.fillText("RELEASE to pay out", CX, LH - 44); }
+      if (ui.mode === "over") { ctx.fillText("Score " + s.score + " · best " + ui.best, CX, LH - 60); ctx.font = "500 16px system-ui"; ctx.fillText("tap / any key", CX, LH - 36); }
+      if (ui.mode === "paused") ctx.fillText("paused", CX, LH - 60);
+    },
+  };
+  root.Shell.boot(G);
+})(window);
+
+</script></body></html>

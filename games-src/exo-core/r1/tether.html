@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e1020"><title>Tether Climb R1</title>
+<style>html,body{margin:0;height:100%;background:#0e1020;overflow:hidden;overscroll-behavior:none}
+canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style>
+</head><body><canvas id="c"></canvas><script>
+/* ---- shared/shell.js ---- */
+// Shared browser shell: one input signal, fixed-timestep loop, contain-fit canvas.
+// A game supplies: LW, LH, bg, init(seed)->state, step(state, held), draw(ctx, state, ui), isOver(state)
+(function (root) {
+  function boot(G) {
+    const cv = document.getElementById("c");
+    const ctx = cv.getContext("2d");
+    const q = new URLSearchParams(location.search);
+    const LOG = q.has("log");
+    const ui = { mode: "ready", t: 0, overAt: 0, best: 0, scale: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0, shake: 0 };
+    root.__lab = { heldLog: [], ui, get state() { return state; } };
+
+    // ---------- input: everything collapses to a single boolean ----------
+    const keys = new Set();
+    const pointers = new Set();
+    let latch = false; // a press that began and ended between two sim ticks still counts for one tick
+    const isHeld = () => keys.size > 0 || pointers.size > 0;
+    const IGNORE = new Set(["Escape", "Tab", "F5", "F11", "F12", "MetaLeft", "MetaRight", "ControlLeft", "ControlRight", "AltLeft", "AltRight"]);
+    addEventListener("keydown", (e) => {
+      if (IGNORE.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "KeyP") { togglePause(); return; }
+      keys.add(e.code); latch = true; onPress();
+    });
+    addEventListener("keyup", (e) => { keys.delete(e.code); });
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); pointers.add(e.pointerId); latch = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} onPress(); });
+    const up = (e) => { pointers.delete(e.pointerId); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("lostpointercapture", up);
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
+    addEventListener("blur", () => { keys.clear(); pointers.clear(); if (ui.mode === "play") pause(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && ui.mode === "play") pause(); });
+
+    let state = G.init(1);
+    let seedCounter = (Date.now() & 0xffff) | 1;
+    if (q.has("seed")) seedCounter = +q.get("seed") | 0;
+
+    function start() { state = G.init(seedCounter++); ui.mode = "play"; ui.t = 0; if (G.onStart) G.onStart(state, ui); }
+    function pause() { ui.mode = "paused"; }
+    function togglePause() { if (ui.mode === "play") pause(); else if (ui.mode === "paused") ui.mode = "play"; }
+    function onPress() {
+      if (G.onAnyPress) G.onAnyPress(state, ui);
+      if (ui.mode === "ready") start();
+      else if (ui.mode === "paused") ui.mode = "play";
+      else if (ui.mode === "over" && performance.now() > ui.overAt) start();
+    }
+
+    // ---------- layout ----------
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 3);
+      const w = innerWidth, h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + "px"; cv.style.height = h + "px";
+      ui.dpr = dpr; ui.w = w; ui.h = h;
+      ui.scale = Math.min(w / G.LW, h / G.LH);
+      ui.ox = (w - G.LW * ui.scale) / 2; ui.oy = (h - G.LH * ui.scale) / 2;
+    }
+    addEventListener("resize", resize); resize();
+
+    // ---------- loop ----------
+    const DT = 1000 / 60;
+    let acc = 0, last = performance.now();
+    function frame(now) {
+      acc += Math.min(100, now - last); last = now;
+      let n = 0;
+      while (acc >= DT && n < 6) {
+        acc -= DT; n++;
+        if (ui.mode === "play") {
+          const held = isHeld() || latch; latch = false;
+          if (LOG) root.__lab.heldLog.push(held ? 1 : 0);
+          G.step(state, held);
+          ui.t++;
+          if (G.isOver(state)) { ui.mode = "over"; ui.overAt = performance.now() + 600; ui.best = Math.max(ui.best, G.score(state)); if (G.onOver) G.onOver(state, ui); }
+        }
+      }
+      ctx.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0);
+      ctx.fillStyle = G.bg; ctx.fillRect(0, 0, ui.w, ui.h);
+      ctx.save(); ctx.translate(ui.ox, ui.oy); ctx.scale(ui.scale, ui.scale);
+      ctx.beginPath(); ctx.rect(0, 0, G.LW, G.LH); ctx.clip();
+      G.draw(ctx, state, ui, acc / DT);
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  root.Shell = { boot };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* ---- r1/tether-core.js ---- */
+// Tether Climb R1 core. Pure, deterministic. step(state, held) once per 1/60 s.
+(function (root) {
+  const DT = 1 / 60, LW = 450, LH = 800;
+  const P = { G: 700, REACH: 230, MINL: 50, REEL: 140, DRAG: 0.05, SPACING: 130, WALL: 14, VMAX: 700 };
+
+  function hash(seed, i) { // stateless float in [0,1)
+    let h = (seed ^ Math.imul(i + 0x9e3779b9, 0x85ebca6b)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
+    return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+  }
+  function anchorAt(seed, i) {
+    return { x: 60 + hash(seed, i * 2 + 1) * (LW - 120), y: -P.SPACING * i - 90 + (hash(seed, i * 2 + 2) - 0.5) * 50 };
+  }
+  function init(seed) {
+    return { seed, t: 0, px: LW / 2, py: 0, vx: 0, vy: -380, att: -1, L: 0, lava: 220, best: 0, over: false, prev: false, tgt: -1,
+             ev: { attaches: 0, attachedTicks: 0, presses: 0 } };
+  }
+  function pickTarget(s) {
+    const base = Math.floor((-s.py - 90) / P.SPACING);
+    let best = -1, bd = 1e9;
+    for (let i = Math.max(0, base - 2); i <= base + 4; i++) {
+      const a = anchorAt(s.seed, i);
+      if (a.y > s.py + 20) continue;
+      const d = Math.hypot(a.x - s.px, a.y - s.py);
+      if (d <= P.REACH && d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function step(s, held) {
+    if (s.over) return;
+    s.t++;
+    if (held && !s.prev) s.ev.presses++;
+    if (s.att < 0) s.tgt = pickTarget(s); else s.tgt = s.att;
+    if (held && s.att < 0 && s.tgt >= 0) {
+      const a = anchorAt(s.seed, s.tgt);
+      s.att = s.tgt; s.L = Math.max(P.MINL, Math.hypot(a.x - s.px, a.y - s.py)); s.ev.attaches++;
+    } else if (!held && s.att >= 0) s.att = -1;
+    s.prev = held;
+    s.vy += P.G * DT;
+    const dr = 1 - P.DRAG * DT; s.vx *= dr; s.vy *= dr;
+    s.px += s.vx * DT; s.py += s.vy * DT;
+    if (s.att >= 0) {
+      s.ev.attachedTicks++;
+      const a = anchorAt(s.seed, s.att);
+      if (s.L > P.MINL) {
+        const nl = Math.max(P.MINL, s.L - P.REEL * DT);
+        // reeling in conserves angular momentum: tangential speed scales by L/nl
+        const dx0 = s.px - a.x, dy0 = s.py - a.y, d0 = Math.hypot(dx0, dy0) || 1;
+        const nx0 = dx0 / d0, ny0 = dy0 / d0, vr0 = s.vx * nx0 + s.vy * ny0;
+        const k = s.L / nl; s.vx = (s.vx - vr0 * nx0) * k + vr0 * nx0; s.vy = (s.vy - vr0 * ny0) * k + vr0 * ny0;
+        s.L = nl;
+      }
+      const sp = Math.hypot(s.vx, s.vy); if (sp > P.VMAX) { s.vx *= P.VMAX / sp; s.vy *= P.VMAX / sp; }
+      const dx = s.px - a.x, dy = s.py - a.y, d = Math.hypot(dx, dy);
+      if (d > s.L) {
+        const nx = dx / d, ny = dy / d;
+        s.px = a.x + nx * s.L; s.py = a.y + ny * s.L;
+        const vr = s.vx * nx + s.vy * ny;
+        if (vr > 0) { s.vx -= vr * nx; s.vy -= vr * ny; }
+      }
+    }
+    if (s.px < P.WALL) { s.px = P.WALL; s.vx = Math.abs(s.vx) * 0.6; }
+    if (s.px > LW - P.WALL) { s.px = LW - P.WALL; s.vx = -Math.abs(s.vx) * 0.6; }
+    s.best = Math.max(s.best, -s.py);
+    const secs = s.t * DT;
+    s.lava -= (28 + Math.min(70, secs * 0.6)) * DT;
+    if (s.py > s.lava) s.over = true;
+  }
+  const clone = (s) => ({ ...s, ev: { ...s.ev } });
+  const api = { LW, LH, P, DT, init, step, clone, anchorAt, pickTarget, isOver: (s) => s.over, score: (s) => Math.floor(s.best / 10) };
+  if (typeof module !== "undefined") module.exports = api; else root.TetherCore = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* ---- r1/tether-view.js ---- */
+(function (root) {
+  const C = root.TetherCore; const { LW, LH, P } = C;
+  const G = {
+    LW, LH, bg: "#0e1020", init: C.init, step: C.step, isOver: C.isOver, score: C.score,
+    draw(ctx, s, ui) {
+      const camY = Math.min(s.py - LH * 0.55, 0 - LH * 0.55 + 0) ; // keep player ~55% down; never scroll below start
+      const cy = Math.min(-LH * 0.55 + 0, s.py - LH * 0.55);
+      ctx.save(); ctx.translate(0, -cy);
+      // anchors
+      const base = Math.floor((-cy - 90) / P.SPACING);
+      for (let i = Math.max(0, base - 6); i <= base + 12; i++) {
+        const a = C.anchorAt(s.seed, i);
+        const isT = i === s.tgt;
+        ctx.beginPath(); ctx.arc(a.x, a.y, isT ? 11 : 8, 0, 7);
+        ctx.fillStyle = isT ? "#ffd34d" : "#6b7bb8"; ctx.fill();
+        if (isT && s.att < 0) { ctx.strokeStyle = "rgba(255,211,77,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(a.x, a.y); ctx.stroke(); }
+      }
+      if (s.att >= 0) { const a = C.anchorAt(s.seed, s.att); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(s.px, s.py); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(s.px, s.py, 12, 0, 7); ctx.fillStyle = "#7df9c4"; ctx.fill();
+      // lava
+      ctx.fillStyle = "#ff5a36"; ctx.fillRect(0, s.lava, LW, 4000);
+      ctx.restore();
+      ctx.fillStyle = "#fff"; ctx.font = "700 28px system-ui,sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(C.score(s) + " m", 16, 40);
+      ctx.textAlign = "center"; ctx.font = "600 22px system-ui,sans-serif";
+      if (ui.mode === "ready") ctx.fillText("HOLD to grab · RELEASE to fling", LW / 2, LH / 2);
+      if (ui.mode === "over") { ctx.fillText("Burned at " + C.score(s) + " m · best " + ui.best, LW / 2, LH / 2); ctx.font = "500 18px system-ui"; ctx.fillText("tap / any key", LW / 2, LH / 2 + 32); }
+      if (ui.mode === "paused") ctx.fillText("paused", LW / 2, LH / 2);
+    },
+  };
+  root.Shell.boot(G);
+})(window);
+
+</script></body></html>

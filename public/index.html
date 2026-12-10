@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1a">
+<title>Claude Games</title>
+<style>
+:root{--bg:#0b0d1a;--fg:#f2f4ff;--dim:#8d94b8;--card:#151932;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif}
+body{background:radial-gradient(900px 600px at 15% -10%,rgba(88,110,255,.28),transparent 60%),radial-gradient(800px 600px at 100% 10%,rgba(190,80,255,.2),transparent 60%),var(--bg);background-attachment:fixed;
+  padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));min-height:100vh;display:flex;flex-direction:column}
+header{text-align:center;padding:clamp(28px,7vh,64px) 0 clamp(20px,4vh,40px)}
+h1{margin:0;font-size:clamp(34px,7vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1.05;background:linear-gradient(120deg,#fff 20%,#a9b8ff 60%,#d9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:10px 0 0;color:var(--dim);font-size:clamp(14px,2.4vw,18px)}
+main{flex:1;width:100%;max-width:880px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:clamp(16px,3vw,28px) clamp(12px,3vw,24px);justify-items:center}
+.app{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;max-width:150px;outline-offset:6px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.app:focus-visible{outline:2px solid #9db0ff;border-radius:26px}
+.icon{position:relative;width:100%;aspect-ratio:1;border-radius:24%;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.icon .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.icon .glyph{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,8vw,46px);font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.icon::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%);pointer-events:none}
+.soon .icon{filter:saturate(.75)}
+.label{font-size:13px;font-weight:600;text-align:center;line-height:1.2;color:var(--fg)}
+.soon .label{color:var(--dim)}
+@media (hover:hover){.app:hover .icon{transform:translateY(-4px) scale(1.06);box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.22)}}
+.app:active .icon{transform:scale(.94)}
+footer{text-align:center;color:var(--dim);font-size:14px;padding:clamp(30px,6vh,56px) 8px 6px}
+footer b{color:var(--fg);font-weight:600}
+
+/* expanded card */
+.scrim{position:fixed;inset:0;background:rgba(5,6,14,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.card{position:fixed;z-index:11;background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;transform-origin:0 0;will-change:left,top,width,height;visibility:hidden}
+.card .hero{position:relative;flex:0 0 46%;min-height:0;background-size:cover;background-position:center}
+.card .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,var(--card))}
+.card .body{flex:1;padding:6px 22px 22px;display:flex;flex-direction:column;gap:8px;opacity:0;transition:opacity .25s .12s;min-height:0;overflow:auto}
+.card.open .body{opacity:1}
+.card .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.card h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.card p{margin:0;color:#c3c8e6;font-size:15px}
+.play{margin-top:auto;display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}
+.play:active{transform:scale(.97)}
+.play.off{background:rgba(255,255,255,.08)!important;color:var(--dim);box-shadow:none;pointer-events:none}
+.close{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;line-height:34px;cursor:pointer;backdrop-filter:blur(6px);opacity:0;transition:opacity .2s .15s}
+.card.open .close{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+.err{color:var(--dim);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">Claude Games</h1><p>Pick a game</p></header>
+<main><div class="grid" id="grid"></div></main>
+<footer id="foot"><b>This is all my games I made with Claude.</b></footer>
+<div class="scrim" id="scrim"></div>
+<div class="card" id="card" role="dialog" aria-modal="true">
+  <button class="close" id="close" aria-label="Close">✕</button>
+  <div class="hero" id="hero"></div>
+  <div class="body"><div class="tag" id="ctag"></div><h2 id="cname"></h2><p id="cdesc"></p><a class="play" id="cplay" href="#">Play</a></div>
+</div>
+<script>
+/* Games come from games.json. To add a game, see HUB.md: drop a folder in games/ and add one entry to games.json. Nothing in this file needs to change. */
+(function(){
+  var grid=document.getElementById("grid"),card=document.getElementById("card"),scrim=document.getElementById("scrim"),cur=null,games=[];
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function grad(g){return "linear-gradient(145deg,"+(g.color||"#556")+","+(g.color2||g.color||"#334")+")"}
+  function build(){
+    grid.innerHTML="";
+    games.forEach(function(g,i){
+      var b=document.createElement("button");b.className="app"+(g.status==="live"?"":" soon");b.setAttribute("aria-label",g.name);
+      var cover=g.cover?"background-image:url('"+esc(g.cover)+"'),"+grad(g):"background:"+grad(g);
+      b.innerHTML='<span class="icon"><span class="bg" style="'+cover+'"></span>'+(g.cover?"":'<span class="glyph">'+(g.status==="live"?esc(g.name.charAt(0)):"?")+"</span>")+'</span><span class="label">'+esc(g.name)+"</span>";
+      b.onclick=function(){openCard(g,b.querySelector(".icon"))};
+      grid.appendChild(b);
+    });
+  }
+  function target(){var w=Math.min(innerWidth-32,440),h=Math.min(innerHeight-48,560);return{l:(innerWidth-w)/2,t:(innerHeight-h)/2,w:w,h:h}}
+  function openCard(g,icon){
+    var r=icon.getBoundingClientRect(),T=target();cur={icon:icon,g:g};
+    var hi=g.banner||g.cover;document.getElementById("hero").style.backgroundImage=(hi?"url('"+hi+"'),":"")+grad(g);
+    document.getElementById("ctag").textContent=g.status==="live"?(g.tag||"Playable now"):"Coming soon";
+    document.getElementById("cname").textContent=g.status==="live"?g.name:"Coming soon";
+    document.getElementById("cdesc").textContent=g.description||"";
+    var p=document.getElementById("cplay");
+    if(g.status==="live"){p.textContent="Play";p.href=g.path;p.className="play";p.style.background=grad(g)}
+    else{p.textContent="Not ready yet";p.removeAttribute("href");p.className="play off";p.style.background=""}
+    card.classList.remove("open");
+    card.style.cssText="visibility:visible;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+(r.width*.24)+"px;transition:none";
+    card.offsetWidth;
+    card.style.transition="left .42s cubic-bezier(.2,.9,.2,1),top .42s cubic-bezier(.2,.9,.2,1),width .42s cubic-bezier(.2,.9,.2,1),height .42s cubic-bezier(.2,.9,.2,1),border-radius .42s";
+    card.style.left=T.l+"px";card.style.top=T.t+"px";card.style.width=T.w+"px";card.style.height=T.h+"px";card.style.borderRadius="28px";
+    scrim.classList.add("on");card.classList.add("open");icon.style.visibility="hidden";
+  }
+  function closeCard(){
+    if(!cur)return;var icon=cur.icon,r=icon.getBoundingClientRect();cur=null;
+    card.classList.remove("open");scrim.classList.remove("on");
+    card.style.left=r.left+"px";card.style.top=r.top+"px";card.style.width=r.width+"px";card.style.height=r.height+"px";card.style.borderRadius=(r.width*.24)+"px";
+    setTimeout(function(){card.style.visibility="hidden";icon.style.visibility=""},420);
+  }
+  scrim.onclick=closeCard;document.getElementById("close").onclick=closeCard;
+  addEventListener("keydown",function(e){if(e.key==="Escape")closeCard()});
+  addEventListener("resize",function(){if(cur){var T=target();card.style.transition="none";card.style.left=T.l+"px";card.style.top=T.t+"px";card.style.width=T.w+"px";card.style.height=T.h+"px"}});
+  fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
+    games=d.games||[];if(d.title){document.getElementById("title").textContent=d.title}
+    if(d.footer){document.getElementById("foot").innerHTML="<b>"+esc(d.footer)+"</b>"}
+    build();
+  }).catch(function(){grid.innerHTML='<div class="err">Could not load the game list.</div>'});
+})();
+</script>
+</body>
+</html>
