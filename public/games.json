@@ -17,14 +17,14 @@
     {
       "id": "red-button",
       "name": "Red Button",
-      "tag": "Toy \u00b7 one big button",
+      "tag": "Clicker \u00b7 keep it hot",
       "status": "live",
       "path": "games/red-button/",
       "cover": "games/red-button/cover.jpg",
       "banner": "games/red-button/banner.jpg",
       "color": "#ff2d3d",
       "color2": "#b3121f",
-      "description": "There is a big red button. Press it. Count your presses, chase your best streak and unlock silly milestones. Works on phone and laptop."
+      "description": "Press the big red button, buy things that press it for you, and tap fast to heat it up without letting it melt. Catch lucky gold buttons, unlock upgrades and rebuild for permanent bonuses. Saves your progress. Works on phone and laptop."
     },
     {
       "id": "soon-2",

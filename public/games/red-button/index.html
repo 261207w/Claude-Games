@@ -8,153 +8,219 @@
 <title>Red Button</title>
 <style>
   :root {
-    --bg1: #2a1013; --bg2: #0e0708;
-    --red: #ff2d3d; --red-dark: #b3121f; --ink: #fff4ef; --muted: #c9a9a4;
+    --bg1: #2a1013; --bg2: #0e0708; --panel: rgba(255,255,255,.05); --line: rgba(255,255,255,.1);
+    --red: #ff2d3d; --red-dark: #b3121f; --gold: #ffc93c; --ink: #fff4ef; --muted: #c9a9a4;
     --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
   html, body {
     margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
-    background: radial-gradient(120% 90% at 50% 40%, var(--bg1), var(--bg2) 70%);
+    background: radial-gradient(120% 90% at 30% 30%, var(--bg1), var(--bg2) 70%) fixed;
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Inter, Roboto, sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid #ffd166; outline-offset: 4px; }
+  :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
-  /* ---------- top bar ---------- */
   .corner {
-    position: fixed; top: calc(var(--sat) + 12px); z-index: 20;
+    position: fixed; top: calc(var(--sat) + 10px); z-index: 20;
     min-width: 48px; height: 48px; padding: 0 14px; border-radius: 24px;
-    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07);
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(20,8,10,.6);
+    display: flex; align-items: center; justify-content: center;
     font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .corner:active { transform: scale(.95); }
-  #back { left: calc(var(--sal) + 12px); }
-  #gear { right: calc(var(--sar) + 12px); font-size: 22px; padding: 0; }
+  #back { left: calc(var(--sal) + 10px); }
+  #gear { right: calc(var(--sar) + 10px); font-size: 22px; padding: 0; }
 
-  /* ---------- play area ---------- */
-  #game {
-    position: fixed; inset: 0;
-    padding: calc(var(--sat) + 72px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(10px, 3vh, 28px); touch-action: none;
+  /* ---------- layout ---------- */
+  #app {
+    position: fixed; inset: 0; display: grid;
+    grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr);
+    padding: 0 var(--sar) 0 var(--sal);
   }
-  #count {
-    font-size: clamp(44px, 12vmin, 104px); font-weight: 800; line-height: 1;
-    font-variant-numeric: tabular-nums; letter-spacing: -1px;
-    text-shadow: 0 4px 24px rgba(255,45,61,.35);
+  @media (orientation: landscape) {
+    #app { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); }
   }
-  #count.bump { animation: bump .18s ease-out; }
-  @keyframes bump { 50% { transform: scale(1.12); } }
-  #msg {
-    min-height: 1.4em; font-size: clamp(15px, 3.2vmin, 22px); color: var(--muted);
-    text-align: center; max-width: 30ch; font-weight: 500;
+  @media (orientation: landscape) and (min-width: 1100px) {
+    #app { grid-template-columns: minmax(0, 1fr) 500px; }
   }
+
+  /* ---------- stage ---------- */
+  #stage {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(4px, 1.1vh, 12px); padding: calc(var(--sat) + 62px) 12px 8px; touch-action: none; overflow: hidden;
+  }
+  @media (orientation: landscape) { #stage { padding: calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px); } #stage #buffs { top: auto; bottom: calc(var(--sab) + 10px); max-width: calc(100% - 24px); } }
+  #bank { font-size: clamp(34px, 8.5vmin, 76px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 4px 24px rgba(255,45,61,.35); white-space: nowrap; }
+  #bankLbl { font-size: 13px; color: var(--muted); margin-top: -2px; text-align: center; }
+  #pps { font-size: clamp(14px, 3vmin, 18px); color: var(--muted); font-variant-numeric: tabular-nums; }
+  #buffs { position: absolute; top: calc(var(--sat) + 18px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 150px); z-index: 7; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+  .buff { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px; background: var(--gold); color: #3a2400; }
+  .buff.storm { background: #7af0c8; color: #023; }
 
   .base {
-    --size: min(62vmin, 340px, calc(100vh - 260px));
-    width: var(--size); height: var(--size); min-width: 150px; min-height: 150px;
+    --size: min(56vmin, 300px); width: var(--size); height: var(--size); flex-shrink: 0;
     border-radius: 50%; position: relative; flex-shrink: 0;
     background: radial-gradient(circle at 50% 35%, #4a4a52, #1c1c22 70%);
     box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 2px 2px rgba(255,255,255,.15), inset 0 -6px 12px rgba(0,0,0,.6);
     display: flex; align-items: center; justify-content: center;
   }
-  #big {
+    #big {
+    --glow: 0;
     width: 78%; height: 78%; border-radius: 50%; border: none; cursor: pointer; padding: 0;
     background: radial-gradient(circle at 38% 30%, #ff8a8f 0%, var(--red) 32%, var(--red-dark) 85%);
-    box-shadow: 0 12px 0 #6e0911, 0 18px 30px rgba(0,0,0,.55), inset 0 -8px 18px rgba(0,0,0,.25), inset 0 6px 14px rgba(255,255,255,.35);
-    transform: translateY(-8px); transition: transform .06s, box-shadow .06s;
-    font-size: clamp(16px, 4.6vmin, 28px); font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,.9);
+    box-shadow: 0 10px 0 #6e0911, 0 16px 30px rgba(0,0,0,.55), 0 0 calc(var(--glow) * 60px) calc(var(--glow) * 10px) rgba(255,120,40,calc(var(--glow) * .8)),
+      inset 0 -8px 18px rgba(0,0,0,.25), inset 0 6px 14px rgba(255,255,255,.35);
+    transform: translateY(-7px); transition: transform .05s;
+    font-size: clamp(14px, 3.8vmin, 24px); font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,.92);
     text-shadow: 0 2px 4px rgba(0,0,0,.35); touch-action: none;
+    filter: saturate(calc(1 + var(--glow) * .6)) brightness(calc(1 + var(--glow) * .15));
   }
-  #big.down {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 #6e0911, 0 6px 12px rgba(0,0,0,.5), inset 0 -4px 12px rgba(0,0,0,.35), inset 0 6px 14px rgba(255,255,255,.25);
-  }
-  #hint { font-size: 13px; color: rgba(255,255,255,.4); text-align: center; }
-  @media (hover: none) { #hint .keys { display: none; } }
+  #big.down { transform: translateY(3px); box-shadow: 0 0 0 #6e0911, 0 6px 12px rgba(0,0,0,.5), 0 0 calc(var(--glow) * 60px) calc(var(--glow) * 10px) rgba(255,120,40,calc(var(--glow) * .8)), inset 0 -4px 12px rgba(0,0,0,.35), inset 0 6px 14px rgba(255,255,255,.25); }
+  #big.melt { background: radial-gradient(circle at 38% 30%, #ffd0a0 0%, #ff7a1a 35%, #9a2a00 85%); animation: shake .12s linear infinite; cursor: not-allowed; }
+  @keyframes shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
-  /* ---------- particles ---------- */
+  #heat { width: min(300px, 78%); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #heatBar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
+  #heatFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb347, #ff5a1f 60%, #ff1f1f); border-radius: 6px; }
+  #heatMult { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+  #heat.hot #heatMult { color: #ffb347; }
+  #ticker { min-height: 2.6em; max-height: 2.6em; overflow: hidden; font-size: clamp(13px, 2.6vmin, 16px); color: var(--muted); text-align: center; max-width: 34ch; line-height: 1.3; padding: 0 8px; }
+
+  #lucky {
+    position: absolute; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; z-index: 6;
+    background: radial-gradient(circle at 38% 30%, #fff3b0, var(--gold) 40%, #b8860b 90%);
+    box-shadow: 0 5px 0 #7a5600, 0 0 30px 8px rgba(255,201,60,.55); font-size: 26px;
+    animation: bob 1.2s ease-in-out infinite;
+  }
+  #lucky[hidden] { display: none; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(6deg); } }
+
+  /* ---------- shop ---------- */
+  #shop { display: flex; flex-direction: column; background: rgba(0,0,0,.28); border-top: 1px solid var(--line); min-height: 0; }
+  @media (orientation: landscape) { #shop { border-top: none; border-left: 1px solid var(--line); padding-top: calc(var(--sat) + 66px); } }
+  .tabs { display: flex; gap: 6px; padding: 10px 10px 8px; }
+  .tab { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; font-size: 15px; cursor: pointer; position: relative; }
+  .tab[aria-selected="true"] { background: rgba(255,45,61,.22); border-color: rgba(255,45,61,.6); }
+  .badge { position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold); color: #3a2400; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .badge[hidden] { display: none; }
+  .buyAmt { display: flex; gap: 6px; padding: 0 10px 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .buyAmt button { min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; cursor: pointer; }
+  .buyAmt button[aria-pressed="true"] { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); }
+  .list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 10px calc(var(--sab) + 70px); display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; }
+  .item { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; border-radius: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); flex-shrink: 0; }
+  .item:active { transform: scale(.985); }
+  .item.cant { opacity: .5; }
+  .item.locked { opacity: .35; cursor: default; }
+  .icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .nm { font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .sub2 { font-size: 12.5px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+  .kb { font-weight: 600; }
+  @media (hover: none) and (pointer: coarse) { .kb { display: none; } }
+  .cost { font-size: 13.5px; font-weight: 700; color: var(--gold); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .item.cant .cost { color: #ff8a8f; }
+  .own { font-size: 26px; font-weight: 800; color: rgba(255,255,255,.75); font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 12px; font-size: 14px; line-height: 1.5; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; padding: 4px 4px 10px; }
+  .stats span:nth-child(even) { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sect { font-weight: 800; font-size: 15px; margin: 8px 4px 2px; }
+  .achs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; }
+  .ach { font-size: 12px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: rgba(255,255,255,.35); }
+  .ach.got { color: var(--ink); border-color: rgba(255,201,60,.5); background: rgba(255,201,60,.12); }
+  .rebuild { border: 1px solid rgba(255,201,60,.4); border-radius: 14px; padding: 14px; background: rgba(255,201,60,.07); font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .rebuild b { color: var(--ink); }
+  .rebuild button { margin-top: 10px; width: 100%; min-height: 48px; border-radius: 12px; border: none; background: var(--gold); color: #3a2400; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .rebuild button:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- fx / toasts ---------- */
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  #toasts { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 40; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(92vw, 380px); }
+  .toast { background: rgba(30,12,14,.95); border: 1px solid rgba(255,201,60,.5); border-radius: 12px; padding: 10px 14px; font-size: 14px; text-align: center; animation: tin .25s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
 
   /* ---------- overlays ---------- */
-  .overlay {
-    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-    padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px);
-    background: rgba(10,4,5,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    overflow-y: auto;
-  }
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); background: rgba(10,4,5,.84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow-y: auto; }
   .overlay[hidden] { display: none; }
-  .panel {
-    width: min(420px, 100%); text-align: center; margin: auto;
-    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
-    border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 28px 24px;
-  }
-  .logo {
-    width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 35%, var(--red-dark) 85%);
-    box-shadow: 0 7px 0 #6e0911, 0 12px 24px rgba(0,0,0,.5);
-  }
+  .panel { width: min(420px, 100%); text-align: center; margin: auto; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 26px 22px; }
+  .logo { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 35%, var(--red-dark) 85%); box-shadow: 0 7px 0 #6e0911, 0 12px 24px rgba(0,0,0,.5); }
   h1 { margin: 0 0 6px; font-size: clamp(30px, 7vmin, 44px); font-weight: 800; letter-spacing: -.5px; }
-  h2 { margin: 0 0 18px; font-size: 24px; }
-  .sub { margin: 0 0 22px; color: var(--muted); line-height: 1.45; }
-  .primary {
-    width: 100%; min-height: 56px; border: none; border-radius: 16px; cursor: pointer;
-    background: var(--red); font-size: 19px; font-weight: 800; letter-spacing: .5px;
-    box-shadow: 0 5px 0 #7d0b15;
-  }
+  h2 { margin: 0 0 16px; font-size: 24px; }
+  .sub { margin: 0 0 20px; color: var(--muted); line-height: 1.45; }
+  .primary { width: 100%; min-height: 56px; border: none; border-radius: 16px; cursor: pointer; background: var(--red); font-size: 19px; font-weight: 800; box-shadow: 0 5px 0 #7d0b15; }
   .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d0b15; }
-  .ver { margin-top: 16px; font-size: 13px; color: rgba(255,255,255,.45); }
-  .row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 56px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left;
-  }
-  .row:last-of-type { border-bottom: none; }
-  .ghost {
-    min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 12px; cursor: pointer;
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-weight: 700;
-  }
+  .ver { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.45); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+  .ghost { min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-weight: 700; }
   .ghost[aria-pressed="true"] { background: rgba(255,45,61,.25); border-color: rgba(255,45,61,.6); }
   .danger { color: #ff8a8f; }
-  .panel .primary.close { margin-top: 18px; }
   .hublink { display: flex; align-items: center; justify-content: center; margin-top: 12px; min-height: 48px; text-decoration: none; color: var(--ink); }
+  .actions .primary { margin-top: 16px; }
+  .keys { font-size: 12.5px; color: rgba(255,255,255,.45); margin-top: 12px; line-height: 1.5; }
+  @media (hover: none) and (pointer: coarse) { .keys { display: none; } }
   @media (max-height: 520px) {
     .panel { padding: 14px 20px; width: min(560px, 100%); }
-    .logo { width: 52px; height: 52px; margin-bottom: 8px; box-shadow: 0 4px 0 #6e0911; }
-    h1 { font-size: 28px; } .sub { margin-bottom: 12px; }
-    h2 { font-size: 20px; margin-bottom: 4px; }
+    .logo { width: 50px; height: 50px; margin-bottom: 8px; box-shadow: 0 4px 0 #6e0911; }
+    h1 { font-size: 28px; } .sub { margin-bottom: 10px; } h2 { font-size: 20px; margin-bottom: 4px; }
     .row { min-height: 46px; }
     .actions { display: flex; gap: 10px; align-items: stretch; }
     .actions > * { flex: 1; margin-top: 10px !important; min-height: 50px; }
-    .ver { margin-top: 8px; }
+    .ver { margin-top: 6px; } .keys { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { #lucky, #big.melt { animation: none; } }
 </style>
 </head>
 <body>
   <a class="corner" id="back" href="../../" aria-label="Back to games hub">‹ Games hub</a>
   <button class="corner" id="gear" aria-label="Settings">⚙︎</button>
 
-  <main id="game" aria-label="Red Button game">
-    <div id="count" aria-live="polite">0</div>
-    <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
-    <div id="msg">Go on. Press it.</div>
-    <div id="hint"><span class="keys">Space or Enter also works · </span>Best streak: <span id="best">0</span></div>
-  </main>
+  <div id="app">
+    <section id="stage" aria-label="The button">
+      <div>
+        <div id="bank">0</div>
+        <div id="bankLbl">presses</div>
+      </div>
+      <div id="pps">0 per second</div>
+      <div id="buffs"></div>
+      <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
+      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span></div>
+      <div id="ticker">Go on. Press it.</div>
+      <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
+      <div id="toasts" aria-live="polite"></div>
+    </section>
+
+    <section id="shop" aria-label="Shop">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="gens" aria-selected="true">Pressers</button>
+        <button class="tab" role="tab" data-tab="ups" aria-selected="false">Upgrades<span class="badge" id="upBadge" hidden>0</span></button>
+        <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+      </div>
+      <div class="buyAmt" id="buyAmt"><span>Buy</span><button data-n="1" aria-pressed="true">x1</button><button data-n="10" aria-pressed="false">x10</button><button data-n="max" aria-pressed="false">Max</button></div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
   <canvas id="fx"></canvas>
 
   <div class="overlay" id="title">
     <div class="panel">
       <div class="logo"></div>
       <h1>Red Button</h1>
-      <p class="sub">There is a big red button.<br>You know what to do.</p>
+      <p class="sub">Press the button. Buy things that press it for you.<br>Keep it hot, but don't let it melt.</p>
       <div class="actions"><button class="primary" id="play">Play</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
+      <div class="keys">Keyboard: Space presses · 1–0 buy pressers · G grabs the lucky button · Esc settings</div>
       <div class="ver">Version <span class="v"></span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="away" hidden>
+    <div class="panel">
+      <h2>Welcome back</h2>
+      <p class="sub" id="awayTxt"></p>
+      <button class="primary" id="awayOk">Collect</button>
     </div>
   </div>
 
@@ -162,165 +228,458 @@
     <div class="panel">
       <h2 id="setTitle">Settings</h2>
       <div class="row"><span>Sound</span><button class="ghost" id="sound" aria-pressed="true">On</button></div>
-      <div class="row"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
-      <div class="row"><span>Reset presses</span><button class="ghost danger" id="reset">Reset</button></div>
+      <div class="row" id="buzzRow"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
+      <div class="row"><span>Wipe all progress</span><button class="ghost danger" id="reset">Wipe</button></div>
       <div class="row"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
-      <div class="actions"><button class="primary close" id="closeSet">Done</button>
+      <div class="actions"><button class="primary" id="closeSet">Done</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
     </div>
   </div>
 
 <script>
-(() => {
-  const VERSION = "0.1.0";
-  document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
+{
+const VERSION = "0.2.0";
+document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
+const $ = id => document.getElementById(id);
 
-  const $ = id => document.getElementById(id);
-  const big = $("big"), countEl = $("count"), msgEl = $("msg"), bestEl = $("best");
-  const title = $("title"), settings = $("settings");
+// ================= config =================
+const GENS = [
+  { id: "finger",  name: "Spare Finger",       icon: "☝️", desc: "Just a finger. It presses.",          cost: 15,     rate: 0.1 },
+  { id: "bird",    name: "Drinking Bird",      icon: "🐦", desc: "Bobs forever. Never thirsty.",         cost: 100,    rate: 1 },
+  { id: "cat",     name: "Office Cat",         icon: "🐈", desc: "Sits on the button. A lot.",           cost: 1100,   rate: 8 },
+  { id: "piston",  name: "Piston",             icon: "🔩", desc: "Hydraulic. Relentless.",               cost: 12000,  rate: 60 },
+  { id: "robot",   name: "Press-o-Bot",        icon: "🤖", desc: "Built for exactly this.",              cost: 130000, rate: 400 },
+  { id: "factory", name: "Button Factory",     icon: "🏭", desc: "More buttons, more presses.",          cost: 1.4e6,  rate: 2600 },
+  { id: "monks",   name: "Order of the Press", icon: "🧘", desc: "Monks who press as a form of prayer.", cost: 2e7,    rate: 16000 },
+  { id: "moon",    name: "Moon Piston",        icon: "🌙", desc: "Powered by the tides. Somehow.",       cost: 3.3e8,  rate: 120000 },
+  { id: "quantum", name: "Quantum Thumb",      icon: "⚛️", desc: "Presses in every timeline at once.",   cost: 5.1e9,  rate: 900000 },
+  { id: "void",    name: "The Big Red Void",   icon: "🔴", desc: "The button presses itself.",           cost: 7.5e10, rate: 7.5e6 },
+];
+const TIERS = [[1, 10, "Polished"], [10, 50, "Turbo"], [25, 500, "Gold-Plated"], [50, 5000, "Diamond"], [100, 50000, "Cosmic"]];
+const UPS = [];
+GENS.forEach(g => TIERS.forEach(([n, m, word], i) => UPS.push({
+  id: g.id + i, name: word + " " + g.name, icon: g.icon, cost: g.cost * m,
+  desc: g.name + "s press twice as fast.", gen: g.id, unlock: s => (s.owned[g.id] || 0) >= n,
+})));
+UPS.push(
+  { id: "th1", name: "Stronger Thumb",   icon: "👍", cost: 100,   desc: "Your presses are worth double.",              click: 2, unlock: s => s.clicks >= 30 },
+  { id: "th2", name: "Iron Thumb",       icon: "🦾", cost: 5000,  desc: "Your presses are worth double again.",        click: 2, unlock: s => s.clicks >= 400 },
+  { id: "th3", name: "Titanium Thumb",   icon: "💪", cost: 5e5,   desc: "And double again.",                           click: 2, unlock: s => s.clicks >= 1500 },
+  { id: "ph1", name: "Phantom Thumb",    icon: "👻", cost: 50000, desc: "Each press also adds 1% of your per-second.", pct: .01, unlock: s => pps(false) >= 100 },
+  { id: "ph2", name: "Echo Thumb",       icon: "🔊", cost: 5e6,   desc: "Each press adds another 2% of per-second.",   pct: .02, unlock: s => pps(false) >= 5000 },
+  { id: "ph3", name: "Thumb of Fate",    icon: "🔮", cost: 5e8,   desc: "Each press adds another 3% of per-second.",   pct: .03, unlock: s => pps(false) >= 3e5 },
+  { id: "fan", name: "Desk Fan",         icon: "🌀", cost: 500,   desc: "Overheating locks the button for half as long.", unlock: s => s.overheats >= 1 },
+  { id: "sink",name: "Heat Sink",        icon: "🧊", cost: 20000, desc: "Heat drains slower, so it's easier to stay hot.", unlock: s => s.clicks >= 800 },
+  { id: "hot1",name: "Hotter Plastic",   icon: "🔥", cost: 2000,  desc: "Max heat bonus goes from x5 to x7.",           unlock: s => s.clicks >= 250 },
+  { id: "hot2",name: "Molten Core",      icon: "🌋", cost: 2e6,   desc: "Max heat bonus goes from x7 to x10.",          unlock: s => s.clicks >= 3000 && has("hot1") },
+  { id: "lk1", name: "Four-Leaf Sticker",icon: "🍀", cost: 77777, desc: "Lucky buttons show up twice as often.",        unlock: s => s.luckies >= 3 },
+  { id: "lk2", name: "Lucky Glue",       icon: "🧴", cost: 7.7e6, desc: "Frenzies and storms last twice as long.",      unlock: s => s.luckies >= 10 },
+);
+const UP = Object.fromEntries(UPS.map(u => [u.id, u]));
+const GEN = Object.fromEntries(GENS.map(g => [g.id, g]));
 
-  // ---------- saved state ----------
-  const KEY = "redbutton.v1";
-  let save = { count: 0, best: 0, sound: true, buzz: true };
-  try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const ACHS = [
+  ["First press", s => s.clicks >= 1], ["Hundred club", s => s.allTotal >= 100], ["Thousandaire", s => s.allTotal >= 1e3],
+  ["Ten grand", s => s.allTotal >= 1e4], ["Six figures", s => s.allTotal >= 1e5], ["Millionaire", s => s.allTotal >= 1e6],
+  ["Hundred million", s => s.allTotal >= 1e8], ["Ten billion", s => s.allTotal >= 1e10], ["A trillion presses", s => s.allTotal >= 1e12],
+  ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
+  ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
+  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5],
+  ["Thousand per second", s => pps(false) >= 1e3], ["Million per second", s => pps(false) >= 1e6],
+];
 
-  // ---------- sound (starts only after first tap/key) ----------
-  let ac = null;
-  function audio() {
-    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
-    if (ac && ac.state === "suspended") ac.resume();
-    return ac;
+const TICKER = [
+  [0, "Go on. Press it."], [0, "It's right there."], [10, "The button seems pleased."],
+  [100, "Local finger reports feeling 'used'."], [1e3, "Neighbours complain of constant clicking."],
+  [1e3, "A drinking bird has unionised."], [1e4, "Cats now demand a press quota."], [1e5, "Scientists baffled: button still not broken."],
+  [1e6, "BREAKING: Button pressed one million times. Nothing happens."], [1e7, "Piston sales up 900%."],
+  [1e8, "Monks say the button 'speaks to them'."], [1e9, "The moon is now mostly piston."],
+  [1e10, "Physicists confirm the button exists in all timelines."], [1e12, "The button has become self-aware. It wants more."],
+];
+
+// ================= state =================
+const KEY = "redbutton.v2";
+const fresh = () => ({ v: 2, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+  ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, buzz: true, buy: "1", played: 0 });
+let S = fresh();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { S = Object.assign(fresh(), JSON.parse(raw)); return; }
+    const old = JSON.parse(localStorage.getItem("redbutton.v1") || "null");   // v0.1 save: keep the presses
+    if (old && old.count) { S.p = S.runTotal = S.allTotal = S.clicks = old.count; S.sound = old.sound !== false; S.buzz = old.buzz !== false; }
+  } catch (e) {}
+}
+function save() { S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+load();
+
+// ================= economy =================
+const has = id => S.ups.includes(id);
+const owned = id => S.owned[id] || 0;
+const genMult = id => 2 ** S.ups.filter(u => UP[u] && UP[u].gen === id).length;
+const RUB = .03;
+const rubberMult = () => 1 + RUB * S.rubber;
+const achMult = () => 1 + .01 * S.ach.length;
+let frenzyUntil = 0, stormUntil = 0;
+const now = () => performance.now();
+function pps(withBuffs = true) {
+  let t = 0; for (const g of GENS) t += owned(g.id) * g.rate * genMult(g.id);
+  t *= rubberMult() * achMult();
+  if (withBuffs && now() < frenzyUntil) t *= 7;
+  return t;
+}
+const maxHeatMult = () => has("hot2") ? 10 : has("hot1") ? 7 : 5;
+let heat = 0, meltUntil = 0;
+const heatMult = () => 1 + (heat / 100) * (maxHeatMult() - 1);
+function clickBase() {
+  let c = 1, pct = 0;
+  for (const id of S.ups) { const u = UP[id]; if (!u) continue; if (u.click) c *= u.click; if (u.pct) pct += u.pct; }
+  return (c + pps(false) * pct) * rubberMult() * achMult();
+}
+function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1); }
+const unitCost = g => g.cost * 1.15 ** owned(g.id);
+function costFor(g, n) { return unitCost(g) * (1.15 ** n - 1) / .15; }
+function maxBuy(g) { return Math.max(0, Math.floor(Math.log(S.p * .15 / unitCost(g) + 1) / Math.log(1.15))); }
+function buyCount(g) { return S.buy === "max" ? Math.max(1, maxBuy(g)) : +S.buy; }
+const RUB_AT = 2e7;
+const rubberTotalFor = t => Math.floor(Math.sqrt(t / RUB_AT));
+const rubberGain = () => Math.max(0, rubberTotalFor(S.allTotal) - S.rubber);
+function earn(x) { S.p += x; S.runTotal += x; S.allTotal += x; }
+
+// ================= formatting =================
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n, dec) {
+  if (!isFinite(n)) return "∞";
+  if (n < 1000) return dec && n < 100 && n % 1 ? n.toFixed(1) : Math.floor(n).toLocaleString("en-US");
+  const e = Math.min(Math.floor(Math.log10(n) / 3), SUF.length - 1), v = n / 1000 ** e;
+  return (v >= 100 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "") + " " + SUF[e];
+}
+function fmtTime(sec) {
+  sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  return h ? `${h}h ${m}m` : m ? `${m}m ${sec % 60}s` : `${sec}s`;
+}
+
+// ================= sound =================
+let ac = null;
+function audio() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) try { ac = new A(); } catch (e) {} }
+  if (ac && ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tone(f, dur, type = "triangle", vol = .3, slide = .5) {
+  if (!S.sound) return; const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * slide, t + dur * .8);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const chord = fs => fs.forEach((f, i) => setTimeout(() => tone(f, .2, "square", .07, 1), i * 70));
+const vibrate = ms => { if (S.buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+// ================= fx =================
+const fx = $("fx"), ctx = fx.getContext("2d"); let parts = [], floats = [], dpr = 1;
+function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
+addEventListener("resize", resize); resize();
+function center() { const r = $("big").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
+function burst(n, power, x, y) {
+  if (x == null) [x, y] = center();
+  const cols = ["#ff2d3d", "#ffd166", "#fff4ef", "#ff8a8f", "#7af0c8"];
+  for (let i = 0; i < n && parts.length < 400; i++) {
+    const a = Math.random() * 6.283, s = (2 + Math.random() * 5) * power;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: cols[i % 5], sz: 3 + Math.random() * 4 });
   }
-  function click(pitch) {
-    if (!save.sound) return; const a = audio(); if (!a) return;
-    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
-    o.type = "triangle"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .5, t + .09);
-    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .13);
+}
+function floatText(t, x, y, col = "#fff4ef") { if (floats.length < 40) floats.push({ t, x: x + (Math.random() - .5) * 40, y, life: 1, col }); }
+function drawFx() {
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .985; p.life -= .02;
+    ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c; ctx.fillRect(p.x * dpr, p.y * dpr, p.sz * dpr, p.sz * dpr);
   }
-  function fanfare() {
-    if (!save.sound) return; const a = audio(); if (!a) return;
-    [523, 659, 784, 1047].forEach((f, i) => {
-      const t = a.currentTime + i * .07, o = a.createOscillator(), g = a.createGain();
-      o.type = "square"; o.frequency.value = f;
-      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
-      o.connect(g).connect(a.destination); o.start(t); o.stop(t + .22);
+  floats = floats.filter(f => f.life > 0);
+  ctx.font = `800 ${18 * dpr}px -apple-system, Segoe UI, sans-serif`; ctx.textAlign = "center";
+  for (const f of floats) { f.y -= 1.3; f.life -= .018; ctx.globalAlpha = Math.max(f.life, 0); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x * dpr, f.y * dpr); }
+  ctx.globalAlpha = 1;
+}
+function toast(msg) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; $("toasts").prepend(el);
+  while ($("toasts").children.length > 2) $("toasts").lastChild.remove();
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ================= actions =================
+const big = $("big");
+let dirty = true;
+const blocked = () => !$("title").hidden || !$("settings").hidden || !$("away").hidden;
+function press(x, y) {
+  if (blocked()) return;
+  const t = now();
+  if (t < meltUntil) { tone(90, .15, "sawtooth", .12, .8); return; }
+  heat = Math.min(100, heat + 7);
+  const v = clickValue(); earn(v); S.clicks++;
+  if (x == null) { const c = center(); x = c[0]; y = c[1] - c[2] * .4; }
+  floatText("+" + fmt(v, true), x, y, t < stormUntil ? "#7af0c8" : heat > 60 ? "#ffb347" : "#fff4ef");
+  tone(240 + heat * 5, .11); vibrate(10); burst(5, .8);
+  if (heat >= 100) {
+    meltUntil = t + (has("fan") ? 1500 : 3000); S.overheats++;
+    big.classList.add("melt"); tone(70, .5, "sawtooth", .2, .6); vibrate([60, 40, 60]);
+    toast("Overheated! Let it cool down."); burst(30, 1.4);
+  }
+}
+function buyGen(g) {
+  const n = buyCount(g), c = costFor(g, n);
+  if (S.p < c) { tone(120, .08, "square", .05, 1); return false; }
+  S.p -= c; S.owned[g.id] = owned(g.id) + n; tone(520, .09, "square", .08, 1.5); vibrate(8);
+  dirty = true; return true;
+}
+function buyUp(u) {
+  if (has(u.id) || S.p < u.cost) { tone(120, .08, "square", .05, 1); return false; }
+  S.p -= u.cost; S.ups.push(u.id); chord([660, 880]); toast("Upgrade: " + u.name); dirty = true; return true;
+}
+function rebuild() {
+  const g = rubberGain(); if (g < 1) return;
+  S.rubber += g; S.rebuilds++;
+  Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [] });
+  heat = 0; frenzyUntil = stormUntil = 0; dirty = true; save();
+  chord([523, 659, 784, 1047, 1319]); burst(120, 2); toast(`Button rebuilt! +${g} rubber. Everything is now +${Math.round(S.rubber * RUB * 100)}%.`);
+}
+
+// ---------- lucky button ----------
+const lucky = $("lucky"); let luckyAt = 0, luckyGone = 0;
+function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1); }
+function showLucky() {
+  const st = $("stage").getBoundingClientRect(), b = baseEl.getBoundingClientRect();
+  let x, y;
+  for (let i = 0; i < 30; i++) {
+    x = 12 + Math.random() * Math.max(10, st.width - 88); y = 70 + Math.random() * Math.max(10, st.height - 150);
+    const ax = st.left + x, ay = st.top + y;   // keep it off the red button
+    if (ax + 64 < b.left - 8 || ax > b.right + 8 || ay + 64 < b.top - 8 || ay > b.bottom + 8) break;
+  }
+  lucky.style.left = x + "px"; lucky.style.top = y + "px";
+  lucky.hidden = false; luckyGone = now() + 12000; tone(1200, .25, "sine", .12, 1.3);
+}
+function grabLucky() {
+  if (lucky.hidden || blocked()) return;
+  const r = lucky.getBoundingClientRect();
+  lucky.hidden = true; S.luckies++; scheduleLucky();
+  const len = has("lk2") ? 2 : 1, roll = Math.random();
+  if (roll < .45) { frenzyUntil = now() + 30000 * len; toast("Frenzy! Income x7 for " + 30 * len + "s"); }
+  else if (roll < .9) { const g = Math.min(S.p * .15, pps(false) * 900) + 13 + clickBase() * 30; earn(g); toast("Jackpot! +" + fmt(g) + " presses"); }
+  else { stormUntil = now() + 10000 * len; toast("Click storm! Presses x15 for " + 10 * len + "s"); }
+  chord([784, 988, 1175]); burst(60, 1.6, r.left + 32, r.top + 32); vibrate([20, 30, 20]);
+}
+lucky.addEventListener("click", grabLucky);
+
+// ================= shop UI =================
+let tab = "gens";
+const list = $("list");
+function visibleGens() {
+  let last = -1; GENS.forEach((g, i) => { if (owned(g.id) > 0 || S.runTotal >= g.cost * .5) last = i; });
+  return GENS.slice(0, Math.min(GENS.length, Math.max(1, last + 2)));
+}
+const revealed = (g, i) => i === 0 || owned(g.id) > 0 || S.runTotal >= g.cost * .5;
+const availUps = () => UPS.filter(u => !has(u.id) && u.unlock(S)).sort((a, b) => a.cost - b.cost);
+
+function build() {
+  dirty = false; $("buyAmt").style.display = tab === "gens" ? "" : "none";
+  if (tab === "gens") {
+    list.innerHTML = visibleGens().map((g, i) => revealed(g, i)
+      ? `<button class="item" data-g="${g.id}"><div class="icon">${g.icon}</div><div><div class="nm">${g.name} <span class="sub2 kb">[${(i + 1) % 10}]</span></div><div class="sub2">${g.desc}</div><div class="cost"></div></div><div class="own">${owned(g.id)}</div></button>`
+      : `<button class="item locked" aria-label="Locked presser" disabled><div class="icon">?</div><div><div class="nm">???</div><div class="sub2">Keep pressing to reveal</div></div><div class="own"></div></button>`).join("");
+  } else if (tab === "ups") {
+    const a = availUps();
+    list.innerHTML = a.length ? a.map(u => `<button class="item" data-u="${u.id}"><div class="icon">${u.icon}</div><div><div class="nm">${u.name}</div><div class="sub2">${u.desc}</div><div class="cost">${fmt(u.cost)}</div></div><div></div></button>`).join("")
+      : `<div class="empty">No upgrades right now.<br>Buy more pressers and keep pressing to unlock some.</div>`;
+  } else {
+    const g = rubberGain(), got = new Set(S.ach);
+    list.innerHTML = `
+      <div class="sect">Rebuild the button</div>
+      <div class="rebuild">Start over with a brand-new button and earn <b>rubber</b> for everything you've pressed. Each rubber gives <b>+${RUB * 100}% to all presses, forever</b>. You lose your presses, pressers and upgrades.
+        <br><br>You have <b>${S.rubber}</b> rubber (+${Math.round(S.rubber * RUB * 100)}%). Rebuilding now gives <b>+${g}</b>.
+        ${g < 1 ? `<br>Next rubber at ${fmt(RUB_AT * (S.rubber + 1) ** 2)} presses all time.` : ""}
+        <button id="rebuildBtn" ${g < 1 ? "disabled" : ""}>${g < 1 ? "Not yet" : "Rebuild (+" + g + " rubber)"}</button></div>
+      <div class="sect">Stats</div>
+      <div class="stats" id="statGrid"></div>
+      <div class="sect">Achievements (${S.ach.length}/${ACHS.length}, +${S.ach.length}% income)</div>
+      <div class="achs">${ACHS.map(([n]) => `<span class="ach ${got.has(n) ? "got" : ""}">${got.has(n) ? "★ " : ""}${n}</span>`).join("")}</div>`;
+    const rb = $("rebuildBtn"); let arm = false;
+    if (rb) rb.addEventListener("click", () => { if (!arm) { arm = true; rb.textContent = "Tap again to confirm"; setTimeout(() => { arm = false; dirty = true; }, 3000); return; } rebuild(); });
+  }
+  refresh();
+}
+function refresh() {
+  if (tab === "gens") {
+    list.querySelectorAll("[data-g]").forEach(el => {
+      const g = GEN[el.dataset.g], n = buyCount(g), c = costFor(g, n);
+      el.classList.toggle("cant", S.p < c);
+      el.querySelector(".cost").textContent = `${n > 1 ? "x" + n + " · " : ""}${fmt(c)} · +${fmt(g.rate * genMult(g.id) * rubberMult() * achMult(), true)}/s each`;
+      el.querySelector(".own").textContent = owned(g.id);
+      el.setAttribute("aria-label", `${g.name}, owned ${owned(g.id)}, costs ${fmt(c)}`);
     });
+  } else if (tab === "ups") {
+    list.querySelectorAll("[data-u]").forEach(el => el.classList.toggle("cant", S.p < UP[el.dataset.u].cost));
+  } else {
+    const grid = $("statGrid");
+    if (grid) grid.innerHTML = [
+      ["Presses this run", fmt(S.runTotal)], ["Presses all time", fmt(S.allTotal)], ["Times you pressed", fmt(S.clicks)],
+      ["Each press is worth", fmt(clickBase(), true) + " (before heat)"], ["Per second", fmt(pps(false), true)],
+      ["Overheats", S.overheats], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Time played", fmtTime(S.played)],
+    ].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
   }
-  const vibrate = ms => { if (save.buzz && navigator.vibrate) navigator.vibrate(ms); };
+  const n = availUps().filter(u => S.p >= u.cost).length;
+  $("upBadge").hidden = !n; $("upBadge").textContent = n;
+}
+list.addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  if (el.dataset.g && buyGen(GEN[el.dataset.g])) burst(8, .7, e.clientX || undefined, e.clientY || undefined);
+  if (el.dataset.u) buyUp(UP[el.dataset.u]);
+});
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  tab = t.dataset.tab; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t)); list.scrollTop = 0; dirty = true; build();
+}));
+const syncBuy = () => document.querySelectorAll("#buyAmt button").forEach(x => x.setAttribute("aria-pressed", x.dataset.n === S.buy));
+document.querySelectorAll("#buyAmt button").forEach(b => b.addEventListener("click", () => { S.buy = b.dataset.n; syncBuy(); refresh(); }));
 
-  // ---------- particles ----------
-  const fx = $("fx"), ctx = fx.getContext("2d"); let parts = [], dpr = 1;
-  function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
-  addEventListener("resize", resize); resize();
-  function burst(n, power) {
-    const r = big.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const cols = ["#ff2d3d", "#ffd166", "#fff4ef", "#ff8a8f", "#7af0c8"];
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = (2 + Math.random() * 6) * power;
-      parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: cols[i % cols.length], sz: 3 + Math.random() * 5 });
-    }
+// ================= main loop =================
+let lastT = now(), shopT = 0, saveT = 0, tickerT = 0, achT = 0, lastKey = "";
+function checkAch() {
+  const got = [];
+  for (const [n, f] of ACHS) if (!S.ach.includes(n) && f(S)) { S.ach.push(n); got.push(n); }
+  if (got.length) { toast(got.length === 1 ? `★ Achievement: ${got[0]} (+1% income)` : `★ ${got.length} achievements! (+${got.length}% income)`); chord([880, 1175]); if (tab === "stats") dirty = true; }
+}
+function setTicker() {
+  const pick = TICKER.filter(([m]) => S.allTotal >= m).slice(-5);
+  $("ticker").textContent = pick[Math.floor(Math.random() * pick.length)][1];
+}
+function step(dt) {
+  S.played += dt;
+  const p = pps() * dt; if (p) earn(p);
+  const t = now();
+  if (t >= meltUntil) {
+    if (big.classList.contains("melt")) { big.classList.remove("melt"); heat = 40; }
+    heat = Math.max(0, heat - (has("sink") ? 18 : 28) * dt);
+  } else heat = 100;
+  if (lucky.hidden && t > luckyAt && S.allTotal > 50) showLucky();
+  if (!lucky.hidden && t > luckyGone) { lucky.hidden = true; scheduleLucky(); }
+}
+function render() {
+  const t = now();
+  $("bank").textContent = fmt(S.p);
+  $("pps").textContent = fmt(pps(), true) + " per second";
+  $("heatFill").style.width = heat + "%";
+  $("heatMult").textContent = t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1);
+  $("heat").classList.toggle("hot", heat > 60);
+  big.style.setProperty("--glow", (heat / 100).toFixed(2));
+  const b = [];
+  if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
+  if (t < stormUntil) b.push(`<span class="buff storm">Storm x15 · ${Math.ceil((stormUntil - t) / 1000)}s</span>`);
+  const bh = b.join(""); if ($("buffs").innerHTML !== bh) $("buffs").innerHTML = bh;
+}
+function frame() {
+  const t = now(); let dt = (t - lastT) / 1000; lastT = t;
+  if ($("title").hidden) {
+    if (dt > 10) { awayGain(dt); dt = 0; }
+    step(Math.min(dt, 1));
   }
-  (function loop() {
-    ctx.clearRect(0, 0, fx.width, fx.height);
-    parts = parts.filter(p => p.life > 0);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .985; p.life -= .016;
-      ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c;
-      ctx.fillRect(p.x * dpr, p.y * dpr, p.sz * dpr, p.sz * dpr);
-    }
-    ctx.globalAlpha = 1; requestAnimationFrame(loop);
-  })();
-
-  // ---------- messages ----------
-  const lines = {
-    1: "It did nothing. Obviously.", 5: "Still nothing. Keep going?", 10: "Ten! The button respects you.",
-    25: "Your thumb is getting strong.", 50: "Fifty. This is a lifestyle now.", 100: "ONE HUNDRED. Legend.",
-    250: "The button has feelings now.", 500: "Five hundred. Please drink water.", 1000: "1,000. You won the button."
-  };
-  const idle = ["Go on. Press it.", "It's right there.", "The button is waiting.", "Just once more?"];
-
-  // ---------- streak (presses within 0.6s of each other) ----------
-  let streak = 0, lastPress = 0, idleTimer;
-  function render() { countEl.textContent = save.count.toLocaleString(); bestEl.textContent = save.best; }
-
-  function press() {
-    if (!title.hidden || !settings.hidden) return;
-    const now = performance.now();
-    streak = (now - lastPress < 600) ? streak + 1 : 1; lastPress = now;
-    if (streak > save.best) save.best = streak;
-    save.count++; store(); render();
-
-    countEl.classList.remove("bump"); void countEl.offsetWidth; countEl.classList.add("bump");
-    click(260 + Math.min(streak, 30) * 14);
-    vibrate(12);
-    burst(10, 1);
-
-    const milestone = lines[save.count] || (save.count % 100 === 0 ? save.count.toLocaleString() + " presses!" : null);
-    if (milestone) {
-      msgEl.textContent = milestone;
-      if (save.count >= 10) { burst(70, 1.6); fanfare(); vibrate([30, 40, 30]); }
-    } else if (streak >= 10 && streak % 10 === 0) {
-      msgEl.textContent = streak + " in a row! 🔥"; burst(30, 1.3);
-    }
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => { msgEl.textContent = idle[Math.floor(Math.random() * idle.length)]; }, 6000);
+  render(); drawFx();
+  if (t - shopT > 250) {
+    shopT = t;
+    const key = tab + "|" + visibleGens().map((g, i) => revealed(g, i) ? 1 : 0).join("") + "|" + availUps().map(u => u.id).join(",");
+    if (key !== lastKey) { lastKey = key; dirty = true; }
+    if (dirty) build(); else refresh();
   }
+  if (t - achT > 1000) { achT = t; checkAch(); }
+  if (t - tickerT > 9000) { tickerT = t; setTicker(); }
+  if (t - saveT > 5000) { saveT = t; save(); }
+  requestAnimationFrame(frame);
+}
+function awayGain(sec) {
+  sec = Math.min(sec, 8 * 3600); const g = pps(false) * sec * .5;
+  if (g < 1) return 0;
+  earn(g); $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your pressers kept going at half speed and made ${fmt(g)} presses.`;
+  $("away").hidden = false; $("awayOk").focus();
+  return g;
+}
+$("awayOk").addEventListener("click", () => { $("away").hidden = true; burst(60, 1.4); chord([523, 784]); big.focus({ preventScroll: true }); });
+addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+addEventListener("pagehide", save);
 
-  // pointer: press on down for snappy feel
-  big.addEventListener("pointerdown", e => { e.preventDefault(); big.classList.add("down"); press(); });
-  const up = () => big.classList.remove("down");
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => big.addEventListener(ev, up));
-  big.addEventListener("click", e => { if (e.detail === 0) { press(); } }); // keyboard-activated click
+// ================= input =================
+big.addEventListener("pointerdown", e => { e.preventDefault(); big.classList.add("down"); press(e.clientX, e.clientY - 30); });
+const up = () => big.classList.remove("down");
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => big.addEventListener(ev, up));
+big.addEventListener("click", e => { if (e.detail === 0) press(); });
 
-  // keyboard
-  const held = new Set();
-  addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (!settings.hidden) closeSettings(); else if (title.hidden) openSettings(); return; }
-    if (e.key === " " || e.key === "Enter") {
-      if (!title.hidden) { e.preventDefault(); start(); return; }
-      if (!settings.hidden) return; // let buttons in settings work normally
-      e.preventDefault();
-      if (held.has(e.code)) return; held.add(e.code);
-      big.classList.add("down"); press();
-    }
-  });
-  addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
-
-  // block iOS gestures
-  document.addEventListener("gesturestart", e => e.preventDefault());
-  document.addEventListener("dblclick", e => e.preventDefault());
-  document.addEventListener("touchmove", e => { if (!e.target.closest(".overlay")) e.preventDefault(); }, { passive: false });
-
-  // ---------- title & settings ----------
-  function start() { audio(); title.hidden = true; big.focus({ preventScroll: true }); }
-  $("play").addEventListener("click", start);
-
-  let lastFocus = null;
-  function openSettings() { lastFocus = document.activeElement; settings.hidden = false; $("sound").focus(); }
-  function closeSettings() { settings.hidden = true; (title.hidden ? big : $("play")).focus({ preventScroll: true }); }
-  $("gear").addEventListener("click", openSettings);
-  $("closeSet").addEventListener("click", closeSettings);
-  settings.addEventListener("click", e => { if (e.target === settings) closeSettings(); });
-
-  function syncToggles() {
-    for (const k of ["sound", "buzz"]) { const b = $(k); b.setAttribute("aria-pressed", save[k]); b.textContent = save[k] ? "On" : "Off"; }
+const held = new Set();
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("settings").hidden) closeSettings(); else if ($("title").hidden && $("away").hidden) openSettings(); return; }
+  if (!$("title").hidden) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); start(); } return; }
+  if (blocked()) return;
+  const onBtn = document.activeElement && document.activeElement !== big && document.activeElement.matches("button, a");
+  if (e.key === " " || (e.key === "Enter" && !onBtn)) {
+    e.preventDefault(); if (held.has(e.code)) return; held.add(e.code); big.classList.add("down"); press(); return;
   }
-  $("sound").addEventListener("click", () => { save.sound = !save.sound; store(); syncToggles(); });
-  $("buzz").addEventListener("click", () => { save.buzz = !save.buzz; store(); syncToggles(); });
-  let armed = false;
-  $("reset").addEventListener("click", () => {
-    const b = $("reset");
-    if (!armed) { armed = true; b.textContent = "Sure?"; setTimeout(() => { armed = false; b.textContent = "Reset"; }, 2500); return; }
-    armed = false; b.textContent = "Done"; save.count = 0; save.best = 0; store(); render(); msgEl.textContent = idle[0];
-    setTimeout(() => b.textContent = "Reset", 1200);
-  });
+  if (/^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10, vis = visibleGens(), g = vis[i]; if (g && revealed(g, i)) buyGen(g); return; }
+  if (e.key === "g" || e.key === "G") grabLucky();
+});
+addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
+document.addEventListener("gesturestart", e => e.preventDefault());
+document.addEventListener("dblclick", e => e.preventDefault());
+document.addEventListener("touchmove", e => { if (!e.target.closest(".list, .overlay")) e.preventDefault(); }, { passive: false });
 
-  if (!navigator.vibrate) $("buzz").closest(".row").style.display = "none"; // iPhone has no web vibration
-  syncToggles(); render();
-  $("play").focus();
-})();
+// ================= title & settings =================
+const bootAway = (Date.now() - (S.last || Date.now())) / 1000;
+let bootAwayDone = false;
+function start() {
+  audio(); $("title").hidden = true; lastT = now(); big.focus({ preventScroll: true });
+  if (!bootAwayDone) { bootAwayDone = true; if (bootAway > 60) awayGain(bootAway); }
+}
+$("play").addEventListener("click", start);
+function openSettings() { $("settings").hidden = false; $("sound").focus(); }
+function closeSettings() { $("settings").hidden = true; ($("title").hidden ? big : $("play")).focus({ preventScroll: true }); }
+$("gear").addEventListener("click", openSettings);
+$("closeSet").addEventListener("click", closeSettings);
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
+function syncToggles() { for (const k of ["sound", "buzz"]) { const b = $(k); b.setAttribute("aria-pressed", S[k]); b.textContent = S[k] ? "On" : "Off"; } }
+$("sound").addEventListener("click", () => { S.sound = !S.sound; save(); syncToggles(); });
+$("buzz").addEventListener("click", () => { S.buzz = !S.buzz; save(); syncToggles(); });
+let armed = false;
+$("reset").addEventListener("click", () => {
+  const b = $("reset");
+  if (!armed) { armed = true; b.textContent = "Sure?"; setTimeout(() => { armed = false; b.textContent = "Wipe"; }, 2500); return; }
+  armed = false; S = Object.assign(fresh(), { sound: S.sound, buzz: S.buzz }); heat = 0; save(); dirty = true; b.textContent = "Wiped";
+  setTimeout(() => b.textContent = "Wipe", 1200);
+});
+if (!navigator.vibrate) $("buzzRow").style.display = "none";
+
+// fit the button into whatever space the stage has left
+const stageEl = $("stage"), baseEl = document.querySelector(".base");
+function fitButton() {
+  const cs = getComputedStyle(stageEl), gap = parseFloat(cs.rowGap) || 0;
+  let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), n = 0;
+  for (const el of stageEl.children) {
+    if (el === baseEl || getComputedStyle(el).position === "absolute" || el.hidden) continue;
+    used += el.getBoundingClientRect().height; n++;
+  }
+  used += gap * n;
+  const size = Math.max(110, Math.min(320, stageEl.clientWidth * .62, stageEl.clientHeight - used - 6));
+  baseEl.style.setProperty("--size", Math.floor(size) + "px");
+}
+new ResizeObserver(fitButton).observe(stageEl);
+addEventListener("resize", fitButton);
+
+// ================= boot =================
+syncToggles(); syncBuy(); scheduleLucky(); setTicker();
+$("play").focus();
+requestAnimationFrame(frame);
+
+// test hooks (harmless in normal play)
+window.__rb = { get S() { return S; }, set S(v) { S = v; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
+  rubberGain, fmt, step, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+  get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
+  get frenzyUntil() { return frenzyUntil; } };
+}
 </script>
 </body>
 </html>
