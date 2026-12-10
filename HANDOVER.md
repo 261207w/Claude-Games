@@ -111,7 +111,7 @@ The repo is cloned **shallow** in Claude sessions; fetch other branches with exp
 
 | Branch | Head | What |
 |---|---|---|
-| `main` | b761104 | LIVE. Publish #3: hub 2.6.1, Exo 2.1.0, Red Button 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
+| `main` | (publish #4) | LIVE. Publish #4 (2026-12-10 ~15:50 UTC): hub 3.2.2 (public/hub/), backend + GitHub Pages workflow, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), this HANDOVER.md; plus Red Button 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0 |
 | `hub/redesign` | 5529a1a | Hub v3.2.2 (not live), hub moved to public/hub/, offline.py, newest HUB.md/GAMES_GUIDE.md |
 | `infra/backend` | 7ba0845 | Apps Script backend, Pages workflow, build_site.py, decision weights (not live) |
 | `tools/preview` | 03039e7 | Preview hub builder |
@@ -127,7 +127,7 @@ The repo is cloned **shallow** in Claude sessions; fetch other branches with exp
 | `game/flood-your-town` | 2bdb00b | Flood your town 0.1.0 (888ee60 + ignore build output); not on main at all |
 | `docs/handover` | | This document |
 
-**Not yet live (waiting for a hard publish):** hub 3.2.2, backend/Pages files, Exo 2.1.1, Flood your town 0.1.0, ideas batches 3–5 (+ Spy Text). Everything else on main matches its branch.
+**Not yet live (waiting for a hard publish):** nothing as of publish #4. Every branch's work is on main.
 
 ### How to do a hard publish (only when Wes says so)
 1. Fresh shallow clone; fetch every branch to ship with explicit refspecs.
@@ -137,7 +137,7 @@ The repo is cloned **shallow** in Claude sessions; fetch other branches with exp
 5. Check live with WebFetch (curl to *.netlify.app is blocked from the Claude sandbox).
 6. Update the publish count here and in project memory; notify Wes with the link.
 
-**Hard publishes so far: 3** this month (Dec 2026): #1 main 4a4f18d, #2 main 0723dff (02:52 UTC), #3 main b761104 (10:47 UTC). Netlify free tier is roughly 20 deploys/month; real balance unknown; estimate ~17 left. Once GitHub Pages is the main host, publishes are free and this limit goes away.
+**Hard publishes so far: 4** this month (Dec 2026): #1 main 4a4f18d, #2 main 0723dff (02:52 UTC), #3 main b761104 (10:47 UTC), #4 (~15:50 UTC, switch to GitHub Pages; Wes sets Pages Source to GitHub Actions). Netlify free tier is roughly 20 deploys/month; real balance unknown; estimate ~16 left. Once GitHub Pages is the main host, publishes are free and this limit goes away.
 
 ---
 
