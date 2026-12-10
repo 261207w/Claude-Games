@@ -3,6 +3,17 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.5.0 (2026-12-10) — review round fixes
+Review of v0.4 (controls, feel, art, difficulty curve, onboarding). Top fixes:
+- Fixed: tapping empty board could nudge or snap the selected piece's angle. Turning by dragging the board now waits for an 8px move and ignores grabs right on the piece's centre.
+- Undo: ↶ button under the board (and Z key) steps back through moves, turns, placing and returning pieces.
+- Step-by-step hints on level 1 (place → drag into beam → turn → aim) and a tip on the first prism level.
+- Tray shows the 3-star target ("★★★ = 2 pieces"). The win card has "Try for ★★★" when you got fewer than 3.
+- Light that has gone through a beam splitter is drawn dimmer (it's half the light).
+- iPhone: sound also unlocks on touch end (Safari sometimes needs it).
+- Slide-to-turn strip label shortened on narrow phones.
+Noted for later: drag pieces straight out of the tray; level select by chapter; harder late levels; a tutorial for lenses.
+
 ## v0.4.0 (2026-12-10) — splitters, lenses, tray and stars
 - New optics: beam splitter (half-silvered mirror, light goes both ways) and lenses (convex focuses, concave spreads) using the thin-lens rule: a ray is bent by its distance from the lens centre divided by the focal length (160).
 - Piece tray: pieces start off the board. Tap one in the tray (or press T) to place it; ↩ (or Delete) puts the selected piece back. Placed pieces land in a free spot near the middle.

@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -101,6 +101,7 @@
   }
   window.addEventListener("pointerdown", audio, { capture: true });
   window.addEventListener("keydown", audio, { capture: true });
+  window.addEventListener("touchend", audio, { capture: true });
   document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("button, a.btn")) sfx.ui(); }, true);
 
   // ---------- Screens ----------
@@ -127,12 +128,12 @@
     L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
     pieces = raw.pieces.map(p => ({ ...p, a: p.a * D, off: !!p.tray }));
     sel = pieces.findIndex(p => !p.fixed && !p.off);
-    charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit();
+    charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit(); hist = []; updUndo();
     won = false; dirty = true; touched = false;
     $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
-    setHint(lvIdx === 0 ? "Tap the mirror in the tray to place it" : "");
+    tutor("start");
     updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
@@ -160,6 +161,8 @@
     tr.innerHTML = "";
     const groups = new Map();
     pieces.forEach((p, i) => { if (p.off) { const k = pieceKey(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); } });
+    const par = PL_LEVELS[lvIdx] && PL_LEVELS[lvIdx].par;
+    if (par) { const pe = document.createElement("span"); pe.className = "par"; pe.textContent = `★★★ = ${par} piece${par > 1 ? "s" : ""}`; tr.appendChild(pe); }
     if (!groups.size) { const s0 = document.createElement("span"); s0.className = "trayEmpty"; s0.textContent = "Tray empty"; tr.appendChild(s0); }
     for (const idx of groups.values()) {
       const p = pieces[idx[0]], b = document.createElement("button");
@@ -187,12 +190,12 @@
   }
   function placeFromTray(i) {
     const p = pieces[i]; if (!p || !p.off || won) return;
-    p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
-    sel = i; dirty = true; sfx.pick(); touch(); updSel(); renderTray();
+    snap(); p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
+    sel = i; dirty = true; sfx.pick(); updSel(); renderTray(); tutor("placed");
   }
   function returnSel() {
     const p = pieces[sel]; if (!p || !p.tray || p.off || won) return;
-    p.off = true; dirty = true; sfx.drop();
+    snap(); p.off = true; dirty = true; sfx.drop();
     const m = movable(); sel = m.length ? m[0] : -1; updSel(); renderTray();
   }
   function loadSandbox() {
@@ -204,7 +207,7 @@
       { type: "mirror", x: 620, y: 560, a: 0.6 },
       { type: "target", need: "R", x: 880, y: 600, a: 0 },
     ];
-    sel = 0; charge = []; wasOk = []; won = false; dirty = true; touched = true; clearLit();
+    sel = 0; charge = []; wasOk = []; won = false; dirty = true; touched = true; clearLit(); hist = []; updUndo();
     $("lvTitle").innerHTML = "<small>Dev</small>Sandbox";
     setHint("Tap ＋ to add pieces · ✕ deletes the selected one");
     setTimeout(() => sandbox && setHint(""), 4000);
@@ -250,6 +253,19 @@
   $("bSandbox").onclick = loadSandbox;
   $("bSandbox").hidden = !save.dev;
 
+  // Step-by-step hints on the first levels
+  let tut = "";
+  function tutor(ev) {
+    if (sandbox) return;
+    if (lvIdx === 0) {
+      if (ev === "start") { tut = "place"; setHint("Tap the mirror in the tray to place it"); }
+      else if (ev === "placed" && tut === "place") { tut = "move"; setHint("Drag the mirror into the white beam"); }
+      else if (ev === "moved" && tut === "move") { tut = "turn"; setHint("Now drag on empty board to turn it (or slide the strip)"); }
+      else if ((ev === "turned" || ev === "jog") && tut === "turn") { tut = ""; setTimeout(() => !tut && setHint(""), 2500); setHint("Aim the light at the white dot"); }
+    } else if (lvIdx === 2) {
+      if (ev === "start") { tut = "p"; setHint("Turning the prism changes how much each colour bends"); setTimeout(() => tut === "p" && setHint(""), 6000); }
+    } else if (ev === "start") { tut = ""; setHint(""); }
+  }
   function setHint(t) { const h = $("hint"); h.textContent = t; h.style.opacity = t ? 1 : 0; }
   const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter", source: "Light", target: "Target", splitter: "Beam splitter", lens: "Lens" };
   function updSel() {
@@ -267,13 +283,36 @@
     const k = m.indexOf(sel);
     sel = m[(k + dir + m.length) % m.length]; updSel();
   }
+  // ---------- Undo ----------
+  let hist = [], lastSnap = { t: 0, k: "" };
+  const state = () => JSON.stringify(pieces.map(p => [p.x, p.y, p.a, !!p.off]));
+  function snap(key) { // remember the board before a change; quick repeats of the same action merge into one step
+    const now = performance.now();
+    if (key && key === lastSnap.k && now - lastSnap.t < 700) { lastSnap.t = now; return; }
+    lastSnap = { t: now, k: key || "" };
+    const st = state();
+    if (hist[hist.length - 1] !== st) { hist.push(st); if (hist.length > 100) hist.shift(); }
+    updUndo();
+  }
+  function undo() {
+    if (!hist.length || won) return;
+    const st = JSON.parse(hist.pop());
+    if (st.length !== pieces.length) { hist = []; updUndo(); return; }
+    st.forEach(([x, y, a, off], i) => Object.assign(pieces[i], { x, y, a, off }));
+    if (pieces[sel] && pieces[sel].off) { const m = movable(); sel = m.length ? m[0] : -1; }
+    dirty = true; lastSnap = { t: 0, k: "" }; sfx.drop(); updSel(); renderTray(); saveSandbox(); updUndo();
+  }
+  function updUndo() { $("gUndo").disabled = !hist.length; }
+  $("gUndo").onclick = undo;
   function rotate(deg) {
     const p = pieces[sel]; if (!p || p.fixed) return;
+    snap("rot" + sel);
     const old = p.a / D, nd = Math.round((old + deg) * 10) / 10;
     p.a = nd * D; dirty = true; touch(); saveSandbox(); sfx.tick(nd);
   }
   function moveBy(dx, dy) {
     const p = pieces[sel]; if (!p || p.fixed || p.pinned) return;
+    snap("mv" + sel);
     tryMove(sel, p.x + dx, p.y + dy); touch(); saveSandbox();
   }
   function tryMove(i, x, y) {
@@ -283,7 +322,7 @@
     else if (PL.validPos(L, pieces, i, p.x, y)) p.y = y;
     dirty = true;
   }
-  function touch() { if (!touched) { touched = true; setHint(""); } }
+  function touch() { if (!touched) { touched = true; if (!tut) setHint(""); } }
 
   // ---------- Layout / view transform ----------
   const cv = $("cv"), ctx = cv.getContext("2d");
@@ -309,7 +348,7 @@
   // ---------- Pointer input ----------
   // Touch: a piece lifts above your finger while dragging so you can see it; drag empty space to turn the
   // selected piece; two fingers twist it; the jog strip under the board gives fine turning.
-  let drag = null;
+  let drag = null, dragBefore = null;
   const ptrs = new Map();
   const HANDLE_D = 82;
   function handlePos(p) { return [p.x + Math.cos(p.a) * HANDLE_D, p.y + Math.sin(p.a) * HANDLE_D]; }
@@ -332,7 +371,8 @@
     if (won) return;
     ptrs.set(ev.pointerId, evWorld(ev));
     try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
-    ev.preventDefault(); touch();
+    ev.preventDefault();
+    if (ptrs.size === 1) dragBefore = state();
     const p = pieces[sel];
     if (ptrs.size === 2 && turnable(p)) { // two-finger twist
       const [a, b] = [...ptrs.values()];
@@ -355,7 +395,7 @@
     if (best >= 0) {
       sel = best; updSel();
       const q = pieces[best];
-      if (q.pinned) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - q.y, wx - q.x), a0: q.a };
+      if (q.pinned) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - q.y, wx - q.x), a0: q.a, sx: wx, sy: wy, live: false };
       else {
         const l = ev.pointerType === "touch" ? screenDelta(0, -60) : [0, 0];
         drag = { mode: "move", id: ev.pointerId, dx: q.x - wx, dy: q.y - wy, lift: [l[0] / sc, l[1] / sc], moving: false };
@@ -363,7 +403,7 @@
       sfx.pick(); return;
     }
     // empty space: turn the selected piece around its centre
-    if (turnable(p)) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - p.y, wx - p.x), a0: p.a, guide: [wx, wy] };
+    if (turnable(p) && Math.hypot(wx - p.x, wy - p.y) > 45) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - p.y, wx - p.x), a0: p.a, sx: wx, sy: wy, live: false };
   });
   cv.addEventListener("pointermove", ev => {
     if (!ptrs.has(ev.pointerId)) return;
@@ -381,12 +421,16 @@
     if (drag.mode === "move") {
       if (!drag.moving) {
         if (Math.hypot(wx + drag.dx - p.x, wy + drag.dy - p.y) * sc < 6) return;
-        drag.moving = true; drag.t0 = performance.now();
+        drag.moving = true; drag.t0 = performance.now(); tutor("moved");
       }
       const f = Math.min(1, (performance.now() - drag.t0) / 140);
       tryMove(sel, wx + drag.dx + drag.lift[0] * f, wy + drag.dy + drag.lift[1] * f);
     } else if (drag.mode === "rot") setAngle(p, Math.atan2(wy - p.y, wx - p.x), true);
     else if (drag.mode === "spin") {
+      if (!drag.live) { // ignore small wobbles so a tap never nudges the angle
+        if (Math.hypot(wx - drag.sx, wy - drag.sy) * sc < 8) return;
+        drag.live = true; drag.start = Math.atan2(wy - p.y, wx - p.x); drag.a0 = p.a; tutor("turned");
+      }
       drag.guide = [wx, wy];
       setAngle(p, drag.a0 + Math.atan2(wy - p.y, wx - p.x) - drag.start, true);
     }
@@ -395,8 +439,9 @@
     ptrs.delete(ev.pointerId);
     if (!drag) return;
     if (drag.mode === "twist" || drag.id === ev.pointerId) {
-      if (drag.mode !== "move" || drag.moving) sfx.drop();
-      drag = null; saveSandbox();
+      if ((drag.mode === "move" && drag.moving) || (drag.mode === "spin" && drag.live) || drag.mode === "rot" || drag.mode === "twist") sfx.drop();
+      if (dragBefore && dragBefore !== state()) { hist.push(dragBefore); if (hist.length > 100) hist.shift(); lastSnap = { t: 0, k: "" }; updUndo(); }
+      dragBefore = null; drag = null; saveSandbox();
     }
   };
   cv.addEventListener("pointerup", endDrag);
@@ -409,9 +454,9 @@
   let jg = null;
   jog.addEventListener("pointerdown", ev => {
     const p = pieces[sel]; if (!turnable(p)) return;
-    jog.setPointerCapture(ev.pointerId); ev.preventDefault();
+    jog.setPointerCapture(ev.pointerId); ev.preventDefault(); snap();
     jg = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a0: p.a / D, vert: jog.clientHeight > jog.clientWidth };
-    jog.classList.add("on"); touch();
+    jog.classList.add("on"); tutor("jog");
   });
   jog.addEventListener("pointermove", ev => {
     if (!jg || ev.pointerId !== jg.id) return;
@@ -438,6 +483,7 @@
   $("gSet").onclick = () => openSettings();
   $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
   $("rL5").onclick = () => rotate(-5); $("rR5").onclick = () => rotate(5);
+  $("winRetry").onclick = () => { overlay("ovWin", false); loadLevel(lvIdx); overlay("ovNote", false); };
   $("winLevels").onclick = () => { overlay("ovWin", false); openLevels(); };
   $("winNext").onclick = () => {
     overlay("ovWin", false);
@@ -498,6 +544,7 @@
     if (kl === "q" || k === "[") { rotate(-rs); ev.preventDefault(); }
     else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
     else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
+    else if (kl === "z" || kl === "u") { undo(); ev.preventDefault(); }
     else if (kl === "r" && !sandbox) { loadLevel(lvIdx); overlay("ovNote", false); }
     else if (k === "Delete" || k === "Backspace") { sandbox ? deleteSel() : returnSel(); ev.preventDefault(); }
     else if (kl === "t" && !sandbox) { const i = pieces.findIndex(q => q.off); if (i >= 0) placeFromTray(i); ev.preventDefault(); }
@@ -713,7 +760,7 @@
         ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2);
         if (pass === 0) { ctx.strokeStyle = rgba(b.mask, (b.inside ? 0.06 : 0.09) * flick); ctx.lineWidth = Math.max(26, 16 * px); }
         else if (pass === 1) { ctx.strokeStyle = rgba(b.mask, b.inside ? 0.14 : 0.22); ctx.lineWidth = Math.max(9, 6 * px); }
-        else { ctx.strokeStyle = b.mask === 7 ? "rgba(255,255,255,.95)" : rgba(b.mask, b.inside ? 0.7 : 0.95); ctx.lineWidth = Math.max(2.6, 2 * px); }
+        else { const k = b.half ? 0.7 : 1; ctx.strokeStyle = b.mask === 7 ? `rgba(255,255,255,${0.95 * k})` : rgba(b.mask, (b.inside ? 0.7 : 0.95) * k); ctx.lineWidth = Math.max(2.6, 2 * px); }
         ctx.stroke();
       }
     }
@@ -815,6 +862,7 @@
           $("winText").textContent = `You used ${pc(used)}. ` + (stars === 3 ? (used < par ? "That beats par!" : "That's par: 3 stars.") : `Can you do it with ${pc(par)}? That's 3 stars.`) +
             (lastLv ? " That's every level in this beta." : "");
           $("winNext").textContent = lastLv ? "Level list" : "Next level";
+          $("winRetry").hidden = stars === 3;
           overlay("ovWin", true);
         }, 900);
       }
