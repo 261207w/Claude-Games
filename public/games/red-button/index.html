@@ -14,6 +14,8 @@
     --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  *, *::before, *::after { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* iOS: never highlight text/emoji when tapping */
+  button, a, [role="tab"], .gen, .up { touch-action: manipulation; }
   html, body {
     margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
     background: radial-gradient(120% 90% at 30% 30%, var(--bg1), var(--bg2) 70%) fixed;
@@ -317,6 +319,7 @@
         <li><b>v0.5 · The safety valve</b> Fix: heat stops at 90% until you choose to remove the valve, so danger is opt-in. Result: 0 melts, every tap counts. The game now starts with just the button and reveals each feature when it's useful, with the button explaining.</li>
         <li><b>v0.6 · Surprise and story</b> Added rare events (a runaway decoy, gold rush, power cut) and a maintenance log that slowly reveals who installed the button, written in the same voice as the button so they feel like one character.</li>
         <li><b>v0.7 · Rebuild loop</b> The review said rebuilding felt like a punishment with a tiny reward. I simulated five rebuilds in a row to tune it so each run is shorter than the last, then gave every rebuild a new material with its own trick so the button visibly grows with you. From this version the test page also keeps anonymous play notes, so future reviews can check real play, not just my simulations.</li>
+        <li><b>v0.8 · An ending</b> A clicker can run forever, but the story I'd been writing needed a payoff. I simulated how long the final Gold run takes, set the machine's dial so the ending lands around one long session after the last rebuild, and built a finale you play with your own taps instead of a cutscene. I also fixed things a real iPhone player would hit first: text getting highlighted by fast tapping, and effects running double speed on 120Hz screens.</li>
       </ol>
       <p class="sub small">Tools used each round: automated checks (30+), the economy simulator, a scripted touch player, screenshots at four screen sizes, and a written self-review in the changelog.</p>
       <div class="actions"><button class="primary" id="aboutClose">Close</button></div>
@@ -325,7 +328,16 @@
   <div class="overlay" id="changes" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
     <div class="panel about">
       <h2 id="chTitle">Changelog</h2>
-      <div class="chlog"><!--CHANGELOG--><h3>v0.7.0 &quot;Rebuild loop&quot; (2026-12-10)</h3>
+      <div class="chlog"><!--CHANGELOG--><h3>v0.8.0 &quot;Ready for humans&quot; (2026-12-10)</h3>
+<ul>
+<li>The game has an ending. Once your button is Gold, a new section in the Stats tab shows the machine downstairs filling up with presses. Reach 100 B presses in one run and you can &quot;Wake the machine&quot;: a 150-press finale where the button glows, the screen shakes and the sound climbs, then an ending screen with the story&#x27;s conclusion, your lifetime stats and a short song. You can keep playing afterwards, and your button keeps a soft starlight glow.</li>
+<li>3 new maintenance log entries lead to the ending (15 in total), plus a new achievement: The last press.</li>
+<li>The goal chip shows how close the machine is once you reach Gold.</li>
+<li>iPhone: tapping fast no longer highlights text, emoji or buttons, and long-presses no longer open the copy menu.</li>
+<li>Smoother on phones: the screen only updates text when it changes, and effects run at the same speed on 60Hz and 120Hz screens (they used to run double speed on newer iPhones).</li>
+<li>Self-review. Fun: there is finally something to aim for, and the finale is a proper payoff for the story. Flat: the trip to the ending is long (simulated: about 2 to 3 hours of active play), and the late game between Obsidian and the finale is mostly waiting. Next: watch the play data for where people stop, then tighten the late game.</li>
+</ul>
+<h3>v0.7.0 &quot;Rebuild loop&quot; (2026-12-10)</h3>
 <ul>
 <li>Every rebuild now remakes the button in a new material with its own new trick: Rubber (auto-vent at 85%, can be switched off in Settings), Brass (TURBO button: charges over 90s, helpers x3 for 15s, key T), Glass (every press echoes for half value), Obsidian (each vent doubles helpers for 30s), Gold (lucky buttons and events twice as often).</li>
 <li>Rebuilds are worth more and get faster: rubber now counts only this run&#x27;s presses, every rubber is +10% (was +3%), and each rebuild makes everything 5% cheaper (up to 30%). Simulated runs: about 41, 36, 25, 20 and 18 minutes for rebuilds 1 to 5.</li>
@@ -425,7 +437,7 @@
 
 <script>
 {
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 const _w = new Map();   // only touch the DOM when a value actually changes (keeps phones cool)
@@ -1265,6 +1277,11 @@ addEventListener("visibilitychange", () => { if (document.hidden) TL.send(true);
 addEventListener("pagehide", () => TL.send(true));
 addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 addEventListener("pagehide", save);
+// iOS: stop rapid taps from selecting text, emoji or buttons, and stop the long-press menu
+document.addEventListener("selectstart", e => e.preventDefault());
+document.addEventListener("contextmenu", e => { if (!e.target.closest("a")) e.preventDefault(); });
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+addEventListener("pointerdown", () => { const sel = getSelection && getSelection(); if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges(); }, true);
 
 // ================= input =================
 big.addEventListener("pointerdown", e => { e.preventDefault(); big.classList.add("down"); press(e.clientX, e.clientY - 30); });
