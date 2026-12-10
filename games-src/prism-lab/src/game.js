@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.7.0";
+  const VERSION = "0.8.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -8,6 +8,15 @@
   const KEY = "prismlab.v1";
   let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true, stars: {}, gfx: "auto" };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  // Progress is keyed by level name (v0.8 added levels; older saves used list positions)
+  const OLD_ORDER = ["Bounce", "Around the wall", "Split the light", "Rainbow", "Filter", "Adding colours", "Half and half", "Magenta", "Newton's trick", "Wider", "Both ways", "Three lasers", "Yellow and blue", "Cyan"];
+  if (save.done.some(x => typeof x === "number")) {
+    save.done = save.done.map(x => (typeof x === "number" ? OLD_ORDER[x] : x)).filter(Boolean);
+    const st = {}; for (const k in save.stars) st[/^\d+$/.test(k) ? OLD_ORDER[+k] : k] = save.stars[k]; save.stars = st;
+    if (typeof save.last === "number") save.last = OLD_ORDER[save.last] || "";
+  }
+  const LID = i => PL_LEVELS[i].name;
+  const isDone = i => save.done.includes(LID(i));
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
   // ---------- Graphics quality ----------
@@ -156,14 +165,15 @@
   function loadLevel(i) {
     sandbox = false; setModeUI();
     lvIdx = Math.max(0, Math.min(PL_LEVELS.length - 1, i));
-    save.last = lvIdx; store();
+    save.last = LID(lvIdx); store();
     const raw = PL_LEVELS[lvIdx];
     L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
     pieces = raw.pieces.map(p => ({ ...p, a: p.a * D, off: !!p.tray }));
     sel = pieces.findIndex(p => !p.fixed && !p.off);
     charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit(); hist = []; updUndo();
     won = false; dirty = true; touched = false;
-    $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
+    const chp = PL_CHAPTERS[raw.chapter] || { name: "" };
+    $("lvTitle").innerHTML = `<small>${chp.name} · ${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
     tutor("start");
@@ -334,12 +344,17 @@
   let tut = "";
   function tutor(ev) {
     if (sandbox) return;
-    if (lvIdx === 0) {
+    const nm = LID(lvIdx);
+    if (nm === "Bounce") {
       if (ev === "start") { tut = "place"; setHint("Tap the mirror in the tray to place it"); }
       else if (ev === "placed" && tut === "place") { tut = "move"; setHint("Drag the mirror into the white beam"); }
       else if (ev === "moved" && tut === "move") { tut = "turn"; setHint("Now drag on empty board to turn it (or slide the strip)"); }
       else if ((ev === "turned" || ev === "jog") && tut === "turn") { tut = ""; setTimeout(() => !tut && setHint(""), 2500); setHint("Aim the light at the white dot"); }
-    } else if (lvIdx === 2) {
+    } else if (nm === "Focus") {
+      if (ev === "start") { tut = "lp"; setHint("Tap the lens in the tray to place it"); }
+      else if (ev === "placed" && tut === "lp") { tut = "lm"; setHint("Drag it so both beams go through it"); }
+      else if (ev === "moved" && tut === "lm") { tut = "lt"; setHint("Edges bend more: slide it until the beams cross on the dot"); setTimeout(() => tut === "lt" && setHint(""), 8000); }
+    } else if (nm === "Split the light") {
       if (ev === "start") { tut = "p"; setHint("Turning the prism changes how much each colour bends"); setTimeout(() => tut === "p" && setHint(""), 6000); }
     } else if (ev === "start") { tut = ""; setHint(""); }
   }
@@ -562,8 +577,9 @@
 
   // ---------- Buttons ----------
   $("bPlay").onclick = () => {
-    const firstUndone = PL_LEVELS.findIndex((_, i) => !save.done.includes(i));
-    loadLevel(firstUndone >= 0 ? firstUndone : save.last);
+    const firstUndone = PL_LEVELS.findIndex((_, i) => !isDone(i));
+    const last = Math.max(0, PL_LEVELS.findIndex(l => l.name === save.last));
+    loadLevel(firstUndone >= 0 ? firstUndone : last);
   };
   $("bLevels").onclick = openLevels;
   $("bSettings").onclick = () => openSettings();
@@ -586,16 +602,26 @@
       const b = document.createElement("button");
       b.innerHTML = "<b>∞</b><small>Sandbox</small>"; b.onclick = loadSandbox; g.appendChild(b);
     }
-    PL_LEVELS.forEach((lv, i) => {
-      const b = document.createElement("button");
-      if (save.done.includes(i)) b.className = "done";
-      const st = save.stars[i] || 0;
-      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small><span class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? "on" : ""}">★</i>`).join("")}</span>`;
-      b.onclick = () => loadLevel(i);
-      g.appendChild(b);
+    PL_CHAPTERS.forEach((chp, c) => {
+      const idx = PL_LEVELS.map((lv, i) => (lv.chapter === c ? i : -1)).filter(i => i >= 0);
+      if (!idx.length) return;
+      const got = idx.reduce((s, i) => s + (save.stars[LID(i)] || 0), 0);
+      const h = document.createElement("div"); h.className = "chap";
+      h.innerHTML = `<span class="cn">Chapter ${c + 1}</span><b>${chp.name}</b><span class="cb">${chp.blurb}</span><span class="cs">★ ${got}/${idx.length * 3}</span>`;
+      g.appendChild(h);
+      idx.forEach(i => {
+        const lv = PL_LEVELS[i], b = document.createElement("button");
+        if (isDone(i)) b.className = "done";
+        const st = save.stars[LID(i)] || 0;
+        b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small><span class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? "on" : ""}">★</i>`).join("")}</span>`;
+        b.setAttribute("aria-label", `Level ${i + 1}, ${lv.name}, ${st} of 3 stars`);
+        b.onclick = () => loadLevel(i);
+        g.appendChild(b);
+      });
     });
     show("levels");
-    g.firstChild && g.firstChild.focus();
+    const nb = g.querySelector("button:not(.done)") || g.querySelector("button");
+    if (nb) { nb.focus({ preventScroll: true }); nb.scrollIntoView({ block: "center" }); }
   }
   function openSettings() { updSettings(); overlay("ovSet", true); }
   function updSettings() {
@@ -614,7 +640,7 @@
     save.gfx = opts[(i + 1) % opts.length]; store(); applyQ(); updSettings();
   };
   $("sDev").onclick = () => { save.dev = !save.dev; store(); updSettings(); };
-  $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
+  $("sWipe").onclick = () => { save.done = []; save.stars = {}; save.last = ""; store(); $("sWipe").textContent = "Done"; };
   $("sClose").onclick = () => overlay("ovSet", false);
 
   // ---------- In-game changelog ----------
@@ -920,6 +946,21 @@
     }
     drawDust(dt, PL.W, PL.H);
     if (Q.bloom) bloom(cv, ctx);
+    // focal points of lenses: always on the lens tutorial, otherwise for the selected lens
+    pieces.forEach((q, i) => {
+      if (q.type !== "lens" || q.off || (i !== sel && LID(lvIdx) !== "Focus" && !sandbox) || (sandbox && i !== sel)) return;
+      const nx = -Math.sin(q.a), ny = Math.cos(q.a), f = PL.LENS_F;
+      ctx.save(); ctx.setLineDash([6 * px, 8 * px]); ctx.lineWidth = 1.2 * px; ctx.strokeStyle = "rgba(190,225,255,.22)";
+      ctx.beginPath(); ctx.moveTo(q.x - nx * f * 1.3, q.y - ny * f * 1.3); ctx.lineTo(q.x + nx * f * 1.3, q.y + ny * f * 1.3); ctx.stroke(); ctx.setLineDash([]);
+      for (const sgn of [-1, 1]) {
+        const fx = q.x + nx * f * sgn, fy = q.y + ny * f * sgn;
+        ctx.beginPath(); ctx.arc(fx, fy, 5 * px, 0, 7); ctx.fillStyle = q.concave ? "rgba(190,225,255,.35)" : "rgba(220,240,255,.8)"; ctx.fill();
+        ctx.save(); ctx.translate(fx + 9 * px, fy - 9 * px); if (rot) ctx.rotate(-Math.PI / 2);
+        ctx.font = `700 ${Math.max(12, 11 * px)}px -apple-system, Segoe UI, sans-serif`; ctx.fillStyle = "rgba(220,240,255,.7)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("F", 0, 0); ctx.restore();
+      }
+      ctx.restore();
+    });
     // selection: dial ring to turn, grip in the middle to move
     const p = pieces[sel];
     if (p && !p.off && !won) {
@@ -1007,19 +1048,20 @@
       });
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;
-        if (!save.done.includes(lvIdx)) save.done.push(lvIdx);
+        if (!isDone(lvIdx)) save.done.push(LID(lvIdx));
         const par = PL_LEVELS[lvIdx].par || 1, used = pieces.filter(q => q.tray && !q.off).length;
         const stars = used <= par ? 3 : used <= par + 1 ? 2 : 1;
-        save.stars[lvIdx] = Math.max(save.stars[lvIdx] || 0, stars);
+        save.stars[LID(lvIdx)] = Math.max(save.stars[LID(lvIdx)] || 0, stars);
         store();
         sfx.win();
         setTimeout(() => {
           const lastLv = lvIdx === PL_LEVELS.length - 1;
           $("winStars").innerHTML = [1, 2, 3].map(k => `<span class="${k <= stars ? "on" : ""}">★</span>`).join("");
-          $("winTitle").textContent = lastLv ? "Beta complete!" : `${PL_LEVELS[lvIdx].name} solved`;
+          const nextLv = PL_LEVELS[lvIdx + 1], chapEnd = !lastLv && nextLv.chapter !== PL_LEVELS[lvIdx].chapter;
+          $("winTitle").textContent = lastLv ? "Beta complete!" : chapEnd ? `Chapter ${PL_LEVELS[lvIdx].chapter + 1} complete!` : `${PL_LEVELS[lvIdx].name} solved`;
           const pc = n => n + (n === 1 ? " piece" : " pieces");
           $("winText").textContent = `You used ${pc(used)}. ` + (stars === 3 ? (used < par ? "That beats par!" : "That's par: 3 stars.") : `Can you do it with ${pc(par)}? That's 3 stars.`) +
-            (lastLv ? " That's every level in this beta." : "");
+            (lastLv ? " That's every level in this beta." : chapEnd ? ` Next up: ${PL_CHAPTERS[nextLv.chapter].name}.` : "");
           $("winNext").textContent = lastLv ? "Level list" : "Next level";
           $("winRetry").hidden = stars === 3;
           overlay("ovWin", true);

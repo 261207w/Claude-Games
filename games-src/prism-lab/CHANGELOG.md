@@ -3,6 +3,13 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.8.0 (2026-12-10) — chapters, lens tutorial, Master levels
+- Levels are now grouped into 5 chapters: Mirrors, Colour, Splitters, Lenses and Master. Each chapter shows your stars out of the total, and finishing a chapter says so.
+- New lens tutorial, "Focus": two beams, one lens, step-by-step hints. Lenses now show their two focal points (F) with a dashed axis while selected, so you can see where light will meet.
+- New levels: Periscope (Mirrors), and a new Master chapter: Upside down, Zigzag, Sunset and Secondary (make yellow, cyan and magenta from one beam). 20 levels in total.
+- Your progress and stars carry over from older versions.
+- Fixed: "Reset progress" now clears stars too.
+
 ## v0.7.0 (2026-12-10) — changelog in the game
 - The version number is now a glass button (title screen and Settings) with "View changelog" under it. It opens this changelog inside the game, newest first, in a scrollable panel.
 - The in-game changelog is built straight from this file, so it always matches.

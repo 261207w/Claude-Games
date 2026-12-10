@@ -1,11 +1,19 @@
 // Prism Lab levels. World is 1000 x 700. Angles in degrees here; converted on load.
 // Pieces with tray:true start in the tray; place only what you need. par = fewest pieces that solve it
 // (found by tools/solve.js) and earns 3 stars.
+// proof: a hand-checked solution [pieceIndex, x, y, angle] used by tools/solve.js when random search misses it.
 // Piece flags: fixed (can't move or turn), pinned (can turn, can't move).
 const PLT = (type, extra) => ({ type, tray: true, x: 0, y: 0, a: 0, ...extra });
+const PL_CHAPTERS = [
+  { name: "Mirrors", blurb: "Bounce light where you want it" },
+  { name: "Colour", blurb: "Split white light and mix it back" },
+  { name: "Splitters", blurb: "One beam, two paths" },
+  { name: "Lenses", blurb: "Focus and spread" },
+  { name: "Master", blurb: "Everything at once. Hard." },
+];
 const PL_LEVELS = [
   {
-    name: "Bounce", par: 1,
+    chapter: 0, name: "Bounce", par: 1,
     note: "Mirrors reflect light at the same angle it arrives: angle in = angle out. Tap the mirror in the tray to place it, drag it into the beam, then turn it so the light lands on the white dot.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("mirror")],
@@ -13,7 +21,7 @@ const PL_LEVELS = [
     targets: [{ x: 780, y: 110, need: "W" }],
   },
   {
-    name: "Around the wall", par: 2,
+    chapter: 0, name: "Around the wall", par: 2,
     note: "Two reflections take light round a corner. Each mirror turns the beam by twice the angle between the beam and the mirror.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
     pieces: [PLT("mirror"), PLT("mirror")],
@@ -21,7 +29,15 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 140, need: "W" }],
   },
   {
-    name: "Split the light", par: 1,
+    chapter: 0, name: "Periscope", par: 2, proof: [[0, 200, 620, -45], [1, 200, 200, -30]],
+    note: "A periscope uses two mirrors to look over a wall. Get the light up and over.",
+    sources: [{ x: 70, y: 620, a: 0, color: "W" }],
+    pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror")],
+    walls: [{ x: 300, y: 380, w: 40, h: 320 }, { x: 640, y: 0, w: 40, h: 330 }],
+    targets: [{ x: 880, y: 600, need: "W" }],
+  },
+  {
+    chapter: 1, name: "Split the light", par: 1,
     note: "White light is a mix of colours. Glass slows each colour by a different amount (its refractive index n), so a prism bends them by different angles. Red bends least, blue bends most. Catch only the red.",
     sources: [{ x: 70, y: 200, a: 0, color: "W" }],
     pieces: [PLT("prism")],
@@ -29,7 +45,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 560, need: "R" }],
   },
   {
-    name: "Rainbow", par: 1,
+    chapter: 1, name: "Rainbow", par: 1,
     note: "Dispersion: the gap between colours grows the further the light travels after the prism. Fill all three dots at once.",
     sources: [{ x: 70, y: 160, a: 0, color: "W" }],
     pieces: [PLT("prism")],
@@ -37,7 +53,7 @@ const PL_LEVELS = [
     targets: [{ x: 860, y: 420, need: "R" }, { x: 860, y: 520, need: "G" }, { x: 860, y: 620, need: "B" }],
   },
   {
-    name: "Filter", par: 2,
+    chapter: 1, name: "Filter", par: 2,
     note: "A coloured filter absorbs the colours it doesn't let through. A yellow filter passes red and green and blocks blue. Red + green light looks yellow.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("filter", { color: "Y" }), PLT("mirror")],
@@ -45,7 +61,7 @@ const PL_LEVELS = [
     targets: [{ x: 860, y: 620, need: "Y" }],
   },
   {
-    name: "Adding colours", par: 1,
+    chapter: 1, name: "Adding colours", par: 1,
     note: "Light adds up (additive mixing). Red and green beams landing on the same dot make yellow. That's how your phone screen makes yellow too. Dots accept light from any direction.",
     sources: [{ x: 70, y: 350, a: 0, color: "R" }, { x: 500, y: 650, a: -90, color: "G" }],
     pieces: [PLT("mirror")],
@@ -53,15 +69,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "Y" }],
   },
   {
-    name: "Half and half", par: 1,
-    note: "A beam splitter is a half-silvered mirror: half the light reflects, half goes straight through. One beam, two places.",
-    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
-    pieces: [PLT("splitter")],
-    walls: [],
-    targets: [{ x: 900, y: 350, need: "W" }, { x: 500, y: 80, need: "W" }],
-  },
-  {
-    name: "Magenta", par: 1,
+    chapter: 1, name: "Magenta", par: 1,
     note: "There's no single wavelength for magenta. It only exists when red and blue light mix. Split white, then bring red and blue together, without the green.",
     sources: [{ x: 70, y: 120, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("mirror")],
@@ -69,23 +77,15 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "M" }],
   },
   {
-    name: "Newton's trick", par: 2,
-    note: "In 1666 Isaac Newton split sunlight with a prism, then brought the colours back together and got white again. A convex lens bends every ray towards one point (its focus).",
-    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 220, y: 120, a: 0, fixed: true }, PLT("lens"), PLT("mirror")],
-    walls: [],
-    targets: [{ x: 860, y: 560, need: "W" }],
-  },
-  {
-    name: "Wider", par: 2,
-    note: "A concave lens spreads light out, so colours that are close together get further apart.",
+    chapter: 2, name: "Half and half", par: 1,
+    note: "A beam splitter is a half-silvered mirror: half the light reflects, half goes straight through. One beam, two places.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
-    pieces: [PLT("prism"), PLT("lens", { concave: true }), PLT("mirror")],
+    pieces: [PLT("splitter")],
     walls: [],
-    targets: [{ x: 900, y: 140, need: "R" }, { x: 900, y: 350, need: "G" }, { x: 900, y: 560, need: "B" }],
+    targets: [{ x: 900, y: 350, need: "W" }, { x: 500, y: 80, need: "W" }],
   },
   {
-    name: "Both ways", par: 2,
+    chapter: 2, name: "Both ways", par: 2,
     note: "Split the beam first, then treat each half differently.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("prism"), PLT("mirror")],
@@ -93,7 +93,7 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 350, need: "R" }, { x: 420, y: 70, need: "W" }],
   },
   {
-    name: "Three lasers", par: 3,
+    chapter: 2, name: "Three lasers", par: 3,
     note: "Red + green + blue light = white. Get all three lasers onto the same dot.",
     sources: [{ x: 70, y: 100, a: 0, color: "R" }, { x: 70, y: 600, a: 0, color: "G" }, { x: 500, y: 650, a: -90, color: "B" }],
     pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror"), PLT("splitter")],
@@ -101,7 +101,7 @@ const PL_LEVELS = [
     targets: [{ x: 880, y: 350, need: "W" }],
   },
   {
-    name: "Yellow and blue", par: 2,
+    chapter: 2, name: "Yellow and blue", par: 2,
     note: "Filters only take colours away. To get yellow and blue from one white beam, you need two copies of it.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
     pieces: [PLT("splitter"), PLT("filter", { color: "Y" }), PLT("filter", { color: "B" }), PLT("mirror"), PLT("prism")],
@@ -109,12 +109,68 @@ const PL_LEVELS = [
     targets: [{ x: 900, y: 120, need: "Y" }, { x: 900, y: 580, need: "B" }],
   },
   {
-    name: "Cyan", par: 1,
+    chapter: 3, name: "Focus", par: 1,
+    note: "A convex lens is thicker in the middle. Light hitting near its edge bends more than light near its centre, so parallel beams all meet at one point: the focus. Put the lens across both beams so red and blue meet on the dot and make magenta. The faint F marks show where its focus is.",
+    sources: [{ x: 70, y: 315, a: 0, color: "R" }, { x: 70, y: 385, a: 0, color: "B" }],
+    pieces: [PLT("lens")],
+    walls: [],
+    targets: [{ x: 760, y: 350, need: "M" }],
+  },
+  {
+    chapter: 3, name: "Newton's trick", par: 2,
+    note: "In 1666 Isaac Newton split sunlight with a prism, then brought the colours back together and got white again. A convex lens bends every ray towards one point (its focus).",
+    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 220, y: 120, a: 0, fixed: true }, PLT("lens"), PLT("mirror")],
+    walls: [],
+    targets: [{ x: 860, y: 560, need: "W" }],
+  },
+  {
+    chapter: 3, name: "Wider", par: 2,
+    note: "A concave lens spreads light out, so colours that are close together get further apart.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("prism"), PLT("lens", { concave: true }), PLT("mirror")],
+    walls: [],
+    targets: [{ x: 900, y: 140, need: "R" }, { x: 900, y: 350, need: "G" }, { x: 900, y: 560, need: "B" }],
+  },
+  {
+    chapter: 3, name: "Cyan", par: 1,
     note: "Cyan is green + blue. Find a way to land exactly those two colours on the dot, and no red.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
     pieces: [PLT("prism"), PLT("lens"), PLT("filter", { color: "C" })],
     walls: [{ x: 500, y: 0, w: 40, h: 300 }],
     targets: [{ x: 880, y: 140, need: "C" }],
+  },
+  {
+    chapter: 4, name: "Upside down", par: 2,
+    note: "A prism always puts red on the outside of the bend. These dots want the colours in the other order. Mirrors flip the order of a fan.",
+    sources: [{ x: 70, y: 600, a: 0, color: "W" }],
+    pieces: [PLT("prism"), PLT("mirror"), PLT("mirror")],
+    walls: [{ x: 400, y: 0, w: 40, h: 330 }, { x: 640, y: 420, w: 40, h: 280 }],
+    targets: [{ x: 880, y: 140, need: "R" }, { x: 880, y: 240, need: "G" }, { x: 880, y: 340, need: "B" }],
+  },
+  {
+    chapter: 4, name: "Zigzag", par: 4, proof: [[0, 180, 90, 224.4], [1, 190, 560, 22.9], [2, 640, 140, 192.7], [3, 830, 620, -7]],
+    note: "Three walls, three bounces. Plan the path before you place anything.",
+    sources: [{ x: 70, y: 90, a: 0, color: "W" }],
+    pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror"), PLT("mirror")],
+    walls: [{ x: 240, y: 0, w: 40, h: 420 }, { x: 500, y: 280, w: 40, h: 420 }, { x: 760, y: 0, w: 40, h: 420 }],
+    targets: [{ x: 900, y: 90, need: "W" }],
+  },
+  {
+    chapter: 4, name: "Sunset", par: 2,
+    note: "Red on one dot, yellow on the other, from one white beam. Yellow is red + green.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("splitter"), PLT("prism"), PLT("filter", { color: "Y" }), PLT("mirror"), PLT("mirror")],
+    walls: [{ x: 480, y: 300, w: 40, h: 100 }],
+    targets: [{ x: 900, y: 100, need: "R" }, { x: 900, y: 600, need: "Y" }],
+  },
+  {
+    chapter: 4, name: "Secondary", par: 5, proof: [[0, 244, 349, 189.9], [1, 616, 496, -18.8], [2, 683, 418, 25.1], [3, 836, 330, 52.4], [4, 728, 535, -177.8]],
+    note: "Yellow, cyan and magenta are the secondary colours of light. Make all three from one white beam.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("splitter"), PLT("splitter"), PLT("filter", { color: "Y" }), PLT("filter", { color: "C" }), PLT("filter", { color: "M" }), PLT("mirror"), PLT("mirror")],
+    walls: [],
+    targets: [{ x: 900, y: 100, need: "Y" }, { x: 900, y: 350, need: "C" }, { x: 900, y: 600, need: "M" }],
   },
 ];
 if (typeof module !== "undefined") module.exports = PL_LEVELS;

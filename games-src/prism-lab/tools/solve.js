@@ -93,10 +93,16 @@ LV.forEach((raw, idx) => {
       const key = c.map(i => L.pieces[i].type + (L.pieces[i].color || "") + (L.pieces[i].concave ? "-" : "")).sort().join();
       if (seen.has(key)) continue; seen.add(key);
       const L2 = { ...L, pieces: L.pieces.map((p, i) => ({ ...p, off: p.tray ? !c.includes(i) : false })) };
-      const sol = solve(L2, 3000, k === 0 ? 1 : 25);
+      const sol = solve(L2, 3000, k === 0 ? 1 : +(process.env.R || 25));
       if (sol) { found = sol; break; }
     }
   }
-  const par = found ? found.filter(p => p.tray && !p.off).length : -1;
+  let par = found ? found.filter(p => p.tray && !p.off).length : -1;
+  if (raw.proof && (par < 0 || raw.proof.length < par)) { // hand-checked solution the random search missed
+    const P = L.pieces.map(p => ({ ...p }));
+    raw.proof.forEach(([i, x, y, a]) => Object.assign(P[i], { off: false, x, y, a: a * D }));
+    const valid = raw.proof.every(([i, x, y]) => PL.validPos(L, P, i, x, y));
+    if (valid && score(L, P).all) { found = P; par = raw.proof.length; } else console.log(`   proof for ${raw.name} FAILS`);
+  }
   console.log(`${idx + 1}. ${raw.name}: ${start.all ? "ALREADY SOLVED! " : ""}par ${par} (level says ${raw.par})${par !== raw.par ? " <-- MISMATCH" : ""} | ${found ? fmt(found) : "NO SOLUTION"} [${Date.now() - t0}ms]`);
 });
