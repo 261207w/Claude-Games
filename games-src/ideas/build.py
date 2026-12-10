@@ -291,10 +291,118 @@ def sc_snowglobe(w, h, R):
     d.arc([cx - r * .8, cy - r * .85, cx + r * .2, cy + r * .1], 190, 250, fill=(255, 255, 255, 200), width=12 * S)
     return im
 
+def sc_magnet_fishing(w, h, R):
+    im = vgrad(w, h, (150, 180, 170, 255), (110, 140, 120, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([0, h * .42, w, h], fill=(40, 60, 46, 255))
+    water = vgrad(w, int(h * .58), (54, 80, 62, 255), (12, 20, 16, 255)); im.paste(water, (0, int(h * .42)))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, h * .08, w, h * .2], fill=(96, 70, 52, 255))  # bridge
+    for x in range(0, w, int(70 * S)): d.rectangle([x, h * .2, x + 20 * S, h * .42], fill=(80, 58, 44, 255))
+    d.rectangle([0, h * .06, w, h * .09], fill=(60, 44, 34, 255))
+    for i in range(20):
+        x, y = R.uniform(0, w), R.uniform(h * .44, h * .5); L = R.uniform(30, 90) * S
+        d.line([(x, y), (x + L, y)], fill=(160, 200, 180, 70), width=2 * S)
+    mx, my = w * .46, h * .56
+    d.line([(w * .5, h * .14), (mx, my - 40 * S)], fill=(230, 220, 190, 255), width=3 * S)
+    d.rounded_rectangle([mx - 50 * S, my - 40 * S, mx + 50 * S, my + 20 * S], radius=14 * S, fill=(150, 150, 160, 255), outline=(60, 60, 70, 255), width=4 * S)
+    d.rectangle([mx - 50 * S, my - 4 * S, mx + 50 * S, my + 20 * S], fill=(200, 50, 40, 255))
+    for (jx, jy, kind) in [(.18, .62, "key"), (.74, .6, "bike"), (.9, .7, "coin"), (.3, .7, "coin")]:
+        x, y = w * jx, h * jy
+        if kind == "coin": d.ellipse([x - 16 * S, y - 16 * S, x + 16 * S, y + 16 * S], fill=(200, 170, 80, 255), outline=(120, 100, 40, 255), width=3 * S)
+        elif kind == "key":
+            d.ellipse([x - 22 * S, y - 22 * S, x + 6 * S, y + 6 * S], outline=(190, 170, 110, 255), width=6 * S)
+            d.line([(x, y), (x + 60 * S, y + 30 * S)], fill=(190, 170, 110, 255), width=7 * S)
+        else:
+            for dx in (-60, 60): d.ellipse([x + dx * S - 46 * S, y - 46 * S, x + dx * S + 46 * S, y + 46 * S], outline=(90, 110, 100, 255), width=6 * S)
+            d.line([(x - 60 * S, y), (x, y - 50 * S), (x + 60 * S, y)], fill=(90, 110, 100, 255), width=7 * S)
+    for i in range(8):
+        x, y = mx + R.uniform(-80, 80) * S, my + R.uniform(-70, 40) * S
+        d.line([(x, y), (x + R.uniform(-14, 14) * S, y + R.uniform(-14, 14) * S)], fill=(255, 240, 160, 220), width=3 * S)
+    return im
+
+def sc_tumbler(w, h, R):
+    im = vgrad(w, h, (36, 36, 44, 255), (14, 14, 20, 255)); d = ImageDraw.Draw(im)
+    brass, dark = (200, 163, 90, 255), (110, 84, 40, 255)
+    x0, x1, y0, y1 = w * .12, w * .88, h * .22, h * .62
+    d.rounded_rectangle([x0, y0, x1, y1], radius=30 * S, fill=brass, outline=dark, width=6 * S)
+    d.rectangle([x0 + 20 * S, h * .45, x1 - 20 * S, y1 - 30 * S], fill=(170, 136, 70, 255))  # plug
+    d.line([(x0 + 20 * S, h * .45), (x1 - 20 * S, h * .45)], fill=(255, 230, 150, 255), width=4 * S)  # shear line
+    for k in range(5):
+        cx = x0 + (k + 1) * (x1 - x0) / 6; set_ = k < 3
+        top = h * (.28 if set_ else .33)
+        d.rectangle([cx - 14 * S, y0 + 10 * S, cx + 14 * S, h * .45 if set_ else h * .5], fill=(60, 50, 40, 255))
+        d.rectangle([cx - 12 * S, top - 10 * S, cx + 12 * S, h * .45 - 4 * S if set_ else h * .44], fill=(140, 140, 150, 255))
+        bh = R.uniform(.05, .09) * h
+        ky = h * .45 if set_ else h * .44
+        d.rectangle([cx - 12 * S, ky + 4 * S, cx + 12 * S, ky + bh], fill=(220, 190, 110, 255))
+        if set_: d.text((cx, y0 - 30 * S), "✓", font=font(["DejaVuSans-Bold.ttf"], 34 * S), fill=(130, 230, 140, 255), anchor="mm")
+    # pick and tension wrench
+    d.polygon([(w * .02, h * .57), (w * .62, h * .53), (w * .64, h * .5), (w * .66, h * .53), (w * .02, h * .6)], fill=(210, 210, 220, 255))
+    d.line([(w * .05, h * .7), (w * .2, h * .7), (w * .2, h * .58)], fill=(160, 160, 170, 255), width=10 * S)
+    return im
+
+def sc_shepherd(w, h, R):
+    im = vgrad(w, h, (170, 205, 225, 255), (205, 225, 220, 255)); d = ImageDraw.Draw(im)
+    d.polygon([(0, h * .4), (w * .3, h * .3), (w * .6, h * .36), (w, h * .28), (w, h), (0, h)], fill=(130, 180, 100, 255))
+    d.polygon([(0, h * .55), (w * .5, h * .48), (w, h * .56), (w, h), (0, h)], fill=(110, 165, 85, 255))
+    for i in range(10): d.line([(w * .7 + i * 26 * S, h * .5), (w * .7 + i * 26 * S, h * .62)], fill=(120, 90, 60, 255), width=5 * S)
+    d.line([(w * .7, h * .53), (w, h * .53)], fill=(120, 90, 60, 255), width=4 * S); d.line([(w * .7, h * .58), (w, h * .58)], fill=(120, 90, 60, 255), width=4 * S)
+    for i in range(14):
+        x, y = w * R.uniform(.15, .6), h * R.uniform(.55, .78)
+        d.ellipse([x - 26 * S, y - 18 * S, x + 26 * S, y + 18 * S], fill=(250, 248, 240, 255))
+        for dx in (-14, 0, 14): d.ellipse([x + dx * S - 12 * S, y - 26 * S, x + dx * S + 12 * S, y - 6 * S], fill=(250, 248, 240, 255))
+        hx = x + 26 * S * (1 if R.random() < .5 else -1)
+        d.ellipse([hx - 10 * S, y - 12 * S, hx + 10 * S, y + 6 * S], fill=(40, 36, 34, 255))
+    dx, dy = w * .1, h * .6  # dog
+    d.ellipse([dx - 40 * S, dy - 16 * S, dx + 40 * S, dy + 14 * S], fill=(30, 26, 24, 255))
+    d.ellipse([dx + 26 * S, dy - 34 * S, dx + 56 * S, dy - 6 * S], fill=(30, 26, 24, 255))
+    d.ellipse([dx + 32 * S, dy - 24 * S, dx + 52 * S, dy - 8 * S], fill=(245, 245, 240, 255))
+    d.line([(dx - 40 * S, dy - 6 * S), (dx - 70 * S, dy - 24 * S)], fill=(30, 26, 24, 255), width=8 * S)
+    f = font(["DejaVuSans-Bold.ttf"], 46 * S)
+    for k, (tx, ty) in enumerate([(.14, .2), (.26, .14), (.38, .1)]):
+        d.text((w * tx, h * ty), "♪", font=f, fill=(255, 255, 255, 230), anchor="mm")
+    for k in range(3): d.arc([w * .02 - k * 30 * S, h * .2 - k * 30 * S, w * .14 + k * 30 * S, h * .32 + k * 30 * S], 290, 350, fill=(255, 255, 255, 200), width=5 * S)
+    return im
+
+def sc_sleepwalker(w, h, R):
+    im = vgrad(w, h, (30, 36, 70, 255), (14, 16, 34, 255)); d = ImageDraw.Draw(im)
+    wall, floor = (40, 46, 86, 255), (58, 50, 70, 255)
+    d.rectangle([0, h * .62, w, h], fill=floor)
+    d.rectangle([w * .06, h * .12, w * .26, h * .44], fill=(20, 24, 50, 255), outline=(120, 130, 190, 255), width=5 * S)  # window
+    d.ellipse([w * .16, h * .16, w * .22, h * .24], fill=(240, 236, 200, 255))
+    beam = Image.new("RGBA", (w, h)); bd = ImageDraw.Draw(beam)
+    bd.polygon([(w * .06, h * .44), (w * .26, h * .44), (w * .6, h * .95), (w * .2, h * .95)], fill=(200, 210, 255, 50))
+    im.alpha_composite(beam); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([w * .7, h * .5, w * .96, h * .66], radius=10 * S, fill=(90, 100, 170, 255))  # bed
+    d.rounded_rectangle([w * .72, h * .46, w * .8, h * .54], radius=10 * S, fill=(230, 230, 250, 255))
+    d.rectangle([w * .7, h * .66, w * .72, h * .72], fill=(70, 60, 80, 255)); d.rectangle([w * .94, h * .66, w * .96, h * .72], fill=(70, 60, 80, 255))
+    d.ellipse([w * .28, h * .74, w * .52, h * .84], fill=(170, 70, 80, 255))  # rug
+    pts = [(w * .2, h * .9), (w * .32, h * .8), (w * .46, h * .86), (w * .58, h * .74), (w * .7, h * .7)]
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        for t in range(0, 10, 2):
+            x0_, y0_ = a[0] + (b[0] - a[0]) * t / 10, a[1] + (b[1] - a[1]) * t / 10
+            x1_, y1_ = a[0] + (b[0] - a[0]) * (t + 1) / 10, a[1] + (b[1] - a[1]) * (t + 1) / 10
+            d.line([(x0_, y0_), (x1_, y1_)], fill=(255, 220, 120, 230), width=4 * S)
+    sx, sy = w * .4, h * .56  # sleepwalker, arms out
+    d.ellipse([sx - 20 * S, sy - 120 * S, sx + 20 * S, sy - 80 * S], fill=(230, 220, 240, 255))
+    d.rounded_rectangle([sx - 28 * S, sy - 80 * S, sx + 28 * S, sy + 10 * S], radius=16 * S, fill=(200, 200, 240, 255))
+    d.line([(sx + 20 * S, sy - 66 * S), (sx + 80 * S, sy - 70 * S)], fill=(200, 200, 240, 255), width=14 * S)
+    d.line([(sx, sy + 10 * S), (sx - 16 * S, sy + 60 * S)], fill=(200, 200, 240, 255), width=14 * S)
+    d.line([(sx, sy + 10 * S), (sx + 18 * S, sy + 56 * S)], fill=(200, 200, 240, 255), width=14 * S)
+    f = font(SMALL, 34 * S)
+    for k, (zx, zy) in enumerate([(.47, .42), (.52, .36), (.58, .29)]):
+        d.text((w * zx, h * zy), "z" if k < 2 else "Z", font=font(SMALL, (28 + k * 10) * S), fill=(220, 220, 255, 220), anchor="mm")
+    cx, cy = w * .55, h * .9  # cat
+    d.ellipse([cx - 30 * S, cy - 16 * S, cx + 30 * S, cy + 14 * S], fill=(20, 20, 26, 255))
+    d.polygon([(cx + 18 * S, cy - 14 * S), (cx + 24 * S, cy - 30 * S), (cx + 30 * S, cy - 12 * S)], fill=(20, 20, 26, 255))
+    return im
+
 SCENES = {"glasshouse": sc_glasshouse, "counterweight": sc_counterweight, "murmuration": sc_murmuration,
           "rootbound": sc_rootbound, "night-dial": sc_night_dial, "porchlight": sc_porchlight,
           "gravity-choir": sc_gravity_choir, "the-last-lift": sc_the_last_lift, "continental": sc_continental,
-          "snowglobe-society": sc_snowglobe}
+          "snowglobe-society": sc_snowglobe, "magnet-fishing": sc_magnet_fishing,
+          "tumbler": sc_tumbler, "shepherds-whistle": sc_shepherd, "sleepwalker": sc_sleepwalker}
 DARK_TEXT = {"counterweight", "snowglobe-society"}
 
 def fit_font(names, text, maxw, start):
@@ -369,7 +477,7 @@ def make_spine(i, info, label_hi, R):
 def main():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = os.path.join(ROOT, "public", "ideas")
-    kept = [p for p in POOL if not p[4]]
+    kept = [p[:5] for p in POOL if not p[4]]
     kept.sort(key=lambda p: -sum(p[3]))
     prev = {}
     pj = os.path.join(ROOT, "public", "ideas.json")
@@ -393,11 +501,15 @@ def main():
               open(pj, "w"), indent=2, ensure_ascii=False)
     # batch report
     os.makedirs(os.path.join(HERE, "batches"), exist_ok=True)
-    rows = sorted(POOL, key=lambda p: -sum(p[3]))
-    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(POOL)} seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).", "",
+    rows = sorted([p for p in POOL if (p[5] if len(p) > 5 else 1) == BATCH], key=lambda p: -sum(p[3]))
+    retired = [p for p in POOL if "retired in batch %d" % BATCH in p[4]]
+    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(rows)} seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).", "",
          "| Idea | Seed | N | T | F | B | P | Total | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
-    for (i, name, seed, sc, note) in rows:
+    for (i, name, seed, sc, note, *_) in rows:
         L.append(f"| {name} | {seed} | " + " | ".join(map(str, sc)) + f" | {sum(sc)} | {'**Shelf**' if not note else 'Out: ' + note} |")
+    if retired:
+        L += ["", "## Retired from the shelf this batch", ""] + [f"- {p[1]}: {p[4]}" for p in retired]
+    L += ["", "## On the shelf now", ""] + [f"- {it['name']} ({it['score']}): {it['seed']}" for it in ideas]
     open(os.path.join(HERE, "batches", f"batch-{BATCH}.md"), "w").write("\n".join(L) + "\n")
     print("ideas:", len(ideas))
 
