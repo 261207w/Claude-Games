@@ -3,6 +3,10 @@
 ## Hub v3.5.2 (2026-12-10)
 - Page scrolls smoothly with the pull-out (starts at once, aimed at the drawer's final size) so the cartridge never leaves the screen.
 - Flood your town and Rattle promoted out of demo (Wes).
+- Hub version chip at the top of the page.
+- Classic theme: each shelf is a bay of a wooden bookcase (posts, top rail, plank back panel).
+- Tactile sounds (clack/thump helpers; new 'slot' sound for the console insert).
+- Fixed: CLAUDE GAMES label off-centre during the open spin (explicit centring).
 
 ## Hub v3.5.1 (2026-12-10)
 - Fixed: the 3D cartridge copy was drawn above its own box, so it never reached the slot (games looked like they did not go in, ideas stopped halfway then vanished).

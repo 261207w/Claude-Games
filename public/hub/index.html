@@ -28,6 +28,7 @@ body{background:radial-gradient(900px 520px at 50% -8%,rgba(255,186,96,.20),tran
 header,main,footer{position:relative;z-index:1}
 header{text-align:center;padding:clamp(48px,7vh,72px) 0 clamp(14px,3vh,26px)}
 h1{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;text-transform:uppercase;font-size:clamp(38px,9vw,72px);line-height:1;color:var(--fg);text-shadow:0 3px 0 #c43c2c,0 6px 0 #7a2018,0 10px 20px rgba(0,0,0,.5)}
+.hver{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--gold);border:1px solid currentColor;opacity:.8}
 header p{margin:12px 0 0;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 main{flex:1;width:100%;max-width:1240px;margin:0 auto}
 
@@ -77,7 +78,7 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto}
 .dpad{padding:26px 6px 10px;max-width:460px;margin:0 auto;text-align:center}
 .cart{position:relative;width:min(330px,88%);margin:0 auto;padding:30px 20px 44px;border-radius:10px 10px 16px 16px;background:linear-gradient(180deg,#4a4d59,#363842 60%,#2c2e36);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.35),0 22px 40px rgba(0,0,0,.55);border-radius:20px 20px 16px 16px}
-.cart-top{position:absolute;top:9px;left:0;right:0;font-size:10px;font-weight:900;font-style:italic;letter-spacing:.18em;color:rgba(255,255,255,.28);text-shadow:0 -1px 0 rgba(0,0,0,.5)}
+.cart-top{position:absolute;top:9px;left:0;right:0;text-align:center;white-space:nowrap;padding:0 54px;box-sizing:border-box;overflow:hidden;font-size:10px;font-weight:900;font-style:italic;letter-spacing:.18em;color:rgba(255,255,255,.28);text-shadow:0 -1px 0 rgba(0,0,0,.5)}
 .label{aspect-ratio:5/4;border-radius:6px;background:var(--art) center/cover no-repeat,var(--grad);box-shadow:0 0 0 3px #f2efe8,inset 0 0 0 1px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.4);position:relative;overflow:hidden}
 .label.fallback::after{content:attr(data-name);position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));font-weight:900;font-style:italic;text-transform:uppercase;font-size:24px;color:#fff;text-align:left}
 .soon-label{background:repeating-linear-gradient(135deg,#d9d4c8 0 10px,#cfc9bc 10px 20px);display:grid;place-items:center;font-size:56px;font-weight:900;color:#8d8678}
@@ -232,6 +233,13 @@ footer b{color:var(--fg);font-weight:600}
 #loader .lc{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#4a4d59,#2c2e36);padding:14px 10px 0;transform:translateY(-110vh)}
 #loader .lc i{display:block;height:100%;border-radius:6px 6px 0 0;background:var(--art,none) center/cover,var(--grad,#555)}
 #loader .lcw{left:0!important;right:0;width:auto!important;margin-left:0!important}
+
+/* Classic: each shelf is a bay of a real wooden bookcase (side posts, top rail, plank back panel) */
+html:not([data-theme]) .shelf{width:auto;padding:34px 28px 0}
+html:not([data-theme]) .shelf::before{left:14px;right:14px;top:14px;bottom:20px;border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 18%,transparent 82%,rgba(0,0,0,.55)),linear-gradient(rgba(0,0,0,.6),transparent 40%),repeating-linear-gradient(90deg,#3a2414 0 74px,#24160b 74px 76px,#42291a 76px 150px,#24160b 150px 152px),#33200f;box-shadow:inset 0 14px 26px rgba(0,0,0,.75)}
+html:not([data-theme]) .shelf::after{content:"";position:absolute;left:0;right:0;top:0;bottom:12px;pointer-events:none;border:14px solid transparent;border-bottom:0;border-image:linear-gradient(90deg,#5e3b1f,#8a5a32 30%,#6b4423 60%,#4a2e17) 14;box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:0}
+html:not([data-theme]) .shelf .plank{margin:0 -14px}
+html:not([data-theme]) .unit{margin-bottom:10px}
 /* Safari ignores overflow:hidden on 3D layers: clip with clip-path + mask too */
 #loader .lcw{-webkit-clip-path:inset(0);clip-path:inset(0);-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000);isolation:isolate}
 /* Safari draws children of a turned-away face anyway: hide them with the face */
@@ -399,7 +407,7 @@ html:not(.capon) .capband{display:none}
 <div class="fx" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b></div>
 <button class="corner" id="snd" aria-label="Sound on" aria-pressed="true"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <button class="corner" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-<header><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
+<header><span class="hver">Hub v3.5.2</span><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
 <div class="dropmark" id="dropmark"></div>
 <div id="capHome"><div class="capband" id="capband" aria-label="Player captures"><div class="captrack" id="captrack"></div><span class="caplabel" id="caplabel">Player captures</span></div></div>
 <main id="shelves" aria-label="Game shelf"></main>
@@ -448,7 +456,7 @@ html:not(.capon) .capband{display:none}
       <label class="chk"><input type="checkbox" id="tCaps"> Player captures banner <span>Still rough</span></label>
     </details>
     <details class="log"><summary>What's new in the hub</summary>
-      <h3>v3.5.2</h3><ul><li>The page now scrolls smoothly along with a cartridge as it pulls out, so it never drops off screen.</li><li>Flood your town and Rattle are full games now, not demos.</li></ul>
+      <h3>v3.5.2</h3><ul><li>The page now scrolls smoothly along with a cartridge as it pulls out, so it never drops off screen.</li><li>Flood your town and Rattle are full games now, not demos.</li><li>Hub version shown at the top.</li><li>Classic theme looks like a real wooden bookcase.</li><li>New tactile sounds: plastic clicks, slides and a chunky slot-in.</li><li>Fixed: CLAUDE GAMES on the cartridge was off-centre during the spin.</li></ul>
       <h3>v3.5.1</h3><ul><li>Fixed: cartridges now really drop into the console slot (games halfway, ideas all the way) instead of stopping short and vanishing.</li><li>Fixed: Safari drew parts of the 3D cartridge sides over the front.</li></ul>
       <h3>v3.5.0</h3><ul><li>The console is now 3D: you see its top with the slot, and cartridges go down into the slot.</li><li>Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.</li><li>Smoother start when a cartridge heads for the console (no jump).</li></ul>
       <h3>v3.4.0</h3><ul><li>Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.</li><li>The 3D cartridge itself now slides into the console when you press Play.</li><li>Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.</li><li>NEW tags removed (they also left half a tag on the 3D cartridge's spine).</li><li>Demo cartridges are amber on every side of the 3D model.</li><li>The player captures banner moved to Settings > Experimental features (off by default).</li><li>Settings: the iPhone home-screen steps are folded away.</li><li>Smoother hand-off when a cartridge settles after sliding out of the shelf.</li><li>Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars.</li></ul>
@@ -527,16 +535,20 @@ html:not(.capon) .capband{display:none}
   var nbuf=null;
   function noise(bus,t,d,v,fq){if(!nbuf){nbuf=A.createBuffer(1,A.sampleRate,A.sampleRate);var c=nbuf.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1}
     var s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=nbuf;f.type="bandpass";f.frequency.value=fq||1800;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5,d+.02)}
+  function clack(t,k){noise(sfxBus,t,.025,.45*k,3000);noise(sfxBus,t+.004,.05,.3*k,1100);tone(sfxBus,"triangle",340,t,.05,.12*k,180)}
+  function thump(t,f,v){tone(sfxBus,"sine",f,t,.14,v,f*.55)}
   var sfx={
     theme:function(){var t=A.currentTime;[523,659,784,1046].forEach(function(f,i){tone(sfxBus,"triangle",f,t+i*.06,.25,.12)})},
     demo:function(){var t=A.currentTime;tone(sfxBus,"square",880,t,.07,.05);tone(sfxBus,"square",660,t+.09,.07,.05);tone(sfxBus,"square",880,t+.18,.1,.05)},
     nope:function(){var t=A.currentTime;tone(sfxBus,"sawtooth",180,t,.18,.08,120);tone(sfxBus,"sawtooth",140,t+.2,.22,.08,90)},
-    flip:function(){var t=A.currentTime;noise(sfxBus,t,.12,.2,3200);tone(sfxBus,"sine",600,t,.12,.06,900)},
-    tick:function(){var t=A.currentTime;tone(sfxBus,"square",1400,t,.03,.05)},
-    pick:function(){var t=A.currentTime;noise(sfxBus,t,.05,.35,2500);tone(sfxBus,"triangle",220,t,.12,.25,140)},
-    pull:function(){var t=A.currentTime;noise(sfxBus,t,.22,.18,900);tone(sfxBus,"triangle",180,t+.18,.16,.35,90);tone(sfxBus,"square",660,t+.22,.07,.05);tone(sfxBus,"square",990,t+.29,.09,.05)},
-    close:function(){var t=A.currentTime;tone(sfxBus,"triangle",160,t,.12,.3,240);noise(sfxBus,t,.05,.25,2000)},
-    open:function(){var t=A.currentTime;tone(sfxBus,"sine",520,t,.1,.12,780)},
+    /* tactile: plastic clicks, felt slides and wooden knocks built from short filtered noise + a low thump */
+    flip:function(){var t=A.currentTime;noise(sfxBus,t,.16,.12,1400);clack(t+.13,1)},
+    tick:function(){var t=A.currentTime;noise(sfxBus,t,.012,.35,5200);tone(sfxBus,"sine",1900,t,.02,.03)},
+    pick:function(){var t=A.currentTime;clack(t,1.2);noise(sfxBus,t+.05,.02,.2,3800)},
+    pull:function(){var t=A.currentTime;for(var k=0;k<5;k++)noise(sfxBus,t+k*.045,.06,.11-k*.015,700+k*160);clack(t+.26,.9);thump(t+.27,95,.35)},
+    close:function(){var t=A.currentTime;noise(sfxBus,t,.12,.1,800);clack(t+.1,1.1);thump(t+.1,120,.3)},
+    open:function(){var t=A.currentTime;clack(t,.8)},
+    slot:function(){var t=A.currentTime;for(var k=0;k<6;k++)noise(sfxBus,t+k*.05,.05,.08,600+k*90);clack(t+.34,1.4);thump(t+.35,70,.5);noise(sfxBus,t+.36,.06,.25,2600)},
     start:function(){var t=A.currentTime;[523,659,784,1047].forEach(function(f,i){tone(sfxBus,"square",f,t+i*.07,.14,.06)})}
   };
   function play(n){if(A&&sfxOn&&!muted)try{sfx[n]()}catch(e){}}
@@ -832,7 +844,7 @@ html:not(.capon) .capband{display:none}
       lc.style.setProperty("--sx",dx+"px");lc.style.setProperty("--sy",dy+"px");lc.style.setProperty("--ss0",(1/sc).toFixed(3));
       var pw=src.closest(".pullwrap");if(pw)pw.style.opacity="0";
     }
-    L.offsetWidth;L.className="on "+mode;dk.drag=null;dock.style.transform="";dock.className="up";play("pull");
+    L.offsetWidth;L.className="on "+mode;dk.drag=null;dock.style.transform="";dock.className="up";play("slot");
     setTimeout(function(){dock.classList.add("lit");play("start")},mode==="half"?1350:1500);
     setTimeout(after,mode==="half"?2000:1550);
   }
