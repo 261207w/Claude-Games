@@ -3,6 +3,12 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.3.0 (2026-12-10) — iPhone controls, sound, smoother rainbow
+- Controls rebuilt for phones: a dragged piece lifts above your finger so you can see it; drag anywhere on empty board to turn the selected piece (a guide line shows the lever); two-finger twist turns it; a "slide to turn" strip under the board gives fine control (5px = 1°); turned pieces click into multiples of 15°. Pinned pieces turn when dragged. Bigger handle and touch targets. The 1° buttons and next-piece button were replaced by the strip (N still picks the next piece on a keyboard).
+- Sound design, all synthesised: ambient lab pad that gains a note for each dot you light, pick-up and drop sounds, ratchet ticks while turning, a rising hum while a dot charges, bell chimes on an A-major scale when a dot fills, a soft drop-off when you lose one, and a bell arpeggio with sparkles on a win. Reverb on everything. Separate Sound effects and Music switches in Settings.
+- Rainbow now drawn as filled colour strips with gradients between neighbouring wavelengths, so the spectrum is one smooth band.
+- Cartridge spine (160x800) and label (1000x800) art for the new hub shelf; games.json now carries version and updated.
+
 ## v0.2.0 (2026-12-10) — rainbow, sandbox, new look
 - Prisms now throw a smooth rainbow: 24 extra wavelengths (420–690nm) are traced with real dispersion and drawn blended between the beams. They're visual only; targets still count red, green and blue.
 - Dev mode switch in Settings. Turns on a Sandbox (button on the title screen and top of the level list): add prisms, mirrors, six filters, four light colours and seven target colours, move and turn anything, delete with ✕ (or Delete key), clear the board. The sandbox is saved between visits.

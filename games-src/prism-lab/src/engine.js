@@ -115,9 +115,9 @@ const PL = (() => {
       const [dx, dy] = sourceDir(s);
       const m = MASK[s.color || "W"];
       const one = CH.find(c => c.bit === m);
-      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, inside: -1, depth: 0, last: null });
+      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, last: null });
     }
-    let budget = visual ? 5000 : 800;
+    let budget = visual ? 6000 : 800, fans = 0;
     while (stack.length && budget-- > 0) {
       const r = stack.pop();
       let best = Infinity, hit = null, hitT = -1;
@@ -134,7 +134,7 @@ const PL = (() => {
       }
       if (best === Infinity) continue;
       const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
-      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0 });
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
       if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
       if (!hit || r.depth > 60) continue;
       const nd = r.depth + 1;
@@ -142,21 +142,22 @@ const PL = (() => {
         let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
         const l = Math.hypot(nx, ny); nx /= l; ny /= l;
         const d = r.dx * nx + r.dy * ny;
-        stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, last: hit });
+        stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit });
       } else if (hit.kind === "filter") {
-        if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, last: hit }); }
+        if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit }); }
         else {
           const m = r.mask & hit.mask;
           const one = CH.find(c => c.bit === m);
-          if (m) stack.push({ ...r, x: ex, y: ey, mask: m, nm: one ? one.nm : 0, depth: nd, last: hit });
+          if (m) stack.push({ ...r, x: ex, y: ey, mask: m, nm: one ? one.nm : 0, depth: nd, seq: r.seq + 1, last: hit });
         }
       } else if (hit.kind === "glass") {
         const entering = r.inside !== hit.pid;
         let kids;
-        if (r.nm) kids = [{ mask: r.mask, nm: r.nm, vb: r.vb }];
+        if (r.nm) kids = [{ mask: r.mask, nm: r.nm, vb: r.vb, fan: r.fan, seq: r.seq + 1 }];
         else {
-          kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0 }));
-          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit }); });
+          kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0, fan: 0, seq: 0 }));
+          const fid = ++fans;
+          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit, fan: fid, seq: 0 }); });
         }
         for (const c of kids) {
           const n = nOfNm(c.nm);
@@ -166,12 +167,12 @@ const PL = (() => {
           const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
           const k = 1 - eta * eta * (1 - cosi * cosi);
           if (k < 0) { // total internal reflection
-            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, inside: r.inside, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: r.inside, depth: nd, last: hit });
           } else {
             const f = eta * cosi - Math.sqrt(k);
             let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
             const l = Math.hypot(tx, ty); tx /= l; ty /= l;
-            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: entering ? hit.pid : -1, depth: nd, last: hit });
           }
         }
       }

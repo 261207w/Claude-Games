@@ -57,11 +57,19 @@
   #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
   #tools { display:flex; align-items:center; gap:6px; padding:6px calc(150px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl)); }
   #tools button { padding:0 10px; font-size:16px; }
+  #jog { flex:1 1 150px; max-width:220px; min-width:100px; height:44px; border-radius:12px; border:1px solid var(--line); touch-action:none; cursor:ew-resize;
+    background: repeating-linear-gradient(90deg, rgba(143,211,255,.28) 0 2px, transparent 2px 10px), linear-gradient(180deg,#1a1f3d,#0f1226);
+    display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
+  #jog.on { border-color:var(--acc); color:var(--ink); }
+  #jog.off { opacity:.4; }
   #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   @media (max-height:500px) and (orientation:landscape) {
     #mid { flex-direction:row-reverse; }
     #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
     #selName { display:none; }
+    #jog { flex:1 1 120px; width:44px; min-width:44px; max-width:none; max-height:200px; height:auto; min-height:90px; cursor:ns-resize;
+      background: repeating-linear-gradient(0deg, rgba(143,211,255,.28) 0 2px, transparent 2px 10px), linear-gradient(90deg,#1a1f3d,#0f1226); }
+    #jog span { display:none; }
     #top { padding-top:calc(4px + var(--st)); padding-bottom:2px; }
   }
   #hint { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:rgba(18,21,39,.92); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; color:var(--muted); pointer-events:none; transition:opacity .4s; white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis; }
@@ -121,10 +129,8 @@
     <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
     <div id="tools">
       <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
-      <button id="rL1" aria-label="Turn left 1 degree">⟲1°</button>
-      <button id="rR1" aria-label="Turn right 1 degree">1°⟳</button>
+      <div id="jog" aria-hidden="true"><span>◂ slide to turn ▸</span></div>
       <button id="rR5" aria-label="Turn right 5 degrees">5°⟳</button>
-      <button id="nextP" aria-label="Select next piece">⇥</button>
       <span id="selName"></span>
     </div>
   </div>
@@ -151,12 +157,13 @@
 <div id="ovSet" class="ov" role="dialog" aria-modal="true">
   <div class="card">
     <h3>Settings</h3>
-    <div class="setrow"><span>Sound</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Sound effects</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Music</span><button id="sMusic"></button></div>
     <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
     <div class="setrow"><span>Dev mode (sandbox)</span><button id="sDev"></button></div>
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
-      <b>Drag</b> a piece to move it. Drag its <b>●</b> handle to turn it.<br>
+      <b>Drag</b> a piece to move it (on a phone it lifts above your finger). To turn the selected piece: drag anywhere on empty board, twist with two fingers, drag its <b>●</b> handle, or slide the strip under the board for fine control.<br>
       Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. Sandbox: <b>A</b> add, <b>Delete</b> remove.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>

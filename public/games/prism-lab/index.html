@@ -57,11 +57,19 @@
   #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
   #tools { display:flex; align-items:center; gap:6px; padding:6px calc(150px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl)); }
   #tools button { padding:0 10px; font-size:16px; }
+  #jog { flex:1 1 150px; max-width:220px; min-width:100px; height:44px; border-radius:12px; border:1px solid var(--line); touch-action:none; cursor:ew-resize;
+    background: repeating-linear-gradient(90deg, rgba(143,211,255,.28) 0 2px, transparent 2px 10px), linear-gradient(180deg,#1a1f3d,#0f1226);
+    display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
+  #jog.on { border-color:var(--acc); color:var(--ink); }
+  #jog.off { opacity:.4; }
   #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   @media (max-height:500px) and (orientation:landscape) {
     #mid { flex-direction:row-reverse; }
     #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
     #selName { display:none; }
+    #jog { flex:1 1 120px; width:44px; min-width:44px; max-width:none; max-height:200px; height:auto; min-height:90px; cursor:ns-resize;
+      background: repeating-linear-gradient(0deg, rgba(143,211,255,.28) 0 2px, transparent 2px 10px), linear-gradient(90deg,#1a1f3d,#0f1226); }
+    #jog span { display:none; }
     #top { padding-top:calc(4px + var(--st)); padding-bottom:2px; }
   }
   #hint { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:rgba(18,21,39,.92); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; color:var(--muted); pointer-events:none; transition:opacity .4s; white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis; }
@@ -121,10 +129,8 @@
     <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
     <div id="tools">
       <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
-      <button id="rL1" aria-label="Turn left 1 degree">⟲1°</button>
-      <button id="rR1" aria-label="Turn right 1 degree">1°⟳</button>
+      <div id="jog" aria-hidden="true"><span>◂ slide to turn ▸</span></div>
       <button id="rR5" aria-label="Turn right 5 degrees">5°⟳</button>
-      <button id="nextP" aria-label="Select next piece">⇥</button>
       <span id="selName"></span>
     </div>
   </div>
@@ -151,12 +157,13 @@
 <div id="ovSet" class="ov" role="dialog" aria-modal="true">
   <div class="card">
     <h3>Settings</h3>
-    <div class="setrow"><span>Sound</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Sound effects</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Music</span><button id="sMusic"></button></div>
     <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
     <div class="setrow"><span>Dev mode (sandbox)</span><button id="sDev"></button></div>
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
-      <b>Drag</b> a piece to move it. Drag its <b>●</b> handle to turn it.<br>
+      <b>Drag</b> a piece to move it (on a phone it lifts above your finger). To turn the selected piece: drag anywhere on empty board, twist with two fingers, drag its <b>●</b> handle, or slide the strip under the board for fine control.<br>
       Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. Sandbox: <b>A</b> add, <b>Delete</b> remove.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
@@ -289,9 +296,9 @@ const PL = (() => {
       const [dx, dy] = sourceDir(s);
       const m = MASK[s.color || "W"];
       const one = CH.find(c => c.bit === m);
-      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, inside: -1, depth: 0, last: null });
+      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, last: null });
     }
-    let budget = visual ? 5000 : 800;
+    let budget = visual ? 6000 : 800, fans = 0;
     while (stack.length && budget-- > 0) {
       const r = stack.pop();
       let best = Infinity, hit = null, hitT = -1;
@@ -308,7 +315,7 @@ const PL = (() => {
       }
       if (best === Infinity) continue;
       const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
-      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0 });
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
       if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
       if (!hit || r.depth > 60) continue;
       const nd = r.depth + 1;
@@ -316,21 +323,22 @@ const PL = (() => {
         let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
         const l = Math.hypot(nx, ny); nx /= l; ny /= l;
         const d = r.dx * nx + r.dy * ny;
-        stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, last: hit });
+        stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit });
       } else if (hit.kind === "filter") {
-        if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, last: hit }); }
+        if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit }); }
         else {
           const m = r.mask & hit.mask;
           const one = CH.find(c => c.bit === m);
-          if (m) stack.push({ ...r, x: ex, y: ey, mask: m, nm: one ? one.nm : 0, depth: nd, last: hit });
+          if (m) stack.push({ ...r, x: ex, y: ey, mask: m, nm: one ? one.nm : 0, depth: nd, seq: r.seq + 1, last: hit });
         }
       } else if (hit.kind === "glass") {
         const entering = r.inside !== hit.pid;
         let kids;
-        if (r.nm) kids = [{ mask: r.mask, nm: r.nm, vb: r.vb }];
+        if (r.nm) kids = [{ mask: r.mask, nm: r.nm, vb: r.vb, fan: r.fan, seq: r.seq + 1 }];
         else {
-          kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0 }));
-          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit }); });
+          kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0, fan: 0, seq: 0 }));
+          const fid = ++fans;
+          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit, fan: fid, seq: 0 }); });
         }
         for (const c of kids) {
           const n = nOfNm(c.nm);
@@ -340,12 +348,12 @@ const PL = (() => {
           const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
           const k = 1 - eta * eta * (1 - cosi * cosi);
           if (k < 0) { // total internal reflection
-            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, inside: r.inside, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: r.inside, depth: nd, last: hit });
           } else {
             const f = eta * cosi - Math.sqrt(k);
             let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
             const l = Math.hypot(tx, ty); tx /= l; ty /= l;
-            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: entering ? hit.pid : -1, depth: nd, last: hit });
           }
         }
       }
@@ -526,14 +534,14 @@ window.PLArt = function (ctx, w, h, full) {
 };
 
 (() => {
-  const VERSION = "0.2.0";
+  const VERSION = "0.3.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
 
   // ---------- Saved settings/progress ----------
   const KEY = "prismlab.v1";
-  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null };
+  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -542,23 +550,93 @@ window.PLArt = function (ctx, w, h, full) {
     document.querySelectorAll("[data-hub]").forEach(a => { a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; });
   }
 
-  // ---------- Sound ----------
-  let ac = null;
+  // ---------- Sound (all synthesised with Web Audio) ----------
+  let ac = null, master = null, wet = null, padBus = null, chargeOsc = null, chargeGain = null;
+  const litVoices = {};
   function audio() {
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (ac && ac.state === "suspended") ac.resume();
+    if (!ac) {
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(comp);
+      // reverb: decaying noise impulse
+      const len = Math.floor(ac.sampleRate * 2.4), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      const conv = ac.createConvolver(); conv.buffer = ir;
+      wet = ac.createGain(); wet.gain.value = 0.4; wet.connect(conv); conv.connect(master);
+      // ambient lab pad (A major), slowly breathing filter
+      padBus = ac.createGain(); padBus.gain.value = 0;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650; lp.Q.value = 0.8;
+      const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = 0.06; lfoG.gain.value = 280;
+      lfo.connect(lfoG).connect(lp.frequency); lfo.start();
+      padBus.connect(lp); lp.connect(master); lp.connect(wet);
+      [110, 164.8, 220, 277.2].forEach((f, i) => [-5, 5].forEach(det => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = i ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = det;
+        g.gain.value = i ? 0.045 : 0.09; o.connect(g).connect(padBus); o.start();
+      }));
+      // charging hum: rises in pitch while a dot fills
+      chargeOsc = ac.createOscillator(); chargeOsc.type = "sawtooth"; chargeOsc.frequency.value = 120;
+      chargeGain = ac.createGain(); chargeGain.gain.value = 0;
+      const clp = ac.createBiquadFilter(); clp.type = "lowpass"; clp.frequency.value = 900;
+      chargeOsc.connect(clp).connect(chargeGain).connect(master); chargeOsc.start();
+    }
+    if (ac.state === "suspended") ac.resume();
+    setMusic();
   }
-  function tone(freq, t0 = 0, dur = 0.35, vol = 0.12, type = "sine") {
+  function setMusic() { if (padBus) padBus.gain.setTargetAtTime(save.music ? 0.2 : 0, ac.currentTime, 0.8); }
+  function blip({ f = 440, f2 = 0, dur = 0.12, vol = 0.1, type = "sine", rev = 0.2, at = 0 } = {}) {
     if (!save.sound || !ac) return;
-    const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    if (rev) { const s = ac.createGain(); s.gain.value = rev; g.connect(s); s.connect(wet); }
+    o.start(t); o.stop(t + dur + 0.05);
   }
-  const NOTE = { 1: 523.3, 2: 659.3, 4: 784, 3: 587.3, 5: 698.5, 6: 880, 7: 1046.5 };
+  function click(f = 2500, vol = 0.05, at = 0) {
+    if (!save.sound || !ac) return;
+    const t = ac.currentTime + at, n = Math.floor(ac.sampleRate * 0.03), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 6; g.gain.value = vol;
+    s.connect(bp).connect(g).connect(master); s.start(t);
+  }
+  function bell(f, at = 0, vol = 0.08) {
+    [[1, 1], [2.76, 0.35], [5.4, 0.15], [8.93, 0.06]].forEach(([m, v]) => blip({ f: f * m, dur: 1.8 / Math.sqrt(m), vol: vol * v, rev: 0.7, at }));
+  }
+  // dots ring on an A-major pentatonic so everything sounds good together with the pad
+  const NOTE = { 1: 659.3, 2: 554.4, 4: 880, 3: 740, 5: 987.8, 6: 1108.7, 7: 1318.5 };
+  function setLit(i, f, on) {
+    if (!ac || !padBus) return;
+    if (on && !litVoices[i]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f / 2; g.gain.value = 0;
+      g.gain.setTargetAtTime(0.06, ac.currentTime, 0.6);
+      o.connect(g).connect(padBus); o.start(); litVoices[i] = { o, g };
+    } else if (!on && litVoices[i]) {
+      const v = litVoices[i]; delete litVoices[i];
+      v.g.gain.setTargetAtTime(0, ac.currentTime, 0.3); v.o.stop(ac.currentTime + 2);
+    }
+  }
+  function clearLit() { Object.keys(litVoices).forEach(k => setLit(k, 0, false)); }
+  const sfx = {
+    pick: () => blip({ f: 520, f2: 820, dur: 0.09, vol: 0.06, type: "triangle", rev: 0.1 }),
+    drop: () => { blip({ f: 640, f2: 360, dur: 0.11, vol: 0.06, type: "triangle", rev: 0.1 }); click(900, 0.05); },
+    tick: deg => click(2200 + (((deg % 90) + 90) % 90) * 12, 0.045),
+    ui: () => blip({ f: 1100, dur: 0.05, vol: 0.025, rev: 0 }),
+    full: m => bell(NOTE[m]),
+    lost: () => blip({ f: 420, f2: 240, dur: 0.18, vol: 0.035, type: "triangle", rev: 0.2 }),
+    win: () => { [880, 1108.7, 1318.5, 1760, 2217.5].forEach((f, k) => bell(f, 0.1 + k * 0.11, 0.07)); for (let k = 0; k < 8; k++) blip({ f: 2600 + Math.random() * 1800, dur: 0.25, vol: 0.015, rev: 0.9, at: 0.7 + k * 0.06 }); },
+  };
+  function setCharge(level) { // 0..1 progress of the fullest dot still filling
+    if (!chargeGain) return;
+    const on = save.sound && level > 0;
+    chargeGain.gain.setTargetAtTime(on ? 0.018 + level * 0.02 : 0, ac.currentTime, 0.05);
+    chargeOsc.frequency.setTargetAtTime(110 + level * 330, ac.currentTime, 0.05);
+  }
   window.addEventListener("pointerdown", audio, { capture: true });
   window.addEventListener("keydown", audio, { capture: true });
+  document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("button, a.btn")) sfx.ui(); }, true);
 
   // ---------- Screens ----------
   function show(id) {
@@ -575,7 +653,7 @@ window.PLArt = function (ctx, w, h, full) {
   const anyOverlay = () => ["ovNote", "ovWin", "ovSet", "ovAdd"].find(id => $(id).classList.contains("on"));
 
   // ---------- Level state ----------
-  let sandbox = false, L = null, lvIdx = 0, pieces = [], sel = -1, charge = [], wasOk = [], won = false, res = null, dirty = true, touched = false;
+  let relit = false, sandbox = false, L = null, lvIdx = 0, pieces = [], sel = -1, charge = [], wasOk = [], won = false, res = null, dirty = true, touched = false;
   function loadLevel(i) {
     sandbox = false; setModeUI();
     lvIdx = Math.max(0, Math.min(PL_LEVELS.length - 1, i));
@@ -584,7 +662,7 @@ window.PLArt = function (ctx, w, h, full) {
     L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
     pieces = raw.pieces.map(p => ({ ...p, a: p.a * D }));
     sel = pieces.findIndex(p => !p.fixed);
-    charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false);
+    charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit();
     won = false; dirty = true; touched = false;
     $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
@@ -608,7 +686,7 @@ window.PLArt = function (ctx, w, h, full) {
       { type: "mirror", x: 620, y: 560, a: 0.6 },
       { type: "target", need: "R", x: 880, y: 600, a: 0 },
     ];
-    sel = 0; charge = []; wasOk = []; won = false; dirty = true; touched = true;
+    sel = 0; charge = []; wasOk = []; won = false; dirty = true; touched = true; clearLit();
     $("lvTitle").innerHTML = "<small>Dev</small>Sandbox";
     setHint("Tap ＋ to add pieces · ✕ deletes the selected one");
     setTimeout(() => sandbox && setHint(""), 4000);
@@ -645,6 +723,10 @@ window.PLArt = function (ctx, w, h, full) {
   }
   function deleteSel() {
     if (!sandbox || !pieces[sel]) return;
+    if (pieces[sel].type === "target") {
+      const idx = L.targets.length + pieces.slice(0, sel).filter(q => q.type === "target").length;
+      charge.splice(idx, 1); wasOk.splice(idx, 1); clearLit(); relit = true;
+    }
     pieces.splice(sel, 1); sel = Math.min(sel, pieces.length - 1); dirty = true; updSel(); saveSandbox();
   }
   $("gAdd").onclick = () => overlay("ovAdd", true);
@@ -662,7 +744,7 @@ window.PLArt = function (ctx, w, h, full) {
     if (p) t = (p.type === "filter" || p.type === "source" ? PL.MASK_NAME[PL.MASK[p.color]] + " " + NAMES[p.type].toLowerCase()
       : p.type === "target" ? PL.MASK_NAME[PL.MASK[p.need]] + " target" : NAMES[p.type]) + (p.pinned ? " (turn only)" : "");
     $("selName").textContent = t;
-    ["rL5", "rL1", "rR1", "rR5"].forEach(id => ($(id).disabled = !p));
+    ["rL5", "rR5"].forEach(id => ($(id).disabled = !p || p.type === "target")); $("jog").classList.toggle("off", !p || p.type === "target");
   }
   const movable = () => pieces.map((p, i) => (p.fixed ? -1 : i)).filter(i => i >= 0);
   function nextPiece(dir = 1) {
@@ -672,7 +754,8 @@ window.PLArt = function (ctx, w, h, full) {
   }
   function rotate(deg) {
     const p = pieces[sel]; if (!p || p.fixed) return;
-    p.a = Math.round((p.a / D + deg) * 10) / 10 * D; dirty = true; touch(); saveSandbox();
+    const old = p.a / D, nd = Math.round((old + deg) * 10) / 10;
+    p.a = nd * D; dirty = true; touch(); saveSandbox(); sfx.tick(nd);
   }
   function moveBy(dx, dy) {
     const p = pieces[sel]; if (!p || p.fixed || p.pinned) return;
@@ -709,23 +792,46 @@ window.PLArt = function (ctx, w, h, full) {
   if (window.ResizeObserver) new ResizeObserver(() => screen === "game" && layout()).observe($("stage"));
 
   // ---------- Pointer input ----------
+  // Touch: a piece lifts above your finger while dragging so you can see it; drag empty space to turn the
+  // selected piece; two fingers twist it; the jog strip under the board gives fine turning.
   let drag = null;
+  const ptrs = new Map();
   const HANDLE_D = 82;
   function handlePos(p) { return [p.x + Math.cos(p.a) * HANDLE_D, p.y + Math.sin(p.a) * HANDLE_D]; }
+  const evWorld = ev => { const r = cv.getBoundingClientRect(); return toWorld(ev.clientX - r.left, ev.clientY - r.top); };
+  let lastTick = 0;
+  function tickCheck(oldDeg, newDeg) {
+    if (Math.floor(oldDeg / 5) !== Math.floor(newDeg / 5)) {
+      const now = performance.now();
+      if (now - lastTick > 28) { lastTick = now; sfx.tick(newDeg); }
+    }
+  }
+  function setAngle(p, a, magnet) { // snap to 0.5°, and (for free drags) stick to multiples of 15°
+    let deg = a / D;
+    const m = Math.round(deg / 15) * 15;
+    deg = magnet && Math.abs(deg - m) < 1.2 ? m : Math.round(deg * 2) / 2;
+    const old = p.a / D; p.a = deg * D; dirty = true; tickCheck(old, deg);
+  }
+  const turnable = p => p && !p.fixed && p.type !== "target";
   cv.addEventListener("pointerdown", ev => {
     if (won) return;
-    const r = cv.getBoundingClientRect();
-    const [wx, wy] = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+    ptrs.set(ev.pointerId, evWorld(ev));
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault(); touch();
     const p = pieces[sel];
-    const tol = px => Math.max(px / sc, 0);
-    if (p && !p.fixed && p.type !== "target") {
-      const [hx, hy] = handlePos(p);
-      if (Math.hypot(wx - hx, wy - hy) < Math.max(26, tol(26))) {
-        drag = { mode: "rot", id: ev.pointerId };
-        cv.setPointerCapture(ev.pointerId); touch(); ev.preventDefault(); return;
-      }
+    if (ptrs.size === 2 && turnable(p)) { // two-finger twist
+      const [a, b] = [...ptrs.values()];
+      drag = { mode: "twist", base: Math.atan2(b[1] - a[1], b[0] - a[0]), a0: p.a };
+      return;
     }
-    let best = -1, bd = Math.max(58, tol(30));
+    if (ptrs.size > 1) return;
+    const [wx, wy] = evWorld(ev);
+    const tol = px => px / sc;
+    if (turnable(p)) {
+      const [hx, hy] = handlePos(p);
+      if (Math.hypot(wx - hx, wy - hy) < Math.max(30, tol(30))) { drag = { mode: "rot", id: ev.pointerId }; sfx.pick(); return; }
+    }
+    let best = -1, bd = Math.max(58, tol(34));
     pieces.forEach((q, i) => {
       if (q.fixed) return;
       const d = Math.hypot(wx - q.x, wy - q.y);
@@ -734,24 +840,74 @@ window.PLArt = function (ctx, w, h, full) {
     if (best >= 0) {
       sel = best; updSel();
       const q = pieces[best];
-      drag = q.pinned ? null : { mode: "move", id: ev.pointerId, dx: q.x - wx, dy: q.y - wy };
-      if (drag) cv.setPointerCapture(ev.pointerId);
-      touch(); ev.preventDefault();
+      if (q.pinned) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - q.y, wx - q.x), a0: q.a };
+      else {
+        const l = ev.pointerType === "touch" ? screenDelta(0, -60) : [0, 0];
+        drag = { mode: "move", id: ev.pointerId, dx: q.x - wx, dy: q.y - wy, lift: [l[0] / sc, l[1] / sc], moving: false };
+      }
+      sfx.pick(); return;
     }
+    // empty space: turn the selected piece around its centre
+    if (turnable(p)) drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - p.y, wx - p.x), a0: p.a, guide: [wx, wy] };
   });
   cv.addEventListener("pointermove", ev => {
-    if (!drag || ev.pointerId !== drag.id) return;
-    const r = cv.getBoundingClientRect();
-    const [wx, wy] = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+    if (!ptrs.has(ev.pointerId)) return;
+    ptrs.set(ev.pointerId, evWorld(ev));
     const p = pieces[sel];
-    if (drag.mode === "move") tryMove(sel, wx + drag.dx, wy + drag.dy);
-    else { p.a = Math.round(Math.atan2(wy - p.y, wx - p.x) / D) * D; dirty = true; }
+    if (!drag || !p) return;
+    if (drag.mode === "twist") {
+      if (ptrs.size < 2) return;
+      const [a, b] = [...ptrs.values()];
+      setAngle(p, drag.a0 + Math.atan2(b[1] - a[1], b[0] - a[0]) - drag.base, true);
+      return;
+    }
+    if (ev.pointerId !== drag.id) return;
+    const [wx, wy] = evWorld(ev);
+    if (drag.mode === "move") {
+      if (!drag.moving) {
+        if (Math.hypot(wx + drag.dx - p.x, wy + drag.dy - p.y) * sc < 6) return;
+        drag.moving = true; drag.t0 = performance.now();
+      }
+      const f = Math.min(1, (performance.now() - drag.t0) / 140);
+      tryMove(sel, wx + drag.dx + drag.lift[0] * f, wy + drag.dy + drag.lift[1] * f);
+    } else if (drag.mode === "rot") setAngle(p, Math.atan2(wy - p.y, wx - p.x), true);
+    else if (drag.mode === "spin") {
+      drag.guide = [wx, wy];
+      setAngle(p, drag.a0 + Math.atan2(wy - p.y, wx - p.x) - drag.start, true);
+    }
   });
-  const endDrag = ev => { if (drag && ev.pointerId === drag.id) { drag = null; saveSandbox(); } };
+  const endDrag = ev => {
+    ptrs.delete(ev.pointerId);
+    if (!drag) return;
+    if (drag.mode === "twist" || drag.id === ev.pointerId) {
+      if (drag.mode !== "move" || drag.moving) sfx.drop();
+      drag = null; saveSandbox();
+    }
+  };
   cv.addEventListener("pointerup", endDrag);
   cv.addEventListener("pointercancel", endDrag);
   document.addEventListener("gesturestart", e => e.preventDefault());
   document.addEventListener("touchmove", e => { if (screen === "game") e.preventDefault(); }, { passive: false });
+
+  // Jog strip: slide along it to turn the selected piece finely (5px = 1°)
+  const jog = $("jog");
+  let jg = null;
+  jog.addEventListener("pointerdown", ev => {
+    const p = pieces[sel]; if (!turnable(p)) return;
+    jog.setPointerCapture(ev.pointerId); ev.preventDefault();
+    jg = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a0: p.a / D, vert: jog.clientHeight > jog.clientWidth };
+    jog.classList.add("on"); touch();
+  });
+  jog.addEventListener("pointermove", ev => {
+    if (!jg || ev.pointerId !== jg.id) return;
+    const p = pieces[sel]; if (!p) return;
+    const d = jg.vert ? jg.y - ev.clientY : ev.clientX - jg.x;
+    setAngle(p, (jg.a0 + d / 5) * D, false);
+    jog.style.backgroundPosition = (jg.vert ? `0 ${-d}px` : `${d}px 0`);
+  });
+  const jogEnd = ev => { if (jg && ev.pointerId === jg.id) { jg = null; jog.classList.remove("on"); saveSandbox(); } };
+  jog.addEventListener("pointerup", jogEnd);
+  jog.addEventListener("pointercancel", jogEnd);
 
   // ---------- Buttons ----------
   $("bPlay").onclick = () => {
@@ -766,9 +922,7 @@ window.PLArt = function (ctx, w, h, full) {
   $("gReset").onclick = () => { const keep = lvIdx; loadLevel(keep); overlay("ovNote", false); };
   $("gSet").onclick = () => openSettings();
   $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
-  $("rL5").onclick = () => rotate(-5); $("rL1").onclick = () => rotate(-1);
-  $("rR1").onclick = () => rotate(1); $("rR5").onclick = () => rotate(5);
-  $("nextP").onclick = () => nextPiece(1);
+  $("rL5").onclick = () => rotate(-5); $("rR5").onclick = () => rotate(5);
   $("winLevels").onclick = () => { overlay("ovWin", false); openLevels(); };
   $("winNext").onclick = () => {
     overlay("ovWin", false);
@@ -793,12 +947,14 @@ window.PLArt = function (ctx, w, h, full) {
   function openSettings() { updSettings(); overlay("ovSet", true); }
   function updSettings() {
     $("sSound").textContent = save.sound ? "On" : "Off";
+    $("sMusic").textContent = save.music ? "On" : "Off";
     $("sAngles").textContent = save.angles ? "On" : "Off";
     $("sDev").textContent = save.dev ? "On" : "Off";
     $("bSandbox").hidden = !save.dev;
   }
   $("sSound").onclick = () => { save.sound = !save.sound; store(); updSettings(); };
   $("sAngles").onclick = () => { save.angles = !save.angles; store(); updSettings(); };
+  $("sMusic").onclick = () => { save.music = !save.music; store(); updSettings(); audio(); };
   $("sDev").onclick = () => { save.dev = !save.dev; store(); updSettings(); };
   $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
   $("sClose").onclick = () => overlay("ovSet", false);
@@ -978,13 +1134,34 @@ window.PLArt = function (ctx, w, h, full) {
   function drawBeams(px, t) {
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     const flick = 0.92 + 0.08 * Math.sin(t / 90);
-    // rainbow bands (visual only): wide soft strokes that blend into a smooth spectrum
+    // rainbow (visual only): neighbouring wavelengths are joined into filled strips with a colour
+    // gradient across them, so the spectrum reads as one smooth band instead of separate lines
+    const groups = new Map();
     for (const b of res.beams) {
       if (!b.band) continue;
-      const c = BAND_RGB[b.band];
-      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2);
-      ctx.strokeStyle = crgba(c, b.inside ? 0.03 : 0.06); ctx.lineWidth = Math.max(24, 15 * px); ctx.stroke();
-      ctx.strokeStyle = crgba(c, b.inside ? 0.08 : 0.2); ctx.lineWidth = Math.max(9, 6 * px); ctx.stroke();
+      const k = b.fan + "_" + b.seq;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(b);
+    }
+    for (const g of groups.values()) {
+      g.sort((a, b) => b.band - a.band);
+      for (let i = 0; i < g.length; i++) {
+        const a = g[i], c = BAND_RGB[a.band];
+        ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(a.x2, a.y2);
+        ctx.strokeStyle = crgba(c, a.inside ? 0.015 : 0.035); ctx.lineWidth = Math.max(26, 16 * px); ctx.stroke();
+        const b = g[i + 1];
+        if (b && a.s0 === b.s0 && a.s1 === b.s1) {
+          const c2 = BAND_RGB[b.band], al = a.inside ? 0.16 : 0.5;
+          const gr = ctx.createLinearGradient((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2, (b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2);
+          gr.addColorStop(0, crgba(c, al)); gr.addColorStop(1, crgba(c2, al));
+          ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(a.x2, a.y2); ctx.lineTo(b.x2, b.y2); ctx.lineTo(b.x1, b.y1); ctx.closePath();
+          ctx.fillStyle = gr; ctx.fill();
+          ctx.strokeStyle = crgba(c, a.inside ? 0.05 : 0.12); ctx.lineWidth = Math.max(2, 1.5 * px); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(a.x2, a.y2);
+          ctx.strokeStyle = crgba(c, a.inside ? 0.1 : 0.3); ctx.lineWidth = Math.max(5, 3.5 * px); ctx.stroke();
+        }
+      }
     }
     for (const pass of [0, 1, 2]) {
       for (const b of res.beams) {
@@ -1036,6 +1213,12 @@ window.PLArt = function (ctx, w, h, full) {
       ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
       ctx.strokeStyle = "rgba(143,211,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
       ctx.setLineDash([]);
+      if (drag && drag.mode === "spin" && drag.guide) { // show the lever you're turning with
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(drag.guide[0], drag.guide[1]);
+        ctx.strokeStyle = "rgba(143,211,255,.35)"; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(drag.guide[0], drag.guide[1], Math.max(10, 14 * px), 0, 7);
+        ctx.strokeStyle = "rgba(143,211,255,.6)"; ctx.stroke();
+      }
       if (!p.fixed && p.type !== "target") {
         const [hx, hy] = handlePos(p);
         ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.a) * 64, p.y + Math.sin(p.a) * 64); ctx.lineTo(hx, hy);
@@ -1061,11 +1244,14 @@ window.PLArt = function (ctx, w, h, full) {
       if (dirty || !res) { res = PL.trace(L, pieces, true); dirty = false; }
       while (charge.length < res.targets.length) { charge.push(0); wasOk.push(false); }
       charge.length = wasOk.length = res.targets.length;
-      let all = res.targets.length > 0;
+      if (relit) { relit = false; res.targets.forEach((tg, i) => wasOk[i] && setLit(i, NOTE[tg.need], true)); }
+      let all = res.targets.length > 0, filling = 0;
       res.targets.forEach((tg, i) => {
         charge[i] = tg.ok ? Math.min(1.2, charge[i] + dt * 1.8) : Math.max(0, charge[i] - dt * 3);
         const full = charge[i] >= 1;
-        if (full && !wasOk[i]) { tone(NOTE[tg.need], 0, 0.5, 0.1, "triangle"); burst(tg.x, tg.y, tg.need); }
+        if (full && !wasOk[i]) { sfx.full(tg.need); burst(tg.x, tg.y, tg.need); setLit(i, NOTE[tg.need], true); }
+        if (!full && wasOk[i]) { sfx.lost(); setLit(i, 0, false); }
+        if (!full && charge[i] > 0 && tg.ok) filling = Math.max(filling, charge[i]);
         wasOk[i] = full;
         if (!full) all = false;
       });
@@ -1073,7 +1259,7 @@ window.PLArt = function (ctx, w, h, full) {
         won = true; drag = null;
         if (!save.done.includes(lvIdx)) save.done.push(lvIdx);
         store();
-        [523.3, 659.3, 784, 1046.5].forEach((f, k) => tone(f, 0.15 + k * 0.09, 0.5, 0.09, "triangle"));
+        sfx.win();
         setTimeout(() => {
           const lastLv = lvIdx === PL_LEVELS.length - 1;
           $("winTitle").textContent = lastLv ? "Beta complete!" : `${PL_LEVELS[lvIdx].name} solved`;
@@ -1083,8 +1269,9 @@ window.PLArt = function (ctx, w, h, full) {
           overlay("ovWin", true);
         }, 900);
       }
+      setCharge(filling);
       draw(t, dt);
-    }
+    } else setCharge(0);
     requestAnimationFrame(frame);
   }
 
