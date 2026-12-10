@@ -8,6 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 from pool import BATCH, POOL, SHELF  # noqa: E402
+from scenes3 import SCENES3  # noqa: E402
+from scenes4 import poster  # noqa: E402
+from pool import PLATFORMS, ART4, ROUND2  # noqa: E402
 
 FD = "/usr/share/fonts"
 def font(names, size):
@@ -403,7 +406,27 @@ SCENES = {"glasshouse": sc_glasshouse, "counterweight": sc_counterweight, "murmu
           "gravity-choir": sc_gravity_choir, "the-last-lift": sc_the_last_lift, "continental": sc_continental,
           "snowglobe-society": sc_snowglobe, "magnet-fishing": sc_magnet_fishing,
           "tumbler": sc_tumbler, "shepherds-whistle": sc_shepherd, "sleepwalker": sc_sleepwalker}
-DARK_TEXT = {"counterweight", "snowglobe-society"}
+for _k, _f in SCENES3.items():
+    SCENES[_k] = (lambda f: lambda w, h, R: f(w // S, h // S, R).resize((w, h), Image.LANCZOS))(_f)
+for _k, _a in ART4.items():
+    SCENES[_k] = (lambda k, a: lambda w, h, R: poster(w, h, R, a, SHELF[k]['color'], SHELF[k]['color2']))(_k, _a)
+def sc_spy_text(w, h, R):
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    mask = Image.new("L", (w, h), 0); md = ImageDraw.Draw(mask)
+    md.text((w / 2, h * .36), "SPY", font=font(TITLE, int(h * .42)), fill=255, anchor="mm")
+    d = ImageDraw.Draw(im)
+    for _ in range(int(w * h / 2600)):
+        x, y = R.uniform(0, w), R.uniform(0, h * .66)
+        inside = mask.getpixel((int(x), int(y))) > 128
+        L = (30 if inside else -18) * S
+        col = (0, 150, 136) if inside else (120, 120, 120)
+        d.line([(x, y), (x + L, y)], fill=col + (90,), width=2 * S)
+        d.ellipse([x + L - 3 * S, y - 3 * S, x + L + 3 * S, y + 3 * S], fill=col + (255,))
+    for k, (x, sgn) in enumerate([(.08, -1), (.92, 1)]):
+        pass
+    return im
+SCENES["spy-text"] = sc_spy_text
+DARK_TEXT = {"spy-text", "bonsai", "paperhanger", "sundial", "thread", "avalanche-patrol", "tea-ceremony", "sandbar", "counterweight", "snowglobe-society"}
 
 def fit_font(names, text, maxw, start):
     s = start
@@ -441,6 +464,13 @@ def make_label(i, info, R):
     tf = font(SMALL, 30 * S)
     d.text((W / 2, H - 92 * S), info["tag"].upper(), font=tf, fill=hexc(info["color"]) if not dark else hexc(info["color2"]), anchor="ms")
     concept_stamp(im, W - 170 * S, 120 * S, 30 * S, -8)
+    prim, plats = PLATFORMS.get(i, ("both", ["mobile", "pc"]))
+    txt = "MADE FOR PHONE" if prim == "mobile" else "MADE FOR PC" if prim == "pc" else "PHONE + PC"
+    if prim != "both" and len(plats) > 1: txt += " · WORKS ON BOTH"
+    pf = font(SMALL, 22 * S); bb = pf.getbbox(txt)
+    x0, y0 = 70 * S, 92 * S
+    d.rounded_rectangle([x0, y0, x0 + bb[2] - bb[0] + 36 * S, y0 + 44 * S], radius=22 * S, fill=(15, 15, 22, 210), outline=(255, 255, 255, 160), width=2 * S)
+    d.text((x0 + 18 * S, y0 + 22 * S), txt, font=pf, fill=(255, 255, 255, 255), anchor="lm")
     return im.resize((1000, 800), Image.LANCZOS).convert("RGB")
 
 def make_spine(i, info, label_hi, R):
@@ -472,6 +502,12 @@ def make_spine(i, info, label_hi, R):
     cf = font(SMALL, 20 * S)
     d.rounded_rectangle([20 * S, H - 128 * S, W - 20 * S, H - 90 * S], radius=8 * S, fill=(20, 10, 10, 200), outline=(255, 107, 91, 255), width=3 * S)
     d.text((W / 2, H - 109 * S), "CONCEPT", font=cf, fill=(255, 107, 91, 255), anchor="mm")
+    if i in ROUND2:
+        cx, cy, r1 = W - 30 * S, 64 * S, 22 * S
+        pts = [(cx + math.cos(-math.pi / 2 + k * math.pi / 5) * (r1 if k % 2 == 0 else r1 * .45),
+                cy + math.sin(-math.pi / 2 + k * math.pi / 5) * (r1 if k % 2 == 0 else r1 * .45)) for k in range(10)]
+        d.polygon([(x + 2 * S, y + 3 * S) for x, y in pts], fill=(0, 0, 0, 120))
+        d.polygon(pts, fill=(255, 200, 40, 255), outline=(150, 100, 0, 255))
     return im.resize((160, 800), Image.LANCZOS).convert("RGB")
 
 def main():
@@ -494,6 +530,8 @@ def main():
         spine.save(os.path.join(out, i, "spine.jpg"), quality=88, optimize=True)
         ideas.append({"id": i, "name": name, "status": "idea", "tag": info["tag"], "seed": seed, "score": sum(sc),
                       "description": info["description"], "loop": info["loop"], "color": info["color"], "color2": info["color2"],
+                      "primary": PLATFORMS.get(i, ("both",))[0], "platforms": PLATFORMS.get(i, ("both", ["mobile", "pc"]))[1],
+                      "round": 2 if i in ROUND2 else 1,
                       "spine": f"ideas/{i}/spine.jpg", "label": f"ideas/{i}/label.jpg",
                       "created": prev.get(i, {}).get("created", now)})
     json.dump({"batch": BATCH, "updated": now, "method": "games-src/ideas/IDEATION.md",
@@ -503,12 +541,17 @@ def main():
     os.makedirs(os.path.join(HERE, "batches"), exist_ok=True)
     rows = sorted([p for p in POOL if (p[5] if len(p) > 5 else 1) == BATCH], key=lambda p: -sum(p[3]))
     retired = [p for p in POOL if "retired in batch %d" % BATCH in p[4]]
-    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(rows)} seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).", "",
-         "| Idea | Seed | N | T | F | B | P | Total | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
+    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(rows)} seeds drawn, scored " + ("Novelty / Toy / Fit / Buildable / Pitch" if BATCH < 6 else "Novelty / Toy / Fit / Buildable / Reel / Real (round 2 rules)") + " (see ../IDEATION.md).", "",
+         "| Idea | Seed | N | T | F | B | P | Total | Verdict |" if BATCH < 6 else "| Idea | Seed | Novelty | Toy | Fit | Build | Reel | Real | Total /30 | Verdict |",
+         "|---|---|---|---|---|---|---|---|---|" if BATCH < 6 else "|---|---|---|---|---|---|---|---|---|---|"]
     for (i, name, seed, sc, note, *_) in rows:
         L.append(f"| {name} | {seed} | " + " | ".join(map(str, sc)) + f" | {sum(sc)} | {'**Shelf**' if not note else 'Out: ' + note} |")
     if retired:
         L += ["", "## Retired from the shelf this batch", ""] + [f"- {p[1]}: {p[4]}" for p in retired]
+    if BATCH >= 4:
+        mine = {r[0] for r in rows if not r[4]}
+        L += ["", "Made mainly for phones: " + ", ".join(it["name"] for it in ideas if it["primary"] == "mobile" and it["id"] in mine),
+              "", "Made mainly for PC: " + ", ".join(it["name"] for it in ideas if it["primary"] == "pc" and it["id"] in mine)]
     L += ["", "## On the shelf now", ""] + [f"- {it['name']} ({it['score']}): {it['seed']}" for it in ideas]
     open(os.path.join(HERE, "batches", f"batch-{BATCH}.md"), "w").write("\n".join(L) + "\n")
     print("ideas:", len(ideas))
