@@ -56,18 +56,19 @@
     {
       "id": "echo",
       "name": "Echo",
-      "tag": "3D \u00b7 see by sound",
+      "tag": "3D \u00b7 fly by sound",
       "status": "live",
       "path": "games/echo/",
       "cover": "games/echo/cover.jpg",
       "banner": "games/echo/banner.jpg",
       "color": "#7fe6ff",
       "color2": "#ff4a5a",
-      "description": "You can't see. Every footstep sends out a little pulse of light. Spot chasms by where the dots stop, ring bells to lure the blind Listeners away, gather light and unlock new dot styles. How deep can you go? Best with headphones. Works on phone and laptop.",
-      "version": "0.7.1",
-      "updated": "2026-12-10T02:46:52Z",
+      "description": "You are a bat racing down a pitch-black cave. Click, and the cave answers in light for a moment, then you fly from memory. Find moths with your clicks, graze the rock, reach deeper zones and unlock dot styles. Best with headphones. Works on phone and laptop.",
+      "version": "0.8.0",
+      "updated": "2026-12-10T05:14:20Z",
       "spine": "games/echo/spine.jpg",
-      "label": "games/echo/label.jpg"
+      "label": "games/echo/label.jpg",
+      "back": "games/echo/back.jpg"
     },
     {
       "id": "glimmerkin",

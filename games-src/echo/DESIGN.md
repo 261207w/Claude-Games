@@ -1,5 +1,22 @@
 # Echo design notes
 
+## v0.8.0 big rework (Wes: "maze games aren't that fun, something cooler could be done with the mechanic")
+Concepts that use echo-vision without a maze or stealth crawl:
+1. **Night Flight**: a bat racing down an endless cave. Clicks light the cave ahead (far rock a beat later), then you fly from memory. Moths fuel clicks. PICKED.
+2. **Ricochet**: a black room and a few sound balls; every bounce lights the room; shatter hidden humming glass. Prototyped.
+3. **Echo Golf**: sonar minigolf, the ball chirps as it rolls and draws the course. (Folded into Ricochet.)
+4. **Beat Cave**: the world only appears on the music's beat; a rhythm platformer.
+5. **Thunder Run**: downhill board at night; lightning and your horn show the slope.
+6. **Sonar Duel**: you vs a bot in a dark arena; every ping shows you too. Battleship in 3D.
+7. **Shape in the Dark**: a daily hidden 3D object; reveal it with as few pings as possible and guess it.
+8. **Whale Song**: an open ocean; your song travels far, the seafloor and other whales answer; guide a calf home.
+
+Prototype verdict (src/flight.js, src/ricochet.js, built to dist/flight.html and dist/ricochet.html):
+- Night Flight: instantly readable, fast, tense, and the echo is the whole skill (when to click, what to remember). The far-rock-later delay looks great at speed. Not a normal runner because you are blind between clicks and clicks are a resource.
+- Ricochet: satisfying bounces, but one hard throw lights the whole room and the puzzle collapses; slow pace. Kept as a possible mode later.
+- Bot (knows only rock it has lit): average about 640 m, dies in zone 2 (pillars).
+
+
 ## The four directions considered (2026-12-10)
 1. **Hunted** (prototype A): stealth horror. Blind Listeners hunt by sound; every pulse is a risk.
 2. **Resonance** (prototype B): calm, musical. Crystals hum and sing when pulsed; the dark remembers what you've seen; music builds.
