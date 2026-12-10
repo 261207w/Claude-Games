@@ -18,6 +18,7 @@ Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit
   - Optional small square of cover art near the top. Don't put the version on the art: the hub prints it from `games.json`.
 - `label.jpg`: **1000x800** (5:4), the art on the front of the cartridge, shown when the spine is tapped. Template: `games-src/_templates/label-template.png`.
   - Like a real game label: key art plus the game's logo/name. Shown uncropped, but keep it 60px in from every edge (rounded corners and the label border cover the edge).
+- `back.jpg`: **1000x800**, the back of the cartridge. The description sits on it (the hub lays a light cream wash over it so text stays readable). Keep it fairly plain: a soft colour or a subtle pattern that fits the game, nothing busy or high-contrast, no text. Without it the back is plain cream.
 - `cover.jpg`: 900x900 square. Used for the auto-made spine when there is no `spine.jpg`. Clean art, no small text.
 - `banner.jpg`: 1200x630 landscape. Used as the label when there is no `label.jpg`.
 - A `games.json` entry (see HUB.md), including `version` and `updated`, which you change on every version.
