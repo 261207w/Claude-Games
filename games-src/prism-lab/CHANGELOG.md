@@ -1,0 +1,13 @@
+# Prism Lab changelog
+
+Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
+Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
+
+## v0.1.0 (2026-12-10) — first beta
+- Light puzzle with real 2D optics: mirrors (angle in = angle out), prisms that refract with Snell's law, total internal reflection, and dispersion (refractive index from Cauchy's equation, exaggerated so colours fan out visibly). Light is red 650nm, green 532nm and blue 450nm; white is all three.
+- Colour filters (absorb what they don't pass) and additive mixing (red + green = yellow, red + blue = magenta, all three = white).
+- 10 levels with a short "lab note" explaining the physics in each; every level checked solvable by an automatic solver.
+- Drag pieces to move, drag the blue handle to turn (1° snaps), or use the ⟲/⟳ buttons. Keyboard: N next piece, arrows move, Q/E turn (Shift = fine), R reset, Esc back.
+- Board turns sideways in portrait so it fills a phone screen.
+- Title and settings show the version; "Back to games hub" on both. Sound and angle display toggles; progress saved.
+- Cover and banner art.

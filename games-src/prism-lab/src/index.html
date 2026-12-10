@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prism Lab</title>
+<style>
+  :root { --bg:#07080f; --panel:#121527; --ink:#eef0ff; --muted:#8e94b8; --line:#2a2f52; --acc:#8fd3ff;
+    --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px); --sl: env(safe-area-inset-left,0px); --sr: env(safe-area-inset-right,0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  button, a.btn { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:12px; min-height:44px; min-width:44px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; touch-action:manipulation; }
+  button:focus-visible, a.btn:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  button.primary { background:linear-gradient(135deg,#ff4d6d,#ffd23f 35%,#3dffa0 65%,#4d8dff); color:#07080f; font-weight:700; border:none; }
+  button:active, a.btn:active { transform:scale(.97); }
+  .screen { position:fixed; inset:0; display:none; }
+  .screen.on { display:flex; }
+
+  /* Title */
+  #title { flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl)); text-align:center; }
+  #titleArt { width:min(360px,80vw); height:min(170px,26vh); }
+  h1 { margin:0; font-size:clamp(34px,8vw,56px); letter-spacing:.04em; font-weight:800; }
+  h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); margin:0 0 6px; max-width:420px; font-size:15px; }
+  .menu { display:flex; flex-direction:column; gap:10px; width:min(300px,100%); }
+  .menu button, .menu a.btn { width:100%; min-height:50px; font-size:17px; }
+  .ver { color:var(--muted); font-size:13px; }
+  @media (max-height:500px) and (orientation:landscape) {
+    #title { flex-direction:row; flex-wrap:wrap; gap:10px 28px; }
+    #title .head { display:flex; flex-direction:column; align-items:center; }
+    #titleArt { height:110px; width:240px; }
+    .menu button, .menu a.btn { min-height:44px; }
+  }
+
+  /* Levels */
+  #levels { flex-direction:column; padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl)); gap:12px; overflow:auto; }
+  .bar { display:flex; align-items:center; gap:10px; }
+  .bar h2 { margin:0; font-size:20px; flex:1; }
+  #lvGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+  #lvGrid button { min-height:84px; flex-direction:column; gap:4px; padding:10px; text-align:center; }
+  #lvGrid button b { font-size:22px; }
+  #lvGrid button small { color:var(--muted); font-size:13px; }
+  #lvGrid button.done { border-color:#3dffa0; }
+  #lvGrid button.done small::after { content:" ✓"; color:#3dffa0; }
+
+  /* Game */
+  #game { flex-direction:column; }
+  #top { display:flex; align-items:center; gap:8px; padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); }
+  #lvTitle { flex:1; min-width:0; text-align:center; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lvTitle small { color:var(--muted); font-weight:400; margin-right:6px; }
+  #mid { flex:1; display:flex; flex-direction:column; min-height:0; }
+  #stage { flex:1; position:relative; min-width:0; min-height:0; }
+  #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
+  #tools { display:flex; align-items:center; gap:6px; padding:6px calc(150px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl)); }
+  #tools button { padding:0 10px; font-size:16px; }
+  #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  @media (max-height:500px) and (orientation:landscape) {
+    #mid { flex-direction:row-reverse; }
+    #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
+    #selName { display:none; }
+    #top { padding-top:calc(4px + var(--st)); padding-bottom:2px; }
+  }
+  #hint { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:rgba(18,21,39,.92); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; color:var(--muted); pointer-events:none; transition:opacity .4s; white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Overlays */
+  .ov { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,5,10,.72); padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl)); z-index:10; }
+  .ov.on { display:flex; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; width:min(440px,100%); max-height:100%; overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  .card h3 { margin:0; font-size:22px; }
+  .card p { margin:0; color:#c9cdf0; line-height:1.45; }
+  .card .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .card .row > * { flex:1; }
+  .setrow { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px; }
+  .keys { color:var(--muted); font-size:14px; line-height:1.6; }
+  .keys b { color:var(--ink); background:#1d2140; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; }
+  .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
+</style>
+</head>
+<body>
+
+<section id="title" class="screen on">
+  <div class="head">
+    <canvas id="titleArt" aria-hidden="true"></canvas>
+    <h1><span>PRISM</span> LAB</h1>
+    <p class="sub">Bend, split and mix real light. Fill every dot with the right colour.</p>
+    <div class="ver">Version <span class="v"></span> · beta</div>
+  </div>
+  <div class="menu">
+    <button class="primary" id="bPlay">Play</button>
+    <button id="bLevels">Levels</button>
+    <button id="bSettings">Settings</button>
+    <a class="btn" href="../../" data-hub>Back to games hub</a>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <div class="bar"><button id="lvBack" aria-label="Back to title">‹ Back</button><h2>Levels</h2></div>
+  <div id="lvGrid"></div>
+</section>
+
+<section id="game" class="screen">
+  <div id="top">
+    <button id="gMenu" aria-label="Levels">‹</button>
+    <div id="lvTitle"></div>
+    <button id="gInfo" aria-label="Lab note">i</button>
+    <button id="gReset" aria-label="Reset level">↺</button>
+    <button id="gSet" aria-label="Settings">⚙</button>
+  </div>
+  <div id="mid">
+    <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+    <div id="tools">
+      <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
+      <button id="rL1" aria-label="Turn left 1 degree">⟲1°</button>
+      <button id="rR1" aria-label="Turn right 1 degree">1°⟳</button>
+      <button id="rR5" aria-label="Turn right 5 degrees">5°⟳</button>
+      <button id="nextP" aria-label="Select next piece">⇥</button>
+      <span id="selName"></span>
+    </div>
+  </div>
+</section>
+
+<div id="ovNote" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="lab">Lab note</div>
+    <h3 id="noteTitle"></h3>
+    <p id="noteText"></p>
+    <button class="primary" id="noteGo">Start</button>
+  </div>
+</div>
+
+<div id="ovWin" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="lab">Experiment complete</div>
+    <h3 id="winTitle"></h3>
+    <p id="winText"></p>
+    <div class="row"><button id="winLevels">Levels</button><button class="primary" id="winNext">Next level</button></div>
+  </div>
+</div>
+
+<div id="ovSet" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Settings</h3>
+    <div class="setrow"><span>Sound</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
+    <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
+    <div class="keys">
+      <b>Drag</b> a piece to move it. Drag its <b>●</b> handle to turn it.<br>
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back.
+    </div>
+    <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
+    <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
+  </div>
+</div>
+
+<script>/*ENGINE*/</script>
+<script>/*LEVELS*/</script>
+<script>/*GAME*/</script>
+</body>
+</html>

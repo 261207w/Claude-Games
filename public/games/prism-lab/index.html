@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Prism Lab</title>
+<style>
+  :root { --bg:#07080f; --panel:#121527; --ink:#eef0ff; --muted:#8e94b8; --line:#2a2f52; --acc:#8fd3ff;
+    --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px); --sl: env(safe-area-inset-left,0px); --sr: env(safe-area-inset-right,0px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  button, a.btn { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:12px; min-height:44px; min-width:44px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; touch-action:manipulation; }
+  button:focus-visible, a.btn:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  button.primary { background:linear-gradient(135deg,#ff4d6d,#ffd23f 35%,#3dffa0 65%,#4d8dff); color:#07080f; font-weight:700; border:none; }
+  button:active, a.btn:active { transform:scale(.97); }
+  .screen { position:fixed; inset:0; display:none; }
+  .screen.on { display:flex; }
+
+  /* Title */
+  #title { flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl)); text-align:center; }
+  #titleArt { width:min(360px,80vw); height:min(170px,26vh); }
+  h1 { margin:0; font-size:clamp(34px,8vw,56px); letter-spacing:.04em; font-weight:800; }
+  h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); margin:0 0 6px; max-width:420px; font-size:15px; }
+  .menu { display:flex; flex-direction:column; gap:10px; width:min(300px,100%); }
+  .menu button, .menu a.btn { width:100%; min-height:50px; font-size:17px; }
+  .ver { color:var(--muted); font-size:13px; }
+  @media (max-height:500px) and (orientation:landscape) {
+    #title { flex-direction:row; flex-wrap:wrap; gap:10px 28px; }
+    #title .head { display:flex; flex-direction:column; align-items:center; }
+    #titleArt { height:110px; width:240px; }
+    .menu button, .menu a.btn { min-height:44px; }
+  }
+
+  /* Levels */
+  #levels { flex-direction:column; padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl)); gap:12px; overflow:auto; }
+  .bar { display:flex; align-items:center; gap:10px; }
+  .bar h2 { margin:0; font-size:20px; flex:1; }
+  #lvGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+  #lvGrid button { min-height:84px; flex-direction:column; gap:4px; padding:10px; text-align:center; }
+  #lvGrid button b { font-size:22px; }
+  #lvGrid button small { color:var(--muted); font-size:13px; }
+  #lvGrid button.done { border-color:#3dffa0; }
+  #lvGrid button.done small::after { content:" ✓"; color:#3dffa0; }
+
+  /* Game */
+  #game { flex-direction:column; }
+  #top { display:flex; align-items:center; gap:8px; padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); }
+  #lvTitle { flex:1; min-width:0; text-align:center; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lvTitle small { color:var(--muted); font-weight:400; margin-right:6px; }
+  #mid { flex:1; display:flex; flex-direction:column; min-height:0; }
+  #stage { flex:1; position:relative; min-width:0; min-height:0; }
+  #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
+  #tools { display:flex; align-items:center; gap:6px; padding:6px calc(150px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl)); }
+  #tools button { padding:0 10px; font-size:16px; }
+  #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  @media (max-height:500px) and (orientation:landscape) {
+    #mid { flex-direction:row-reverse; }
+    #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
+    #selName { display:none; }
+    #top { padding-top:calc(4px + var(--st)); padding-bottom:2px; }
+  }
+  #hint { position:absolute; left:50%; top:8px; transform:translateX(-50%); background:rgba(18,21,39,.92); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; color:var(--muted); pointer-events:none; transition:opacity .4s; white-space:nowrap; max-width:94%; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Overlays */
+  .ov { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,5,10,.72); padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl)); z-index:10; }
+  .ov.on { display:flex; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px; width:min(440px,100%); max-height:100%; overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  .card h3 { margin:0; font-size:22px; }
+  .card p { margin:0; color:#c9cdf0; line-height:1.45; }
+  .card .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .card .row > * { flex:1; }
+  .setrow { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px; }
+  .keys { color:var(--muted); font-size:14px; line-height:1.6; }
+  .keys b { color:var(--ink); background:#1d2140; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; }
+  .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
+</style>
+</head>
+<body>
+
+<section id="title" class="screen on">
+  <div class="head">
+    <canvas id="titleArt" aria-hidden="true"></canvas>
+    <h1><span>PRISM</span> LAB</h1>
+    <p class="sub">Bend, split and mix real light. Fill every dot with the right colour.</p>
+    <div class="ver">Version <span class="v"></span> · beta</div>
+  </div>
+  <div class="menu">
+    <button class="primary" id="bPlay">Play</button>
+    <button id="bLevels">Levels</button>
+    <button id="bSettings">Settings</button>
+    <a class="btn" href="../../" data-hub>Back to games hub</a>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <div class="bar"><button id="lvBack" aria-label="Back to title">‹ Back</button><h2>Levels</h2></div>
+  <div id="lvGrid"></div>
+</section>
+
+<section id="game" class="screen">
+  <div id="top">
+    <button id="gMenu" aria-label="Levels">‹</button>
+    <div id="lvTitle"></div>
+    <button id="gInfo" aria-label="Lab note">i</button>
+    <button id="gReset" aria-label="Reset level">↺</button>
+    <button id="gSet" aria-label="Settings">⚙</button>
+  </div>
+  <div id="mid">
+    <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+    <div id="tools">
+      <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
+      <button id="rL1" aria-label="Turn left 1 degree">⟲1°</button>
+      <button id="rR1" aria-label="Turn right 1 degree">1°⟳</button>
+      <button id="rR5" aria-label="Turn right 5 degrees">5°⟳</button>
+      <button id="nextP" aria-label="Select next piece">⇥</button>
+      <span id="selName"></span>
+    </div>
+  </div>
+</section>
+
+<div id="ovNote" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="lab">Lab note</div>
+    <h3 id="noteTitle"></h3>
+    <p id="noteText"></p>
+    <button class="primary" id="noteGo">Start</button>
+  </div>
+</div>
+
+<div id="ovWin" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="lab">Experiment complete</div>
+    <h3 id="winTitle"></h3>
+    <p id="winText"></p>
+    <div class="row"><button id="winLevels">Levels</button><button class="primary" id="winNext">Next level</button></div>
+  </div>
+</div>
+
+<div id="ovSet" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Settings</h3>
+    <div class="setrow"><span>Sound</span><button id="sSound"></button></div>
+    <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
+    <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
+    <div class="keys">
+      <b>Drag</b> a piece to move it. Drag its <b>●</b> handle to turn it.<br>
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back.
+    </div>
+    <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
+    <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
+  </div>
+</div>
+
+<script>// Prism Lab physics engine: 2D ray optics with dispersion.
+// Light is modelled as three channels (red 650nm, green 532nm, blue 450nm).
+// White = all three. Glass refractive index follows Cauchy's equation n = A + B/λ²,
+// exaggerated so the colours fan out enough to see on a phone screen.
+const PL = (() => {
+  const W = 1000, H = 700;
+  const CAUCHY_A = 1.3803, CAUCHY_B = 0.05056; // λ in micrometres
+  const CH = [
+    { bit: 1, name: "Red", nm: 650 },
+    { bit: 2, name: "Green", nm: 532 },
+    { bit: 4, name: "Blue", nm: 450 },
+  ];
+  CH.forEach(c => { const l = c.nm / 1000; c.n = CAUCHY_A + CAUCHY_B / (l * l); });
+  const N_OF = { 1: CH[0].n, 2: CH[1].n, 4: CH[2].n };
+  const MASK = { R: 1, G: 2, B: 4, Y: 3, M: 5, C: 6, W: 7 };
+  const MASK_NAME = { 1: "Red", 2: "Green", 4: "Blue", 3: "Yellow", 5: "Magenta", 6: "Cyan", 7: "White" };
+  const MASK_RGB = {
+    1: [255, 45, 45], 2: [40, 255, 80], 4: [60, 110, 255],
+    3: [255, 235, 60], 5: [255, 60, 230], 6: [60, 240, 255], 7: [255, 255, 255],
+  };
+  const PRISM_SIDE = 110, MIRROR_LEN = 110, FILTER_LEN = 96, TARGET_R = 26;
+
+  // Geometry of a piece: list of segments.
+  function pieceSegs(p, pid) {
+    const out = [];
+    if (p.type === "prism") {
+      const r = PRISM_SIDE / Math.sqrt(3), v = [];
+      for (let k = 0; k < 3; k++) {
+        const a = p.a - Math.PI / 2 + k * 2 * Math.PI / 3;
+        v.push([p.x + r * Math.cos(a), p.y + r * Math.sin(a)]);
+      }
+      for (let k = 0; k < 3; k++) {
+        const A = v[k], B = v[(k + 1) % 3];
+        // outward normal: points away from centroid
+        let nx = B[1] - A[1], ny = -(B[0] - A[0]);
+        const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+        const mx = (A[0] + B[0]) / 2 - p.x, my = (A[1] + B[1]) / 2 - p.y;
+        if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+        out.push({ ax: A[0], ay: A[1], bx: B[0], by: B[1], kind: "glass", pid, nx, ny });
+      }
+    } else if (p.type === "mirror" || p.type === "filter") {
+      const L = (p.type === "mirror" ? MIRROR_LEN : FILTER_LEN) / 2;
+      const c = Math.cos(p.a), s = Math.sin(p.a);
+      out.push({ ax: p.x - c * L, ay: p.y - s * L, bx: p.x + c * L, by: p.y + s * L, kind: p.type, pid, mask: MASK[p.color || "W"] });
+    }
+    return out;
+  }
+
+  function wallSegs(w) {
+    const x1 = w.x, y1 = w.y, x2 = w.x + w.w, y2 = w.y + w.h;
+    return [[x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]]
+      .map(([ax, ay, bx, by]) => ({ ax, ay, bx, by, kind: "wall" }));
+  }
+
+  function raySeg(r, s) {
+    const ex = s.bx - s.ax, ey = s.by - s.ay;
+    const den = r.dx * ey - r.dy * ex;
+    if (Math.abs(den) < 1e-12) return Infinity;
+    const qx = s.ax - r.x, qy = s.ay - r.y;
+    const t = (qx * ey - qy * ex) / den;
+    const u = (qx * r.dy - qy * r.dx) / den;
+    if (u < -1e-9 || u > 1 + 1e-9 || t < 1e-4) return Infinity;
+    return t;
+  }
+
+  function rayCircle(r, cx, cy, rad) {
+    const fx = r.x - cx, fy = r.y - cy;
+    const b = fx * r.dx + fy * r.dy, c = fx * fx + fy * fy - rad * rad;
+    const disc = b * b - c;
+    if (disc < 0) return Infinity;
+    const sq = Math.sqrt(disc);
+    let t = -b - sq;
+    if (t < 1e-4) t = -b + sq;
+    return t < 1e-4 ? Infinity : t;
+  }
+
+  function sourceDir(s) { return [Math.cos(s.a), Math.sin(s.a)]; }
+
+  function buildSegs(level, pieces) {
+    const segs = [];
+    segs.push(...wallSegs({ x: 0, y: 0, w: W, h: H }));
+    (level.walls || []).forEach(w => segs.push(...wallSegs(w)));
+    pieces.forEach((p, i) => segs.push(...pieceSegs(p, i)));
+    return segs;
+  }
+
+  // Trace all light. Returns beam segments and what colour reached each target.
+  function trace(level, pieces) {
+    const segs = buildSegs(level, pieces);
+    const targets = level.targets.map(t => ({ x: t.x, y: t.y, need: MASK[t.need], got: 0 }));
+    const beams = [];
+    const stack = [];
+    for (const s of level.sources) {
+      const [dx, dy] = sourceDir(s);
+      stack.push({ x: s.x + dx * 22, y: s.y + dy * 22, dx, dy, mask: MASK[s.color || "W"], inside: -1, depth: 0, last: null });
+    }
+    let budget = 800;
+    while (stack.length && budget-- > 0) {
+      const r = stack.pop();
+      let best = Infinity, hit = null, hitT = -1;
+      for (const s of segs) {
+        if (s === r.last) continue;
+        const t = raySeg(r, s);
+        if (t < best) { best = t; hit = s; hitT = -1; }
+      }
+      if (r.inside < 0) {
+        for (let i = 0; i < targets.length; i++) {
+          const t = rayCircle(r, targets[i].x, targets[i].y, TARGET_R);
+          if (t < best) { best = t; hit = null; hitT = i; }
+        }
+      }
+      if (best === Infinity) continue;
+      const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0 });
+      if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
+      if (!hit || r.depth > 60) continue;
+      const nd = r.depth + 1;
+      if (hit.kind === "mirror") {
+        let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
+        const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+        const d = r.dx * nx + r.dy * ny;
+        stack.push({ x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, mask: r.mask, inside: r.inside, depth: nd, last: hit });
+      } else if (hit.kind === "filter") {
+        const m = r.mask & hit.mask;
+        if (m) stack.push({ x: ex, y: ey, dx: r.dx, dy: r.dy, mask: m, inside: r.inside, depth: nd, last: hit });
+      } else if (hit.kind === "glass") {
+        const entering = r.inside !== hit.pid;
+        for (const c of CH) {
+          if (!(r.mask & c.bit)) continue;
+          const n = N_OF[c.bit];
+          const n1 = entering ? 1 : n, n2 = entering ? n : 1;
+          let nx = hit.nx, ny = hit.ny;
+          if (r.dx * nx + r.dy * ny > 0) { nx = -nx; ny = -ny; } // normal against the ray
+          const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
+          const k = 1 - eta * eta * (1 - cosi * cosi);
+          if (k < 0) { // total internal reflection
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.bit, inside: r.inside, depth: nd, last: hit });
+          } else {
+            const f = eta * cosi - Math.sqrt(k);
+            let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
+            const l = Math.hypot(tx, ty); tx /= l; ty /= l;
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.bit, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+          }
+        }
+      }
+    }
+    // merge same-mask beams that a white ray would draw separately is unnecessary; return
+    targets.forEach(t => { t.ok = t.got === t.need; });
+    return { beams, targets };
+  }
+
+  function clampPiece(p) {
+    p.x = Math.max(45, Math.min(W - 45, p.x));
+    p.y = Math.max(45, Math.min(H - 45, p.y));
+  }
+
+  // Is this position allowed for piece i?
+  function validPos(level, pieces, i, x, y) {
+    if (x < 45 || x > W - 45 || y < 45 || y > H - 45) return false;
+    for (const w of level.walls || []) {
+      if (x > w.x - 38 && x < w.x + w.w + 38 && y > w.y - 38 && y < w.y + w.h + 38) return false;
+    }
+    for (const t of level.targets) if (Math.hypot(x - t.x, y - t.y) < 62) return false;
+    for (const s of level.sources) if (Math.hypot(x - s.x, y - s.y) < 62) return false;
+    for (let j = 0; j < pieces.length; j++) {
+      if (j !== i && Math.hypot(x - pieces[j].x, y - pieces[j].y) < 64) return false;
+    }
+    return true;
+  }
+
+  return { W, H, CH, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
+})();
+if (typeof module !== "undefined") module.exports = PL;
+</script>
+<script>// Prism Lab levels. World is 1000 x 700. Angles in degrees here; converted on load.
+// Piece flags: fixed (can't move or turn), pinned (can turn, can't move).
+const PL_LEVELS = [
+  {
+    name: "Bounce",
+    note: "Mirrors reflect light at the same angle it arrives: angle in = angle out. Drag the mirror into the beam, then turn it so the light lands on the white dot.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [{ type: "mirror", x: 300, y: 560, a: 0 }],
+    walls: [],
+    targets: [{ x: 780, y: 110, need: "W" }],
+  },
+  {
+    name: "Around the wall",
+    note: "Two reflections can take light round a corner. Each mirror turns the beam by twice the angle between the beam and the mirror.",
+    sources: [{ x: 70, y: 600, a: 0, color: "W" }],
+    pieces: [{ type: "mirror", x: 620, y: 600, a: 90 }, { type: "mirror", x: 820, y: 420, a: 0 }],
+    walls: [{ x: 440, y: 230, w: 40, h: 470 }],
+    targets: [{ x: 880, y: 140, need: "W" }],
+  },
+  {
+    name: "Split the light",
+    note: "White light is a mix of colours. Glass slows each colour by a different amount (its refractive index n), so a prism bends them by different angles. Red bends least, blue bends most. Catch only the red.",
+    sources: [{ x: 70, y: 200, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 760, y: 560, a: 0 }],
+    walls: [],
+    targets: [{ x: 880, y: 560, need: "R" }],
+  },
+  {
+    name: "Rainbow",
+    note: "Dispersion: the spread between colours grows the further the light travels after the prism. Fill all three dots at once.",
+    sources: [{ x: 70, y: 160, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 160, y: 560, a: 30 }],
+    walls: [],
+    targets: [{ x: 860, y: 420, need: "R" }, { x: 860, y: 520, need: "G" }, { x: 860, y: 620, need: "B" }],
+  },
+  {
+    name: "Blue behind the wall",
+    note: "Split first, then steer. A mirror reflects every colour the same way, so you can send one colour anywhere.",
+    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 150, y: 580, a: 0 }, { type: "mirror", x: 300, y: 600, a: 0 }],
+    walls: [{ x: 620, y: 0, w: 40, h: 470 }],
+    targets: [{ x: 880, y: 160, need: "B" }],
+  },
+  {
+    name: "Filter",
+    note: "A coloured filter absorbs the colours it doesn't let through. A yellow filter passes red and green and blocks blue. Red + green light looks yellow.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [{ type: "filter", color: "Y", x: 300, y: 600, a: 90 }, { type: "mirror", x: 450, y: 600, a: 0 }],
+    walls: [{ x: 560, y: 0, w: 40, h: 260 }],
+    targets: [{ x: 860, y: 620, need: "Y" }],
+  },
+  {
+    name: "Adding colours",
+    note: "Light adds up (additive mixing). Red and green beams landing on the same spot make yellow. That's how your phone screen makes yellow too.",
+    sources: [{ x: 70, y: 150, a: 0, color: "R" }, { x: 70, y: 550, a: 0, color: "G" }],
+    pieces: [{ type: "mirror", x: 300, y: 350, a: 0 }, { type: "mirror", x: 520, y: 350, a: 0 }],
+    walls: [],
+    targets: [{ x: 850, y: 350, need: "Y" }],
+  },
+  {
+    name: "Magenta",
+    note: "There's no single wavelength for magenta. It only exists when red and blue light mix. Split white, then bring red and blue back together, without the green.",
+    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 140, y: 600, a: 0 }, { type: "mirror", x: 300, y: 620, a: 0 }, { type: "mirror", x: 460, y: 620, a: 0 }],
+    walls: [],
+    targets: [{ x: 880, y: 350, need: "M" }],
+  },
+  {
+    name: "Two lights",
+    note: "Mix colours from different sources. Split the white light, send green to its dot, and add the blue laser to the red to make magenta.",
+    sources: [{ x: 70, y: 150, a: 0, color: "W" }, { x: 500, y: 660, a: -90, color: "B" }],
+    pieces: [{ type: "prism", x: 160, y: 560, a: 0 }, { type: "mirror", x: 320, y: 580, a: 0 }],
+    walls: [],
+    targets: [{ x: 880, y: 300, need: "M" }, { x: 880, y: 620, need: "G" }],
+  },
+  {
+    name: "Newton's trick",
+    note: "In 1666 Isaac Newton split sunlight with a prism, then put the colours back together and got white again. Recombine red, green and blue on the same dot.",
+    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 240, y: 120, a: 0, fixed: true }, { type: "mirror", x: 120, y: 600, a: 0 }, { type: "mirror", x: 260, y: 620, a: 0 }, { type: "mirror", x: 400, y: 620, a: 0 }],
+    walls: [],
+    targets: [{ x: 880, y: 560, need: "W" }],
+  },
+];
+if (typeof module !== "undefined") module.exports = PL_LEVELS;
+</script>
+<script>// Shared artwork: title screen, cover and banner.
+window.PLArt = function (ctx, w, h, full) {
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+  if (full) {
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+    g.addColorStop(0, "#151a36"); g.addColorStop(1, "#05060c");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(120,140,220,.07)"; ctx.lineWidth = Math.max(1, w / 900);
+    const step = Math.min(w, h) / 12; ctx.beginPath();
+    for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+  }
+  const S = Math.min(w / 2.2, h / 1.0) * (full ? 0.62 : 0.8);
+  const cx = w * (full ? 0.36 : 0.4), cy = h * (full && w > h ? 0.6 : 0.55);
+  const r = S / Math.sqrt(3) * 1.15;
+  const A = [cx, cy - r], B = [cx + r * Math.cos(Math.PI / 6), cy + r / 2], C = [cx - r * Math.cos(Math.PI / 6), cy + r / 2];
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const inP = lerp(C, A, 0.5), outP = lerp(A, B, 0.55);
+  ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+  const lw = Math.max(2, S / 40);
+  // white beam in
+  for (const [a, wd] of [[0.15, lw * 4], [1, lw]]) {
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = wd;
+    ctx.beginPath(); ctx.moveTo(0, inP[1] - (inP[0]) * 0.32); ctx.lineTo(inP[0], inP[1]); ctx.stroke();
+  }
+  // spectrum fan out
+  const cols = ["#ff2d2d", "#ff8a1f", "#ffe23c", "#36ff6a", "#2fe4ff", "#3c6bff", "#9b4dff"];
+  cols.forEach((c, i) => {
+    const ang = 0.12 + i * 0.075;
+    const ex = outP[0] + Math.min(w - outP[0] - S * 0.25, S * 1.25) * 1.02, ey = outP[1] + (ex - outP[0]) * Math.tan(ang);
+    const grad = ctx.createLinearGradient(outP[0], outP[1], ex, ey);
+    grad.addColorStop(0, c); grad.addColorStop(1, c + "00");
+    ctx.strokeStyle = grad; ctx.lineWidth = lw * 1.6;
+    ctx.beginPath(); ctx.moveTo(outP[0], outP[1]); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.globalAlpha = 0.18; ctx.lineWidth = lw * 6; ctx.stroke(); ctx.globalAlpha = 1;
+  });
+  // target dots catching red, green and blue
+  [[0, "#ff2d2d"], [3, "#36ff6a"], [5, "#3c6bff"]].forEach(([i, c]) => {
+    const ang = 0.12 + i * 0.075, d = Math.min(w - outP[0] - S * 0.25, S * 1.25) / Math.cos(ang);
+    const tx = outP[0] + Math.cos(ang) * d, ty = outP[1] + Math.sin(ang) * d, tr = S * 0.075;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath(); ctx.arc(tx, ty, tr * 1.9, 0, 7); ctx.fillStyle = c + "30"; ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, ty, tr, 0, 7); ctx.fillStyle = c; ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, ty, tr * 1.35, 0, 7); ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, S / 60); ctx.stroke();
+    ctx.globalCompositeOperation = "lighter";
+  });
+  // inside glass
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = lw * 1.2;
+  ctx.beginPath(); ctx.moveTo(inP[0], inP[1]); ctx.lineTo(outP[0], outP[1]); ctx.stroke();
+  ctx.globalCompositeOperation = "source-over";
+  // prism
+  ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.lineTo(...C); ctx.closePath();
+  const pg = ctx.createLinearGradient(C[0], A[1], B[0], B[1]);
+  pg.addColorStop(0, "rgba(180,215,255,.22)"); pg.addColorStop(1, "rgba(180,215,255,.06)");
+  ctx.fillStyle = pg; ctx.fill();
+  ctx.strokeStyle = "rgba(225,240,255,.95)"; ctx.lineWidth = Math.max(2, S / 70); ctx.lineJoin = "round"; ctx.stroke();
+  ctx.restore();
+};
+
+(() => {
+  const VERSION = "0.1.0";
+  const D = Math.PI / 180;
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
+
+  // ---------- Saved settings/progress ----------
+  const KEY = "prismlab.v1";
+  let save = { done: [], sound: true, angles: true, last: 0 };
+  try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+  // ---------- Hub link (falls back to the live site when opened outside it) ----------
+  document.querySelectorAll("[data-hub]").forEach(a => a.addEventListener("click", ev => {
+    const h = location.hostname;
+    if (!/netlify\.app$|^localhost$|^127\./.test(h)) {
+      ev.preventDefault();
+      window.open("https://exo-core-tidal.netlify.app/", "_blank", "noopener");
+    }
+  }));
+
+  // ---------- Sound ----------
+  let ac = null;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (ac && ac.state === "suspended") ac.resume();
+  }
+  function tone(freq, t0 = 0, dur = 0.35, vol = 0.12, type = "sine") {
+    if (!save.sound || !ac) return;
+    const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const NOTE = { 1: 523.3, 2: 659.3, 4: 784, 3: 587.3, 5: 698.5, 6: 880, 7: 1046.5 };
+  window.addEventListener("pointerdown", audio, { capture: true });
+  window.addEventListener("keydown", audio, { capture: true });
+
+  // ---------- Screens ----------
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+    screen = id;
+    if (id === "game") layout();
+    if (id === "title") drawTitleArt();
+  }
+  let screen = "title";
+  function overlay(id, on) {
+    $(id).classList.toggle("on", on);
+    if (on) { const b = $(id).querySelector("button.primary"); b && b.focus(); }
+  }
+  const anyOverlay = () => ["ovNote", "ovWin", "ovSet"].find(id => $(id).classList.contains("on"));
+
+  // ---------- Level state ----------
+  let L = null, lvIdx = 0, pieces = [], sel = -1, charge = [], wasOk = [], won = false, res = null, dirty = true, touched = false;
+  function loadLevel(i) {
+    lvIdx = Math.max(0, Math.min(PL_LEVELS.length - 1, i));
+    save.last = lvIdx; store();
+    const raw = PL_LEVELS[lvIdx];
+    L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
+    pieces = raw.pieces.map(p => ({ ...p, a: p.a * D }));
+    sel = pieces.findIndex(p => !p.fixed);
+    charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false);
+    won = false; dirty = true; touched = false;
+    $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
+    $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
+    $("noteText").textContent = raw.note;
+    setHint(lvIdx === 0 ? "Drag the mirror · drag its ● handle to turn it" : "");
+    updSel();
+    show("game");
+    overlay("ovNote", true);
+  }
+  function setHint(t) { const h = $("hint"); h.textContent = t; h.style.opacity = t ? 1 : 0; }
+  const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter" };
+  function updSel() {
+    const p = pieces[sel];
+    let t = "";
+    if (p) t = (p.type === "filter" ? PL.MASK_NAME[PL.MASK[p.color]] + " filter" : NAMES[p.type]) + (p.pinned ? " (turn only)" : "");
+    $("selName").textContent = t;
+    ["rL5", "rL1", "rR1", "rR5"].forEach(id => ($(id).disabled = !p));
+  }
+  const movable = () => pieces.map((p, i) => (p.fixed ? -1 : i)).filter(i => i >= 0);
+  function nextPiece(dir = 1) {
+    const m = movable(); if (!m.length) return;
+    const k = m.indexOf(sel);
+    sel = m[(k + dir + m.length) % m.length]; updSel();
+  }
+  function rotate(deg) {
+    const p = pieces[sel]; if (!p || p.fixed) return;
+    p.a = Math.round((p.a / D + deg) * 10) / 10 * D; dirty = true; touch();
+  }
+  function moveBy(dx, dy) {
+    const p = pieces[sel]; if (!p || p.fixed || p.pinned) return;
+    tryMove(sel, p.x + dx, p.y + dy); touch();
+  }
+  function tryMove(i, x, y) {
+    const p = pieces[i];
+    if (PL.validPos(L, pieces, i, x, y)) { p.x = x; p.y = y; }
+    else if (PL.validPos(L, pieces, i, x, p.y)) p.x = x;
+    else if (PL.validPos(L, pieces, i, p.x, y)) p.y = y;
+    dirty = true;
+  }
+  function touch() { if (!touched) { touched = true; setHint(""); } }
+
+  // ---------- Layout / view transform ----------
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let dpr = 1, sc = 1, ox = 0, oy = 0, rot = false, cw = 0, ch = 0;
+  function layout() {
+    const r = $("stage").getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cw = r.width; ch = r.height;
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    rot = ch > cw * 1.1; // portrait: turn the board sideways to use the space
+    const ew = rot ? PL.H : PL.W, eh = rot ? PL.W : PL.H;
+    sc = Math.min(cw / ew, ch / eh) * 0.98;
+    ox = (cw - ew * sc) / 2; oy = (ch - eh * sc) / 2;
+  }
+  function toWorld(sx, sy) {
+    if (!rot) return [(sx - ox) / sc, (sy - oy) / sc];
+    return [(sy - oy) / sc, PL.H - (sx - ox) / sc];
+  }
+  function screenDelta(dx, dy) { return rot ? [dy, -dx] : [dx, dy]; } // screen-direction -> world-direction
+  window.addEventListener("resize", () => { if (screen === "game") layout(); if (screen === "title") drawTitleArt(); });
+  if (window.ResizeObserver) new ResizeObserver(() => screen === "game" && layout()).observe($("stage"));
+
+  // ---------- Pointer input ----------
+  let drag = null;
+  const HANDLE_D = 82;
+  function handlePos(p) { return [p.x + Math.cos(p.a) * HANDLE_D, p.y + Math.sin(p.a) * HANDLE_D]; }
+  cv.addEventListener("pointerdown", ev => {
+    if (won) return;
+    const r = cv.getBoundingClientRect();
+    const [wx, wy] = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+    const p = pieces[sel];
+    const tol = px => Math.max(px / sc, 0);
+    if (p && !p.fixed) {
+      const [hx, hy] = handlePos(p);
+      if (Math.hypot(wx - hx, wy - hy) < Math.max(26, tol(26))) {
+        drag = { mode: "rot", id: ev.pointerId };
+        cv.setPointerCapture(ev.pointerId); touch(); ev.preventDefault(); return;
+      }
+    }
+    let best = -1, bd = Math.max(58, tol(30));
+    pieces.forEach((q, i) => {
+      if (q.fixed) return;
+      const d = Math.hypot(wx - q.x, wy - q.y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best >= 0) {
+      sel = best; updSel();
+      const q = pieces[best];
+      drag = q.pinned ? null : { mode: "move", id: ev.pointerId, dx: q.x - wx, dy: q.y - wy };
+      if (drag) cv.setPointerCapture(ev.pointerId);
+      touch(); ev.preventDefault();
+    }
+  });
+  cv.addEventListener("pointermove", ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const r = cv.getBoundingClientRect();
+    const [wx, wy] = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+    const p = pieces[sel];
+    if (drag.mode === "move") tryMove(sel, wx + drag.dx, wy + drag.dy);
+    else { p.a = Math.round(Math.atan2(wy - p.y, wx - p.x) / D) * D; dirty = true; }
+  });
+  const endDrag = ev => { if (drag && ev.pointerId === drag.id) drag = null; };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  document.addEventListener("gesturestart", e => e.preventDefault());
+  document.addEventListener("touchmove", e => { if (screen === "game") e.preventDefault(); }, { passive: false });
+
+  // ---------- Buttons ----------
+  $("bPlay").onclick = () => {
+    const firstUndone = PL_LEVELS.findIndex((_, i) => !save.done.includes(i));
+    loadLevel(firstUndone >= 0 ? firstUndone : save.last);
+  };
+  $("bLevels").onclick = openLevels;
+  $("bSettings").onclick = () => openSettings();
+  $("lvBack").onclick = () => show("title");
+  $("gMenu").onclick = openLevels;
+  $("gInfo").onclick = () => overlay("ovNote", true);
+  $("gReset").onclick = () => { const keep = lvIdx; loadLevel(keep); overlay("ovNote", false); };
+  $("gSet").onclick = () => openSettings();
+  $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
+  $("rL5").onclick = () => rotate(-5); $("rL1").onclick = () => rotate(-1);
+  $("rR1").onclick = () => rotate(1); $("rR5").onclick = () => rotate(5);
+  $("nextP").onclick = () => nextPiece(1);
+  $("winLevels").onclick = () => { overlay("ovWin", false); openLevels(); };
+  $("winNext").onclick = () => {
+    overlay("ovWin", false);
+    if (lvIdx < PL_LEVELS.length - 1) loadLevel(lvIdx + 1); else openLevels();
+  };
+  function openLevels() {
+    const g = $("lvGrid"); g.innerHTML = "";
+    PL_LEVELS.forEach((lv, i) => {
+      const b = document.createElement("button");
+      if (save.done.includes(i)) b.className = "done";
+      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small>`;
+      b.onclick = () => loadLevel(i);
+      g.appendChild(b);
+    });
+    show("levels");
+    g.firstChild && g.firstChild.focus();
+  }
+  function openSettings() { updSettings(); overlay("ovSet", true); }
+  function updSettings() {
+    $("sSound").textContent = save.sound ? "On" : "Off";
+    $("sAngles").textContent = save.angles ? "On" : "Off";
+  }
+  $("sSound").onclick = () => { save.sound = !save.sound; store(); updSettings(); };
+  $("sAngles").onclick = () => { save.angles = !save.angles; store(); updSettings(); };
+  $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
+  $("sClose").onclick = () => overlay("ovSet", false);
+
+  // ---------- Keyboard ----------
+  window.addEventListener("keydown", ev => {
+    const k = ev.key, ov = anyOverlay();
+    if (k === "Escape") {
+      if (ov === "ovSet") overlay("ovSet", false);
+      else if (ov === "ovNote") overlay("ovNote", false);
+      else if (ov === "ovWin") { overlay("ovWin", false); openLevels(); }
+      else if (screen === "game") openLevels();
+      else if (screen === "levels") show("title");
+      ev.preventDefault(); return;
+    }
+    if (ov || screen !== "game" || won) return;
+    const onBtn = document.activeElement && /BUTTON|A/.test(document.activeElement.tagName);
+    const step = ev.shiftKey ? 2 : 10, rs = ev.shiftKey ? 1 : 5;
+    let d = null;
+    if (k === "ArrowLeft") d = [-step, 0]; else if (k === "ArrowRight") d = [step, 0];
+    else if (k === "ArrowUp") d = [0, -step]; else if (k === "ArrowDown") d = [0, step];
+    if (d) { const [wx, wy] = screenDelta(d[0], d[1]); moveBy(wx, wy); ev.preventDefault(); return; }
+    const kl = k.toLowerCase();
+    if (kl === "q" || k === "[") { rotate(-rs); ev.preventDefault(); }
+    else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
+    else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
+    else if (kl === "r") { loadLevel(lvIdx); overlay("ovNote", false); }
+  });
+
+  // ---------- Drawing ----------
+  const rgba = (m, a) => { const c = PL.MASK_RGB[m]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+  const LETTER = { 1: "R", 2: "G", 4: "B", 3: "Y", 5: "M", 6: "C", 7: "W" };
+  function uprightText(txt, x, y, size, color) {
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = color; ctx.font = `700 ${size}px -apple-system, Segoe UI, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, 0, 0); ctx.restore();
+  }
+  function draw(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#07080f"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    if (rot) ctx.transform(0, 1, -1, 0, PL.H, 0);
+    const px = 1 / sc; // one screen pixel in world units
+
+    // board
+    ctx.fillStyle = "#0b0d1a"; ctx.fillRect(0, 0, PL.W, PL.H);
+    ctx.strokeStyle = "rgba(120,140,220,.07)"; ctx.lineWidth = 1 * px; ctx.beginPath();
+    for (let x = 50; x < PL.W; x += 50) { ctx.moveTo(x, 0); ctx.lineTo(x, PL.H); }
+    for (let y = 50; y < PL.H; y += 50) { ctx.moveTo(0, y); ctx.lineTo(PL.W, y); }
+    ctx.stroke();
+    ctx.strokeStyle = "#2a2f52"; ctx.lineWidth = 2 * px; ctx.strokeRect(0, 0, PL.W, PL.H);
+
+    // walls
+    for (const w of L.walls) {
+      ctx.fillStyle = "#1c2038"; ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#353b66"; ctx.lineWidth = 2 * px; ctx.strokeRect(w.x, w.y, w.w, w.h);
+    }
+
+    // targets (base)
+    L.targets.forEach((tg, i) => {
+      const need = PL.MASK[tg.need], got = res.targets[i].got;
+      ctx.beginPath(); ctx.arc(tg.x, tg.y, PL.TARGET_R, 0, 7);
+      ctx.fillStyle = "#05060c"; ctx.fill();
+      if (got && !res.targets[i].ok) { ctx.fillStyle = rgba(got, 0.18); ctx.fill(); }
+      if (charge[i] > 0) {
+        ctx.beginPath(); ctx.arc(tg.x, tg.y, PL.TARGET_R * Math.min(1, charge[i]), 0, 7);
+        ctx.fillStyle = rgba(need, 0.85); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(tg.x, tg.y, PL.TARGET_R + 5, 0, 7);
+      ctx.strokeStyle = rgba(need, charge[i] >= 1 ? 1 : 0.75); ctx.lineWidth = 4; ctx.stroke();
+      if (charge[i] >= 1) {
+        ctx.beginPath(); ctx.arc(tg.x, tg.y, PL.TARGET_R + 12 + Math.sin(t / 200) * 3, 0, 7);
+        ctx.strokeStyle = rgba(need, 0.3); ctx.lineWidth = 3; ctx.stroke();
+      }
+      uprightText(LETTER[need], tg.x, tg.y, 20, charge[i] >= 0.6 ? "#07080f" : rgba(need, 0.9));
+    });
+
+    // beams (additive)
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+    for (const pass of [0, 1]) {
+      for (const b of res.beams) {
+        ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2);
+        if (pass === 0) { ctx.strokeStyle = rgba(b.mask, b.inside ? 0.12 : 0.16); ctx.lineWidth = Math.max(12, 9 * px); }
+        else { ctx.strokeStyle = rgba(b.mask, b.inside ? 0.7 : 0.95); ctx.lineWidth = Math.max(3, 2.2 * px); }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // sources
+    for (const s of L.sources) {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a);
+      ctx.fillStyle = "#1f2444"; ctx.strokeStyle = "#5a63a8"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-26, -18, 44, 36, 8) : ctx.rect(-26, -18, 44, 36); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rgba(PL.MASK[s.color], 1); ctx.fillRect(14, -6, 10, 12);
+      ctx.restore();
+    }
+
+    // pieces
+    pieces.forEach((p, i) => {
+      const segs = PL.pieceSegs(p, i);
+      if (p.type === "prism") {
+        ctx.beginPath(); ctx.moveTo(segs[0].ax, segs[0].ay);
+        segs.forEach(s => ctx.lineTo(s.bx, s.by)); ctx.closePath();
+        ctx.fillStyle = "rgba(170,210,255,.13)"; ctx.fill();
+        ctx.strokeStyle = "rgba(210,235,255,.9)"; ctx.lineWidth = 2.5; ctx.stroke();
+      } else if (p.type === "mirror") {
+        const s = segs[0]; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by);
+        ctx.strokeStyle = "#5d6488"; ctx.lineWidth = 10; ctx.stroke();
+        ctx.strokeStyle = "#e9eeff"; ctx.lineWidth = 4; ctx.stroke();
+      } else if (p.type === "filter") {
+        const s = segs[0]; ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by);
+        ctx.strokeStyle = rgba(PL.MASK[p.color], 0.55); ctx.lineWidth = 12; ctx.stroke();
+        ctx.strokeStyle = rgba(PL.MASK[p.color], 1); ctx.lineWidth = 2; ctx.stroke();
+      }
+      if (p.fixed || p.pinned) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fillStyle = p.fixed ? "#6b7299" : "#ffd23f"; ctx.fill();
+      }
+    });
+
+    // selection + handle
+    const p = pieces[sel];
+    if (p && !won) {
+      ctx.save();
+      ctx.setLineDash([8, 8]); ctx.lineDashOffset = -t / 60;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
+      ctx.strokeStyle = "rgba(143,211,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+      const [hx, hy] = handlePos(p);
+      ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.a) * 64, p.y + Math.sin(p.a) * 64); ctx.lineTo(hx, hy);
+      ctx.strokeStyle = "rgba(143,211,255,.7)"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, Math.max(13, 11 * px), 0, 7);
+      ctx.fillStyle = "#8fd3ff"; ctx.fill();
+      ctx.strokeStyle = "#07080f"; ctx.lineWidth = 3; ctx.stroke();
+      if (save.angles) {
+        let deg = ((Math.round(p.a / D * 10) / 10) % 360 + 360) % 360;
+        const lx = p.x - Math.cos(p.a) * 92, ly = p.y - Math.sin(p.a) * 92;
+        uprightText(deg.toFixed(0) + "°", lx, ly, Math.max(18, 13 * px), "rgba(143,211,255,.9)");
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---------- Loop ----------
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (screen === "game" && L) {
+      if (dirty || !res) { res = PL.trace(L, pieces); dirty = false; }
+      let all = true;
+      res.targets.forEach((tg, i) => {
+        charge[i] = tg.ok ? Math.min(1.2, charge[i] + dt * 1.8) : Math.max(0, charge[i] - dt * 3);
+        const full = charge[i] >= 1;
+        if (full && !wasOk[i]) tone(NOTE[tg.need], 0, 0.5, 0.1, "triangle");
+        wasOk[i] = full;
+        if (!full) all = false;
+      });
+      if (all && !won && !anyOverlay()) {
+        won = true; drag = null;
+        if (!save.done.includes(lvIdx)) save.done.push(lvIdx);
+        store();
+        [523.3, 659.3, 784, 1046.5].forEach((f, k) => tone(f, 0.15 + k * 0.09, 0.5, 0.09, "triangle"));
+        setTimeout(() => {
+          const lastLv = lvIdx === PL_LEVELS.length - 1;
+          $("winTitle").textContent = lastLv ? "Beta complete!" : `${PL_LEVELS[lvIdx].name} solved`;
+          $("winText").textContent = lastLv ? "That's every level in this beta. More light, and a tilting marble mode, are on the way." :
+            `Level ${lvIdx + 1} of ${PL_LEVELS.length} done.`;
+          $("winNext").textContent = lastLv ? "Level list" : "Next level";
+          overlay("ovWin", true);
+        }, 700);
+      }
+      draw(t);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Title art ----------
+  function drawTitleArt() {
+    const c = $("titleArt"); if (!c || screen !== "title") return;
+    const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5);
+    c.width = r.width * d; c.height = r.height * d;
+    window.PLArt(c.getContext("2d"), c.width, c.height, false);
+  }
+
+  if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D }); dirty = true; } };
+  requestAnimationFrame(frame);
+  drawTitleArt();
+  setTimeout(drawTitleArt, 50);
+})();
+</script>
+</body>
+</html>

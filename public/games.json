@@ -27,12 +27,16 @@
       "description": "There is a big red button. Press it. Count your presses, chase your best streak and unlock silly milestones. Works on phone and laptop."
     },
     {
-      "id": "soon-2",
-      "name": "Coming soon",
-      "status": "soon",
-      "color": "#27c4a8",
-      "color2": "#2a7fff",
-      "description": "Something new is being built here."
+      "id": "prism-lab",
+      "name": "Prism Lab",
+      "tag": "Puzzle \u00b7 real light physics",
+      "status": "live",
+      "path": "games/prism-lab/",
+      "cover": "games/prism-lab/cover.jpg",
+      "banner": "games/prism-lab/banner.jpg",
+      "color": "#4dc3ff",
+      "color2": "#9d6bff",
+      "description": "Split white light with prisms, bounce it with mirrors and mix colours to fill every dot. Built on real optics: refraction, dispersion and additive colour. Beta, works on phone and laptop."
     },
     {
       "id": "soon-3",
