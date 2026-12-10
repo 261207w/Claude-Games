@@ -1,5 +1,13 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.0.0 (2026-12-10)
+- 8 themes in Settings to celebrate 3.0: Classic, 80s Neon, Retro 70s, Modern, Arcade, Deep Space, Toybox and Noir.
+- Ideas now fill the rest of the shelf to suit your screen (at least 3), re-picked each visit.
+- New "Tilted games" option in Settings (off by default): cartridges lean a bit at random.
+- New look for the IDEAS marker: a glowing lightbulb with a dashed line.
+- Ideas show PC / MOBILE labels like the real games.
+- Console: finished base with feet, no drag bar, and a gentler scroll wobble that moves the right way.
+
 ## Hub v2.9.0 (2026-12-10)
 - Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now "Show ALL ideas".
 - Cartridges line up exactly with the console slot and slide into the opening.
