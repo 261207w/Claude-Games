@@ -15,6 +15,9 @@
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
 :root{--bg:#16120f;--fg:#f4efe6;--dim:#a39a8c;--gold:#e8b04a;--plastic:#3b3d47;--ease:cubic-bezier(.2,.8,.2,1);--sw:48px;--sh:236px;--gap:6px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* iOS: tapping buttons, icons and cartridges must never select or highlight text */
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bsticker p,.desc{-webkit-user-select:text;user-select:text}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{background:radial-gradient(900px 520px at 50% -8%,rgba(255,186,96,.20),transparent 62%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 3px,transparent 3px 9px),linear-gradient(#1d1814,#120f0c);background-attachment:fixed;
   padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));min-height:100vh;display:flex;flex-direction:column}
@@ -231,7 +234,7 @@ body.dragging{cursor:grabbing}
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
-      <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
+      <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>No more text highlighting when tapping buttons and cartridges on iPhone.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
       <h3>v2.6.0</h3><ul><li>Descriptions are on the back of each cartridge: hover to flip on a computer, tap to flip on a phone, or use the Flip button. Cartridges spin when you first pull them out.</li><li>Drag cartridges to rearrange your shelf (hold, then drag on a phone). Saved on this device; Reset shelf order is here in Settings.</li></ul>
       <h3>v2.5.0</h3><ul><li>"Show unreleased games" now shows concept games from the idea generator, each with its own spine, art and description, clearly marked CONCEPT.</li><li>"Coming soon" cartridges removed.</li></ul>
       <h3>v2.4.0</h3><ul><li>Ready for lots of games: shelves fill to fit your screen and new shelves are added as needed.</li><li>New Settings tickbox "Show unreleased games" fills the shelves to 50 with fake prototype cartridges, so you can see how it grows.</li></ul>

@@ -2,6 +2,7 @@
 
 ## Hub v2.6.1 (2026-12-10)
 - Cartridges are solid 3D blocks when they spin and flip: 24px thick, plastic side and top edges with grip ridges show mid-turn, deeper perspective, a slight tilt in the spin, faces darken as they turn away, and the floor shadow narrows edge-on.
+- iOS: tapping buttons, the mute/settings icons and cartridges no longer selects or highlights text.
 - Safety net: if the shelf fails to draw on some browser, the games show as a plain list of Play buttons instead of vanishing.
 
 ## Hub v2.6.0 (2026-12-10)
