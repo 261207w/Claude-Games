@@ -2,6 +2,16 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.4.0 "Choices" (2026-12-10)
+- VENT button (or V): cash in all your heat at once for a burst of presses. Higher heat = much bigger vent, but hit 100% and it melts first. Heat is now a gamble, not just "tap fast".
+- Risk-taker upgrades: Pressure Gauge (vents x2), Red Line (presses x2 above 90% heat), Meltdown Bonus (melting fires a free vent + 15s x3 afterglow), Steam Turbine (vents x3).
+- Helper pairs: Cat Toys, Oil Change, Assembly Line, Lunar Chant, Event Horizon. Each one of A boosts B by 2% and vice versa, so buying them in step pays.
+- Fewer, juicier upgrades: the 50 plain "x2" upgrades are now 33 named ones (x2, x3, x4 per helper, e.g. Catnip, V12, Many Worlds). Old saves get the old upgrades refunded.
+- New mid-game helper: Button Mime (3.6M). Closes the 40–55 min dead zone.
+- New achievements: Let off steam, Pressure cooker, Meltdown x10.
+- Pacing (sim, realistic active player): longest wait for a good purchase in the first hour 95s (was ~4 min); first rebuild ready at ~38–44 min.
+- Self-review. Fun: venting at 95% is a proper heart-in-mouth moment, and pairs make the shop feel like a puzzle. Flat: still no reason to care about the button as a character, and idle-only players still wait ~2 min around 45 min. Next: v0.5 gives the button a personality and adds rare surprise events.
+
 ## v0.3.0 "Feel" (2026-12-10)
 - The button squashes, springs back and recoils on every press; the base flexes with it.
 - Press sound has 4 heat tiers: thump + click when cool, then a tick, a sparkle and a sizzle layer as it heats up.

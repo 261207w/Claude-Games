@@ -84,11 +84,14 @@
   #big.melt { background: radial-gradient(circle at 38% 30%, #ffd0a0 0%, #ff7a1a 35%, #9a2a00 85%); animation: shake .12s linear infinite; cursor: not-allowed; }
   @keyframes shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
-  #heat { width: min(300px, 78%); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #heat { width: min(340px, 92%); display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   #heatBar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
   #heatFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb347, #ff5a1f 60%, #ff1f1f); border-radius: 6px; }
   #heatMult { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
   #heat.hot #heatMult { color: #ffb347; }
+  #vent { min-height: 44px; min-width: 64px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(122,240,200,.5); background: rgba(122,240,200,.14); color: #bff8e6; font-weight: 800; font-size: 13px; letter-spacing: 1px; cursor: pointer; touch-action: manipulation; }
+  #vent:disabled { opacity: .35; cursor: default; }
+  #vent.ready { background: rgba(122,240,200,.3); box-shadow: 0 0 16px rgba(122,240,200,.45); }
   #ticker { min-height: 2.6em; max-height: 2.6em; overflow: hidden; font-size: clamp(13px, 2.6vmin, 16px); color: var(--muted); text-align: center; max-width: 34ch; line-height: 1.3; padding: 0 8px; }
 
   #lucky {
@@ -170,6 +173,7 @@
     .actions > * { flex: 1; margin-top: 10px !important; min-height: 50px; }
     .ver { margin-top: 6px; } .keys { display: none; }
   }
+  @media (orientation: portrait) and (max-height: 900px) { #ticker { min-height: 1.3em; max-height: 1.3em; white-space: nowrap; text-overflow: ellipsis; max-width: 92%; } }
   @media (prefers-reduced-motion: reduce) { #lucky, #big.melt { animation: none; } }
 </style>
 </head>
@@ -186,7 +190,7 @@
       <div id="pps">0 per second</div>
       <div id="buffs"></div>
       <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
-      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span></div>
+      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button></div>
       <div id="ticker">Go on. Press it.</div>
       <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
       <div id="toasts" aria-live="polite"></div>
@@ -208,10 +212,10 @@
     <div class="panel">
       <div class="logo"></div>
       <h1>Red Button</h1>
-      <p class="sub">Press the button. Buy things that press it for you.<br>Keep it hot, but don't let it melt.</p>
+      <p class="sub">Press the button. Buy things that press it for you.<br>Tap fast to heat it up, then vent the heat for a big burst. Just don't let it melt.</p>
       <div class="actions"><button class="primary" id="play">Play</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
-      <div class="keys">Keyboard: Space presses · 1–0 buy pressers · G grabs the lucky button · Esc settings</div>
+      <div class="keys">Keyboard: Space presses · V vents · 1–0 buy pressers · G grabs the lucky button · Esc settings</div>
       <div class="ver">Version <span class="v"></span></div>
     </div>
   </div>
@@ -239,7 +243,7 @@
 
 <script>
 {
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 
@@ -251,17 +255,44 @@ const GENS = [
   { id: "piston",  name: "Piston",             icon: "🔩", desc: "Hydraulic. Relentless.",               cost: 12000,  rate: 60 },
   { id: "robot",   name: "Press-o-Bot",        icon: "🤖", desc: "Built for exactly this.",              cost: 130000, rate: 400 },
   { id: "factory", name: "Button Factory",     icon: "🏭", desc: "More buttons, more presses.",          cost: 9e5,    rate: 2600 },
+  { id: "mime",    name: "Button Mime",        icon: "🎭", desc: "Presses an invisible button. It counts.", cost: 3.6e6,  rate: 6500 },
   { id: "monks",   name: "Order of the Press", icon: "🧘", desc: "Monks who press as a form of prayer.", cost: 1.1e7,  rate: 16000 },
   { id: "moon",    name: "Moon Piston",        icon: "🌙", desc: "Powered by the tides. Somehow.",       cost: 1.6e8,  rate: 120000 },
   { id: "quantum", name: "Quantum Thumb",      icon: "⚛️", desc: "Presses in every timeline at once.",   cost: 5.1e9,  rate: 900000 },
   { id: "void",    name: "The Big Red Void",   icon: "🔴", desc: "The button presses itself.",           cost: 7.5e10, rate: 7.5e6 },
 ];
-const TIERS = [[1, 10, "Polished"], [10, 50, "Turbo"], [25, 500, "Gold-Plated"], [50, 5000, "Diamond"], [100, 50000, "Cosmic"]];
+// three juicy upgrades per presser (x2, x3, x4) instead of five plain doublers
+const TIERS = [[1, 8, 2], [25, 120, 3], [75, 4000, 4]];
+const FLAVOUR = {
+  finger:  [["Manicure", "Clean nails, faster presses."], ["Knuckle Brace", "Industrial-grade knuckles."], ["Hand of Fate", "Every finger, pointed at destiny."]],
+  bird:    [["Bigger Glass", "More water, more bobbing."], ["Turbo Beak", "Aerodynamic. Unsettling."], ["Flock Mode", "They bob in perfect sync."]],
+  cat:     [["Catnip", "Cats are now very motivated."], ["Heated Lap", "The button is warm. Cats love it."], ["Nine Lives", "Each cat presses nine times."]],
+  piston:  [["Fresh Oil", "Smooth as butter."], ["Twin Cylinders", "Twice the cylinders."], ["V12", "Ridiculous. Wonderful."]],
+  robot:   [["Firmware Update", "Now 3% less confused."], ["Overclock", "Running hot, like you."], ["Self-Replication", "Robots building robots."]],
+  factory: [["Night Shift", "The presses never stop."], ["Conveyor Belts", "Buttons arrive faster."], ["Megafactory", "Visible from space."]],
+  mime:    [["White Gloves", "Crisper invisible presses."], ["Invisible Box", "Trapped in a box of buttons."], ["Silent Applause", "The crowd presses along."]],
+  monks:   [["Morning Chant", "Om. Press. Om. Press."], ["Silent Retreat", "No talking. Only pressing."], ["Enlightenment", "They have become the press."]],
+  moon:    [["Spring Tides", "Bigger tides, harder pistons."], ["Supermoon", "Closer moon, stronger pull."], ["Lunar Empire", "The moon answers to you now."]],
+  quantum: [["Superposition", "Pressed and not pressed. Mostly pressed."], ["Entanglement", "Press here, it presses there."], ["Many Worlds", "Every timeline presses at once."]],
+  void:    [["Dark Matter", "Invisible presses count too."], ["The Red Shift", "Everything glows a little redder."], ["Big Bang", "The universe began with a press."]],
+};
 const UPS = [];
-GENS.forEach(g => TIERS.forEach(([n, m, word], i) => UPS.push({
-  id: g.id + i, name: word + " " + g.name, icon: g.icon, cost: g.cost * m,
-  desc: g.name + "s press twice as fast.", gen: g.id, unlock: s => (s.owned[g.id] || 0) >= n,
+GENS.forEach(g => TIERS.forEach(([n, m, x], i) => UPS.push({
+  id: g.id + "_t" + i, name: FLAVOUR[g.id][i][0], icon: g.icon, cost: g.cost * m, mult: x,
+  desc: `${FLAVOUR[g.id][i][1]} ${g.name}s x${x}.`, gen: g.id, unlock: s => (s.owned[g.id] || 0) >= n,
 })));
+// helper pairs: each one of A boosts B by 2%, and each B boosts A by 2%
+[["finger", "cat", "Cat Toys", "🧶", "The cats play with the fingers. Everyone presses harder."],
+ ["bird", "piston", "Oil Change", "🛢️", "Pistons oil the birds, birds cool the pistons."],
+ ["robot", "factory", "Assembly Line", "🦿", "Robots run the factories."],
+ ["monks", "moon", "Lunar Chant", "🕯️", "The monks chant to the moon. The moon presses back."],
+ ["quantum", "void", "Event Horizon", "🌀", "Quantum thumbs fall into the void. Forever."],
+].forEach(([a, b, name, icon, flav]) => UPS.push({
+  id: "pair_" + a, name, icon, cost: Math.max(GEN0(a).cost, GEN0(b).cost) * 25, pair: [a, b],
+  desc: `${flav} Each ${GEN0(a).name} gives ${GEN0(b).name}s +2%, and each ${GEN0(b).name} gives ${GEN0(a).name}s +2%.`,
+  unlock: s => (s.owned[a] || 0) >= 10 && (s.owned[b] || 0) >= 10,
+}));
+function GEN0(id) { return GENS.find(g => g.id === id); }
 UPS.push(
   { id: "th1", name: "Stronger Thumb",   icon: "👍", cost: 100,   desc: "Your presses are worth double.",              click: 2, unlock: s => s.clicks >= 30 },
   { id: "th2", name: "Iron Thumb",       icon: "🦾", cost: 5000,  desc: "Your presses are worth double again.",        click: 2, unlock: s => s.clicks >= 400 },
@@ -275,6 +306,10 @@ UPS.push(
   { id: "hot2",name: "Molten Core",      icon: "🌋", cost: 2e6,   desc: "Max heat bonus goes from x7 to x10.",          unlock: s => s.clicks >= 3000 && has("hot1") },
   { id: "lk1", name: "Four-Leaf Sticker",icon: "🍀", cost: 77777, desc: "Lucky buttons show up twice as often.",        unlock: s => s.luckies >= 3 },
   { id: "lk2", name: "Lucky Glue",       icon: "🧴", cost: 7.7e6, desc: "Frenzies and storms last twice as long.",      unlock: s => s.luckies >= 10 },
+  { id: "vt1", name: "Pressure Gauge",   icon: "⏲️", cost: 3000,  desc: "Vents are worth double.",                     unlock: s => s.vents >= 3 },
+  { id: "vt2", name: "Red Line",         icon: "📈", cost: 60000, desc: "Above 90% heat, every press is worth an extra x2. Living dangerously pays.", unlock: s => s.overheats >= 3 },
+  { id: "vt3", name: "Meltdown Bonus",   icon: "☢️", cost: 1e6,   desc: "Melting now fires a free full vent and 15s of x3 income (afterglow).", unlock: s => s.overheats >= 8 },
+  { id: "vt4", name: "Steam Turbine",    icon: "♨️", cost: 5e7,   desc: "Vents are worth triple (stacks with Pressure Gauge).", unlock: s => s.vents >= 40 && has("vt1") },
 );
 const UP = Object.fromEntries(UPS.map(u => [u.id, u]));
 const GEN = Object.fromEntries(GENS.map(g => [g.id, g]));
@@ -286,6 +321,7 @@ const ACHS = [
   ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
   ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
   ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5],
+  ["Let off steam", s => s.vents >= 1], ["Pressure cooker", s => s.vents >= 50], ["Meltdown x10", s => s.overheats >= 10],
   ["Thousand per second", s => pps(false) >= 1e3], ["Million per second", s => pps(false) >= 1e6],
 ];
 
@@ -300,13 +336,21 @@ const TICKER = [
 
 // ================= state =================
 const KEY = "redbutton.v2";
-const fresh = () => ({ v: 2, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+const fresh = () => ({ v: 3, vents: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
   ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
 let S = fresh();
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { S = Object.assign(fresh(), JSON.parse(raw)); return; }
+    if (raw) {
+      const old = JSON.parse(raw);
+      if ((old.v || 2) < 3) {   // v0.2/0.3 saves: old 5-tier upgrades are gone, refund what they cost
+        const OLD = [10, 50, 500, 5000, 50000]; let refund = 0;
+        old.ups = (old.ups || []).filter(id => { const m = /^([a-z]+)(\d)$/.exec(id); const g = m && GENS.find(x => x.id === m[1]); if (g) { refund += g.cost * OLD[+m[2]]; return false; } return true; });
+        old.p = (old.p || 0) + refund; old.v = 3;
+      }
+      S = Object.assign(fresh(), old); return;
+    }
     const old = JSON.parse(localStorage.getItem("redbutton.v1") || "null");   // v0.1 save: keep the presses
     if (old && old.count) { S.p = S.runTotal = S.allTotal = S.clicks = old.count; S.sound = old.sound !== false; S.buzz = old.buzz !== false; }
   } catch (e) {}
@@ -317,16 +361,25 @@ load();
 // ================= economy =================
 const has = id => S.ups.includes(id);
 const owned = id => S.owned[id] || 0;
-const genMult = id => 2 ** S.ups.filter(u => UP[u] && UP[u].gen === id).length;
+function genMult(id) {
+  let m = 1;
+  for (const uid of S.ups) {
+    const u = UP[uid]; if (!u) continue;
+    if (u.gen === id) m *= u.mult;
+    else if (u.pair && u.pair.includes(id)) m *= 1 + .02 * owned(u.pair[0] === id ? u.pair[1] : u.pair[0]);
+  }
+  return m;
+}
 const RUB = .03;
 const rubberMult = () => 1 + RUB * S.rubber;
 const achMult = () => 1 + .01 * S.ach.length;
-let frenzyUntil = 0, stormUntil = 0;
+let frenzyUntil = 0, stormUntil = 0, glowUntil = 0;
 const now = () => performance.now();
 function pps(withBuffs = true) {
   let t = 0; for (const g of GENS) t += owned(g.id) * g.rate * genMult(g.id);
   t *= rubberMult() * achMult();
   if (withBuffs && now() < frenzyUntil) t *= 7;
+  if (withBuffs && now() < glowUntil) t *= 3;
   return t;
 }
 const maxHeatMult = () => has("hot2") ? 10 : has("hot1") ? 7 : 5;
@@ -337,7 +390,9 @@ function clickBase() {
   for (const id of S.ups) { const u = UP[id]; if (!u) continue; if (u.click) c *= u.click; if (u.pct) pct += u.pct; }
   return (c + pps(false) * pct) * rubberMult() * achMult();
 }
-function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1); }
+function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1) * (heat > 90 && has("vt2") ? 2 : 1); }
+// venting cashes in all your heat at once: worth about (heat / 4) presses at the current multiplier
+function ventValue(h = heat) { return clickBase() * (1 + (h / 100) * (maxHeatMult() - 1)) * h / 4 * (has("vt1") ? 2 : 1) * (has("vt4") ? 3 : 1); }
 const unitCost = g => g.cost * 1.15 ** owned(g.id);
 function costFor(g, n) { return unitCost(g) * (1.15 ** n - 1) / .15; }
 function maxBuy(g) { return Math.max(0, Math.floor(Math.log(S.p * .15 / unitCost(g) + 1) / Math.log(1.15))); }
@@ -504,7 +559,9 @@ function press(x, y) {
   if (heat >= 100) {
     meltUntil = t + (has("fan") ? 1500 : 3000); S.overheats++;
     big.classList.add("melt"); tone(70, .6, "sawtooth", .25, .4); noise(.6, .2, 600); vibrate([60, 40, 60]);
-    toast("Overheated! Let it cool down."); burst(40, 1.6); flash = .5; flashCol = "255,110,30"; shakeAmt = 12; ring("#ff5a1f", 2.5);
+    burst(40, 1.6); flash = .5; flashCol = "255,110,30"; shakeAmt = 12; ring("#ff5a1f", 2.5);
+    if (has("vt3")) { const v = vent(true); glowUntil = t + 15000; toast(`Meltdown! Free vent +${fmt(v)} and x3 afterglow`); }
+    else toast("Overheated! Vent before 100% next time.");
   }
 }
 // juicy squash-and-recoil on every press
@@ -523,6 +580,15 @@ function bankPop(mega) {
   if (reduceMotion || !$("bank").animate) return;
   $("bank").animate([{ transform: "scale(1)" }, { transform: `scale(${mega ? 1.3 : 1.06})`, offset: .3 }, { transform: "scale(1)" }], { duration: mega ? 420 : 160 });
 }
+function vent(free) {
+  if (!free && (blocked() || now() < meltUntil || heat < 30)) { if (!free && heat < 30) tone(120, .08, "square", .05, 1); return 0; }
+  const h = free ? 100 : heat, v = ventValue(h); earn(v); S.vents++; heat = 0;
+  const [x, y, w] = center();
+  floatText("VENT +" + fmt(v), x, y - w * .5, "#7af0c8", 30);
+  burst(50 + h / 2, 1.5); ring("#7af0c8", 2.4); flash = .25; flashCol = "150,255,220"; shakeAmt = 6;
+  noise(.5, .25, 900); tone(220, .4, "sawtooth", .08, 2.5); vibrate([20, 20, 40]);
+  return v;
+}
 function buyGen(g) {
   const n = buyCount(g), c = costFor(g, n);
   if (S.p < c) { tone(120, .08, "square", .05, 1); return false; }
@@ -537,7 +603,7 @@ function rebuild() {
   const g = rubberGain(); if (g < 1) return;
   S.rubber += g; S.rebuilds++;
   Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [] });
-  heat = 0; frenzyUntil = stormUntil = 0; dirty = true; save();
+  heat = 0; frenzyUntil = stormUntil = glowUntil = 0; dirty = true; save();
   chord([523, 659, 784, 1047, 1319]); burst(120, 2); toast(`Button rebuilt! +${g} rubber. Everything is now +${Math.round(S.rubber * RUB * 100)}%.`);
 }
 
@@ -566,6 +632,8 @@ function grabLucky() {
   chord([784, 988, 1175]); burst(60, 1.6, r.left + 32, r.top + 32); vibrate([20, 30, 20]);
 }
 lucky.addEventListener("click", grabLucky);
+$("vent").addEventListener("pointerdown", e => { e.preventDefault(); vent(); });
+$("vent").addEventListener("click", e => { if (e.detail === 0) vent(); });
 
 // ================= shop UI =================
 let tab = "gens";
@@ -581,7 +649,7 @@ function build() {
   dirty = false; $("buyAmt").style.display = tab === "gens" ? "" : "none";
   if (tab === "gens") {
     list.innerHTML = visibleGens().map((g, i) => revealed(g, i)
-      ? `<button class="item" data-g="${g.id}"><div class="icon">${g.icon}</div><div><div class="nm">${g.name} <span class="sub2 kb">[${(i + 1) % 10}]</span></div><div class="sub2">${g.desc}</div><div class="cost"></div></div><div class="own">${owned(g.id)}</div></button>`
+      ? `<button class="item" data-g="${g.id}"><div class="icon">${g.icon}</div><div><div class="nm">${g.name} ${i < 10 ? `<span class="sub2 kb">[${(i + 1) % 10}]</span>` : ""}</div><div class="sub2">${g.desc}</div><div class="cost"></div></div><div class="own">${owned(g.id)}</div></button>`
       : `<button class="item locked" aria-label="Locked presser" disabled><div class="icon">?</div><div><div class="nm">???</div><div class="sub2">Keep pressing to reveal</div></div><div class="own"></div></button>`).join("");
   } else if (tab === "ups") {
     const a = availUps();
@@ -620,7 +688,7 @@ function refresh() {
     if (grid) grid.innerHTML = [
       ["Presses this run", fmt(S.runTotal)], ["Presses all time", fmt(S.allTotal)], ["Times you pressed", fmt(S.clicks)],
       ["Each press is worth", fmt(clickBase(), true) + " (before heat)"], ["Per second", fmt(pps(false), true)],
-      ["Overheats", S.overheats], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Time played", fmtTime(S.played)],
+      ["Overheats", S.overheats], ["Vents", S.vents], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Time played", fmtTime(S.played)],
     ].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
   }
   const n = availUps().filter(u => S.p >= u.cost).length;
@@ -670,9 +738,13 @@ function render() {
   $("heatFill").style.width = heat + "%";
   $("heatMult").textContent = t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1);
   $("heat").classList.toggle("hot", heat > 60);
+  const vb = $("vent"), can = heat >= 30 && t >= meltUntil;
+  if (vb.disabled === can) vb.disabled = !can;
+  vb.classList.toggle("ready", heat >= 75 && t >= meltUntil);
   big.style.setProperty("--glow", (heat / 100).toFixed(2));
   const b = [];
   if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
+  if (t < glowUntil) b.push(`<span class="buff">Afterglow x3 · ${Math.ceil((glowUntil - t) / 1000)}s</span>`);
   if (t < stormUntil) b.push(`<span class="buff storm">Storm x15 · ${Math.ceil((stormUntil - t) / 1000)}s</span>`);
   const bh = b.join(""); if ($("buffs").innerHTML !== bh) $("buffs").innerHTML = bh;
 }
@@ -722,6 +794,7 @@ addEventListener("keydown", e => {
   }
   if (/^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10, vis = visibleGens(), g = vis[i]; if (g && revealed(g, i)) buyGen(g); return; }
   if (e.key === "g" || e.key === "G") grabLucky();
+  if (e.key === "v" || e.key === "V") vent();
 });
 addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
 document.addEventListener("gesturestart", e => e.preventDefault());
@@ -777,7 +850,7 @@ requestAnimationFrame(frame);
 
 // test hooks (harmless in normal play)
 window.__rb = { get S() { return S; }, set S(v) { S = v; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
-  rubberGain, fmt, step, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+  rubberGain, fmt, step, vent, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
   get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
   get frenzyUntil() { return frenzyUntil; } };
 }
