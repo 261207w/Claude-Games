@@ -171,4 +171,4 @@ for bn, r in [(4, r) for r in B4] + [(5, r) for r in B5]:
     PLATFORMS[r[0]] = (r[5], r[6])
     if not r[4]:
         SHELF[r[0]] = dict(tag=r[7], color=r[8], color2=r[9], description=r[11], loop=r[12])
-        ART4[r[0]] = r[10]
+        if r[10]: ART4[r[0]] = r[10]

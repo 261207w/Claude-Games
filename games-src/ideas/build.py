@@ -410,7 +410,23 @@ for _k, _f in SCENES3.items():
     SCENES[_k] = (lambda f: lambda w, h, R: f(w // S, h // S, R).resize((w, h), Image.LANCZOS))(_f)
 for _k, _a in ART4.items():
     SCENES[_k] = (lambda k, a: lambda w, h, R: poster(w, h, R, a, SHELF[k]['color'], SHELF[k]['color2']))(_k, _a)
-DARK_TEXT = {"bonsai", "paperhanger", "sundial", "thread", "avalanche-patrol", "tea-ceremony", "sandbar", "counterweight", "snowglobe-society"}
+def sc_spy_text(w, h, R):
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    mask = Image.new("L", (w, h), 0); md = ImageDraw.Draw(mask)
+    md.text((w / 2, h * .36), "SPY", font=font(TITLE, int(h * .42)), fill=255, anchor="mm")
+    d = ImageDraw.Draw(im)
+    for _ in range(int(w * h / 2600)):
+        x, y = R.uniform(0, w), R.uniform(0, h * .66)
+        inside = mask.getpixel((int(x), int(y))) > 128
+        L = (30 if inside else -18) * S
+        col = (0, 150, 136) if inside else (120, 120, 120)
+        d.line([(x, y), (x + L, y)], fill=col + (90,), width=2 * S)
+        d.ellipse([x + L - 3 * S, y - 3 * S, x + L + 3 * S, y + 3 * S], fill=col + (255,))
+    for k, (x, sgn) in enumerate([(.08, -1), (.92, 1)]):
+        pass
+    return im
+SCENES["spy-text"] = sc_spy_text
+DARK_TEXT = {"spy-text", "bonsai", "paperhanger", "sundial", "thread", "avalanche-patrol", "tea-ceremony", "sandbar", "counterweight", "snowglobe-society"}
 
 def fit_font(names, text, maxw, start):
     s = start

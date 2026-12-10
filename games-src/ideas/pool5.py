@@ -114,3 +114,8 @@ B5 = [
  X("orbit-postman","Orbit Post","slingshot + system: gravity",(4,4,4,4,3),"clashes with Gravity Choir",P),
  X("crossfade","Crossfade","fade + system: two tracks",(3,4,4,4,4),"too close to Mixing Desk",P),
 ]
+
+# Wes's own idea (2026-12-10), added to batch 5
+B5.insert(0, ("spy-text","Spy Text","Wes's idea: scroll + constraint: text that only exists in motion",(5,5,5,5,5),"","both",["mobile","pc"],"Tool · unscreenshotable text","#80cbc4","#263238",None,
+  "Type a message and it vanishes into a field of tiny dots on a white page. Dots inside the letters drift right and dots outside drift left, so you can only read it while it moves. Pause or screenshot it and it's just noise.",
+  "Seconds: type and watch it appear. Minutes: make secret notes for friends. Visits: new dot styles and speeds."))

@@ -1,9 +1,10 @@
 # Batch 5 (2026-12-10)
 
-59 seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).
+60 seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).
 
 | Idea | Seed | N | T | F | B | P | Total | Verdict |
 |---|---|---|---|---|---|---|---|---|
+| Spy Text | Wes's idea: scroll + constraint: text that only exists in motion | 5 | 5 | 5 | 5 | 5 | 25 | **Shelf** |
 | Flicker | cup + system: a candle flame in a draught | 5 | 4 | 5 | 4 | 5 | 23 | **Shelf** |
 | Dandelion | blow + system: seeds drifting on the wind | 4 | 5 | 5 | 4 | 4 | 22 | **Shelf** |
 | Figure Eight | trace + system: skate blades on ice | 4 | 5 | 5 | 4 | 4 | 22 | **Shelf** |
@@ -70,6 +71,7 @@ Made mainly for PC: Restorer, Red String, Cue, Bottled, Vault, Labyrinth, Rotor,
 
 ## On the shelf now
 
+- Spy Text (25): Wes's idea: scroll + constraint: text that only exists in motion
 - Hot Air (24): burn + system: winds that change with height
 - Skimmer (24): flick + system: stones skipping on water
 - Counterweight (23): balance + system: hanging mobile sculptures

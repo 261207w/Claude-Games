@@ -1,9 +1,29 @@
 {
   "batch": 5,
-  "updated": "2026-12-10T12:23:23Z",
+  "updated": "2026-12-10T15:15:37Z",
   "method": "games-src/ideas/IDEATION.md",
   "note": "Concepts only. These are not real games yet.",
   "ideas": [
+    {
+      "id": "spy-text",
+      "name": "Spy Text",
+      "status": "idea",
+      "tag": "Tool · unscreenshotable text",
+      "seed": "Wes's idea: scroll + constraint: text that only exists in motion",
+      "score": 25,
+      "description": "Type a message and it vanishes into a field of tiny dots on a white page. Dots inside the letters drift right and dots outside drift left, so you can only read it while it moves. Pause or screenshot it and it's just noise.",
+      "loop": "Seconds: type and watch it appear. Minutes: make secret notes for friends. Visits: new dot styles and speeds.",
+      "color": "#80cbc4",
+      "color2": "#263238",
+      "primary": "both",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/spy-text/spine.jpg",
+      "label": "ideas/spy-text/label.jpg",
+      "created": "2026-12-10T15:14:41Z"
+    },
     {
       "id": "hot-air",
       "name": "Hot Air",
