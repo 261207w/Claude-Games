@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.3.0 (2026-12-10)
+- Platform limits: a game whose "platforms" doesn't include this device (phone = coarse pointer with no fine pointer) shows "PC only" / "Phone only" instead of Play. Settings > Ignore platform limits (localStorage hubAnyPlat, off by default) allows it anyway.
+- New DEMOS section. games.json entries with "demo": true are games that are still rough: amber cartridges with hazard tape and a DEMO stamp (spine, 3D cartridge with a DEMO tape on the label, and a DEMO tag in the drawer), after a yellow DEMOS warning sign. Shelf order is always games, then demos, then ideas (drag order and most-iterated order apply inside each group).
+
 ## Hub v3.2.2 (2026-12-10)
 - Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json "backend"); Netlify Forms removed. The play data switch is now "Help improve the games". Opt-in key is localStorage cg:shareData. Formats: BACKEND.md (infra/backend).
 

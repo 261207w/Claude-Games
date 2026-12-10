@@ -92,7 +92,8 @@
         "pc",
         "mobile"
       ],
-      "iterations": 9
+      "iterations": 9,
+      "demo": true
     },
     {
       "id": "glimmerkin",
@@ -114,7 +115,8 @@
         "pc",
         "mobile"
       ],
-      "iterations": 2
+      "iterations": 2,
+      "demo": true
     },
     {
       "id": "glasshouse",
@@ -136,7 +138,8 @@
         "pc",
         "mobile"
       ],
-      "iterations": 3
+      "iterations": 3,
+      "demo": true
     },
     {
       "id": "rattle",
@@ -158,7 +161,8 @@
         "pc",
         "mobile"
       ],
-      "iterations": 1
+      "iterations": 1,
+      "demo": true
     },
     {
       "id": "flood-your-town",
@@ -179,7 +183,8 @@
       "platforms": [
         "pc"
       ],
-      "iterations": 1
+      "iterations": 1,
+      "demo": true
     }
   ]
 }

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="hub/favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v3.2.2 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.3.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -251,6 +251,17 @@ body.dragging{cursor:grabbing}
 .divider b{position:relative;writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;border-radius:6px;background:#10201f;box-shadow:0 0 0 2px rgba(150,255,235,.5),0 0 14px rgba(80,230,210,.35);font:700 14px/1 "Marker Felt","Chalkboard SE","Comic Sans MS",cursive;letter-spacing:.18em;color:#bff7ec}
 @keyframes bulb{0%,100%{filter:drop-shadow(0 0 8px rgba(255,230,120,.8))}50%{filter:drop-shadow(0 0 14px rgba(255,230,120,1))}}
 @media (min-width:700px){.divider b{font-size:17px}.divider svg{width:38px;height:38px}}
+/* demo cartridges (games.json "demo": true): amber dev-kit shells with hazard tape, and a DEMOS road sign before them */
+.spine.demo{background:linear-gradient(180deg,#d98a1c,#a8620f);box-shadow:inset 0 0 0 2px rgba(255,214,140,.5);border-radius:5px 5px 2px 2px}
+.spine.demo::before{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:8px;border-radius:2px;background:repeating-linear-gradient(135deg,#1b1c22 0 5px,#ffc93c 5px 10px);opacity:.9}
+.spine.demo .sp-ver{color:#fff3d6;bottom:14px}
+.sp-demo{position:absolute;top:5px;left:50%;transform:translateX(-50%) rotate(-6deg);padding:1px 3px;border-radius:2px;background:#ffc93c;color:#1b1c22;font-size:8px;font-weight:900;letter-spacing:.06em;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:1}
+.cart.demo{background:linear-gradient(180deg,#d98a1c,#b06810 60%,#8f530c)}
+.cart.demo .label::after{content:"DEMO";position:absolute;top:12px;left:-30px;width:120px;transform:rotate(-35deg);text-align:center;background:repeating-linear-gradient(135deg,#1b1c22 0 8px,#ffc93c 8px 16px);color:#fff;font:900 13px/22px system-ui,sans-serif;letter-spacing:.14em;text-shadow:0 0 3px #000,0 0 3px #000;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}
+.divider.dv-demo::before{background:repeating-linear-gradient(180deg,#ffc93c 0 6px,#1b1c22 6px 12px);width:4px;margin-left:-2px;opacity:.8}
+.divider.dv-demo svg{animation:none;filter:drop-shadow(0 0 6px rgba(255,190,60,.7))}
+.divider.dv-demo b{background:#ffc93c;color:#1b1c22;box-shadow:0 0 0 2px #1b1c22,0 0 0 4px #ffc93c,0 4px 12px rgba(0,0,0,.5);font-family:system-ui,sans-serif;font-weight:900;letter-spacing:.2em}
+.demotag{display:inline-block;padding:0 5px;border-radius:3px;background:#ffc93c;color:#1b1c22;font-weight:900;font-size:.85em;letter-spacing:.08em}
 /* concept cartridges (Settings > Show unreleased games, from ideas.json): see-through shells, CONCEPT stamp, blueprint sticker when there is no art */
 .spine.proto{background:linear-gradient(180deg,rgba(40,170,165,.75),rgba(20,110,115,.75));box-shadow:inset 0 0 0 2px rgba(150,255,235,.45);border-radius:5px 5px 2px 2px}
 .spine.proto::after{opacity:.4}
@@ -370,7 +381,7 @@ body.dragging{cursor:grabbing}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.2.2</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.3.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -383,12 +394,14 @@ body.dragging{cursor:grabbing}
       The icon is picked up automatically, so you don't need to download it for this.</div>
     <h3 class="sethead" style="margin:16px 0 0;font-size:15px">Theme <span style="color:var(--dim);font-weight:400;font-size:12.5px">new in 3.0</span></h3>
     <div class="themes" role="group" aria-label="Theme"><button class="th" data-th="classic" aria-pressed="false"><i style="background:linear-gradient(#9a6a3e,#1d1814)"></i>Classic</button><button class="th" data-th="neon" aria-pressed="false"><i style="background:linear-gradient(135deg,#ff3cc8,#29f0ff)"></i>80s Neon</button><button class="th" data-th="retro" aria-pressed="false"><i style="background:repeating-linear-gradient(180deg,#5a2e10 0 6px,#f2a23a 6px 12px)"></i>Retro 70s</button><button class="th" data-th="modern" aria-pressed="false"><i style="background:linear-gradient(#fff,#d6dae2)"></i>Modern</button><button class="th" data-th="arcade" aria-pressed="false"><i style="background:linear-gradient(135deg,#ffe14a 50%,#ff2a7a 50%)"></i>Arcade</button><button class="th" data-th="space" aria-pressed="false"><i style="background:radial-gradient(circle at 70% 30%,#7f6bff,#030714 70%)"></i>Deep Space</button><button class="th" data-th="toybox" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff4b4b 33%,#ffd23a 33% 66%,#3aa2f0 66%)"></i>Toybox</button><button class="th" data-th="noir" aria-pressed="false"><i style="background:linear-gradient(135deg,#fff,#000)"></i>Noir</button></div>
+    <label class="chk"><input type="checkbox" id="tPlat"> Ignore platform limits <span>Play PC-only games on a phone, and phone-only games on a PC</span></label>
     <label class="chk"><input type="checkbox" id="tProto"> Show ALL ideas <span id="protoNote">Off: random ideas fill the shelf</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <label class="chk"><input type="checkbox" id="tUsage"> Help improve the games <span>Send anonymous play data</span></label>
     <a class="resetord" id="dlAll" aria-disabled="true">Download all games (zip): coming soon</a>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.3.0</h3><ul><li>Platform limits: PC-only games can't be started on a phone (and phone-only games on a PC); the Play button says why. Settings &gt; Ignore platform limits turns this off.</li><li>New DEMOS section: games that are still rough get amber cartridges with hazard tape and a DEMO stamp, after a yellow DEMOS sign. The shelf now goes games, then demos, then ideas.</li></ul>
       <h3>v3.2.2</h3><ul><li>Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json &quot;backend&quot;); Netlify Forms removed. The play data switch is now &quot;Help improve the games&quot;.</li></ul>
       <h3>v3.2.1</h3><ul><li>Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work.</li></ul>
       <h3>v3.2.0</h3><ul><li>Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.</li><li>Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.</li><li>Ideas now fill shelves completely: the rest of the last games shelf, plus a whole new shelf if fewer than 3 fit.</li><li>Roadmap button under the shelves.</li><li>Settings: Share usage data switch (off by default) and a Download all games button (live once the download is set up).</li></ul>
@@ -407,7 +420,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.2.2</p>
+    <p class="setver">Hub v3.3.0</p>
   </div>
 </div>
 <script>
@@ -513,6 +526,8 @@ body.dragging{cursor:grabbing}
   function iters(g){if(g.proto)return -1;if(g.status!=="live")return -2;if(+g.iterations>0)return +g.iterations;var m=String(g.version||"").match(/(\d+)\.(\d+)(?:\.(\d+))?/);return m?(+m[1])*10+(+m[2])+(+(m[3]||0))/10:0}
   function byIters(a){return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){return iters(y.g)-iters(x.g)||x.i-y.i}).map(function(o){return o.g})}
   function applyOrder(a){a=byIters(a);var pos={};order.forEach(function(k,i){pos[k]=i});return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){var px=key(x.g) in pos?pos[key(x.g)]:1e6+x.i,py=key(y.g) in pos?pos[key(y.g)]:1e6+y.i;return px-py}).map(function(o){return o.g})}
+  function grp(g){return g.proto?2:g.demo?1:0}
+  function grouped(a){return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){return grp(x.g)-grp(y.g)||x.i-y.i}).map(function(o){return o.g})}
   function saveOrder(){order=list.map(key);try{localStorage.setItem("hubOrder",JSON.stringify(order))}catch(e){}}
   function moveItem(from,to){if(to===from||to===from+1)return false;var it=list.splice(from,1)[0];list.splice(to>from?to-1:to,0,it);saveOrder();return true}
   /* if anything in the shelf code fails on some browser, fall back to a plain list of Play links so games never disappear */
@@ -525,24 +540,26 @@ body.dragging{cursor:grabbing}
     var real=games.filter(function(g){return g.status!=="soon"});
     var pool=(ideas||[]).concat(allSugs());
     /* ideas: fill the rest of the last games shelf; if fewer than 3 fit there, also fill a whole new shelf. Never a half-empty shelf. */
-    var rem=real.length%per,free=rem?per-rem-1:0,fill=!rem||free<=0?per:free<3?free+per:free;
-    list=applyOrder(real.concat(showProto?pool:pickN(pool,fill)));
+    var nd=real.filter(function(g){return g.demo}).length,slots=real.length+(nd&&nd<real.length?1:0);
+    var rem=slots%per,free=rem?per-rem-1:0,fill=!rem||free<=0?per:free<3?free+per:free;
+    list=grouped(applyOrder(real.concat(showProto?pool:pickN(pool,fill))));
     if(pendingKey){var pj=list.map(key).indexOf(pendingKey);if(pj>=0)sel=pj}
     /* rows: a wooden IDEAS divider separates real games from concepts (it takes one slot) */
     var rows=[],cur=[],used=0;
-    for(var q=0;q<list.length;q++){var bd=list[q].proto&&q>0&&!list[q-1].proto,need=bd?2:1;if(used+need>per&&cur.length){rows.push(cur);cur=[];used=0}if(bd&&cur.length){cur.div=cur.length;used++}cur.push(q);used++}
+    for(var q=0;q<list.length;q++){var bd=q>0&&grp(list[q])!==grp(list[q-1]),need=bd?2:1;if(used+need>per&&cur.length){rows.push(cur);cur=[];used=0}if(bd&&cur.length){cur.div=cur.length;cur.dk=grp(list[q]);used++}cur.push(q);used++}
     if(cur.length)rows.push(cur);
     for(var k=0;k<rows.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
-      for(var ri=0;ri<rows[k].length;ri++){var i=rows[k][ri];if(rows[k].div===ri)h+='<span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#bff7ec" stroke-width="2" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffe680"/></svg><b>IDEAS</b></span>';
+      for(var ri=0;ri<rows[k].length;ri++){var i=rows[k][ri];if(rows[k].div===ri&&rows[k].dk===1)h+='<span class="divider dv-demo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 22 20.5H2z" fill="#ffc93c" stroke="#1b1c22" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#1b1c22" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="#1b1c22"/></svg><b>DEMOS</b></span>';else if(rows[k].div===ri)h+='<span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#bff7ec" stroke-width="2" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffe680"/></svg><b>IDEAS</b></span>';
         var g=list[i],tl=tilt?'--tilt:'+tiltOf(key(g))+'deg;':'',live=g.status==="live",nm=live?g.name:"Coming soon",st="--grad:"+grad(g)+";",v=live?ver(g):"",inner;
         if(g.proto){var pa=g.spine?'<span class="sticker art" data-art="'+esc(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"'+(g.color?' style="background-color:'+esc(g.color)+'"':'')+'><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
           h+='<button class="spine proto" style="'+tl+'" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (concept, not a real game yet)">'+pa+'<span class="sp-ver">concept</span></button>';continue}
         if(live&&g.spine){st+="--art:"+url(g.spine)+";";inner='<span class="sticker art"></span>'}
         else{if(live&&g.cover)st+="--cover:"+url(g.cover)+";";inner='<span class="sticker">'+(live?'<span class="sp-cover"></span>':'')+'<span class="sp-name">'+esc(nm)+'</span></span>'}
         inner+=(v?'<span class="sp-ver">'+esc(v)+'</span>':'')+(live&&fresh(g)?'<span class="sp-new">NEW</span>':'');
-        h+='<button class="spine'+(live?"":" soon")+'" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(nm+(v?" "+v:""))+'" style="'+tl+st+'">'+inner+'</button>';
+        if(g.demo)inner='<span class="sp-demo">DEMO</span>'+inner;
+        h+='<button class="spine'+(live?"":" soon")+(g.demo?" demo":"")+'" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(nm+(v?" "+v:"")+(g.demo?" (demo)":""))+'" style="'+tl+st+'">'+inner+'</button>';
       }
       h+='</div><div class="plank"></div></div><div class="drawer" id="dr'+k+'" aria-hidden="true" role="region"><div></div></div>';
       unit.innerHTML=h;shelves.appendChild(unit);
@@ -569,6 +586,10 @@ body.dragging{cursor:grabbing}
   function rove(b){if(!b)return;shelves.querySelectorAll(".spine").forEach(function(x){x.tabIndex=x===b?0:-1})}
   var PI={pc:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',mobile:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'};
   function plats(g){var p=Array.isArray(g.platforms)?g.platforms:typeof g.platform==="string"?[g.platform]:[];p=[].concat.apply([],p.map(function(x){x=String(x).toLowerCase();return x==="both"?["pc","mobile"]:x==="phone"?["mobile"]:[x]}));return p.filter(function(x){return PI[x]}).map(function(x){return '<span class="plat" title="'+(x==="pc"?"Works on PC":"Works on phone")+'">'+PI[x]+(x==="pc"?"PC":"MOBILE")+'</span>'}).join("")}
+  /* platform limits: a game whose games.json "platforms" doesn't include this device can't be played unless Settings > Ignore platform limits is on */
+  var anyPlat=false;try{anyPlat=localStorage.getItem("hubAnyPlat")==="1"}catch(e){}
+  var myPlat=matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches?"mobile":"pc";
+  function blocked(g){if(anyPlat)return "";var p=Array.isArray(g.platforms)?g.platforms.map(function(x){x=String(x).toLowerCase();return x==="phone"?"mobile":x}):[];if(!p.length||p.indexOf("both")>=0||p.indexOf(myPlat)>=0)return "";return p.indexOf("pc")>=0?"PC only":"Phone only"}
   function interested(g){try{return localStorage.getItem("hubInt:"+(g.id||g.name))==="1"}catch(e){return false}}
   function drawerHTML(g){
     var front,back,info,live=g.status==="live";
@@ -582,10 +603,10 @@ body.dragging{cursor:grabbing}
       var nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
       var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>':'<div class="label soon-label">?</div>';
       var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");var pl=live?plats(g):"";
-      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+(v?'<span class="cver">'+esc(v)+'</span>':'')+label+'<span class="grip"></span>'+(pl?'<span class="plats">'+pl+'</span>':'')+'</div>';
-      back='<div class="cart back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(live&&g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(nm)+'</h3>'+(meta.length?'<p class="bmeta">'+meta.join(" · ")+'</p>':'')+'<p>'+esc(g.description||"")+'</p></div><span class="grip"></span></div>';
-      info='<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length||pl?'<p class="meta">'+meta.join(" · ")+(pl?" "+pl:"")+'</p>':'');
-      var btn=live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>';
+      var dc=g.demo?" demo":"";front='<div class="cart face'+dc+'"><span class="cart-top">CLAUDE GAMES</span>'+(v?'<span class="cver">'+esc(v)+'</span>':'')+label+'<span class="grip"></span>'+(pl?'<span class="plats">'+pl+'</span>':'')+'</div>';
+      back='<div class="cart back face'+dc+'"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(live&&g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(nm)+'</h3>'+(meta.length?'<p class="bmeta">'+meta.join(" · ")+'</p>':'')+'<p>'+esc(g.description||"")+'</p></div><span class="grip"></span></div>';
+      info='<p class="tag">'+(g.demo?'<b class="demotag">DEMO</b> ':'')+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length||pl?'<p class="meta">'+meta.join(" · ")+(pl?" "+pl:"")+'</p>':'');
+      var bl=live?blocked(g):"";var btn=bl?'<span class="play off" aria-disabled="true">'+bl+'. To play anyway, turn on Ignore platform limits in Settings</span>':live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>';
     }
     return '<div class="dpad"><div class="pullwrap"><div class="flipwrap" aria-hidden="true"><div class="flip">'+front+back+'<span class="bx r"></span><span class="bx l"></span><span class="bx t"></span><span class="bx b"></span><span class="bx cr"></span><span class="bx cl"></span></div></div><button class="fliphint" aria-label="Flip the cartridge" aria-pressed="false">↻</button></div>'+info+
       '<p class="desc sr">'+esc(g.description||"")+'</p>'+btn+'</div>';
@@ -814,7 +835,7 @@ body.dragging{cursor:grabbing}
      Sends small anonymous events to games.json "usage" when that URL exists. */
   var usageOn=false;try{usageOn=localStorage.getItem("cg:shareData")==="1"}catch(e){}
   var usageUrl="",sid=Math.random().toString(36).slice(2,10);
-  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"usage",game:"hub",version:"3.2.2",session:sid,platform:matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"phone"):"pc",data:{ev:ev,target:game||""}})}).catch(function(){})}catch(e){}}
+  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"usage",game:"hub",version:"3.3.0",session:sid,platform:matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"phone"):"pc",data:{ev:ev,target:game||""}})}).catch(function(){})}catch(e){}}
   function wireBackend(d){
     backendUrl=d.backend||"";usageUrl=d.usage||d.backend||"";if(d.download){var dl=document.getElementById("dlAll");dl.href=d.download;dl.removeAttribute("aria-disabled");dl.textContent="Download all games (zip)"}
     track("visit");
@@ -838,6 +859,7 @@ body.dragging{cursor:grabbing}
   function setTheme(t){theme=t;if(t==="classic")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
     document.querySelectorAll(".th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.th===t?"true":"false")});try{localStorage.setItem("hubTheme",t)}catch(e){}}
   setTheme(theme);document.querySelectorAll(".th").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.th);play("tick")})});
+  var tpl=document.getElementById("tPlat");tpl.checked=anyPlat;tpl.addEventListener("change",function(){anyPlat=tpl.checked;try{localStorage.setItem("hubAnyPlat",anyPlat?"1":"0")}catch(e){}sel=-1;play("tick");build()});
   var tp=document.getElementById("tProto");tp.checked=showProto;loadIdeas();
   tp.addEventListener("change",function(){showProto=tp.checked;if(showProto)loadIdeas();try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}sel=-1;play("tick");build()});
 
