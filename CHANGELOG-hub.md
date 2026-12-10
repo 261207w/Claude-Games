@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.3 (2026-12-10)
+- Shared kit 1.0.1 in every game: the corner capture/feedback button is hidden by default (data-button="on" brings it back). Opt-in play data unchanged.
+
 ## Hub v3.5.2 (2026-12-10)
 - Page scrolls smoothly with the pull-out (starts at once, aimed at the drawer's final size) so the cartridge never leaves the screen.
 - Flood your town and Rattle promoted out of demo (Wes).

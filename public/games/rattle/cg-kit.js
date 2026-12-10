@@ -1,7 +1,8 @@
-/* Claude Games kit 1.0.0: captures, auto-share, opt-in play data, feedback.
+/* Claude Games kit 1.0.1: captures, auto-share, opt-in play data, feedback.
  * Drop a copy into the game's own folder and load it FIRST in <head> (before the game's scripts):
  *   <script src="cg-kit.js" data-game="<id>" data-version="<x.y.z>" data-pos="tr" data-dy="0"></script>
  * data-pos: tr | tl | br | bl (corner for the small button), data-dx / data-dy: extra px offset.
+ * data-button="on" shows the corner button (hidden by default since 1.0.1, Wes: it got in the way of game UI; play data still works).
  * data-capture="off" hides picture saving (for games drawn in HTML, not a canvas).
  * Optional calls from the game:  cgKit.moment("game-over")  (auto-capture now if sharing is on)
  *                                cgKit.usage({score: 12, wave: 3})  (merged into this session's play data)
@@ -11,8 +12,8 @@
   var me = document.currentScript || {};
   var ds = me.dataset || {};
   var GAME = ds.game || 'unknown', VER = ds.version || '', POS = ds.pos || 'tr';
-  var DX = +ds.dx || 0, DY = +ds.dy || 0, CAPTURE = ds.capture !== 'off';
-  var KIT = '1.0.0', K_SHARE = GAME + ':shareCaps', K_DATA = 'cg:shareData';
+  var DX = +ds.dx || 0, DY = +ds.dy || 0, CAPTURE = ds.capture !== 'off', BUTTON = ds.button === 'on';
+  var KIT = '1.0.1', K_SHARE = GAME + ':shareCaps', K_DATA = 'cg:shareData';
   var backend = '', sess = Math.random().toString(36).slice(2, 12), extra = {}, uploads = 0, autos = 0;
   var stats = { start: Date.now(), active: 0, keys: 0, mouse: 0, touch: 0, pen: 0, moments: [], kit: KIT };
   var lastVis = Date.now(), visible = true, sentSeq = 0;
@@ -170,6 +171,7 @@
       '<small>Don\'t include personal info.</small><div class="row"><button class="k" type="button" data-a="send">Send feedback</button><span data-m></span></div>' +
       '<div class="v">' + document.title.replace(/</g, '') + ' ' + VER + ' · kit ' + KIT + '</div></div>';
     tEl = document.createElement('div'); tEl.id = 'cgk-t'; tEl.setAttribute('aria-live', 'polite');
+    if (!BUTTON) btn.style.display = 'none';
     document.body.appendChild(btn); document.body.appendChild(panel); document.body.appendChild(tEl);
     var share = panel.querySelector('[data-k=share]'), data = panel.querySelector('[data-k=data]');
     var ta = panel.querySelector('textarea'), msg = panel.querySelector('[data-m]');
@@ -177,7 +179,7 @@
     if (share) share.onchange = function () { ls(K_SHARE, share.checked ? '1' : '0'); };
     data.onchange = function () { ls(K_DATA, data.checked ? '1' : '0'); };
     function open() { sync(); panel.classList.add('open'); var f = panel.querySelector('button.k,input'); if (f) f.focus(); }
-    function close() { panel.classList.remove('open'); btn.focus(); }
+    function close() { panel.classList.remove('open'); if (BUTTON) btn.focus(); }
     btn.onclick = open;
     panel.querySelector('.x').onclick = close;
     panel.addEventListener('click', function (e) { if (e.target === panel) close(); });
