@@ -17,6 +17,11 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.6 | 11 | Two players | 9 Dec |
 | 1.7 | 12 (new link) | Tidal | 9 Dec |
 | 1.7.2 | Tidal link v6 | Finale fix, ring, bigger buttons | 10 Dec |
+| 1.7.3 | Netlify | Back to games hub button | 10 Dec |
+
+## 1.7.3 "Tidal" (Netlify hub)
+- New ALL GAMES button on the title screen (top-left, under the version number) takes you back to the Claude Games hub. Esc on the title screen does the same, so it works keyboard-only too.
+- Fixed the page setup for the standalone site: it was missing the phone-screen and text-encoding settings (it relied on the old artifact page for those), so phones now size it properly, notch/safe areas are respected, and symbols like › show correctly.
 
 ## 1.7.2 "Tidal" (artifact 5 of the Tidal link, Netlify)
 - Version number now shows on the title screen (under CLICK TO PLAY) and at the bottom of Settings.
