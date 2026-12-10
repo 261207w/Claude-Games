@@ -3,6 +3,13 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.4.0 (2026-12-10) — splitters, lenses, tray and stars
+- New optics: beam splitter (half-silvered mirror, light goes both ways) and lenses (convex focuses, concave spreads) using the thin-lens rule: a ray is bent by its distance from the lens centre divided by the focal length (160).
+- Piece tray: pieces start off the board. Tap one in the tray (or press T) to place it; ↩ (or Delete) puts the selected piece back. Placed pieces land in a free spot near the middle.
+- Star ratings: 3 stars for solving with par pieces or fewer, 2 for one more, 1 otherwise. Best stars shown in the level list.
+- New level set of 14: Bounce, Around the wall, Split the light, Rainbow, Filter, Adding colours, Half and half, Magenta, Newton's trick, Wider, Both ways, Three lasers, Yellow and blue, Cyan. The solver now searches the fewest tray pieces first and sets each par.
+- Sandbox has splitters and both lenses.
+
 ## v0.3.0 (2026-12-10) — iPhone controls, sound, smoother rainbow
 - Controls rebuilt for phones: a dragged piece lifts above your finger so you can see it; drag anywhere on empty board to turn the selected piece (a guide line shows the lever); two-finger twist turns it; a "slide to turn" strip under the board gives fine control (5px = 1°); turned pieces click into multiples of 15°. Pinned pieces turn when dragged. Bigger handle and touch targets. The 1° buttons and next-piece button were replaced by the strip (N still picks the next piece on a keyboard).
 - Sound design, all synthesised: ambient lab pad that gains a note for each dot you light, pick-up and drop sounds, ratchet ticks while turning, a rising hum while a dot charges, bell chimes on an A-major scale when a dot fills, a soft drop-off when you lose one, and a bell arpeggio with sparkles on a win. Reverb on everything. Separate Sound effects and Music switches in Settings.

@@ -45,7 +45,6 @@
   #lvGrid button b { font-size:22px; }
   #lvGrid button small { color:var(--muted); font-size:13px; }
   #lvGrid button.done { border-color:#3dffa0; }
-  #lvGrid button.done small::after { content:" ✓"; color:#3dffa0; }
 
   /* Game */
   #game { flex-direction:column; }
@@ -62,9 +61,22 @@
     display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
   #jog.on { border-color:var(--acc); color:var(--ink); }
   #jog.off { opacity:.4; }
+  #tray { display:flex; align-items:center; gap:6px; padding:6px calc(8px + var(--sr)) 0 calc(8px + var(--sl)); overflow-x:auto; min-height:52px; scrollbar-width:none; }
+  #tray button { flex:none; padding:0 12px; font-size:14px; gap:6px; border-color:#3a4280; background:linear-gradient(180deg,#1d2346,#121527); }
+  #tray .ic { font-weight:800; }
+  #tray b { color:var(--acc); }
+  .trayEmpty { color:var(--muted); font-size:13px; padding:0 4px; }
+  #winStars { font-size:40px; letter-spacing:6px; color:#2c3158; text-align:center; }
+  #winStars .on { color:#ffd23f; text-shadow:0 0 14px rgba(255,210,63,.6); }
+  #lvGrid .stars { font-size:14px; letter-spacing:2px; color:#2c3158; }
+  #lvGrid .stars i { font-style:normal; }
+  #lvGrid .stars .on { color:#ffd23f; }
   #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   @media (max-height:500px) and (orientation:landscape) {
-    #mid { flex-direction:row-reverse; }
+    #mid { flex-direction:row; }
+    #tools { order:0; } #stage { order:1; }
+    #tray { order:2; flex-direction:column; overflow-x:hidden; overflow-y:auto; padding:4px calc(6px + var(--sr)) calc(6px + var(--sb)) 6px; max-width:150px; justify-content:center; }
+    #tray button { width:100%; justify-content:flex-start; }
     #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
     #selName { display:none; }
     #jog { flex:1 1 120px; width:44px; min-width:44px; max-width:none; max-height:200px; height:auto; min-height:90px; cursor:ns-resize;
@@ -89,6 +101,7 @@
   #addGrid h4 { grid-column:1/-1; margin:6px 0 0; font-size:13px; color:var(--muted); font-weight:600; }
   #addGrid button { justify-content:flex-start; text-align:left; padding:0 10px; font-size:14px; }
   .sw { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:0 0 8px currentColor; }
+  @media (max-width:430px) { #selName { display:none; } }
   .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
@@ -127,6 +140,7 @@
   </div>
   <div id="mid">
     <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+    <div id="tray" aria-label="Piece tray"></div>
     <div id="tools">
       <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
       <div id="jog" aria-hidden="true"><span>◂ slide to turn ▸</span></div>
@@ -148,6 +162,7 @@
 <div id="ovWin" class="ov" role="dialog" aria-modal="true">
   <div class="card">
     <div class="lab">Experiment complete</div>
+    <div id="winStars"></div>
     <h3 id="winTitle"></h3>
     <p id="winText"></p>
     <div class="row"><button id="winLevels">Levels</button><button class="primary" id="winNext">Next level</button></div>
@@ -164,7 +179,7 @@
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
       <b>Drag</b> a piece to move it (on a phone it lifts above your finger). To turn the selected piece: drag anywhere on empty board, twist with two fingers, drag its <b>●</b> handle, or slide the strip under the board for fine control.<br>
-      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. Sandbox: <b>A</b> add, <b>Delete</b> remove.
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
@@ -219,7 +234,7 @@ const PL = (() => {
     1: [255, 45, 45], 2: [40, 255, 80], 4: [60, 110, 255],
     3: [255, 235, 60], 5: [255, 60, 230], 6: [60, 240, 255], 7: [255, 255, 255],
   };
-  const PRISM_SIDE = 110, MIRROR_LEN = 110, FILTER_LEN = 96, TARGET_R = 26;
+  const PRISM_SIDE = 110, MIRROR_LEN = 110, FILTER_LEN = 96, TARGET_R = 26, SPLIT_LEN = 100, LENS_LEN = 104, LENS_F = 160;
 
   // Geometry of a piece: list of segments.
   function pieceSegs(p, pid) {
@@ -239,10 +254,11 @@ const PL = (() => {
         if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
         out.push({ ax: A[0], ay: A[1], bx: B[0], by: B[1], kind: "glass", pid, nx, ny });
       }
-    } else if (p.type === "mirror" || p.type === "filter") {
-      const L = (p.type === "mirror" ? MIRROR_LEN : FILTER_LEN) / 2;
+    } else if (p.type === "mirror" || p.type === "filter" || p.type === "splitter" || p.type === "lens") {
+      const L = { mirror: MIRROR_LEN, filter: FILTER_LEN, splitter: SPLIT_LEN, lens: LENS_LEN }[p.type] / 2;
       const c = Math.cos(p.a), s = Math.sin(p.a);
-      out.push({ ax: p.x - c * L, ay: p.y - s * L, bx: p.x + c * L, by: p.y + s * L, kind: p.type, pid, mask: MASK[p.color || "W"] });
+      out.push({ ax: p.x - c * L, ay: p.y - s * L, bx: p.x + c * L, by: p.y + s * L, kind: p.type, pid, mask: MASK[p.color || "W"],
+        cx: p.x, cy: p.y, tx: c, ty: s, f: p.type === "lens" ? (p.concave ? -LENS_F : LENS_F) : 0 });
     }
     return out;
   }
@@ -281,22 +297,22 @@ const PL = (() => {
     const segs = [];
     segs.push(...wallSegs({ x: 0, y: 0, w: W, h: H }));
     (level.walls || []).forEach(w => segs.push(...wallSegs(w)));
-    pieces.forEach((p, i) => segs.push(...pieceSegs(p, i)));
+    pieces.forEach((p, i) => { if (!p.off) segs.push(...pieceSegs(p, i)); });
     return segs;
   }
 
   // Trace all light. Returns beam segments and what colour reached each target.
   function trace(level, pieces, visual) {
     const segs = buildSegs(level, pieces);
-    const tlist = level.targets.concat(pieces.filter(p => p.type === "target"));
+    const tlist = level.targets.concat(pieces.filter(p => p.type === "target" && !p.off));
     const targets = tlist.map(t => ({ x: t.x, y: t.y, need: MASK[t.need], got: 0 }));
     const beams = [];
     const stack = [];
-    for (const s of level.sources.concat(pieces.filter(p => p.type === "source"))) {
+    for (const s of level.sources.concat(pieces.filter(p => p.type === "source" && !p.off))) {
       const [dx, dy] = sourceDir(s);
       const m = MASK[s.color || "W"];
       const one = CH.find(c => c.bit === m);
-      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, last: null });
+      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, splits: 0, last: null });
     }
     let budget = visual ? 6000 : 800, fans = 0;
     while (stack.length && budget-- > 0) {
@@ -315,7 +331,7 @@ const PL = (() => {
       }
       if (best === Infinity) continue;
       const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
-      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, half: !!r.half, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
       if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
       if (!hit || r.depth > 60) continue;
       const nd = r.depth + 1;
@@ -324,6 +340,21 @@ const PL = (() => {
         const l = Math.hypot(nx, ny); nx /= l; ny /= l;
         const d = r.dx * nx + r.dy * ny;
         stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit });
+      } else if (hit.kind === "splitter") { // half-silvered mirror: light goes both ways
+        let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
+        const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+        const d = r.dx * nx + r.dy * ny;
+        stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit, splits: r.splits + 1, half: true });
+        if (r.splits < 6) stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit, splits: r.splits + 1, half: true, fan: r.fan ? r.fan + 0.5 : 0 });
+      } else if (hit.kind === "lens") { // thin lens: bend by -h/f, h = distance from the lens centre
+        let nx = -hit.ty, ny = hit.tx;
+        let dn = r.dx * nx + r.dy * ny;
+        if (dn < 0) { nx = -nx; ny = -ny; dn = -dn; }
+        const dt = r.dx * hit.tx + r.dy * hit.ty, h = (ex - hit.cx) * hit.tx + (ey - hit.cy) * hit.ty;
+        const sl = dt / Math.max(dn, 1e-6) - h / hit.f;
+        let qx = nx + hit.tx * sl, qy = ny + hit.ty * sl;
+        const ql = Math.hypot(qx, qy); qx /= ql; qy /= ql;
+        stack.push({ ...r, x: ex, y: ey, dx: qx, dy: qy, depth: nd, seq: r.seq + 1, last: hit });
       } else if (hit.kind === "filter") {
         if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit }); }
         else {
@@ -348,12 +379,12 @@ const PL = (() => {
           const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
           const k = 1 - eta * eta * (1 - cosi * cosi);
           if (k < 0) { // total internal reflection
-            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: r.inside, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, splits: r.splits, half: r.half, inside: r.inside, depth: nd, last: hit });
           } else {
             const f = eta * cosi - Math.sqrt(k);
             let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
             const l = Math.hypot(tx, ty); tx /= l; ty /= l;
-            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, splits: r.splits, half: r.half, inside: entering ? hit.pid : -1, depth: nd, last: hit });
           }
         }
       }
@@ -377,97 +408,132 @@ const PL = (() => {
     for (const t of level.targets) if (Math.hypot(x - t.x, y - t.y) < 62) return false;
     for (const s of level.sources) if (Math.hypot(x - s.x, y - s.y) < 62) return false;
     for (let j = 0; j < pieces.length; j++) {
-      if (j !== i && Math.hypot(x - pieces[j].x, y - pieces[j].y) < 64) return false;
+      if (j !== i && !pieces[j].off && Math.hypot(x - pieces[j].x, y - pieces[j].y) < 64) return false;
     }
     return true;
   }
 
-  return { W, H, CH, BANDS, nmToRgb, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
+  return { W, H, CH, BANDS, nmToRgb, SPLIT_LEN, LENS_LEN, LENS_F, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
 })();
 if (typeof module !== "undefined") module.exports = PL;
 </script>
 <script>// Prism Lab levels. World is 1000 x 700. Angles in degrees here; converted on load.
+// Pieces with tray:true start in the tray; place only what you need. par = fewest pieces that solve it
+// (found by tools/solve.js) and earns 3 stars.
 // Piece flags: fixed (can't move or turn), pinned (can turn, can't move).
+const PLT = (type, extra) => ({ type, tray: true, x: 0, y: 0, a: 0, ...extra });
 const PL_LEVELS = [
   {
-    name: "Bounce",
-    note: "Mirrors reflect light at the same angle it arrives: angle in = angle out. Drag the mirror into the beam, then turn it so the light lands on the white dot.",
+    name: "Bounce", par: 1,
+    note: "Mirrors reflect light at the same angle it arrives: angle in = angle out. Tap the mirror in the tray to place it, drag it into the beam, then turn it so the light lands on the white dot.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
-    pieces: [{ type: "mirror", x: 300, y: 560, a: 0 }],
+    pieces: [PLT("mirror")],
     walls: [],
     targets: [{ x: 780, y: 110, need: "W" }],
   },
   {
-    name: "Around the wall",
-    note: "Two reflections can take light round a corner. Each mirror turns the beam by twice the angle between the beam and the mirror.",
+    name: "Around the wall", par: 2,
+    note: "Two reflections take light round a corner. Each mirror turns the beam by twice the angle between the beam and the mirror.",
     sources: [{ x: 70, y: 600, a: 0, color: "W" }],
-    pieces: [{ type: "mirror", x: 620, y: 600, a: 90 }, { type: "mirror", x: 820, y: 420, a: 0 }],
+    pieces: [PLT("mirror"), PLT("mirror")],
     walls: [{ x: 440, y: 230, w: 40, h: 470 }],
     targets: [{ x: 880, y: 140, need: "W" }],
   },
   {
-    name: "Split the light",
+    name: "Split the light", par: 1,
     note: "White light is a mix of colours. Glass slows each colour by a different amount (its refractive index n), so a prism bends them by different angles. Red bends least, blue bends most. Catch only the red.",
     sources: [{ x: 70, y: 200, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 760, y: 560, a: 0 }],
+    pieces: [PLT("prism")],
     walls: [],
     targets: [{ x: 880, y: 560, need: "R" }],
   },
   {
-    name: "Rainbow",
-    note: "Dispersion: the spread between colours grows the further the light travels after the prism. Fill all three dots at once.",
+    name: "Rainbow", par: 1,
+    note: "Dispersion: the gap between colours grows the further the light travels after the prism. Fill all three dots at once.",
     sources: [{ x: 70, y: 160, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 160, y: 560, a: 30 }],
+    pieces: [PLT("prism")],
     walls: [],
     targets: [{ x: 860, y: 420, need: "R" }, { x: 860, y: 520, need: "G" }, { x: 860, y: 620, need: "B" }],
   },
   {
-    name: "Blue behind the wall",
-    note: "Split first, then steer. A mirror reflects every colour the same way, so you can send one colour anywhere.",
-    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 150, y: 580, a: 0 }, { type: "mirror", x: 300, y: 600, a: 0 }],
-    walls: [{ x: 620, y: 0, w: 40, h: 470 }],
-    targets: [{ x: 880, y: 160, need: "B" }],
-  },
-  {
-    name: "Filter",
+    name: "Filter", par: 2,
     note: "A coloured filter absorbs the colours it doesn't let through. A yellow filter passes red and green and blocks blue. Red + green light looks yellow.",
     sources: [{ x: 70, y: 350, a: 0, color: "W" }],
-    pieces: [{ type: "filter", color: "Y", x: 300, y: 600, a: 90 }, { type: "mirror", x: 450, y: 600, a: 0 }],
+    pieces: [PLT("filter", { color: "Y" }), PLT("mirror")],
     walls: [{ x: 560, y: 0, w: 40, h: 260 }],
     targets: [{ x: 860, y: 620, need: "Y" }],
   },
   {
-    name: "Adding colours",
-    note: "Light adds up (additive mixing). Red and green beams landing on the same spot make yellow. That's how your phone screen makes yellow too.",
-    sources: [{ x: 70, y: 150, a: 0, color: "R" }, { x: 70, y: 550, a: 0, color: "G" }],
-    pieces: [{ type: "mirror", x: 300, y: 350, a: 0 }, { type: "mirror", x: 520, y: 350, a: 0 }],
+    name: "Adding colours", par: 1,
+    note: "Light adds up (additive mixing). Red and green beams landing on the same dot make yellow. That's how your phone screen makes yellow too. Dots accept light from any direction.",
+    sources: [{ x: 70, y: 350, a: 0, color: "R" }, { x: 500, y: 650, a: -90, color: "G" }],
+    pieces: [PLT("mirror")],
     walls: [],
-    targets: [{ x: 850, y: 350, need: "Y" }],
+    targets: [{ x: 880, y: 350, need: "Y" }],
   },
   {
-    name: "Magenta",
-    note: "There's no single wavelength for magenta. It only exists when red and blue light mix. Split white, then bring red and blue back together, without the green.",
+    name: "Half and half", par: 1,
+    note: "A beam splitter is a half-silvered mirror: half the light reflects, half goes straight through. One beam, two places.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("splitter")],
+    walls: [],
+    targets: [{ x: 900, y: 350, need: "W" }, { x: 500, y: 80, need: "W" }],
+  },
+  {
+    name: "Magenta", par: 1,
+    note: "There's no single wavelength for magenta. It only exists when red and blue light mix. Split white, then bring red and blue together, without the green.",
     sources: [{ x: 70, y: 120, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 140, y: 600, a: 0 }, { type: "mirror", x: 300, y: 620, a: 0 }, { type: "mirror", x: 460, y: 620, a: 0 }],
+    pieces: [PLT("prism"), PLT("mirror")],
     walls: [],
     targets: [{ x: 880, y: 350, need: "M" }],
   },
   {
-    name: "Two lights",
-    note: "Mix colours from different sources. Split the white light, send green to its dot, and add the blue laser to the red to make magenta.",
-    sources: [{ x: 70, y: 150, a: 0, color: "W" }, { x: 500, y: 660, a: -90, color: "B" }],
-    pieces: [{ type: "prism", x: 160, y: 560, a: 0 }, { type: "mirror", x: 320, y: 580, a: 0 }],
+    name: "Newton's trick", par: 2,
+    note: "In 1666 Isaac Newton split sunlight with a prism, then brought the colours back together and got white again. A convex lens bends every ray towards one point (its focus).",
+    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
+    pieces: [{ type: "prism", x: 220, y: 120, a: 0, fixed: true }, PLT("lens"), PLT("mirror")],
     walls: [],
-    targets: [{ x: 880, y: 300, need: "M" }, { x: 880, y: 620, need: "G" }],
+    targets: [{ x: 860, y: 560, need: "W" }],
   },
   {
-    name: "Newton's trick",
-    note: "In 1666 Isaac Newton split sunlight with a prism, then put the colours back together and got white again. Recombine red, green and blue on the same dot.",
-    sources: [{ x: 70, y: 120, a: 0, color: "W" }],
-    pieces: [{ type: "prism", x: 240, y: 120, a: 0, fixed: true }, { type: "mirror", x: 120, y: 600, a: 0 }, { type: "mirror", x: 260, y: 620, a: 0 }, { type: "mirror", x: 400, y: 620, a: 0 }],
+    name: "Wider", par: 2,
+    note: "A concave lens spreads light out, so colours that are close together get further apart.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("prism"), PLT("lens", { concave: true }), PLT("mirror")],
     walls: [],
-    targets: [{ x: 880, y: 560, need: "W" }],
+    targets: [{ x: 900, y: 140, need: "R" }, { x: 900, y: 350, need: "G" }, { x: 900, y: 560, need: "B" }],
+  },
+  {
+    name: "Both ways", par: 2,
+    note: "Split the beam first, then treat each half differently.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("splitter"), PLT("prism"), PLT("mirror")],
+    walls: [{ x: 600, y: 250, w: 40, h: 200 }],
+    targets: [{ x: 900, y: 350, need: "R" }, { x: 420, y: 70, need: "W" }],
+  },
+  {
+    name: "Three lasers", par: 3,
+    note: "Red + green + blue light = white. Get all three lasers onto the same dot.",
+    sources: [{ x: 70, y: 100, a: 0, color: "R" }, { x: 70, y: 600, a: 0, color: "G" }, { x: 500, y: 650, a: -90, color: "B" }],
+    pieces: [PLT("mirror"), PLT("mirror"), PLT("mirror"), PLT("splitter")],
+    walls: [],
+    targets: [{ x: 880, y: 350, need: "W" }],
+  },
+  {
+    name: "Yellow and blue", par: 2,
+    note: "Filters only take colours away. To get yellow and blue from one white beam, you need two copies of it.",
+    sources: [{ x: 70, y: 350, a: 0, color: "W" }],
+    pieces: [PLT("splitter"), PLT("filter", { color: "Y" }), PLT("filter", { color: "B" }), PLT("mirror"), PLT("prism")],
+    walls: [],
+    targets: [{ x: 900, y: 120, need: "Y" }, { x: 900, y: 580, need: "B" }],
+  },
+  {
+    name: "Cyan", par: 1,
+    note: "Cyan is green + blue. Find a way to land exactly those two colours on the dot, and no red.",
+    sources: [{ x: 70, y: 600, a: 0, color: "W" }],
+    pieces: [PLT("prism"), PLT("lens"), PLT("filter", { color: "C" })],
+    walls: [{ x: 500, y: 0, w: 40, h: 300 }],
+    targets: [{ x: 880, y: 140, need: "C" }],
   },
 ];
 if (typeof module !== "undefined") module.exports = PL_LEVELS;
@@ -534,14 +600,14 @@ window.PLArt = function (ctx, w, h, full) {
 };
 
 (() => {
-  const VERSION = "0.3.0";
+  const VERSION = "0.4.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
 
   // ---------- Saved settings/progress ----------
   const KEY = "prismlab.v1";
-  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true };
+  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true, stars: {} };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -660,22 +726,75 @@ window.PLArt = function (ctx, w, h, full) {
     save.last = lvIdx; store();
     const raw = PL_LEVELS[lvIdx];
     L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
-    pieces = raw.pieces.map(p => ({ ...p, a: p.a * D }));
-    sel = pieces.findIndex(p => !p.fixed);
+    pieces = raw.pieces.map(p => ({ ...p, a: p.a * D, off: !!p.tray }));
+    sel = pieces.findIndex(p => !p.fixed && !p.off);
     charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit();
     won = false; dirty = true; touched = false;
     $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
-    setHint(lvIdx === 0 ? "Drag the mirror · drag its ● handle to turn it" : "");
-    updSel();
+    setHint(lvIdx === 0 ? "Tap the mirror in the tray to place it" : "");
+    updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
   }
   // ---------- Sandbox (dev mode) ----------
   function setModeUI() {
-    $("gAdd").hidden = $("gDel").hidden = !sandbox;
+    $("gAdd").hidden = !sandbox;
     $("gInfo").hidden = $("gReset").hidden = sandbox;
+    updSel(); renderTray();
+  }
+  // ---------- Tray: pieces waiting to be placed ----------
+  const ICON = { mirror: "▬", prism: "▲", splitter: "◪", lens: "( )", lensC: ") (", filter: "●", source: "■", target: "◎" };
+  const pieceKey = p => p.type + (p.color || "") + (p.concave ? "C" : "");
+  function pieceName(p) {
+    if (p.type === "filter" || p.type === "source") return PL.MASK_NAME[PL.MASK[p.color]] + " " + NAMES[p.type].toLowerCase();
+    if (p.type === "target") return PL.MASK_NAME[PL.MASK[p.need]] + " target";
+    if (p.type === "lens") return p.concave ? "Concave lens" : "Convex lens";
+    return NAMES[p.type];
+  }
+  function renderTray() {
+    const tr = $("tray");
+    const hasTray = !sandbox && pieces.some(p => p.tray);
+    tr.hidden = !hasTray;
+    if (!hasTray) return;
+    tr.innerHTML = "";
+    const groups = new Map();
+    pieces.forEach((p, i) => { if (p.off) { const k = pieceKey(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); } });
+    if (!groups.size) { const s0 = document.createElement("span"); s0.className = "trayEmpty"; s0.textContent = "Tray empty"; tr.appendChild(s0); }
+    for (const idx of groups.values()) {
+      const p = pieces[idx[0]], b = document.createElement("button");
+      const col = p.color ? `rgb(${PL.MASK_RGB[PL.MASK[p.color]].join(",")})` : "#cfe6ff";
+      const ic = ICON[p.type === "lens" && p.concave ? "lensC" : p.type];
+      b.innerHTML = `<span class="ic" style="color:${col}">${ic}</span>${pieceName(p)}${idx.length > 1 ? ` <b>×${idx.length}</b>` : ""}`;
+      b.setAttribute("aria-label", "Place " + pieceName(p));
+      b.onclick = () => placeFromTray(idx[0]);
+      tr.appendChild(b);
+    }
+  }
+  function findSpot(i) { // somewhere free near the middle, with room around it
+    for (const room of [140, 100, 0]) {
+      for (let r = 0; r < 520; r += 25) {
+        const n = Math.max(1, Math.round(r / 10));
+        for (let k = 0; k < n; k++) {
+          const a = k / n * Math.PI * 2, x = 500 + Math.cos(a) * r, y = 350 + Math.sin(a) * r * 0.7;
+          if (!PL.validPos(L, pieces, i, x, y)) continue;
+          if (room && pieces.some((q, j) => j !== i && !q.off && Math.hypot(q.x - x, q.y - y) < room)) continue;
+          return [x, y];
+        }
+      }
+    }
+    return [500, 350];
+  }
+  function placeFromTray(i) {
+    const p = pieces[i]; if (!p || !p.off || won) return;
+    p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
+    sel = i; dirty = true; sfx.pick(); touch(); updSel(); renderTray();
+  }
+  function returnSel() {
+    const p = pieces[sel]; if (!p || !p.tray || p.off || won) return;
+    p.off = true; dirty = true; sfx.drop();
+    const m = movable(); sel = m.length ? m[0] : -1; updSel(); renderTray();
   }
   function loadSandbox() {
     sandbox = true; setModeUI();
@@ -694,7 +813,8 @@ window.PLArt = function (ctx, w, h, full) {
   }
   function saveSandbox() { if (sandbox) { save.sandbox = pieces.map(p => ({ ...p })); store(); } }
   const ADD = [
-    ["Optics"], ["Prism", { type: "prism" }, "#cfe6ff"], ["Mirror", { type: "mirror" }, "#e9eeff"],
+    ["Optics"], ["Prism", { type: "prism" }, "#cfe6ff"], ["Mirror", { type: "mirror" }, "#e9eeff"], ["Beam splitter", { type: "splitter" }, "#9fd0ff"],
+    ["Convex lens", { type: "lens" }, "#bfe8ff"], ["Concave lens", { type: "lens", concave: true }, "#bfe8ff"],
     ["Filters"], ...["R", "G", "B", "Y", "M", "C"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " filter", { type: "filter", color: c }, c]),
     ["Lights"], ...["W", "R", "G", "B"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " light", { type: "source", color: c }, c]),
     ["Targets"], ...["R", "G", "B", "Y", "M", "C", "W"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " dot", { type: "target", need: c }, c]),
@@ -712,12 +832,7 @@ window.PLArt = function (ctx, w, h, full) {
   })();
   function addPiece(def) {
     const p = { ...def, x: 500, y: 350, a: 0 };
-    outer: for (let r = 0; r < 520; r += 30) {
-      for (let k = 0; k < Math.max(1, r / 10); k++) {
-        const a = k / Math.max(1, r / 10) * Math.PI * 2, x = 500 + Math.cos(a) * r, y = 350 + Math.sin(a) * r * 0.7;
-        if (PL.validPos(L, pieces, -1, x, y)) { p.x = x; p.y = y; break outer; }
-      }
-    }
+    [p.x, p.y] = findSpot(-1);
     pieces.push(p); sel = pieces.length - 1; dirty = true; updSel(); saveSandbox();
     overlay("ovAdd", false);
   }
@@ -730,23 +845,24 @@ window.PLArt = function (ctx, w, h, full) {
     pieces.splice(sel, 1); sel = Math.min(sel, pieces.length - 1); dirty = true; updSel(); saveSandbox();
   }
   $("gAdd").onclick = () => overlay("ovAdd", true);
-  $("gDel").onclick = deleteSel;
+  $("gDel").onclick = () => (sandbox ? deleteSel() : returnSel());
   $("addClose").onclick = () => overlay("ovAdd", false);
   $("addClear").onclick = () => { pieces = []; sel = -1; dirty = true; updSel(); saveSandbox(); overlay("ovAdd", false); };
   $("bSandbox").onclick = loadSandbox;
   $("bSandbox").hidden = !save.dev;
 
   function setHint(t) { const h = $("hint"); h.textContent = t; h.style.opacity = t ? 1 : 0; }
-  const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter", source: "Light", target: "Target" };
+  const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter", source: "Light", target: "Target", splitter: "Beam splitter", lens: "Lens" };
   function updSel() {
     const p = pieces[sel];
-    let t = "";
-    if (p) t = (p.type === "filter" || p.type === "source" ? PL.MASK_NAME[PL.MASK[p.color]] + " " + NAMES[p.type].toLowerCase()
-      : p.type === "target" ? PL.MASK_NAME[PL.MASK[p.need]] + " target" : NAMES[p.type]) + (p.pinned ? " (turn only)" : "");
-    $("selName").textContent = t;
+    $("selName").textContent = p ? pieceName(p) + (p.pinned ? " (turn only)" : "") : "";
+    const canDel = sandbox ? !!p : !!(p && p.tray && !p.off);
+    $("gDel").hidden = !canDel;
+    $("gDel").textContent = sandbox ? "✕" : "↩";
+    $("gDel").setAttribute("aria-label", sandbox ? "Delete selected piece" : "Put piece back in the tray");
     ["rL5", "rR5"].forEach(id => ($(id).disabled = !p || p.type === "target")); $("jog").classList.toggle("off", !p || p.type === "target");
   }
-  const movable = () => pieces.map((p, i) => (p.fixed ? -1 : i)).filter(i => i >= 0);
+  const movable = () => pieces.map((p, i) => (p.fixed || p.off ? -1 : i)).filter(i => i >= 0);
   function nextPiece(dir = 1) {
     const m = movable(); if (!m.length) return;
     const k = m.indexOf(sel);
@@ -833,7 +949,7 @@ window.PLArt = function (ctx, w, h, full) {
     }
     let best = -1, bd = Math.max(58, tol(34));
     pieces.forEach((q, i) => {
-      if (q.fixed) return;
+      if (q.fixed || q.off) return;
       const d = Math.hypot(wx - q.x, wy - q.y);
       if (d < bd) { bd = d; best = i; }
     });
@@ -937,7 +1053,8 @@ window.PLArt = function (ctx, w, h, full) {
     PL_LEVELS.forEach((lv, i) => {
       const b = document.createElement("button");
       if (save.done.includes(i)) b.className = "done";
-      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small>`;
+      const st = save.stars[i] || 0;
+      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small><span class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? "on" : ""}">★</i>`).join("")}</span>`;
       b.onclick = () => loadLevel(i);
       g.appendChild(b);
     });
@@ -983,7 +1100,8 @@ window.PLArt = function (ctx, w, h, full) {
     else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
     else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
     else if (kl === "r" && !sandbox) { loadLevel(lvIdx); overlay("ovNote", false); }
-    else if (sandbox && (k === "Delete" || k === "Backspace")) { deleteSel(); ev.preventDefault(); }
+    else if (k === "Delete" || k === "Backspace") { sandbox ? deleteSel() : returnSel(); ev.preventDefault(); }
+    else if (kl === "t" && !sandbox) { const i = pieces.findIndex(q => q.off); if (i >= 0) placeFromTray(i); ev.preventDefault(); }
     else if (sandbox && (k === "+" || kl === "a")) { overlay("ovAdd", true); ev.preventDefault(); }
   });
 
@@ -1125,6 +1243,33 @@ window.PLArt = function (ctx, w, h, full) {
       ctx.fillStyle = "#2a305e"; rrect(-L - 6, -9, 10, 18, 3); ctx.fill(); rrect(L - 4, -9, 10, 18, 3); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-L + 8, -5, L * 2 - 16, 2);
       ctx.restore();
+    } else if (p.type === "splitter") {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      const L = PL.SPLIT_LEN / 2;
+      ctx.fillStyle = "rgba(0,0,0,.3)"; rrect(-L + 2, -4, L * 2, 12, 4); ctx.fill();
+      const g = ctx.createLinearGradient(-L, 0, L, 0);
+      g.addColorStop(0, "rgba(170,210,255,.55)"); g.addColorStop(0.5, "rgba(230,245,255,.85)"); g.addColorStop(1, "rgba(170,210,255,.55)");
+      ctx.fillStyle = g; rrect(-L, -4, L * 2, 8, 3); ctx.fill();
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-L + 4, 0); ctx.lineTo(L - 4, 0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#2a305e"; rrect(-L - 5, -7, 9, 14, 3); ctx.fill(); rrect(L - 4, -7, 9, 14, 3); ctx.fill();
+      ctx.restore();
+    } else if (p.type === "lens") {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      const L = PL.LENS_LEN / 2;
+      ctx.beginPath();
+      if (!p.concave) { ctx.ellipse(0, 0, L, 13, 0, 0, Math.PI * 2); }
+      else {
+        ctx.moveTo(-L, -14); ctx.quadraticCurveTo(0, -2, L, -14); ctx.lineTo(L, 14);
+        ctx.quadraticCurveTo(0, 2, -L, 14); ctx.closePath();
+      }
+      const g = ctx.createLinearGradient(0, -14, 0, 14);
+      g.addColorStop(0, "rgba(220,240,255,.55)"); g.addColorStop(0.5, "rgba(140,190,255,.15)"); g.addColorStop(1, "rgba(220,240,255,.45)");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = "rgba(225,240,255,.95)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-L * 0.6, p.concave ? -9 : -8); ctx.lineTo(L * 0.2, p.concave ? -6 : -10);
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.stroke();
+      ctx.restore();
     } else if (p.type === "source") drawSource(p, t);
     if (p.fixed || p.pinned) {
       ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fillStyle = p.fixed ? "#7b83b0" : "#ffd23f"; ctx.fill();
@@ -1193,7 +1338,7 @@ window.PLArt = function (ctx, w, h, full) {
     res.targets.forEach((tg, i) => drawTarget(tg, i, t));
     drawBeams(px, t);
     for (const s of L.sources) drawSource(s, t);
-    pieces.forEach((p, i) => p.type !== "target" && drawPiece(p, i, t));
+    pieces.forEach((p, i) => !p.off && p.type !== "target" && drawPiece(p, i, t));
     // particles
     if (parts.length) {
       ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -1207,7 +1352,7 @@ window.PLArt = function (ctx, w, h, full) {
     }
     // selection + handle
     const p = pieces[sel];
-    if (p && !won) {
+    if (p && !p.off && !won) {
       ctx.save();
       ctx.setLineDash([8, 8]); ctx.lineDashOffset = -t / 60;
       ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
@@ -1258,13 +1403,18 @@ window.PLArt = function (ctx, w, h, full) {
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;
         if (!save.done.includes(lvIdx)) save.done.push(lvIdx);
+        const par = PL_LEVELS[lvIdx].par || 1, used = pieces.filter(q => q.tray && !q.off).length;
+        const stars = used <= par ? 3 : used <= par + 1 ? 2 : 1;
+        save.stars[lvIdx] = Math.max(save.stars[lvIdx] || 0, stars);
         store();
         sfx.win();
         setTimeout(() => {
           const lastLv = lvIdx === PL_LEVELS.length - 1;
+          $("winStars").innerHTML = [1, 2, 3].map(k => `<span class="${k <= stars ? "on" : ""}">★</span>`).join("");
           $("winTitle").textContent = lastLv ? "Beta complete!" : `${PL_LEVELS[lvIdx].name} solved`;
-          $("winText").textContent = lastLv ? "That's every level in this beta. More light, and a tilting marble mode, are on the way." :
-            `Level ${lvIdx + 1} of ${PL_LEVELS.length} done.`;
+          const pc = n => n + (n === 1 ? " piece" : " pieces");
+          $("winText").textContent = `You used ${pc(used)}. ` + (stars === 3 ? (used < par ? "That beats par!" : "That's par: 3 stars.") : `Can you do it with ${pc(par)}? That's 3 stars.`) +
+            (lastLv ? " That's every level in this beta." : "");
           $("winNext").textContent = lastLv ? "Level list" : "Next level";
           overlay("ovWin", true);
         }, 900);
@@ -1283,7 +1433,7 @@ window.PLArt = function (ctx, w, h, full) {
     window.PLArt(c.getContext("2d"), c.width, c.height, false);
   }
 
-  if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D }); dirty = true; } };
+  if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D, off: false }); dirty = true; renderTray(); } };
   requestAnimationFrame(frame);
   drawTitleArt();
   setTimeout(drawTitleArt, 50);

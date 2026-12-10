@@ -8,7 +8,7 @@ function load(L) {
   return {
     ...L,
     sources: L.sources.map(s => ({ ...s, a: s.a * D })),
-    pieces: L.pieces.map(p => ({ ...p, a: p.a * D })),
+    pieces: L.pieces.map(p => ({ ...p, a: p.a * D, off: !!p.tray })),
   };
 }
 
@@ -36,7 +36,8 @@ function score(L, pieces) {
 }
 
 function solve(L, iters = 4000, restarts = 60) {
-  const mov = L.pieces.map((p, i) => (p.fixed ? -1 : i)).filter(i => i >= 0);
+  const mov = L.pieces.map((p, i) => (p.fixed || p.off ? -1 : i)).filter(i => i >= 0);
+  if (!mov.length) return score(L, L.pieces).all ? L.pieces : null;
   for (let r = 0; r < restarts; r++) {
     const P = L.pieces.map(p => ({ ...p }));
     for (const i of mov) {
@@ -70,14 +71,32 @@ function solve(L, iters = 4000, restarts = 60) {
   return null;
 }
 
+// Try the fewest tray pieces first, to find par.
+function combos(arr, k) {
+  if (k === 0) return [[]];
+  if (arr.length < k) return [];
+  const [h, ...t] = arr;
+  return combos(t, k - 1).map(c => [h, ...c]).concat(combos(t, k));
+}
+const fmt = sol => sol.filter(p => !p.off).map(p => `${p.type}${p.color || ""}${p.concave ? "-" : ""}(${p.x.toFixed(0)},${p.y.toFixed(0)},${((p.a / D) % 360).toFixed(1)}°)`).join(" ");
 const only = process.argv[2] !== undefined ? +process.argv[2] : -1;
 LV.forEach((raw, idx) => {
   if (only >= 0 && idx !== only) return;
   const L = load(raw);
   const start = score(L, L.pieces);
   const t0 = Date.now();
-  const sol = solve(L);
-  console.log(`${idx + 1}. ${raw.name}: start ${start.all ? "ALREADY SOLVED!" : "unsolved"} | ` +
-    (sol ? "solvable: " + sol.map(p => `${p.type}(${p.x.toFixed(0)},${p.y.toFixed(0)},${((p.a / D) % 360).toFixed(1)}°)`).join(" ") : "NO SOLUTION FOUND") +
-    ` [${Date.now() - t0}ms]`);
+  const tray = L.pieces.map((p, i) => (p.tray ? i : -1)).filter(i => i >= 0);
+  let found = null, k;
+  for (k = 0; k <= tray.length && !found; k++) {
+    const seen = new Set();
+    for (const c of combos(tray, k)) {
+      const key = c.map(i => L.pieces[i].type + (L.pieces[i].color || "") + (L.pieces[i].concave ? "-" : "")).sort().join();
+      if (seen.has(key)) continue; seen.add(key);
+      const L2 = { ...L, pieces: L.pieces.map((p, i) => ({ ...p, off: p.tray ? !c.includes(i) : false })) };
+      const sol = solve(L2, 3000, k === 0 ? 1 : 25);
+      if (sol) { found = sol; break; }
+    }
+  }
+  const par = found ? found.filter(p => p.tray && !p.off).length : -1;
+  console.log(`${idx + 1}. ${raw.name}: ${start.all ? "ALREADY SOLVED! " : ""}par ${par} (level says ${raw.par})${par !== raw.par ? " <-- MISMATCH" : ""} | ${found ? fmt(found) : "NO SOLUTION"} [${Date.now() - t0}ms]`);
 });

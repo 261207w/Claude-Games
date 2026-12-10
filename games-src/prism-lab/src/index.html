@@ -45,7 +45,6 @@
   #lvGrid button b { font-size:22px; }
   #lvGrid button small { color:var(--muted); font-size:13px; }
   #lvGrid button.done { border-color:#3dffa0; }
-  #lvGrid button.done small::after { content:" ✓"; color:#3dffa0; }
 
   /* Game */
   #game { flex-direction:column; }
@@ -62,9 +61,22 @@
     display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
   #jog.on { border-color:var(--acc); color:var(--ink); }
   #jog.off { opacity:.4; }
+  #tray { display:flex; align-items:center; gap:6px; padding:6px calc(8px + var(--sr)) 0 calc(8px + var(--sl)); overflow-x:auto; min-height:52px; scrollbar-width:none; }
+  #tray button { flex:none; padding:0 12px; font-size:14px; gap:6px; border-color:#3a4280; background:linear-gradient(180deg,#1d2346,#121527); }
+  #tray .ic { font-weight:800; }
+  #tray b { color:var(--acc); }
+  .trayEmpty { color:var(--muted); font-size:13px; padding:0 4px; }
+  #winStars { font-size:40px; letter-spacing:6px; color:#2c3158; text-align:center; }
+  #winStars .on { color:#ffd23f; text-shadow:0 0 14px rgba(255,210,63,.6); }
+  #lvGrid .stars { font-size:14px; letter-spacing:2px; color:#2c3158; }
+  #lvGrid .stars i { font-style:normal; }
+  #lvGrid .stars .on { color:#ffd23f; }
   #selName { color:var(--muted); font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   @media (max-height:500px) and (orientation:landscape) {
-    #mid { flex-direction:row-reverse; }
+    #mid { flex-direction:row; }
+    #tools { order:0; } #stage { order:1; }
+    #tray { order:2; flex-direction:column; overflow-x:hidden; overflow-y:auto; padding:4px calc(6px + var(--sr)) calc(6px + var(--sb)) 6px; max-width:150px; justify-content:center; }
+    #tray button { width:100%; justify-content:flex-start; }
     #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
     #selName { display:none; }
     #jog { flex:1 1 120px; width:44px; min-width:44px; max-width:none; max-height:200px; height:auto; min-height:90px; cursor:ns-resize;
@@ -89,6 +101,7 @@
   #addGrid h4 { grid-column:1/-1; margin:6px 0 0; font-size:13px; color:var(--muted); font-weight:600; }
   #addGrid button { justify-content:flex-start; text-align:left; padding:0 10px; font-size:14px; }
   .sw { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:0 0 8px currentColor; }
+  @media (max-width:430px) { #selName { display:none; } }
   .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
@@ -127,6 +140,7 @@
   </div>
   <div id="mid">
     <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+    <div id="tray" aria-label="Piece tray"></div>
     <div id="tools">
       <button id="rL5" aria-label="Turn left 5 degrees">⟲5°</button>
       <div id="jog" aria-hidden="true"><span>◂ slide to turn ▸</span></div>
@@ -148,6 +162,7 @@
 <div id="ovWin" class="ov" role="dialog" aria-modal="true">
   <div class="card">
     <div class="lab">Experiment complete</div>
+    <div id="winStars"></div>
     <h3 id="winTitle"></h3>
     <p id="winText"></p>
     <div class="row"><button id="winLevels">Levels</button><button class="primary" id="winNext">Next level</button></div>
@@ -164,7 +179,7 @@
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
       <b>Drag</b> a piece to move it (on a phone it lifts above your finger). To turn the selected piece: drag anywhere on empty board, twist with two fingers, drag its <b>●</b> handle, or slide the strip under the board for fine control.<br>
-      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. Sandbox: <b>A</b> add, <b>Delete</b> remove.
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>

@@ -38,7 +38,7 @@ const PL = (() => {
     1: [255, 45, 45], 2: [40, 255, 80], 4: [60, 110, 255],
     3: [255, 235, 60], 5: [255, 60, 230], 6: [60, 240, 255], 7: [255, 255, 255],
   };
-  const PRISM_SIDE = 110, MIRROR_LEN = 110, FILTER_LEN = 96, TARGET_R = 26;
+  const PRISM_SIDE = 110, MIRROR_LEN = 110, FILTER_LEN = 96, TARGET_R = 26, SPLIT_LEN = 100, LENS_LEN = 104, LENS_F = 160;
 
   // Geometry of a piece: list of segments.
   function pieceSegs(p, pid) {
@@ -58,10 +58,11 @@ const PL = (() => {
         if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
         out.push({ ax: A[0], ay: A[1], bx: B[0], by: B[1], kind: "glass", pid, nx, ny });
       }
-    } else if (p.type === "mirror" || p.type === "filter") {
-      const L = (p.type === "mirror" ? MIRROR_LEN : FILTER_LEN) / 2;
+    } else if (p.type === "mirror" || p.type === "filter" || p.type === "splitter" || p.type === "lens") {
+      const L = { mirror: MIRROR_LEN, filter: FILTER_LEN, splitter: SPLIT_LEN, lens: LENS_LEN }[p.type] / 2;
       const c = Math.cos(p.a), s = Math.sin(p.a);
-      out.push({ ax: p.x - c * L, ay: p.y - s * L, bx: p.x + c * L, by: p.y + s * L, kind: p.type, pid, mask: MASK[p.color || "W"] });
+      out.push({ ax: p.x - c * L, ay: p.y - s * L, bx: p.x + c * L, by: p.y + s * L, kind: p.type, pid, mask: MASK[p.color || "W"],
+        cx: p.x, cy: p.y, tx: c, ty: s, f: p.type === "lens" ? (p.concave ? -LENS_F : LENS_F) : 0 });
     }
     return out;
   }
@@ -100,22 +101,22 @@ const PL = (() => {
     const segs = [];
     segs.push(...wallSegs({ x: 0, y: 0, w: W, h: H }));
     (level.walls || []).forEach(w => segs.push(...wallSegs(w)));
-    pieces.forEach((p, i) => segs.push(...pieceSegs(p, i)));
+    pieces.forEach((p, i) => { if (!p.off) segs.push(...pieceSegs(p, i)); });
     return segs;
   }
 
   // Trace all light. Returns beam segments and what colour reached each target.
   function trace(level, pieces, visual) {
     const segs = buildSegs(level, pieces);
-    const tlist = level.targets.concat(pieces.filter(p => p.type === "target"));
+    const tlist = level.targets.concat(pieces.filter(p => p.type === "target" && !p.off));
     const targets = tlist.map(t => ({ x: t.x, y: t.y, need: MASK[t.need], got: 0 }));
     const beams = [];
     const stack = [];
-    for (const s of level.sources.concat(pieces.filter(p => p.type === "source"))) {
+    for (const s of level.sources.concat(pieces.filter(p => p.type === "source" && !p.off))) {
       const [dx, dy] = sourceDir(s);
       const m = MASK[s.color || "W"];
       const one = CH.find(c => c.bit === m);
-      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, last: null });
+      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, fan: 0, seq: 0, inside: -1, depth: 0, splits: 0, last: null });
     }
     let budget = visual ? 6000 : 800, fans = 0;
     while (stack.length && budget-- > 0) {
@@ -134,7 +135,7 @@ const PL = (() => {
       }
       if (best === Infinity) continue;
       const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
-      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0, half: !!r.half, fan: r.fan, seq: r.seq, s0: r.last, s1: hit || hitT });
       if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
       if (!hit || r.depth > 60) continue;
       const nd = r.depth + 1;
@@ -143,6 +144,21 @@ const PL = (() => {
         const l = Math.hypot(nx, ny); nx /= l; ny /= l;
         const d = r.dx * nx + r.dy * ny;
         stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit });
+      } else if (hit.kind === "splitter") { // half-silvered mirror: light goes both ways
+        let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
+        const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+        const d = r.dx * nx + r.dy * ny;
+        stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit, splits: r.splits + 1, half: true });
+        if (r.splits < 6) stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, seq: r.seq + 1, last: hit, splits: r.splits + 1, half: true, fan: r.fan ? r.fan + 0.5 : 0 });
+      } else if (hit.kind === "lens") { // thin lens: bend by -h/f, h = distance from the lens centre
+        let nx = -hit.ty, ny = hit.tx;
+        let dn = r.dx * nx + r.dy * ny;
+        if (dn < 0) { nx = -nx; ny = -ny; dn = -dn; }
+        const dt = r.dx * hit.tx + r.dy * hit.ty, h = (ex - hit.cx) * hit.tx + (ey - hit.cy) * hit.ty;
+        const sl = dt / Math.max(dn, 1e-6) - h / hit.f;
+        let qx = nx + hit.tx * sl, qy = ny + hit.ty * sl;
+        const ql = Math.hypot(qx, qy); qx /= ql; qy /= ql;
+        stack.push({ ...r, x: ex, y: ey, dx: qx, dy: qy, depth: nd, seq: r.seq + 1, last: hit });
       } else if (hit.kind === "filter") {
         if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, seq: r.seq + 1, last: hit }); }
         else {
@@ -167,12 +183,12 @@ const PL = (() => {
           const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
           const k = 1 - eta * eta * (1 - cosi * cosi);
           if (k < 0) { // total internal reflection
-            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: r.inside, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, splits: r.splits, half: r.half, inside: r.inside, depth: nd, last: hit });
           } else {
             const f = eta * cosi - Math.sqrt(k);
             let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
             const l = Math.hypot(tx, ty); tx /= l; ty /= l;
-            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, fan: c.fan, seq: c.seq, splits: r.splits, half: r.half, inside: entering ? hit.pid : -1, depth: nd, last: hit });
           }
         }
       }
@@ -196,11 +212,11 @@ const PL = (() => {
     for (const t of level.targets) if (Math.hypot(x - t.x, y - t.y) < 62) return false;
     for (const s of level.sources) if (Math.hypot(x - s.x, y - s.y) < 62) return false;
     for (let j = 0; j < pieces.length; j++) {
-      if (j !== i && Math.hypot(x - pieces[j].x, y - pieces[j].y) < 64) return false;
+      if (j !== i && !pieces[j].off && Math.hypot(x - pieces[j].x, y - pieces[j].y) < 64) return false;
     }
     return true;
   }
 
-  return { W, H, CH, BANDS, nmToRgb, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
+  return { W, H, CH, BANDS, nmToRgb, SPLIT_LEN, LENS_LEN, LENS_F, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
 })();
 if (typeof module !== "undefined") module.exports = PL;

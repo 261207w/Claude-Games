@@ -1,12 +1,12 @@
 (() => {
-  const VERSION = "0.3.0";
+  const VERSION = "0.4.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
 
   // ---------- Saved settings/progress ----------
   const KEY = "prismlab.v1";
-  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true };
+  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true, stars: {} };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -125,22 +125,75 @@
     save.last = lvIdx; store();
     const raw = PL_LEVELS[lvIdx];
     L = { ...raw, sources: raw.sources.map(s => ({ ...s, a: s.a * D })), walls: raw.walls || [] };
-    pieces = raw.pieces.map(p => ({ ...p, a: p.a * D }));
-    sel = pieces.findIndex(p => !p.fixed);
+    pieces = raw.pieces.map(p => ({ ...p, a: p.a * D, off: !!p.tray }));
+    sel = pieces.findIndex(p => !p.fixed && !p.off);
     charge = L.targets.map(() => 0); wasOk = L.targets.map(() => false); clearLit();
     won = false; dirty = true; touched = false;
     $("lvTitle").innerHTML = `<small>${lvIdx + 1}/${PL_LEVELS.length}</small>${raw.name}`;
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
-    setHint(lvIdx === 0 ? "Drag the mirror · drag its ● handle to turn it" : "");
-    updSel();
+    setHint(lvIdx === 0 ? "Tap the mirror in the tray to place it" : "");
+    updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
   }
   // ---------- Sandbox (dev mode) ----------
   function setModeUI() {
-    $("gAdd").hidden = $("gDel").hidden = !sandbox;
+    $("gAdd").hidden = !sandbox;
     $("gInfo").hidden = $("gReset").hidden = sandbox;
+    updSel(); renderTray();
+  }
+  // ---------- Tray: pieces waiting to be placed ----------
+  const ICON = { mirror: "▬", prism: "▲", splitter: "◪", lens: "( )", lensC: ") (", filter: "●", source: "■", target: "◎" };
+  const pieceKey = p => p.type + (p.color || "") + (p.concave ? "C" : "");
+  function pieceName(p) {
+    if (p.type === "filter" || p.type === "source") return PL.MASK_NAME[PL.MASK[p.color]] + " " + NAMES[p.type].toLowerCase();
+    if (p.type === "target") return PL.MASK_NAME[PL.MASK[p.need]] + " target";
+    if (p.type === "lens") return p.concave ? "Concave lens" : "Convex lens";
+    return NAMES[p.type];
+  }
+  function renderTray() {
+    const tr = $("tray");
+    const hasTray = !sandbox && pieces.some(p => p.tray);
+    tr.hidden = !hasTray;
+    if (!hasTray) return;
+    tr.innerHTML = "";
+    const groups = new Map();
+    pieces.forEach((p, i) => { if (p.off) { const k = pieceKey(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); } });
+    if (!groups.size) { const s0 = document.createElement("span"); s0.className = "trayEmpty"; s0.textContent = "Tray empty"; tr.appendChild(s0); }
+    for (const idx of groups.values()) {
+      const p = pieces[idx[0]], b = document.createElement("button");
+      const col = p.color ? `rgb(${PL.MASK_RGB[PL.MASK[p.color]].join(",")})` : "#cfe6ff";
+      const ic = ICON[p.type === "lens" && p.concave ? "lensC" : p.type];
+      b.innerHTML = `<span class="ic" style="color:${col}">${ic}</span>${pieceName(p)}${idx.length > 1 ? ` <b>×${idx.length}</b>` : ""}`;
+      b.setAttribute("aria-label", "Place " + pieceName(p));
+      b.onclick = () => placeFromTray(idx[0]);
+      tr.appendChild(b);
+    }
+  }
+  function findSpot(i) { // somewhere free near the middle, with room around it
+    for (const room of [140, 100, 0]) {
+      for (let r = 0; r < 520; r += 25) {
+        const n = Math.max(1, Math.round(r / 10));
+        for (let k = 0; k < n; k++) {
+          const a = k / n * Math.PI * 2, x = 500 + Math.cos(a) * r, y = 350 + Math.sin(a) * r * 0.7;
+          if (!PL.validPos(L, pieces, i, x, y)) continue;
+          if (room && pieces.some((q, j) => j !== i && !q.off && Math.hypot(q.x - x, q.y - y) < room)) continue;
+          return [x, y];
+        }
+      }
+    }
+    return [500, 350];
+  }
+  function placeFromTray(i) {
+    const p = pieces[i]; if (!p || !p.off || won) return;
+    p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
+    sel = i; dirty = true; sfx.pick(); touch(); updSel(); renderTray();
+  }
+  function returnSel() {
+    const p = pieces[sel]; if (!p || !p.tray || p.off || won) return;
+    p.off = true; dirty = true; sfx.drop();
+    const m = movable(); sel = m.length ? m[0] : -1; updSel(); renderTray();
   }
   function loadSandbox() {
     sandbox = true; setModeUI();
@@ -159,7 +212,8 @@
   }
   function saveSandbox() { if (sandbox) { save.sandbox = pieces.map(p => ({ ...p })); store(); } }
   const ADD = [
-    ["Optics"], ["Prism", { type: "prism" }, "#cfe6ff"], ["Mirror", { type: "mirror" }, "#e9eeff"],
+    ["Optics"], ["Prism", { type: "prism" }, "#cfe6ff"], ["Mirror", { type: "mirror" }, "#e9eeff"], ["Beam splitter", { type: "splitter" }, "#9fd0ff"],
+    ["Convex lens", { type: "lens" }, "#bfe8ff"], ["Concave lens", { type: "lens", concave: true }, "#bfe8ff"],
     ["Filters"], ...["R", "G", "B", "Y", "M", "C"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " filter", { type: "filter", color: c }, c]),
     ["Lights"], ...["W", "R", "G", "B"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " light", { type: "source", color: c }, c]),
     ["Targets"], ...["R", "G", "B", "Y", "M", "C", "W"].map(c => [PL.MASK_NAME[PL.MASK[c]] + " dot", { type: "target", need: c }, c]),
@@ -177,12 +231,7 @@
   })();
   function addPiece(def) {
     const p = { ...def, x: 500, y: 350, a: 0 };
-    outer: for (let r = 0; r < 520; r += 30) {
-      for (let k = 0; k < Math.max(1, r / 10); k++) {
-        const a = k / Math.max(1, r / 10) * Math.PI * 2, x = 500 + Math.cos(a) * r, y = 350 + Math.sin(a) * r * 0.7;
-        if (PL.validPos(L, pieces, -1, x, y)) { p.x = x; p.y = y; break outer; }
-      }
-    }
+    [p.x, p.y] = findSpot(-1);
     pieces.push(p); sel = pieces.length - 1; dirty = true; updSel(); saveSandbox();
     overlay("ovAdd", false);
   }
@@ -195,23 +244,24 @@
     pieces.splice(sel, 1); sel = Math.min(sel, pieces.length - 1); dirty = true; updSel(); saveSandbox();
   }
   $("gAdd").onclick = () => overlay("ovAdd", true);
-  $("gDel").onclick = deleteSel;
+  $("gDel").onclick = () => (sandbox ? deleteSel() : returnSel());
   $("addClose").onclick = () => overlay("ovAdd", false);
   $("addClear").onclick = () => { pieces = []; sel = -1; dirty = true; updSel(); saveSandbox(); overlay("ovAdd", false); };
   $("bSandbox").onclick = loadSandbox;
   $("bSandbox").hidden = !save.dev;
 
   function setHint(t) { const h = $("hint"); h.textContent = t; h.style.opacity = t ? 1 : 0; }
-  const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter", source: "Light", target: "Target" };
+  const NAMES = { prism: "Prism", mirror: "Mirror", filter: "Filter", source: "Light", target: "Target", splitter: "Beam splitter", lens: "Lens" };
   function updSel() {
     const p = pieces[sel];
-    let t = "";
-    if (p) t = (p.type === "filter" || p.type === "source" ? PL.MASK_NAME[PL.MASK[p.color]] + " " + NAMES[p.type].toLowerCase()
-      : p.type === "target" ? PL.MASK_NAME[PL.MASK[p.need]] + " target" : NAMES[p.type]) + (p.pinned ? " (turn only)" : "");
-    $("selName").textContent = t;
+    $("selName").textContent = p ? pieceName(p) + (p.pinned ? " (turn only)" : "") : "";
+    const canDel = sandbox ? !!p : !!(p && p.tray && !p.off);
+    $("gDel").hidden = !canDel;
+    $("gDel").textContent = sandbox ? "✕" : "↩";
+    $("gDel").setAttribute("aria-label", sandbox ? "Delete selected piece" : "Put piece back in the tray");
     ["rL5", "rR5"].forEach(id => ($(id).disabled = !p || p.type === "target")); $("jog").classList.toggle("off", !p || p.type === "target");
   }
-  const movable = () => pieces.map((p, i) => (p.fixed ? -1 : i)).filter(i => i >= 0);
+  const movable = () => pieces.map((p, i) => (p.fixed || p.off ? -1 : i)).filter(i => i >= 0);
   function nextPiece(dir = 1) {
     const m = movable(); if (!m.length) return;
     const k = m.indexOf(sel);
@@ -298,7 +348,7 @@
     }
     let best = -1, bd = Math.max(58, tol(34));
     pieces.forEach((q, i) => {
-      if (q.fixed) return;
+      if (q.fixed || q.off) return;
       const d = Math.hypot(wx - q.x, wy - q.y);
       if (d < bd) { bd = d; best = i; }
     });
@@ -402,7 +452,8 @@
     PL_LEVELS.forEach((lv, i) => {
       const b = document.createElement("button");
       if (save.done.includes(i)) b.className = "done";
-      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small>`;
+      const st = save.stars[i] || 0;
+      b.innerHTML = `<b>${i + 1}</b><small>${lv.name}</small><span class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? "on" : ""}">★</i>`).join("")}</span>`;
       b.onclick = () => loadLevel(i);
       g.appendChild(b);
     });
@@ -448,7 +499,8 @@
     else if (kl === "e" || k === "]") { rotate(rs); ev.preventDefault(); }
     else if (kl === "n" || (k === " " && !onBtn)) { nextPiece(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
     else if (kl === "r" && !sandbox) { loadLevel(lvIdx); overlay("ovNote", false); }
-    else if (sandbox && (k === "Delete" || k === "Backspace")) { deleteSel(); ev.preventDefault(); }
+    else if (k === "Delete" || k === "Backspace") { sandbox ? deleteSel() : returnSel(); ev.preventDefault(); }
+    else if (kl === "t" && !sandbox) { const i = pieces.findIndex(q => q.off); if (i >= 0) placeFromTray(i); ev.preventDefault(); }
     else if (sandbox && (k === "+" || kl === "a")) { overlay("ovAdd", true); ev.preventDefault(); }
   });
 
@@ -590,6 +642,33 @@
       ctx.fillStyle = "#2a305e"; rrect(-L - 6, -9, 10, 18, 3); ctx.fill(); rrect(L - 4, -9, 10, 18, 3); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(-L + 8, -5, L * 2 - 16, 2);
       ctx.restore();
+    } else if (p.type === "splitter") {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      const L = PL.SPLIT_LEN / 2;
+      ctx.fillStyle = "rgba(0,0,0,.3)"; rrect(-L + 2, -4, L * 2, 12, 4); ctx.fill();
+      const g = ctx.createLinearGradient(-L, 0, L, 0);
+      g.addColorStop(0, "rgba(170,210,255,.55)"); g.addColorStop(0.5, "rgba(230,245,255,.85)"); g.addColorStop(1, "rgba(170,210,255,.55)");
+      ctx.fillStyle = g; rrect(-L, -4, L * 2, 8, 3); ctx.fill();
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-L + 4, 0); ctx.lineTo(L - 4, 0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#2a305e"; rrect(-L - 5, -7, 9, 14, 3); ctx.fill(); rrect(L - 4, -7, 9, 14, 3); ctx.fill();
+      ctx.restore();
+    } else if (p.type === "lens") {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      const L = PL.LENS_LEN / 2;
+      ctx.beginPath();
+      if (!p.concave) { ctx.ellipse(0, 0, L, 13, 0, 0, Math.PI * 2); }
+      else {
+        ctx.moveTo(-L, -14); ctx.quadraticCurveTo(0, -2, L, -14); ctx.lineTo(L, 14);
+        ctx.quadraticCurveTo(0, 2, -L, 14); ctx.closePath();
+      }
+      const g = ctx.createLinearGradient(0, -14, 0, 14);
+      g.addColorStop(0, "rgba(220,240,255,.55)"); g.addColorStop(0.5, "rgba(140,190,255,.15)"); g.addColorStop(1, "rgba(220,240,255,.45)");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = "rgba(225,240,255,.95)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-L * 0.6, p.concave ? -9 : -8); ctx.lineTo(L * 0.2, p.concave ? -6 : -10);
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.stroke();
+      ctx.restore();
     } else if (p.type === "source") drawSource(p, t);
     if (p.fixed || p.pinned) {
       ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fillStyle = p.fixed ? "#7b83b0" : "#ffd23f"; ctx.fill();
@@ -658,7 +737,7 @@
     res.targets.forEach((tg, i) => drawTarget(tg, i, t));
     drawBeams(px, t);
     for (const s of L.sources) drawSource(s, t);
-    pieces.forEach((p, i) => p.type !== "target" && drawPiece(p, i, t));
+    pieces.forEach((p, i) => !p.off && p.type !== "target" && drawPiece(p, i, t));
     // particles
     if (parts.length) {
       ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -672,7 +751,7 @@
     }
     // selection + handle
     const p = pieces[sel];
-    if (p && !won) {
+    if (p && !p.off && !won) {
       ctx.save();
       ctx.setLineDash([8, 8]); ctx.lineDashOffset = -t / 60;
       ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
@@ -723,13 +802,18 @@
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;
         if (!save.done.includes(lvIdx)) save.done.push(lvIdx);
+        const par = PL_LEVELS[lvIdx].par || 1, used = pieces.filter(q => q.tray && !q.off).length;
+        const stars = used <= par ? 3 : used <= par + 1 ? 2 : 1;
+        save.stars[lvIdx] = Math.max(save.stars[lvIdx] || 0, stars);
         store();
         sfx.win();
         setTimeout(() => {
           const lastLv = lvIdx === PL_LEVELS.length - 1;
+          $("winStars").innerHTML = [1, 2, 3].map(k => `<span class="${k <= stars ? "on" : ""}">★</span>`).join("");
           $("winTitle").textContent = lastLv ? "Beta complete!" : `${PL_LEVELS[lvIdx].name} solved`;
-          $("winText").textContent = lastLv ? "That's every level in this beta. More light, and a tilting marble mode, are on the way." :
-            `Level ${lvIdx + 1} of ${PL_LEVELS.length} done.`;
+          const pc = n => n + (n === 1 ? " piece" : " pieces");
+          $("winText").textContent = `You used ${pc(used)}. ` + (stars === 3 ? (used < par ? "That beats par!" : "That's par: 3 stars.") : `Can you do it with ${pc(par)}? That's 3 stars.`) +
+            (lastLv ? " That's every level in this beta." : "");
           $("winNext").textContent = lastLv ? "Level list" : "Next level";
           overlay("ovWin", true);
         }, 900);
@@ -748,7 +832,7 @@
     window.PLArt(c.getContext("2d"), c.width, c.height, false);
   }
 
-  if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D }); dirty = true; } };
+  if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D, off: false }); dirty = true; renderTray(); } };
   requestAnimationFrame(frame);
   drawTitleArt();
   setTimeout(drawTitleArt, 50);
