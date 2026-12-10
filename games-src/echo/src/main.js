@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { SKINS, buildAtlas, drawPreview, COLS } from './skins.js';
 
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -1643,7 +1643,7 @@ function botPlay(maxT, { callEvery = 99, dodge = false, useStones = true } = {})
 if (DEBUG) {
   window.EchoDebug = {
     get state() { return state; }, player, get listeners() { return listeners; }, get crystals() { return crystals; },
-    get door() { return door; }, get gates() { return gates; }, get pulses() { return pulses; }, get stats() { return stats; }, get falling() { return falling; }, get world() { return world; }, emit: (o) => emitPulse(player.x, player.z, o), get U() { return sharedU; }, get grid() { return { W, H, grid }; },
+    get door() { return door; }, get gates() { return gates; }, get pulses() { return pulses; }, get stats() { return stats; }, get falling() { return falling; }, get world() { return world; }, emit: (o) => emitPulse(player.x, player.z, o), emitAt: (x, z, o) => emitPulse(x, z, o), get U() { return sharedU; }, get grid() { return { W, H, grid }; },
     ping: () => doPing(), big: (c = 1) => doBig(c), begin: (n, m) => { if (m) { MODE = m; M = MODES[m]; } begin(n); },
     step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); if (state === 'play') { updateCrystals(1 / 60); updateFeatures(1 / 60); updateListeners(1 / 60); } } },
     points: () => world && world.n,

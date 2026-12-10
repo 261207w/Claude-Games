@@ -1,5 +1,8 @@
 # Echo changelog
 
+## v0.7.1 (2026-12-10) — fresh art
+- New cover, banner, cartridge spine and label, rendered from the game: a chasm in front, a Listener waiting beyond it.
+
 ## v0.7.0 (2026-12-10) — sound and atmosphere
 - The cave has a sound now: a low rumble of air and a deep, slowly breathing tone under everything.
 - Each twist sounds different: Hungry dark throbs, Flooded rushes with water, Still air hums softly, Shard storm shimmers, Restless has far-off clicks, Bell tower has distant bells, and Crumbling has rock falls that shake the view.
