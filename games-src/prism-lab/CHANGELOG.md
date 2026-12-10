@@ -3,6 +3,9 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.9.1 (2026-12-10) — iPhone tap fix
+- iPhone: tapping or double-tapping buttons, icons and labels no longer highlights (selects) their text. Long-press menus are off except on links, and double-tap zoom is off on buttons.
+
 ## v0.9.0 (2026-12-10) — review round: hints, fair stars
 Review of v0.8 (new levels on phone and laptop, solver re-check with realistic precision). Fixes:
 - Hints: the level note (i button) has "Show a hint". Each press shows a glowing ghost of where one more piece goes and how it's turned. Keyboard: H. If you've been on a level for 2½ minutes the game suggests it. Hints don't cost stars.

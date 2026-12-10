@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.9.0";
+  const VERSION = "0.9.1";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -185,6 +185,14 @@
     if (document.hidden) TEL.end("closed");
     else if (screen === "game" && !sandbox && !won && L && !TEL.open()) TEL.begin(lvIdx, true);
   });
+
+  // iOS: stop taps and double-taps from selecting button text, emoji and labels
+  document.addEventListener("selectstart", ev => ev.preventDefault());
+  document.addEventListener("dblclick", ev => ev.preventDefault(), { passive: false });
+  document.addEventListener("contextmenu", ev => { if (!ev.target.closest || !ev.target.closest("a[href]")) ev.preventDefault(); });
+  const clearSel = () => { const s = window.getSelection && window.getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); };
+  document.addEventListener("touchend", clearSel, { passive: true });
+  document.addEventListener("pointerup", clearSel);
 
   // ---------- Screens ----------
   function show(id) {
