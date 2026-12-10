@@ -64,8 +64,61 @@
   const ZEN_CAP = 60, runCoins = (s) => s.zen ? Math.min(ZEN_CAP, Math.floor(s.coins * 0.5)) : s.coins;
   const liveCoins = (s, ui) => Math.max(0, ui.coins + (live(ui) ? runCoins(s) - ui.credited : 0) - V.pending);
   // shards a run has earned so far. Checkpoint runs pay half rate for the waves they skipped past (they used to pay nothing until you beat your best).
-  function runShards(s) { const mm = s.mmax || 1, from = s.shardFrom || 0, start = Math.max(1, s.startWave || 1), w = Math.max(0, s.wave - from) + (from > 0 ? Math.max(0, Math.min(s.wave, from) - start + 1) * 0.5 : 0); return Math.round(w * 1.1 * (0.7 + 0.15 * mm) * (s.mod ? s.mod.shardK : 1)); }
+  function runShards(s) { const mm = s.mmax || 1, from = s.shardFrom || 0, start = Math.max(1, s.startWave || 1), w = Math.max(0, s.wave - from) + (from > 0 ? Math.max(0, Math.min(s.wave, from) - start + 1) * 0.5 : 0); const played = Math.max(1, s.wave - start + 1), clean = Math.min(1, (s.ev.flaw || 0) / played); return Math.round(w * 1.1 * (0.75 + 0.6 * clean + 0.05 * mm) * (s.mod ? s.mod.shardK : 1)); }
   const liveShards = (s, ui) => ui.shards;
+  // ---------------------------------------------------------------- daily challenge, missions and mastery (v2.0): reasons to come back
+  const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const dailySeed = () => { let h = Math.imul(dayKey(), 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h % 900000) + 1000; };
+  const DAILY_BONUS = 10;
+  function loadDaily() { const d0 = { day: dayKey(), best: 0, wave: 0, paid: 0, runs: 0 }; try { const o = JSON.parse(store("gyre.daily") || "{}"); return o && o.day === dayKey() && typeof o.best === "number" ? o : d0; } catch (_) { return d0; } }
+  const MIS = {
+    kills: { t: (n) => "Block " + n + " enemies in one run", n: [40, 80, 150], sh: [6, 10, 16] },
+    wave: { t: (n) => "Reach wave " + n, n: [5, 8, 11, 14, 17, 20], sh: [5, 8, 12, 16, 22, 28] },
+    flaw: { t: (n) => "Clear " + n + " waves without a hit in one run", n: [2, 4, 7], sh: [6, 10, 16] },
+    mult: { t: (n) => "Reach the ×" + n + " multiplier", n: [3, 4, 5], sh: [5, 8, 12] },
+    power: { t: (n) => "Collect " + n + " powerups in one run", n: [2, 4, 6], sh: [6, 10, 14] },
+    total: { t: (n) => "Block " + n + " enemies in total", n: [200, 500, 1000], sh: [8, 14, 22] },
+    type: { t: (n, ty) => "Block " + n + " " + ((ENEMY_INFO[ty] || [ty.toUpperCase()])[0]) + " in one run", n: [4, 8, 12], sh: [7, 11, 15] },
+  };
+  const MIS_TYPES = ["swift", "drifter", "splitter", "mine", "bouncer", "zigzag", "phantom", "orbiter"];
+  function newMission(ui, used) {
+    const seenT = MIS_TYPES.filter((t) => V.seen && V.seen.has(t)), kinds = Object.keys(MIS).filter((k) => !used.includes(k) && (k !== "type" || seenT.length));
+    const k = kinds[Math.floor(Math.random() * kinds.length)] || "kills", M = MIS[k], skill = Math.min(M.n.length - 1, Math.floor((V.st.runs || 0) / 12));
+    let lv = Math.min(M.n.length - 1, Math.max(0, skill - 1 + Math.floor(Math.random() * 2)));
+    if (k === "wave") { lv = M.n.findIndex((n) => n > (ui.bestwave || 0)); if (lv < 0) lv = M.n.length - 1; }
+    const m = { k, lv, n: M.n[lv], sh: M.sh[lv], best: 0 }; if (k === "type") m.ty = seenT[Math.floor(Math.random() * seenT.length)]; if (k === "total") m.base = V.st.kills || 0; return m;
+  }
+  function loadMis(ui) { if (V.mis && V.mis.list) return V.mis; let o = null; try { o = JSON.parse(store("gyre.mis") || "null"); } catch (_) {} const list = o && Array.isArray(o.list) ? o.list.filter((m) => m && MIS[m.k] && typeof m.n === "number") : [];
+    while (list.length < 3) list.push(newMission(ui, list.map((m) => m.k))); V.mis = { list, done: (o && o.done) || 0, sel: 0, rects: [], conf: 0 }; saveMis(); return V.mis; }
+  function saveMis() { if (V.mis) store("gyre.mis", JSON.stringify({ list: V.mis.list, done: V.mis.done })); }
+  const misText = (m) => MIS[m.k].t(m.n, m.ty);
+  function misProg(m, s) { if (m.k === "kills") return s.ev.kills; if (m.k === "wave") return s.wave; if (m.k === "flaw") return s.ev.flaw || 0; if (m.k === "mult") return s.mmax || 1; if (m.k === "power") return s.ev.pw || 0; if (m.k === "total") return (V.st.kills || 0) - (m.base || 0); if (m.k === "type") return (s.ev.kBy && s.ev.kBy[m.ty]) || 0; return 0; }
+  // called when a single-player run ends (death or quit). Pays completed missions and the daily bonus, returns lines to show.
+  function settleRun(s, ui) {
+    if (!s || s.zen || s.mp || s.coop) return [];
+    const out = [], mi = loadMis(ui);
+    mi.list.forEach((m, i) => { const p = misProg(m, s); m.best = Math.max(m.best || 0, Math.min(p, m.n)); if (p >= m.n) { ui.shards += m.sh; V.st.shardsEarned += m.sh; out.push("MISSION DONE  ·  +" + m.sh + " ◆"); mi.done++; mi.list[i] = newMission(ui, mi.list.map((x) => x.k)); } });
+    if (s.daily) { const d = loadDaily(); d.runs++; if (s.score > d.best) { d.best = s.score; d.wave = s.wave; } if (!d.paid) { d.paid = 1; ui.shards += DAILY_BONUS; V.st.shardsEarned += DAILY_BONUS; out.push("DAILY BONUS  ·  +" + DAILY_BONUS + " ◆"); } store("gyre.daily", JSON.stringify(d)); }
+    store("gyre.shards", String(ui.shards)); saveMis(); return out;
+  }
+  // mastery: an endless shard sink once the tree is done. Each rank adds 5% to end-of-run bonus coins.
+  const masteryRank = () => { const v = +(store("gyre.mastery") || 0); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
+  const masteryCost = (r) => 40 + 20 * r;
+  function masteryBuy(ui) { const mi = V.mis, r = masteryRank(), c = masteryCost(r); if (ui.shards < c) { FX.nope(); mi.msg = "NEED " + (c - ui.shards) + " MORE SHARDS"; mi.msgT = 1.8; return; }
+    if (!(mi.conf > performance.now())) { mi.conf = performance.now() + 3000; FX.nav(); return; } mi.conf = 0; ui.shards -= c; store("gyre.shards", String(ui.shards)); store("gyre.mastery", String(r + 1)); FX.buy(); mi.msg = "MASTERY RANK " + (r + 1) + "!"; mi.msgT = 2; }
+  function drawMissions(ui, k) {
+    const { ctx, W, u, L, Rr, Tp, FG, DIM, F, veil, shardIcon } = k, mi = loadMis(ui); veil(0.66); mi.rects.length = 0;
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.5); ctx.fillText("MISSIONS", L, Tp + u * 0.5); ctx.fillStyle = DIM; ctx.font = F(700, u * 0.62); ctx.fillText(mi.done + " completed  ·  ◆ " + ui.shards, L, Tp + u * 1.4);
+    const cw = Math.min(Math.min(Rr, W - L) - L, u * 26), x = L, avail = k.B - (Tp + u * 2.2), ch = Math.max(44, Math.min(u * 3.2, (avail - u * 0.5 * 4) / 5)); let y = Tp + u * 2.2;
+    mi.list.forEach((m) => { rrect(ctx, x, y, cw, ch, 12); ctx.fillStyle = "rgba(12,16,34,.85)"; ctx.fill(); ctx.strokeStyle = "rgba(143,228,255,.45)"; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(800, fitSz(ctx, F, 800, misText(m), Math.min(u * 0.8, ch * 0.3), cw - u * 5)); ctx.fillText(misText(m), x + u * 0.7, y + ch * 0.42);
+      const bw = cw - u * 5.2, fr = Math.min(1, (m.k === "total" ? Math.max(0, (V.st.kills || 0) - (m.base || 0)) : m.best || 0) / m.n); rrect(ctx, x + u * 0.7, y + ch * 0.64, bw, Math.max(4, ch * 0.12), 3); ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fill(); if (fr > 0) { rrect(ctx, x + u * 0.7, y + ch * 0.64, Math.max(6, bw * fr), Math.max(4, ch * 0.12), 3); ctx.fillStyle = "#8fe4ff"; ctx.fill(); }
+      ctx.textAlign = "right"; ctx.fillStyle = shardCol(); ctx.font = F(900, Math.min(u * 0.95, ch * 0.34)); ctx.fillText("+" + m.sh, x + cw - u * 1.3, y + ch * 0.6); shardIcon(x + cw - u * 0.85, y + ch * 0.48, u * 0.3); y += ch + u * 0.5; });
+    const d = loadDaily(); rrect(ctx, x, y, cw, ch, 12); ctx.fillStyle = "rgba(40,32,8,.8)"; ctx.fill(); ctx.strokeStyle = "rgba(255,210,77,.55)"; ctx.stroke(); ctx.textAlign = "left"; ctx.fillStyle = "#ffd24d"; ctx.font = F(800, Math.min(u * 0.8, ch * 0.3)); ctx.fillText("DAILY CHALLENGE", x + u * 0.7, y + ch * 0.42); ctx.fillStyle = FG; ctx.font = F(600, fitSz(ctx, F, 600, "x", Math.min(u * 0.6, ch * 0.24), cw)); ctx.fillText(d.best ? "today's best " + d.best + " (wave " + d.wave + ")  ·  same run for everyone, no upgrades" : "same run for everyone today, no upgrades  ·  first run +" + DAILY_BONUS + " ◆", x + u * 0.7, y + ch * 0.75); y += ch + u * 0.5;
+    const r = masteryRank(), c = masteryCost(r), mr = { x, y, w: cw, h: ch }; mi.rects[0] = mr; const sel = mi.sel === 0, conf = mi.conf > performance.now();
+    btn(k, mr, conf ? "TAP AGAIN TO BUY  ·  " + c + " ◆" : "MASTERY ★" + r + "   ·   next rank " + c + " ◆", { sel, col: "#d49aff", left: true, sub: "each rank: +5% bonus coins at the end of a run", size: Math.min(u * 0.85, ch * 0.32) });
+    if (mi.msgT > 0) { ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, u * 0.8); ctx.fillText(mi.msg, x + cw / 2, Math.min(k.B - u * 0.2, y + ch + u * 1.1)); }
+  }
   // shard blue disappears on the light styles: use a deep blue there (or the ink colour on the 4-shade Pocket style)
   const shardCol = () => T.light ? (T.pal ? T.fg : "#1f63c4") : "#4aa8ff"; // shards are only paid out by the end-of-run finale
   const upStr = () => Object.keys(loadUp()).join(",");
@@ -143,11 +196,11 @@
   const HOLD_MS = 450, GAME_VERSION = "1.9.0 TIDAL";
   // checkpoints: you can start a run from any wave that is a multiple of 5, plus 1, once you have reached it
   const cpList = (ui) => { const out = [1]; for (let w = 6; w <= ui.bestwave; w += 5) out.push(w); return out; };
-  const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "bots", "back"] };
+  const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "daily", "missions", "bots", "back"] };
   const menuList = () => PAGE_IDS[V.menu.page] || PAGE_IDS.main;
   const PAGE_COL = { main: [90, 140, 255], play: [70, 255, 150] };
   const PAGE_CAM = { main: { z: 1, tl: 1, rot: 0 }, play: { z: 1.38, tl: 0.78, rot: 0.17 } };
-  const BACKSCR = new Set(["codex", "replays", "settings", "stats", "log"]);
+  const BACKSCR = new Set(["codex", "replays", "settings", "stats", "log", "missions"]);
   V.lg = { scroll: 0, max: 0, drag: null, cache: null };
   const hitSmall = (rects, p) => { let b = -1, ba = 1e12; rects.forEach((r, i) => { if (r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h && r.w * r.h < ba) { ba = r.w * r.h; b = i; } }); return b; };
   function menuPage(ui, pg, dir) { const m = V.menu; V.navAt = performance.now(); m.prev = m.page; m.page = pg; m.dir = dir; m.tr = 0; m.sel = 0; m.t = 0; m.pulse = 1; V.hold.pending = false; V.hold.release = true; FX.glide(); }
@@ -168,6 +221,8 @@
     else if (id === "styles") ui.openShop("styles");
     else if (id === "codex") { V.cx.sel = 0; ui.go("codex"); }
     else if (id === "bots") startBots(ui);
+    else if (id === "daily") { ui.mp = null; ui.dailySeed = dailySeed(); ui.startGame("daily"); }
+    else if (id === "missions") { loadMis(ui).sel = 0; ui.go("missions"); }
     else if (id === "replays") { V.rep.sel = 0; V.rep.page = 0; V.rep.confirm = -1; ui.go("replays"); }
     else if (id === "settings") { V.setm.sel = 0; ui.go("settings"); }
   }
@@ -178,6 +233,7 @@
     if (ui.mode === "stats") { h.release = true; ui.go("settings"); return; }
     if (ui.mode === "codex") { const i = hit(V.cx.rects, ui.lastPtr); h.release = true; if (i === CODEX.length) ui.toMenu(); else if (i >= 0) { V.cx.sel = i; FX.nav(); } return; }
     if (ui.mode === "bots") { botPointer(ui); return; }
+    if (ui.mode === "missions") { const mi = loadMis(ui); if (mi.rects[0] && hit(mi.rects, ui.lastPtr) === 0) { mi.sel = 0; h.release = true; masteryBuy(ui); } return; }
     if (ui.mode === "settings") { const sm = V.setm; if (sm.pageRect && hit([sm.pageRect], ui.lastPtr) === 0) { const pg = Math.floor(sm.sel / sm.per); sm.sel = ((pg + 1) % sm.pages) * sm.per; h.release = true; FX.nav(); return; } const i = hit(V.setm.rects, ui.lastPtr); if (i >= 0) { V.setm.sel = i; h.release = true; setCycle(ui, setRows()[i]); } return; }
     if (ui.mode === "replays") { const r = V.rep, p = ui.lastPtr, inR = (q) => q && p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h; h.release = true;
       if (inR(r.ctl.back)) { ui.toMenu(); return; } if (inR(r.ctl.prev)) { r.sel = Math.max(0, (r.page - 1) * repPage(ui)); FX.nav(); return; } if (inR(r.ctl.next)) { r.sel = Math.min(r.list.length - 1, (r.page + 1) * repPage(ui)); FX.nav(); return; }
@@ -195,7 +251,7 @@
     h.pressAt = performance.now(); h.pending = true; h.ptr = true;
   }
   function keyDown() { const h = V.hold; h.release = false; h.pressAt = performance.now(); h.pending = true; h.ptr = false; }
-  const KEYNAV = new Set(["menu", "settings", "shop", "codex", "replays", "bots", "stats", "log", "watch"]);
+  const KEYNAV = new Set(["menu", "settings", "shop", "codex", "replays", "bots", "stats", "log", "watch", "missions"]);
   function holdFrame(ui, n, next, act) {
     const h = V.hold;
     // keyboard conventions on top of the one-button scheme: Enter selects, arrows step forwards/backwards
@@ -263,7 +319,7 @@
 
   // ---------------------------------------------------------------- game object
   const G = {
-    key: DEV ? "gyre.dev" : "gyre", LW, LH, bg: "#080b17", init: (seed, o) => C.init(seed, { up: effUp(), zen: !!(o && o.zen), start: o && o.start, shardFrom: o && o.start > 1 ? V.bestwave || 0 : 0 }), step: C.step, isOver: C.isOver, score: C.score,
+    key: DEV ? "gyre.dev" : "gyre", LW, LH, bg: "#080b17", init: (seed, o) => { const d = !!(o && o.daily), s = C.init(seed, { up: d ? {} : effUp(), zen: !d && !!(o && o.zen), start: d ? 1 : o && o.start, shardFrom: !d && o && o.start > 1 ? V.bestwave || 0 : 0 }); if (d) s.daily = true; return s; }, step: C.step, isOver: C.isOver, score: C.score,
     onAnyPress(s, ui) { FX.init(ui); ensure(ui); const m = ui.mode;
       if (m === "title") { const th = ui.lastPtr ? hit(V.title.rects, ui.lastPtr) : -1; if (th === 0) { titleStyle(ui, 1); return true; } if (th === 1) { goHub(); return true; } if (th === 2) { FX.nav(); V.lg.scroll = 0; V.logFrom = "title"; ui.go("log"); return true; } ui.go("menu"); V.menu.t = 0; V.menu.pulse = 1; FX.glide(); return true; }
       if (m === "over") { if (V.fin && ui.time - V.fin.t0 < 3.4) { if (ui.time - V.fin.t0 > 0.8) { V.fin.t0 = ui.time - 3.4; ui.overAt = performance.now() + 250; } return true; } if (ui.lastPtr) { const i = hit(V.over.rects, ui.lastPtr); if (i >= 0) { overAct(ui, i); return true; } } return false; }
@@ -277,11 +333,11 @@
     onPointerMove(ui) { onBotMove(ui); const d = V.lg.drag; if (d && ui.mode === "log") { if (ui.held && ui.lastPtr) V.lg.scroll = Math.max(0, Math.min(V.lg.max, d.s0 + d.y0 - ui.lastPtr.y)); else V.lg.drag = null; } },
     onWheel(dy, ui) { if (ui.mode === "log") V.lg.scroll = Math.max(0, Math.min(V.lg.max, V.lg.scroll + dy)); },
     onStart(s, ui) { ensure(ui); FX.duck(false); V.parts.length = V.texts.length = V.warns.length = V.trail.length = V.bolts.length = V.coins.length = V.rings.length = 0; V.banner = null; V.toast = null; V.hitFlash = 0; V.pending = 0; V.rp = null; ui.credited = 0; ui.shCred = 0; ui.twCred = 0; ui.menuSaved = 0; V.st.runs++; if (s.zen) V.st.zenRuns++; V.st.themeRuns[ui.theme] = (V.st.themeRuns[ui.theme] || 0) + 1; FX.init(ui); FX.setTrack(ui.set.track); FX.droneOn(true); V.sfx = ui.reduced ? 0.35 : 0.9; FX.start(); ghInit(); },
-    onOver(s, ui) { FX.droneOn(false); FX.duck(true); V.pending = 0; V.coins.length = 0; commit(s, ui); V.fin = null;
-      if (!s.zen) { const mm = s.mmax || 1, sh = runShards(s), cn = Math.round(s.score / 40 * (0.6 + 0.2 * mm) + s.wave * 3); ui.shards += sh; ui.coins += cn; store("gyre.shards", String(ui.shards)); store("gyre.coins", String(ui.coins)); V.st.shardsEarned += sh; V.st.coinsEarned += cn; V.fin = { t0: ui.time, sh, cn, mm, boom: 0 }; ui.overAt = performance.now() + 3500; } if (!s.zen) V.st.deaths++; if (ui.inp) for (const k in ui.inp) V.st.inp[k] += ui.inp[k] ? 1 : 0; saveMore(); save(s, ui, true); rpBuild(s, ui); },
+    onOver(s, ui) { FX.droneOn(false); FX.duck(true); V.texts.length = 0; V.toast = null; V.banner = null; V.pending = 0; V.coins.length = 0; commit(s, ui); V.fin = null;
+      if (!s.zen) { const mm = s.mmax || 1, sh = runShards(s), cn = Math.round((s.score / 40 * (0.6 + 0.2 * mm) + s.wave * 3) * (1 + 0.05 * masteryRank())); ui.shards += sh; ui.coins += cn; store("gyre.shards", String(ui.shards)); store("gyre.coins", String(ui.coins)); V.st.shardsEarned += sh; V.st.coinsEarned += cn; V.fin = { t0: ui.time, sh, cn, mm, boom: 0 }; ui.overAt = performance.now() + 3500; } { const ms = settleRun(s, ui); if (ms.length) { V.over.msg = ms.join("    "); V.over.msgT = 5; } } if (!s.zen) V.st.deaths++; if (ui.inp) for (const k in ui.inp) V.st.inp[k] += ui.inp[k] ? 1 : 0; saveMore(); save(s, ui, true); rpBuild(s, ui); },
     onPause(ui) { FX.droneOn(false); const st = root.__lab && root.__lab.state; if (st && ui.log) { commit(st, ui); saveMore(); save(st, ui, false); } }, onResume() { FX.droneOn(true); },
     onMute(ui) { FX.mute(ui.muted); },
-    onMenu(ui) { FX.duck(false); FX.droneOn(false); V.watch = null; V.hold.pending = false; V.hold.release = true; V.rp = null; const st = root.__lab && root.__lab.state; if (st && st.zen && !st.mp && ui.log && ui.log.length >= 600 && ui.replaySaved !== ui.runId) saveReplay(st, ui); /* zen has no game over, so leaving the run saves it as a replay */ ui.mp = null; if (st && !st.mp && !st.coop && ui.log && ui.runId && ui.menuSaved !== ui.runId) { ui.menuSaved = ui.runId; V.pending = 0; V.coins.length = 0; commit(st, ui); if (!st.zen && !st.over) { const sh = runShards(st); if (sh > 0) { ui.shards += sh; V.st.shardsEarned += sh; store("gyre.shards", String(ui.shards)); V.menu.soon = { t: 2.4, txt: "+" + sh + " SHARDS FROM THAT RUN" }; } saveMore(); } save(st, ui, false); } },
+    onMenu(ui) { FX.duck(false); FX.droneOn(false); V.watch = null; V.hold.pending = false; V.hold.release = true; V.rp = null; const st = root.__lab && root.__lab.state; if (st && st.zen && !st.mp && ui.log && ui.log.length >= 600 && ui.replaySaved !== ui.runId) saveReplay(st, ui); /* zen has no game over, so leaving the run saves it as a replay */ ui.mp = null; if (st && !st.mp && !st.coop && ui.log && ui.runId && ui.menuSaved !== ui.runId) { ui.menuSaved = ui.runId; V.pending = 0; V.coins.length = 0; commit(st, ui); if (!st.zen && !st.over) { const sh = runShards(st); if (sh > 0) { ui.shards += sh; V.st.shardsEarned += sh; store("gyre.shards", String(ui.shards)); V.menu.soon = { t: 2.4, txt: "+" + sh + " SHARDS FROM THAT RUN" }; } const ms = settleRun(st, ui); if (ms.length) V.menu.soon = { t: 3, txt: ms[0] }; saveMore(); } save(st, ui, false); } },
     onShop(ui, open) { ensure(ui); const sh = V.shop; if (open) { sh.tab = ui.shopTab || "tree"; ui.shopTab = null; sh.t = 0; sh.msgT = 0; sh.hint = 0; V.hold.pending = false; V.hold.release = true; sh.themeSel = Math.max(0, ORDER.indexOf(ui.theme)); sh.scroll = sh.themeSel; sh.sel = sh.tab === "styles" ? 3 + sh.themeSel : 3; if (sh.tab === "tree") { const ai = sh.pick >= 0 ? sh.pick : affordNode(ui); if (ai >= 0) sh.sel = 3 + ai; } sh.pick = -1; FX.init(ui); } },
     attract(s, ui) {
       s.nospawn = true; s.fxOn = true; s.lives = P.LIVES; s.over = false;
@@ -311,7 +367,8 @@
       else if (ui.mode === "settings") holdFrame(ui, setRows().length, () => { V.setm.sel = (V.setm.sel + 1) % setRows().length; FX.nav(); }, () => setCycle(ui, setRows()[V.setm.sel]));
       else if (ui.mode === "replays") { const r = V.rep, n = r.list.length + 1; holdFrame(ui, n, () => { r.sel = (r.sel + 1) % n; FX.nav(); }, () => { if (r.sel >= r.list.length) ui.toMenu(); else startWatch(ui, r.sel); }); }
       else if (ui.mode === "watch") { watchFrame(ui, dt); holdFrame(ui, 2, () => { const w = V.watch; if (w) { w.speed = RSPEEDS[(RSPEEDS.indexOf(w.speed) + 1) % RSPEEDS.length]; FX.nav(); } }, () => ui.go("replays")); }
-      else if (ui.mode === "over") rpFrame(ui);
+      else if (ui.mode === "over") { rpFrame(ui); if (V.over.msgT > 0) V.over.msgT -= dt; }
+      else if (ui.mode === "missions") { const mi = loadMis(ui); if (mi.msgT > 0) mi.msgT -= dt; holdFrame(ui, 2, () => { mi.sel = (mi.sel + 1) % 2; FX.nav(); }, () => { if (mi.sel === 0) masteryBuy(ui); else ui.toMenu(); }); }
       else if (ui.mode === "shop") {
         const sh = V.shop, pv = pvState(), n = shopItems().length; sh.t += dt; sh.msgT -= dt; sh.hint -= dt;
         pv.sa += dt * 1.4; pv.th = (pv.th + dt * 2.1) % TAU; pv.r = 95 + 35 * Math.sin(ui.time * 1.4); for (const o of pv.shots) { if (o.type !== "mine") o.a += dt * 0.16; if (o.type === "phantom") o.ghost = ui.time % 2 > 1.3; }
@@ -555,6 +612,7 @@
     if (ui.mode === "stats") { drawStats(ui, ctxs); return drawBackBtn(ui, ctxs, "SETTINGS"); }
     if (ui.mode === "log") { drawLog(ui, ctxs); return drawBackBtn(ui, ctxs, V.logFrom === "title" ? "TITLE" : "SETTINGS"); }
     if (ui.mode === "codex") { drawCodex(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
+    if (ui.mode === "missions") { drawMissions(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
     if (ui.mode === "bots") return drawBots(ui, ctxs);
     if (ui.mode === "replays") { drawReplays(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
     if (ui.mode === "over" && V.fin && ui.time - V.fin.t0 < 3.4) { drawFinale(ui, ctxs); for (const p of V.sp) { ctx.globalAlpha = Math.max(0, p.l / p.m); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } ctx.globalAlpha = 1; return; }
@@ -679,10 +737,10 @@
     rrect(ctx, vr.x, vr.y, vr.w, vr.h, 12); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, fitSz(ctx, F, 800, "v" + GAME_VERSION, Math.min(u * 0.85, vr.h * 0.36), vr.w - u)); ctx.fillText("v" + GAME_VERSION, vr.x + vr.w / 2, vr.y + vr.h * 0.47); ctx.fillStyle = DIM; ctx.font = F(600, Math.min(u * 0.55, vr.h * 0.24)); ctx.fillText("View changelog", vr.x + vr.w / 2, vr.y + vr.h * 0.8);
     rrect(ctx, bx, by, bw, bh, 10); ctx.fillStyle = "rgba(8,12,28,.6)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, u * 0.8); ctx.fillText("NEXT STYLE ›", bx + bw / 2, by + bh * 0.46); ctx.font = F(600, u * 0.5); ctx.fillStyle = DIM; ctx.fillText(THEMES[titleTheme(ui)].name, bx + bw / 2, by + bh * 0.8);
   }
-  const MENU_COL = { play: "#7dff9c", skills: "#d49aff", styles: "#ffd24d", codex: "#8fe4ff", settings: "#b8c4e8", replays: "#ff9a5a", single: "#7dff9c", coop: "#4ac8ff", vs: "#ff6a8a", bots: "#ff7ad0", back: "#b0b8d0" };
-  const MENU_LABEL = { play: "PLAY", skills: "SKILLS", styles: "STYLES", codex: "CODEX", settings: "SETTINGS", replays: "REPLAYS", single: "SINGLE PLAYER", coop: "CO-OP", vs: "VERSUS", bots: "BOT ARENA", back: "BACK" };
-  const MENU_ICON = { play: "ff", skills: "spin", styles: "bag", codex: "armour", settings: "aim", replays: "slow", single: "ff", coop: "twin", vs: "sword", bots: "sentinel" };
-  const MENU_SUB = (ui, id) => id === "skills" ? Object.keys(loadUp()).length + " / " + NODES.length + " unlocked" : id === "styles" ? ui.owned.length + " / " + ORDER.length + " owned" : id === "codex" ? CODEX.filter(known).length + " / " + CODEX.length + " found" : id === "settings" ? "sound · bots · more" : id === "replays" ? V.rep.list.length + " saved" : id === "single" ? (ui.best ? "best " + ui.best + " · wave " + ui.bestwave : "defend the core") : id === "coop" ? "two shields, one core" : id === "vs" ? "send enemies to your rival" : id === "bots" ? "watch 37 bots play · build your own" : "";
+  const MENU_COL = { play: "#7dff9c", skills: "#d49aff", styles: "#ffd24d", codex: "#8fe4ff", settings: "#b8c4e8", replays: "#ff9a5a", single: "#7dff9c", coop: "#4ac8ff", vs: "#ff6a8a", bots: "#ff7ad0", daily: "#ffd24d", missions: "#8fe4ff", back: "#b0b8d0" };
+  const MENU_LABEL = { play: "PLAY", skills: "SKILLS", styles: "STYLES", codex: "CODEX", settings: "SETTINGS", replays: "REPLAYS", single: "SINGLE PLAYER", coop: "CO-OP", vs: "VERSUS", bots: "BOT ARENA", daily: "DAILY", missions: "MISSIONS", back: "BACK" };
+  const MENU_ICON = { play: "ff", skills: "spin", styles: "bag", codex: "armour", settings: "aim", replays: "slow", single: "ff", coop: "twin", vs: "sword", bots: "sentinel" , daily: "clock", missions: "aim" };
+  const MENU_SUB = (ui, id) => id === "skills" ? Object.keys(loadUp()).length + " / " + NODES.length + " unlocked" : id === "styles" ? ui.owned.length + " / " + ORDER.length + " owned" : id === "codex" ? CODEX.filter(known).length + " / " + CODEX.length + " found" : id === "settings" ? "sound · bots · more" : id === "replays" ? V.rep.list.length + " saved" : id === "single" ? (ui.best ? "best " + ui.best + " · wave " + ui.bestwave : "defend the core") : id === "coop" ? "two shields, one core" : id === "vs" ? "send enemies to your rival" : id === "bots" ? "watch 37 bots play · build your own" : id === "daily" ? (loadDaily().best ? "best today " + loadDaily().best : "+" + DAILY_BONUS + " ◆ today") : id === "missions" ? "3 goals · mastery ★" + masteryRank() : "";
   const fitSz = (ctx, F, wt, txt, sz, maxW) => { ctx.font = F(wt, sz); const w = ctx.measureText(txt).width; return w > maxW ? sz * maxW / w : sz; };
   function backRect(ui, k) { return { x: k.L, y: k.pad + ui.inset.t, w: k.u * 6.6, h: k.u * 2.2 }; }
   function drawBackBtn(ui, k, label, sel, hz) {
@@ -750,8 +808,10 @@
       ["skills", "styles", "codex", "settings", "replays"].forEach((id, i) => { const a = -Math.PI / 2 + i * TAU / 5; out[id] = { x: cx + Math.cos(a) * rx - sr, y: cy + Math.sin(a) * ry - sr, w: 2 * sr, h: 2 * sr, sh: "sat" }; });
       out.ring = { cx, cy, rx, ry };
     } else {
-      const bs = u * 2.6, cw = land ? W - 2 * L : Math.min(W * 0.92, u * 22), x0 = W / 2 - cw / 2, ph = avail - bs - gap, ch = u * 2;
-      out.bots = { x: x0, y: bottom - bs, w: cw - u * 4.8, h: bs, sh: "pill" };
+      const bs = u * 2.6, cw = land ? W - 2 * L : Math.min(W * 0.92, u * 22), x0 = W / 2 - cw / 2, ph = avail - (land ? bs + gap : 2 * (bs + gap)), ch = u * 2;
+      // bottom: DAILY · MISSIONS · BOT ARENA (one row in landscape, two in portrait)
+      if (land) { const rw = (cw - u * 4.8 - 2 * gap) / 3; out.daily = { x: x0, y: bottom - bs, w: rw, h: bs, sh: "pill" }; out.missions = { x: x0 + rw + gap, y: bottom - bs, w: rw, h: bs, sh: "pill" }; out.bots = { x: x0 + 2 * (rw + gap), y: bottom - bs, w: rw, h: bs, sh: "pill" }; }
+      else { const rw = (cw - gap) / 2; out.daily = { x: x0, y: bottom - 2 * bs - gap, w: rw, h: bs, sh: "pill" }; out.missions = { x: x0 + rw + gap, y: bottom - 2 * bs - gap, w: rw, h: bs, sh: "pill" }; out.bots = { x: x0, y: bottom - bs, w: cw - u * 4.8, h: bs, sh: "pill" }; }
       ["single", "coop", "vs"].forEach((id, i) => {
         const r = land ? { w: (cw - 2 * gap) / 3, h: ph, x: x0 + i * ((cw - 2 * gap) / 3 + gap), y: top } : { w: cw, h: (ph - 2 * gap) / 3, x: x0, y: top + i * ((ph - 2 * gap) / 3 + gap) }; r.sh = "panel"; r.vert = land; out[id] = r;
         const pad = u * 0.8, cy = r.y + r.h - pad - ch, iw = r.w - 2 * pad; r.ctl = { h: ch };
@@ -1147,7 +1207,7 @@
       for (let i = 0; i < nc + ns; i++) { const a = Math.random() * TAU, sp = big * (0.25 + Math.random() * 0.9); f.fl.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - big * 0.15, k: i < nc ? 0 : 1, r: ph(), z: 0.8 + Math.random() * 0.7 }); }
       sburst(cx, cy, "#ffd24d", 120, big * 1.0, 1.6, 1.4); sburst(cx, cy, "#4aa8ff", 90, big * 0.9, 1.6, 1.4); sburst(cx, cy, "#fff", 50, big * 1.3, 0.9); FX.buy(); V.shake = 14; }
     if (f.fl) { const dt = Math.min(0.05, t - f.last); f.last = t; const q = t - 1.5, al = Math.max(0, Math.min(1, (3.0 - q) * 1.2)); ctx.save();
-      for (const c of f.fl) { c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.985; c.vy = c.vy * 0.985 + 520 * dt; c.r += dt * 9; const sz = u * 0.5 * c.z; ctx.globalAlpha = al; ctx.save(); ctx.translate(c.x, c.y);
+      const home = q > 0.55, tx = W / 2, ty = H / 2 + u * 1; for (const c of f.fl) { if (home) { const dx = tx - c.x, dy = (ty + (c.k ? -u * 2.6 : 0)) - c.y, dd = Math.hypot(dx, dy) || 1, pull = Math.min(1, (q - 0.55) * 2.2); c.vx += dx / dd * 2600 * pull * dt; c.vy += dy / dd * 2600 * pull * dt; c.vx *= 0.9; c.vy *= 0.9; if (dd < u * 1.2) { c.gone = 1; } } if (c.gone) continue; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.985; c.vy = c.vy * 0.985 + (home ? 0 : 520) * dt; c.r += dt * 9; const sz = u * 0.5 * c.z; ctx.globalAlpha = al; ctx.save(); ctx.translate(c.x, c.y);
         if (c.k === 0) { ctx.scale(Math.abs(Math.cos(c.r)) * 0.8 + 0.2, 1); ctx.fillStyle = "#ffd24d"; ctx.shadowColor = "#ffb800"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, sz, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(120,70,0,.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, sz * 0.62, 0, TAU); ctx.stroke(); }
         else { ctx.rotate(Math.sin(c.r) * 0.5); ctx.fillStyle = "#6ec6ff"; ctx.shadowColor = "#4aa8ff"; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(0, -sz * 1.3); ctx.lineTo(sz * 0.8, 0); ctx.lineTo(0, sz * 1.3); ctx.lineTo(-sz * 0.8, 0); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.moveTo(0, -sz * 1.3); ctx.lineTo(sz * 0.3, -sz * 0.2); ctx.lineTo(-sz * 0.5, -sz * 0.1); ctx.closePath(); ctx.fill(); }
         ctx.restore(); } ctx.restore(); }
@@ -1157,7 +1217,10 @@
       ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const q = (t * 1.8 + i / 3) % 1; ctx.globalAlpha = (1 - q) * 0.8; ctx.beginPath(); ctx.arc(0, 0, R * (1 + q * 1.1), 0, TAU); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
     else { const q = t - 1.5; if (q < 0.35) { ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - q / 0.35)})`; ctx.fillRect(0, 0, W, H); }
       ctx.strokeStyle = "rgba(255,230,150,.8)"; ctx.lineWidth = 6 * Math.max(0, 1 - q); ctx.beginPath(); ctx.arc(cx, cy, q * Math.hypot(W, H) * 0.9, 0, TAU); ctx.stroke();
-      const a = Math.max(0, Math.min(1, (q - 0.25) * 2.5, (1.2 - q) * 3)); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 10; ctx.fillStyle = "#4aa8ff"; ctx.font = F(900, fitSz(ctx, F, 900, "+" + f.cn + " BONUS COINS", u * 2.2, W * 0.88)); ctx.fillText("+" + f.sh + " SHARDS", W / 2, H / 2 - u * 0.4); ctx.fillStyle = "#ffd24d"; ctx.fillText("+" + f.cn + " BONUS COINS", W / 2, H / 2 + u * 2.4); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+      const a = Math.max(0, Math.min(1, (q - 0.2) * 3, (1.9 - q) * 3)), cp = Math.max(0, Math.min(1, (q - 0.3) / 0.9)), ee = 1 - Math.pow(1 - cp, 2), shv = Math.round(f.sh * ee), cnv = Math.round(f.cn * ee);
+      if (cnv !== f.lastCn && cp < 1) { f.lastCn = cnv; if (!f.tickAt || ui.time - f.tickAt > 0.05) { f.tickAt = ui.time; FX.coin(); } } if (cp >= 1 && !f.dingd) { f.dingd = 1; FX.clear(true); }
+      if (a > 0) { const fs = fitSz(ctx, F, 900, "+" + f.cn + " BONUS COINS", u * 2.2, W * 0.8), pw = Math.min(W * 0.9, fs * 11), ph = fs * 3.3; ctx.globalAlpha = a * 0.85; ctx.fillStyle = "rgba(6,8,20,.85)"; rrect(ctx, W / 2 - pw / 2, H / 2 - fs * 1.75, pw, ph, 16); ctx.fill();
+        ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = "#6ec6ff"; ctx.font = F(900, fs); ctx.fillText("+" + shv + " SHARDS", W / 2, H / 2 - fs * 0.35); ctx.fillStyle = "#ffd24d"; ctx.fillText("+" + cnv + " BONUS COINS", W / 2, H / 2 + fs * 1.05); ctx.globalAlpha = 1; } }
   }
 
   function drawOver(ui, k, s) {

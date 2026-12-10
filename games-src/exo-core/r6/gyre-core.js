@@ -13,31 +13,31 @@
       { id: "h1", name: "Vitality I", desc: "+1 maximum life", cost: 3 },
       { id: "h2", name: "Plating", desc: "start every run with armour", cost: 5 },
       { id: "h3", name: "Last Chance", desc: "your first fatal hit leaves you on 1 life and blasts everything away", cost: 8 },
-      { id: "h4", name: "Vitality II", desc: "+1 maximum life", cost: 12 },
-      { id: "h5", name: "Immortal Core", desc: "capstone: regenerate a life every 25 seconds", cost: 20 },
+      { id: "h4", name: "Vitality II", desc: "+1 maximum life", cost: 18 },
+      { id: "h5", name: "Immortal Core", desc: "capstone: regenerate a life every 25 seconds", cost: 30 },
     ],
     defence: [
       { id: "d1", name: "Wide Arc I", desc: "shield 12% longer", cost: 3 },
       { id: "d2", name: "Hardened", desc: "acid, frost and volt wear off twice as fast", cost: 6 },
       { id: "d3", name: "Wide Arc II", desc: "shield another 12% longer", cost: 9 },
-      { id: "d4", name: "Thick Shield", desc: "catches shots slightly further off", cost: 13 },
-      { id: "d5", name: "Satellites", desc: "two thin shields circle you on their own", cost: 15 },
-      { id: "d6", name: "Aegis", desc: "capstone: a third satellite and a permanent ghost shield on the far side", cost: 26 },
+      { id: "d4", name: "Thick Shield", desc: "catches shots slightly further off", cost: 20 },
+      { id: "d5", name: "Satellites", desc: "two thin shields circle you on their own", cost: 22 },
+      { id: "d6", name: "Aegis", desc: "capstone: a third satellite and a permanent ghost shield on the far side", cost: 39 },
     ],
     offence: [
       { id: "o1", name: "Spin I", desc: "spin 10% faster", cost: 3 },
       { id: "o2", name: "Shockwave", desc: "a pulse every 20 s destroys everything close to the core", cost: 7 },
       { id: "o3", name: "Spin II", desc: "spin another 10% faster", cost: 10 },
-      { id: "o4", name: "Reactor", desc: "every kill charges the shockwave", cost: 14 },
-      { id: "o5", name: "Overdrive", desc: "capstone: +15% spin, faster and wider shockwave", cost: 24 },
-      { id: "o6", name: "Tidecaller", desc: "enemies slow down more when heading for your core and speed up more when heading for your shield", cost: 12 },
+      { id: "o4", name: "Reactor", desc: "every kill charges the shockwave", cost: 21 },
+      { id: "o5", name: "Overdrive", desc: "capstone: +15% spin, faster and wider shockwave", cost: 36 },
+      { id: "o6", name: "Tidecaller", desc: "enemies slow down more when heading for your core and speed up more when heading for your shield", cost: 18 },
     ],
     arsenal: [
       { id: "a1", name: "Long Lasting", desc: "powerups last 25% longer", cost: 4 },
       { id: "a2", name: "Lucky Drops", desc: "powerups drop more often", cost: 6 },
       { id: "a3", name: "Sword Master", desc: "the sword powerup lasts twice as long", cost: 9 },
-      { id: "a4", name: "Prospector", desc: "+50% shards from every wave", cost: 14 },
-      { id: "a5", name: "Arsenal", desc: "capstone: every third wave starts with a free sword and wide shield", cost: 24 },
+      { id: "a4", name: "Prospector", desc: "+50% shards from every wave", cost: 21 },
+      { id: "a5", name: "Arsenal", desc: "capstone: every third wave starts with a free sword and wide shield", cost: 36 },
     ],
     // the DROPS lane: which powerups can appear in a run. wide / slow / armour / life start unlocked; the stronger ones are bought here, in order.
     drops: [
@@ -103,7 +103,7 @@
     const up = (opts && opts.up) || {}, mod = mods(up);
     const s = { sa: 0, sent: { out: false, a: 0, calm: 0 }, seed, zen: !!(opts && opts.zen), up, mod, maxLives: mod.maxLives, shards: 0, acid: 0, frost: 0, volt: 0, swCd: mod.swCd, lc: false, regenT: 0, arcK: 1, rng: (seed * 2654435761) | 0, t: 0, th: 0, r: 100, prev: false, shots: [], sched: [], lives: mod.maxLives, score: 0, combo: 0, over: false, nospawn: false, fxOn: false, fx: [],
       pw: { sentinel: 0, freeze: 0, magnet: 0, double: 0, sword: 0, wide: 0, twin: 0, slow: 0, aim: 0, reach: 0, chain: 0, gold: 0 }, pwIdx: 0, bag: [], armour: mod.armour0, inv: 0, coins: 0, aim: null, threat: false, wave: 0, waveHits: 0, waveStart: 0, rest: 60, deathBy: null,
-      ev: { shocks: 0, bounces: 0, presses: 0, kills: 0, hits: 0, near: 0, far: 0, holdTicks: 0, heals: 0, pw: 0, armourHits: 0, absorbed: 0, kBy: {}, hBy: {}, pBy: {} } };
+      ev: { shocks: 0, bounces: 0, presses: 0, kills: 0, hits: 0, near: 0, far: 0, holdTicks: 0, heals: 0, pw: 0, flaw: 0, armourHits: 0, absorbed: 0, kBy: {}, hBy: {}, pBy: {} } };
     s.wave = Math.max(mod.start, (opts && opts.start) || 1) - 1; s.startWave = s.wave + 1; s.nofair = !!(opts && opts.nofair); if (opts && opts.coop) { s.coop = true; s.th2 = Math.PI; s.r2 = 100; s.prev2 = false; } if (opts && opts.vs) { s.vs = true; s.outbox = []; s.dens = opts.density || 0.45; } s.shardFrom = (opts && opts.shardFrom) || 0; // checkpoint runs only earn shards for waves beyond the old best
     return s;
   }
@@ -281,7 +281,7 @@
         // wave cleared: flawless waves heal one life; breather before the next
         if (s.wave % 3 === 0 && s.wave > s.shardFrom) s.shards += Math.round((1 + Math.floor(s.wave / 6) + (s.waveHits === 0 ? 1 : 0)) * s.mod.shardK); // shards are rare: only every third wave
         if (s.waveHits === 0 && s.lives < s.maxLives) { s.lives++; s.ev.heals++; fx(s, { k: "heal" }); }
-        s.coins += s.waveHits === 0 ? 5 : 2; s.score += s.wave * (s.waveHits === 0 ? 5 : 2); fx(s, { k: "clear", w: s.wave, flawless: s.waveHits === 0, coins: s.waveHits === 0 ? 5 : 2 });
+        if (s.waveHits === 0) s.ev.flaw++; s.coins += s.waveHits === 0 ? 5 : 2; s.score += s.wave * (s.waveHits === 0 ? 5 : 2); fx(s, { k: "clear", w: s.wave, flawless: s.waveHits === 0, coins: s.waveHits === 0 ? 5 : 2 });
         s.rest = s.t + (s.mod.quick && s.wave <= 8 ? 90 : P.REST);
       }
     }
