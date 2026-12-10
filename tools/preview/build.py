@@ -34,10 +34,25 @@ REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=Tr
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 OUT = os.path.abspath(ARGS[0]) if ARGS else os.path.join(os.path.dirname(REPO), "claude-games-preview")
 # What was in the last soft publish, so changed games get a NEW badge. Shared project folder, so it survives threads.
+LIVE_BUILD = "--live" in sys.argv  # build public/ for the real site: same content, no preview shims/notes
 STATE = os.environ.get("PREVIEW_STATE", "/mnt/project-files/preview/last-published.json")
+MANIFEST = os.path.join(os.path.dirname(STATE), "published-files.json")
+
+
+def manifest(root):
+    import hashlib
+    m = {}
+    for dirpath, _, names in os.walk(root):
+        for n in names:
+            fp = os.path.join(dirpath, n)
+            m[os.path.relpath(fp, root)] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+    return m
+
+
 if "--published" in sys.argv:  # run right after publish_files succeeds
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     shutil.copyfile(os.path.join(OUT, "preview-state.json"), STATE)
+    json.dump(manifest(OUT), open(MANIFEST, "w"))
     print("Saved soft-publish state to " + STATE)
     sys.exit(0)
 LIVE = "https://exo-core-tidal.netlify.app"
@@ -89,6 +104,7 @@ if os.path.isdir(OUT):
 os.makedirs(OUT)
 
 used = ["main " + short("origin/main")]
+hub_extra = {}  # per-game fields the hub branch adds (e.g. platforms, iterations)
 src = {}  # game id -> ref its files came from
 copy_from("origin/main", "public/", OUT)
 data = games_json("origin/main")
@@ -103,6 +119,9 @@ for b in sorted(x for x in branches if x.startswith("hub/")):
             continue
         copy_from(ref, f, OUT)
     hj = games_json(ref) or {}
+    for g in hj.get("games", []):
+        if g.get("id"):
+            hub_extra[g["id"]] = g
     for k, v in hj.items():
         if k != "games":
             data[k] = v
@@ -148,6 +167,11 @@ for b in sorted(x for x in branches if x.startswith("game/")):
             lst[idx] = entry
     used.append("%s %s" % (b, short(ref)))
 
+# hub-added per-game fields: fill only keys the game's own entry doesn't have
+for g in data["games"]:
+    for k, v in hub_extra.get(g.get("id"), {}).items():
+        g.setdefault(k, v)
+
 # --- NEW badge: games whose files changed since the last soft publish ---
 try:
     prev = json.load(open(STATE)).get("games", {})
@@ -160,9 +184,11 @@ for g in data["games"]:
         continue
     ref = src.get(gid, "origin/main")
     cur[gid] = git("rev-parse", "%s:public/games/%s" % (ref, gid)).strip()
-    g["previewNew"] = prev is not None and prev.get(gid) != cur[gid]
-with open(os.path.join(OUT, "preview-state.json"), "w") as fh:
-    json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(), "games": cur}, fh, indent=1)
+    if not LIVE_BUILD:
+        g["previewNew"] = prev is not None and prev.get(gid) != cur[gid]
+if not LIVE_BUILD:
+    with open(os.path.join(OUT, "preview-state.json"), "w") as fh:
+        json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(), "games": cur}, fh, indent=1)
 new_ids = [k for k in cur if prev is not None and prev.get(k) != cur[k]]
 
 # --- fill version / updated (hub v2.3+) when a game's entry doesn't give them ---
@@ -184,6 +210,14 @@ for g in data["games"]:
         if t:
             g["updated"] = datetime.datetime.fromisoformat(t).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+if LIVE_BUILD:
+    with open(os.path.join(OUT, "games.json"), "w") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    print("Built from: " + ", ".join(used))
+    print("LIVE build (no preview shims): " + OUT)
+    sys.exit(0)
+
 # --- make it work inside a Claude artifact ---
 for g in data["games"]:
     p = g.get("path")
@@ -192,10 +226,12 @@ for g in data["games"]:
 with open(os.path.join(OUT, "games.json"), "w") as fh:
     json.dump(data, fh, indent=2)
 
+# hub v3+: hub lives at hub/index.html and root index.html only forwards there
+HUB_REL = "hub/index.html" if os.path.exists(os.path.join(OUT, "hub", "index.html")) else "index.html"
 SHIM = """<script>/* preview only (tools/preview): back-to-hub goes to the preview hub, not the live site */
-(function(){var hub=new URL("../../index.html",location.href).href,root=new URL("../../",location.href).href;
+(function(){var hub=new URL("../../HUB_REL",location.href).href,root=new URL("../../",location.href).href;
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.href.split("#")[0];
-if(h===root||h===hub||/^https:\\/\\/exo-core-tidal\\.netlify\\.app\\/?(index\\.html)?$/.test(h)){e.preventDefault();e.stopImmediatePropagation();location.href=hub;}},true);})();</script>"""
+if(h===root||h===hub||/^https:\\/\\/exo-core-tidal\\.netlify\\.app\\/?(index\\.html)?$/.test(h)){e.preventDefault();e.stopImmediatePropagation();location.href=hub;}},true);})();</script>""".replace("HUB_REL", HUB_REL)
 
 for dirpath, _, names in os.walk(os.path.join(OUT, "games")):
     for n in names:
@@ -203,18 +239,25 @@ for dirpath, _, names in os.walk(os.path.join(OUT, "games")):
             continue
         fp = os.path.join(dirpath, n)
         s = open(fp, encoding="utf-8").read()
-        s = re.sub(r'(["\'])\.\./\.\./\1', r'\1../../index.html\1', s)
+        s = re.sub(r'(["\'])\.\./\.\./\1', r'\1../../%s\1' % HUB_REL, s)
         s = re.sub(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + SHIM, s, count=1, flags=re.I)
         open(fp, "w", encoding="utf-8").write(s)
 
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 note = ('<div id="previewNote" style="text-align:center;color:#8d94b8;font-size:13px;padding:14px 8px 0;'
         'line-height:1.5">Private preview, not live. Built %s from %s.</div>\n' % (stamp, ", ".join(used)))
-hp = os.path.join(OUT, "index.html")
+SEARCH_META = ('<meta name="claude:search" content="Private test copy of the Claude Games hub: '
+               'a shelf of small browser games. Tap a game to pull out its cartridge and press Play; each game has a back button to the hub.">')
+if HUB_REL != "index.html":
+    # root forwarder: send straight to hub/index.html (the artifact host may not serve folder indexes)
+    rp = os.path.join(OUT, "index.html")
+    r = open(rp, encoding="utf-8").read()
+    r = re.sub(r'location\.replace\("hub/"\+\([^;]*?\)\+location\.search\+location\.hash\)', 'location.replace("hub/index.html"+location.hash)', r)
+    r = r.replace("<title>Claude Games</title>", "<title>Claude Games</title>\n" + SEARCH_META, 1)
+    open(rp, "w", encoding="utf-8").write(r)
+hp = os.path.join(OUT, HUB_REL)
 h = open(hp, encoding="utf-8").read()
-h = h.replace("<title>Claude Games</title>",
-              '<title>Claude Games</title>\n<meta name="claude:search" content="Private test copy of the Claude Games hub: '
-              'a list of small browser games. Tap a game to expand its card and press Play; each game has a back button to the hub.">', 1)
+h = h.replace("<title>Claude Games</title>", "<title>Claude Games</title>\n" + SEARCH_META, 1)
 # hub shows NEW when fresh(g); in the preview, NEW means "changed since the last soft publish"
 h, n_fresh = re.subn(r"function fresh\(g\)\{[^\n]*?\}(?=\s*\n|\s*function)", "function fresh(g){return !!g.previewNew}", h, count=1)
 if not n_fresh:
@@ -231,3 +274,12 @@ print("Built from: " + ", ".join(used))
 print("NEW since last soft publish: " + (", ".join(new_ids) if new_ids else ("none" if prev is not None else "no saved state yet")))
 print("Output: " + OUT)
 print("PUBLISH_FILES=" + json.dumps(files))
+# Only what changed since the last soft publish: publish these in patch mode (default) with remove=PUBLISH_REMOVED.
+try:
+    old = json.load(open(MANIFEST))
+    new = manifest(OUT)
+    changed = [f for f in files if old.get(f["as"]) != new.get(f["as"])]
+    print("PUBLISH_CHANGED=" + json.dumps(changed))
+    print("PUBLISH_REMOVED=" + json.dumps(sorted(set(old) - set(new))))
+except (OSError, ValueError):
+    print("PUBLISH_CHANGED= (no manifest yet: publish everything in replace mode)")
