@@ -20,6 +20,20 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.7.3 | Netlify | Back to games hub button | 10 Dec |
 | 1.8.0 | Netlify | Review fixes, batch 1 | 10 Dec |
 | 1.9.0 | Netlify | Review fixes, batch 2: balance | 10 Dec |
+| 2.0.0 | Netlify | Reasons to come back | 10 Dec |
+
+## 2.0.0 "Tidal": reasons to come back (review batch 3)
+- Daily challenge: one run a day on the same seed for everyone, no upgrades, from wave 1. Your first daily run each day pays 10 bonus shards.
+- Missions: three goals at a time (kills, waves, flawless waves, multiplier, powerups and more). Finishing one pays shards and a new one replaces it. Find them under PLAY > MISSIONS.
+- Mastery: on the Missions screen, spare shards buy Mastery ranks, so shards stay useful after the skill tree is full. Each rank adds 5% to the bonus coins at the end of a run.
+- Shards now reward clean play: flawless waves pay more than scrappy ones.
+- The end-of-run tally counts up, with the coins flying into it, on a dark plate so it's easy to read. Leftover messages no longer cover it.
+- Music builds as your multiplier climbs: a beat comes in at x3, a counter-line at x4 and a shimmer at x5. Every song now loops over 8 chords instead of 4.
+- New players who keep holding the button get a flashing LET GO card that explains why letting go helps.
+- Save backup: Settings > SAVE BACKUP gives you a code to copy somewhere safe and paste back on a new phone or a cleared browser.
+- Every screen's back button is now in the same place, top left.
+- Co-op: shields are wider, and the first few seconds show which half of the screen (or which keys) each player uses.
+- New cover, banner and cartridge back art.
 
 ## 1.9.0 "Tidal": review fixes, batch 2 (balance and polish)
 - Version button: tap the version number on the title screen to read this changelog.

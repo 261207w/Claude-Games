@@ -249,7 +249,7 @@
     s.holdRun = held ? (s.holdRun || 0) + 1 : 0;
     if (s.volt > 0) s.volt--; else s.r = Math.max(P.RMIN, Math.min(P.RMAX, s.r + (held ? -P.REEL_IN : P.PAYOUT) * DT));
     if (s.acid > 0) s.acid--; if (s.frost > 0) s.frost--;
-    s.arcK = (s.pw.wide > 0 ? 1.6 : 1) * s.mod.arc * (s.acid > 0 ? 0.7 : 1) * (s.coop ? 0.72 : 1);
+    s.arcK = (s.pw.wide > 0 ? 1.6 : 1) * s.mod.arc * (s.acid > 0 ? 0.7 : 1) * (s.coop ? 0.85 : 1);
     if (s.coop) { s.prev2 = !!held2; s.r2 = Math.max(P.RMIN, Math.min(P.RMAX, s.r2 + (held2 ? -P.REEL_IN : P.PAYOUT) * DT)); s.th2 = (s.th2 - s.mod.spin * (s.frost > 0 ? 0.5 : 1) * P.W0 * Math.pow(P.RREF / s.r2, P.SPINEXP) * DT + TAU) % TAU; }
     if (s.inv > 0) s.inv--;
     s.threat = false; for (const x of s.shots) if (!TYPES[x.type].harmless) { s.threat = true; break; }
