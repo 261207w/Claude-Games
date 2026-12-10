@@ -22,6 +22,7 @@
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
   :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
   .corner {
@@ -54,12 +55,21 @@
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: clamp(4px, 1.1vh, 12px); padding: calc(var(--sat) + 62px) 12px 8px; touch-action: none; overflow: hidden;
   }
-  @media (orientation: landscape) { #stage { padding: calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px); } #stage #buffs { top: auto; bottom: calc(var(--sab) + 10px); max-width: calc(100% - 24px); } }
+  @media (orientation: landscape) { #stage { padding: calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px); } } 
   #bank { font-size: clamp(34px, 8.5vmin, 76px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 4px 24px rgba(255,45,61,.35); white-space: nowrap; }
   #bankLbl { font-size: 13px; color: var(--muted); margin-top: -2px; text-align: center; }
-  #pps { font-size: clamp(14px, 3vmin, 18px); color: var(--muted); font-variant-numeric: tabular-nums; }
-  #buffs { position: absolute; top: calc(var(--sat) + 18px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 150px); z-index: 7; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
-  .buff { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px; background: var(--gold); color: #3a2400; }
+  #pps { font-size: clamp(13px, 2.8vmin, 17px); color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; align-items: center; text-align: center; padding: 0 6px; }
+  #goal { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  #goalBar { width: 46px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; display: inline-block; }
+  #goalFill { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; }
+  #ticker.voice { color: var(--ink); font-weight: 600; }
+  #ticker.voice::before { content: "🔴 "; }
+  #heat.danger #heatBar { animation: dangerPulse .4s ease-in-out infinite; }
+  @keyframes dangerPulse { 50% { box-shadow: 0 0 0 3px rgba(255,40,40,.7); } }
+  .unfold { animation: unfold .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes unfold { from { opacity: 0; transform: scale(.7); } }
+  #buffs { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+  .buff { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 12px; background: var(--gold); color: #3a2400; }
   .buff.storm { background: #7af0c8; color: #023; }
 
   .base {
@@ -104,7 +114,7 @@
   @keyframes bob { 50% { transform: translateY(-6px) rotate(6deg); } }
 
   /* ---------- shop ---------- */
-  #shop { display: flex; flex-direction: column; background: rgba(0,0,0,.28); border-top: 1px solid var(--line); min-height: 0; }
+  #shop { position: relative; display: flex; flex-direction: column; background: rgba(0,0,0,.28); border-top: 1px solid var(--line); min-height: 0; }
   @media (orientation: landscape) { #shop { border-top: none; border-left: 1px solid var(--line); padding-top: calc(var(--sat) + 66px); } }
   .tabs { display: flex; gap: 6px; padding: 10px 10px 8px; }
   .tab { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; font-size: 15px; cursor: pointer; position: relative; }
@@ -141,8 +151,9 @@
 
   /* ---------- fx / toasts ---------- */
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-  #toasts { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 40; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(92vw, 380px); }
-  .toast { background: rgba(30,12,14,.95); border: 1px solid rgba(255,201,60,.5); border-radius: 12px; padding: 10px 14px; font-size: 14px; text-align: center; animation: tin .25s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #toasts { position: fixed; left: calc(var(--sal) + 134px); right: calc(var(--sar) + 66px); top: calc(var(--sat) + 8px); z-index: 25; display: flex; justify-content: center; pointer-events: none; }
+  @media (orientation: landscape) { #toasts { position: absolute; left: 10px; right: 66px; width: auto; max-width: none; transform: none; } }
+  .toast { background: rgba(30,12,14,.96); border: 1px solid rgba(255,201,60,.55); border-radius: 12px; padding: 6px 10px; font-size: 13px; line-height: 1.3; text-align: center; animation: tin .25s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-height: 48px; overflow: hidden; }
   @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
 
   /* ---------- overlays ---------- */
@@ -173,7 +184,6 @@
     .actions > * { flex: 1; margin-top: 10px !important; min-height: 50px; }
     .ver { margin-top: 6px; } .keys { display: none; }
   }
-  @media (orientation: portrait) and (max-height: 900px) { #ticker { min-height: 1.3em; max-height: 1.3em; white-space: nowrap; text-overflow: ellipsis; max-width: 92%; } }
   @media (prefers-reduced-motion: reduce) { #lucky, #big.melt { animation: none; } }
 </style>
 </head>
@@ -187,16 +197,15 @@
         <div id="bank">0</div>
         <div id="bankLbl">presses</div>
       </div>
-      <div id="pps">0 per second</div>
-      <div id="buffs"></div>
+      <div id="pps"><span id="ppsTxt">0 per second</span><span id="goal" hidden><span id="goalTxt"></span><span id="goalBar"><span id="goalFill"></span></span></span><span id="buffs"></span></div>
       <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
       <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button></div>
       <div id="ticker">Go on. Press it.</div>
       <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
-      <div id="toasts" aria-live="polite"></div>
     </section>
 
     <section id="shop" aria-label="Shop">
+      <div id="toasts" aria-live="polite"></div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="gens" aria-selected="true">Pressers</button>
         <button class="tab" role="tab" data-tab="ups" aria-selected="false">Upgrades<span class="badge" id="upBadge" hidden>0</span></button>
@@ -243,7 +252,7 @@
 
 <script>
 {
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 
@@ -306,8 +315,9 @@ UPS.push(
   { id: "hot2",name: "Molten Core",      icon: "🌋", cost: 2e6,   desc: "Max heat bonus goes from x7 to x10.",          unlock: s => s.clicks >= 3000 && has("hot1") },
   { id: "lk1", name: "Four-Leaf Sticker",icon: "🍀", cost: 77777, desc: "Lucky buttons show up twice as often.",        unlock: s => s.luckies >= 3 },
   { id: "lk2", name: "Lucky Glue",       icon: "🧴", cost: 7.7e6, desc: "Frenzies and storms last twice as long.",      unlock: s => s.luckies >= 10 },
+  { id: "valve", name: "Remove Safety Valve", icon: "🔧", cost: 2500, desc: "Heat can go past 90%, and above 90% presses are worth x1.5 more. But hit 100% and the button melts.", unlock: s => s.vents >= 4 },
   { id: "vt1", name: "Pressure Gauge",   icon: "⏲️", cost: 3000,  desc: "Vents are worth double.",                     unlock: s => s.vents >= 3 },
-  { id: "vt2", name: "Red Line",         icon: "📈", cost: 60000, desc: "Above 90% heat, every press is worth an extra x2. Living dangerously pays.", unlock: s => s.overheats >= 3 },
+  { id: "vt2", name: "Red Line",         icon: "📈", cost: 60000, desc: "Above 90% heat, every press is worth an extra x2. Living dangerously pays.", unlock: s => s.overheats >= 3 && has("valve") },
   { id: "vt3", name: "Meltdown Bonus",   icon: "☢️", cost: 1e6,   desc: "Melting now fires a free full vent and 15s of x3 income (afterglow).", unlock: s => s.overheats >= 8 },
   { id: "vt4", name: "Steam Turbine",    icon: "♨️", cost: 5e7,   desc: "Vents are worth triple (stacks with Pressure Gauge).", unlock: s => s.vents >= 40 && has("vt1") },
 );
@@ -336,7 +346,7 @@ const TICKER = [
 
 // ================= state =================
 const KEY = "redbutton.v2";
-const fresh = () => ({ v: 3, vents: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+const fresh = () => ({ v: 3, vents: 0, seen: {}, said: {}, presents: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
   ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
 let S = fresh();
 function load() {
@@ -384,7 +394,8 @@ function pps(withBuffs = true) {
 }
 const maxHeatMult = () => has("hot2") ? 10 : has("hot1") ? 7 : 5;
 let heat = 0, meltUntil = 0;
-const heatMult = () => 1 + (heat / 100) * (maxHeatMult() - 1);
+const heatCap = () => has("valve") ? 100 : 90;   // the safety valve stops melting until you remove it
+const heatMult = () => (1 + (heat / 100) * (maxHeatMult() - 1)) * (has("valve") && heat > 90 ? 1.5 : 1);
 function clickBase() {
   let c = 1, pct = 0;
   for (const id of S.ups) { const u = UP[id]; if (!u) continue; if (u.click) c *= u.click; if (u.pct) pct += u.pct; }
@@ -502,7 +513,7 @@ function burst(n, power, x, y) {
 }
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let rings = [], flash = 0, flashCol = "255,255,255", shakeAmt = 0;
-function floatText(t, x, y, col = "#fff4ef", size = 18) { if (floats.length < 40) floats.push({ t, x: x + (Math.random() - .5) * 40, y, life: 1, col, size }); }
+function floatText(t, x, y, col = "#fff4ef", size = 18) { if (floats.length < 40) floats.push({ t, x: x + (Math.random() - .5) * 110, y: y + (Math.random() - .5) * 36, life: 1, col, size }); }
 function ring(col, power = 1) { const [x, y, w] = center(); rings.push({ x, y, r: w * .42, life: 1, col, power }); }
 function drawFx() {
   ctx.clearRect(0, 0, fx.width, fx.height);
@@ -527,11 +538,24 @@ function drawFx() {
   if (flash > .01) { ctx.globalAlpha = flash; ctx.fillStyle = `rgb(${flashCol})`; ctx.fillRect(0, 0, fx.width, fx.height); flash *= .82; }
   ctx.globalAlpha = 1;
 }
-function toast(msg) {
-  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; $("toasts").prepend(el);
-  while ($("toasts").children.length > 2) $("toasts").lastChild.remove();
-  setTimeout(() => el.remove(), 3500);
+const toastQ = []; let toastBusy = false;
+function toast(msg) { toastQ.push(msg); if (toastQ.length > 4) toastQ.shift(); if (!toastBusy) nextToast(); }
+function nextToast() {
+  const msg = toastQ.shift(); if (!msg) { toastBusy = false; return; }
+  toastBusy = true; const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  $("toasts").replaceChildren(el); setTimeout(() => { el.remove(); nextToast(); }, 2600);
 }
+
+// ================= the button's voice =================
+let voiceUntil = 0;
+function say(text, key) {
+  if (key) { if (S.said[key]) return false; S.said[key] = 1; }
+  const tk = $("ticker"); tk.textContent = text; tk.classList.add("voice"); voiceUntil = now() + 7000;
+  if (!reduceMotion && tk.animate) tk.animate([{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 250 });
+  return true;
+}
+const MELT_LINES = ["I warned you.", "Sizzle.", "Hot hot hot!", "That's going to leave a mark.", "Ow. Again."];
+const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. Unpressed.", "I'm not lonely. You're lonely.", "Any time now."];
 
 // ================= actions =================
 const big = $("big");
@@ -539,9 +563,9 @@ let dirty = true;
 const blocked = () => !$("title").hidden || !$("settings").hidden || !$("away").hidden;
 function press(x, y) {
   if (blocked()) return;
-  const t = now();
+  const t = now(); lastPressT = t;
   if (t < meltUntil) { tone(90, .15, "sawtooth", .12, .8); return; }
-  heat = Math.min(100, heat + 7);
+  heat = Math.min(heatCap(), heat + 6);
   S.clicks++;
   const mega = S.clicks % 100 === 0;                       // every 100th press is a mega press
   const v = clickValue() * (mega ? 10 : 1); earn(v);
@@ -561,7 +585,8 @@ function press(x, y) {
     big.classList.add("melt"); tone(70, .6, "sawtooth", .25, .4); noise(.6, .2, 600); vibrate([60, 40, 60]);
     burst(40, 1.6); flash = .5; flashCol = "255,110,30"; shakeAmt = 12; ring("#ff5a1f", 2.5);
     if (has("vt3")) { const v = vent(true); glowUntil = t + 15000; toast(`Meltdown! Free vent +${fmt(v)} and x3 afterglow`); }
-    else toast("Overheated! Vent before 100% next time.");
+    else toast("Melted! Vent before 100% next time.");
+    if (!say("OW. OW. Too hot! Give me a second.", "melt")) say(MELT_LINES[S.overheats % MELT_LINES.length]);
   }
 }
 // juicy squash-and-recoil on every press
@@ -583,6 +608,7 @@ function bankPop(mega) {
 function vent(free) {
   if (!free && (blocked() || now() < meltUntil || heat < 30)) { if (!free && heat < 30) tone(120, .08, "square", .05, 1); return 0; }
   const h = free ? 100 : heat, v = ventValue(h); earn(v); S.vents++; heat = 0;
+  if (!free) say("Ahhh, that's better. Heat me up and do it again.", "vented");
   const [x, y, w] = center();
   floatText("VENT +" + fmt(v), x, y - w * .5, "#7af0c8", 30);
   burst(50 + h / 2, 1.5); ring("#7af0c8", 2.4); flash = .25; flashCol = "150,255,220"; shakeAmt = 6;
@@ -610,21 +636,24 @@ function rebuild() {
 // ---------- lucky button ----------
 const lucky = $("lucky"); let luckyAt = 0, luckyGone = 0;
 function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1); }
-function showLucky() {
-  const st = $("stage").getBoundingClientRect(), b = baseEl.getBoundingClientRect();
+function showLucky(persist) {
+  const st = $("stage").getBoundingClientRect();
+  const avoid = [baseEl, $("heat"), $("bank"), $("ticker")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
   let x, y;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 40; i++) {
     x = 12 + Math.random() * Math.max(10, st.width - 88); y = 70 + Math.random() * Math.max(10, st.height - 150);
-    const ax = st.left + x, ay = st.top + y;   // keep it off the red button
-    if (ax + 64 < b.left - 8 || ax > b.right + 8 || ay + 64 < b.top - 8 || ay > b.bottom + 8) break;
+    const ax = st.left + x, ay = st.top + y;   // keep it off the button, heat bar, counter and voice line
+    if (avoid.every(b => ax + 64 < b.left - 6 || ax > b.right + 6 || ay + 64 < b.top - 6 || ay > b.bottom + 6)) break;
   }
   lucky.style.left = x + "px"; lucky.style.top = y + "px";
-  lucky.hidden = false; luckyGone = now() + 12000; tone(1200, .25, "sine", .12, 1.3);
+  lucky.hidden = false; luckyGone = persist ? Infinity : now() + 12000; tone(1200, .25, "sine", .12, 1.3);
+  say(persist ? "A present! Your helpers saved you a lucky button." : "Ooh, shiny! Tap the gold one before it goes!", persist ? "" : "lucky");
 }
 function grabLucky() {
   if (lucky.hidden || blocked()) return;
   const r = lucky.getBoundingClientRect();
   lucky.hidden = true; S.luckies++; scheduleLucky();
+  if (S.presents > 0) { S.presents--; if (S.presents > 0) setTimeout(() => showLucky(true), 900); }
   const len = has("lk2") ? 2 : 1, roll = Math.random();
   if (roll < .45) { frenzyUntil = now() + 30000 * len; toast("Frenzy! Income x7 for " + 30 * len + "s"); }
   else if (roll < .9) { const g = Math.min(S.p * .15, pps(false) * 900) + 13 + clickBase() * 30; earn(g); toast("Jackpot! +" + fmt(g) + " presses"); }
@@ -646,7 +675,7 @@ const revealed = (g, i) => i === 0 || owned(g.id) > 0 || S.runTotal >= g.cost * 
 const availUps = () => UPS.filter(u => !has(u.id) && u.unlock(S)).sort((a, b) => a.cost - b.cost);
 
 function build() {
-  dirty = false; $("buyAmt").style.display = tab === "gens" ? "" : "none";
+  dirty = false; $("buyAmt").hidden = !S.seen.buy || tab !== "gens";
   if (tab === "gens") {
     list.innerHTML = visibleGens().map((g, i) => revealed(g, i)
       ? `<button class="item" data-g="${g.id}"><div class="icon">${g.icon}</div><div><div class="nm">${g.name} ${i < 10 ? `<span class="sub2 kb">[${(i + 1) % 10}]</span>` : ""}</div><div class="sub2">${g.desc}</div><div class="cost"></div></div><div class="own">${owned(g.id)}</div></button>`
@@ -706,15 +735,52 @@ const syncBuy = () => document.querySelectorAll("#buyAmt button").forEach(x => x
 document.querySelectorAll("#buyAmt button").forEach(b => b.addEventListener("click", () => { S.buy = b.dataset.n; syncBuy(); refresh(); }));
 
 // ================= main loop =================
-let lastT = now(), shopT = 0, saveT = 0, tickerT = 0, achT = 0, lastKey = "";
+let alarmT = 0, lastT = now(), shopT = 0, saveT = 0, tickerT = 0, achT = 0, lastKey = "";
 function checkAch() {
   const got = [];
   for (const [n, f] of ACHS) if (!S.ach.includes(n) && f(S)) { S.ach.push(n); got.push(n); }
   if (got.length) { toast(got.length === 1 ? `★ Achievement: ${got[0]} (+1% income)` : `★ ${got.length} achievements! (+${got.length}% income)`); chord([880, 1175]); if (tab === "stats") dirty = true; }
 }
 function setTicker() {
+  if (now() < voiceUntil) return;
+  $("ticker").classList.remove("voice");
   const pick = TICKER.filter(([m]) => S.allTotal >= m).slice(-5);
   $("ticker").textContent = pick[Math.floor(Math.random() * pick.length)][1];
+}
+let lastPressT = now(), idleSaid = 0;
+function showEl(el) { if (!el.hidden) return; el.hidden = false; el.classList.remove("unfold"); void el.offsetWidth; el.classList.add("unfold"); }
+function unfold() {
+  const sn = S.seen, anyGen = GENS.some(g => owned(g.id) > 0), ups = availUps().length > 0 || S.ups.length > 0;
+  if (S.clicks >= 1) say("Ooh. Do that again.", "p1");
+  if (S.clicks >= 8 && !anyGen) say("See the finger below? Buy it and it'll press me for you.", "shop");
+  if (anyGen && !sn.pps) { sn.pps = 1; say("A helper! Now I get pressed even while you rest.", "gen1"); }
+  if (S.clicks >= 25 && !sn.heat) { sn.heat = 1; say("I'm warming up! The hotter I am, the more each press is worth.", "heat"); }
+  if (sn.heat && heat >= 50 && !sn.vent) { sn.vent = 1; say("Getting steamy... tap VENT to cash in all my heat for one big burst.", "vent"); }
+  if (ups && !sn.ups) { sn.ups = 1; say("Upgrades unlocked! Check the Upgrades tab.", "ups"); }
+  if (S.ach.length >= 3 && !sn.stats) { sn.stats = 1; }
+  if (GENS.some(g => owned(g.id) >= 10) && !sn.buy) sn.buy = 1;
+  if (availUps().some(u => u.id === "valve")) say("My safety valve stops me melting. Take it off and I get hotter... and dangerous.", "valve");
+  if (S.allTotal >= 1e3) say("A thousand presses! Is that a lot? It feels like a lot.", "k1");
+  if (S.allTotal >= 1e6) say("A MILLION. I feel so... pressed.", "m1");
+  if (rubberGain() >= 1) say("I feel worn out. Rebuild me in the Stats tab and I'll come back stronger.", "rebuild");
+  if (S.rebuilds) Object.assign(sn, { pps: 1, heat: 1, vent: 1, ups: 1, stats: 1, buy: 1 });
+  // show what's been earned
+  const show = (sel, on) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; if (on) showEl(el); else el.hidden = true; };
+  const before = [$("ppsTxt").hidden, $("heat").hidden, $("vent").hidden].join();
+  show("#ppsTxt", sn.pps); show("#heat", sn.heat); show("#vent", sn.vent);
+  show('.tab[data-tab="ups"]', sn.ups); show('.tab[data-tab="stats"]', sn.stats);
+  document.querySelector(".tabs").hidden = !(sn.ups || sn.stats);
+  $("buyAmt").hidden = !sn.buy || tab !== "gens";
+  if ([$("ppsTxt").hidden, $("heat").hidden, $("vent").hidden].join() !== before) fitButton();
+  // neglect
+  if (S.clicks > 0 && now() - lastPressT > 60000 && now() - idleSaid > 60000) { idleSaid = now(); say(IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)]); }
+  // next goal
+  const cands = visibleGens().filter((g, i) => revealed(g, i)).map(g => ({ n: g.name, c: unitCost(g) })).concat(availUps().map(u => ({ n: u.name, c: u.cost })));
+  const nxt = cands.filter(x => x.c > S.p).sort((a, b) => a.c - b.c)[0];
+  const gl = $("goal");
+  if (nxt && anyGen) {
+    gl.hidden = false; $("goalTxt").textContent = "Next: " + nxt.n; $("goalFill").style.width = Math.min(100, S.p / nxt.c * 100).toFixed(1) + "%";
+  } else gl.hidden = true;
 }
 function step(dt) {
   S.played += dt;
@@ -734,7 +800,7 @@ function render() {
     shakeAmt *= .86;
   } else if (shakeAmt) { shakeAmt = 0; $("stage").style.transform = ""; }
   $("bank").textContent = fmt(S.p);
-  $("pps").textContent = fmt(pps(), true) + " per second";
+  $("ppsTxt").textContent = fmt(pps(), true) + " per second";
   $("heatFill").style.width = heat + "%";
   $("heatMult").textContent = t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1);
   $("heat").classList.toggle("hot", heat > 60);
@@ -742,6 +808,10 @@ function render() {
   if (vb.disabled === can) vb.disabled = !can;
   vb.classList.toggle("ready", heat >= 75 && t >= meltUntil);
   big.style.setProperty("--glow", (heat / 100).toFixed(2));
+  // danger warning once the safety valve is off
+  const danger = has("valve") && heat >= 85 && t >= meltUntil;
+  $("heat").classList.toggle("danger", danger);
+  if (danger && t - alarmT > 380) { alarmT = t; tone(1400, .07, "square", .05, 1); }
   const b = [];
   if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
   if (t < glowUntil) b.push(`<span class="buff">Afterglow x3 · ${Math.ceil((glowUntil - t) / 1000)}s</span>`);
@@ -760,6 +830,7 @@ function frame() {
     const key = tab + "|" + visibleGens().map((g, i) => revealed(g, i) ? 1 : 0).join("") + "|" + availUps().map(u => u.id).join(",");
     if (key !== lastKey) { lastKey = key; dirty = true; }
     if (dirty) build(); else refresh();
+    unfold();
   }
   if (t - achT > 1000) { achT = t; checkAch(); }
   if (t - tickerT > 9000) { tickerT = t; setTicker(); }
@@ -769,11 +840,17 @@ function frame() {
 function awayGain(sec) {
   sec = Math.min(sec, 24 * 3600); const g = pps(false) * sec;
   if (g < 1) return 0;
-  earn(g); $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your pressers kept pressing the whole time and made ${fmt(g)} presses.`;
-  $("away").hidden = false; $("awayOk").focus();
+  earn(g);
+  const gifts = sec >= 120 ? Math.min(3, Math.floor(sec / 120)) : 0; S.presents = Math.min(3, S.presents + gifts);
+  $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your helpers kept pressing the whole time and made ${fmt(g)} presses.` + (S.presents ? ` ${S.presents} lucky present${S.presents > 1 ? "s are" : " is"} waiting for you.` : "");
+  $("away").hidden = false; if (kbUser) $("awayOk").focus();
   return g;
 }
-$("awayOk").addEventListener("click", () => { $("away").hidden = true; burst(60, 1.4); chord([523, 784]); big.focus({ preventScroll: true }); });
+$("awayOk").addEventListener("click", () => {
+  $("away").hidden = true; burst(60, 1.4); chord([523, 784]); if (kbUser) big.focus({ preventScroll: true });
+  say("You're back! Your helpers kept me busy.");
+  if (S.presents > 0 && lucky.hidden) setTimeout(() => showLucky(true), 700);
+});
 addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 addEventListener("pagehide", save);
 
@@ -784,6 +861,9 @@ const up = () => big.classList.remove("down");
 big.addEventListener("click", e => { if (e.detail === 0) press(); });
 
 const held = new Set();
+let kbUser = false;
+addEventListener("keydown", () => { kbUser = true; }, true);
+addEventListener("pointerdown", () => { kbUser = false; }, true);
 addEventListener("keydown", e => {
   if (e.key === "Escape") { if (!$("settings").hidden) closeSettings(); else if ($("title").hidden && $("away").hidden) openSettings(); return; }
   if (!$("title").hidden) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); start(); } return; }
@@ -805,12 +885,14 @@ document.addEventListener("touchmove", e => { if (!e.target.closest(".list, .ove
 const bootAway = (Date.now() - (S.last || Date.now())) / 1000;
 let bootAwayDone = false;
 function start() {
-  audio(); $("title").hidden = true; lastT = now(); big.focus({ preventScroll: true });
+  audio(); $("title").hidden = true; lastT = now(); lastPressT = now(); if (kbUser) big.focus({ preventScroll: true });
+  if (!S.clicks) say("Hi. I'm the button. Press me. Go on.", "hi");
+  if (S.presents > 0 && lucky.hidden && bootAway <= 60) setTimeout(() => showLucky(true), 800);
   if (!bootAwayDone) { bootAwayDone = true; if (bootAway > 60) awayGain(bootAway); }
 }
 $("play").addEventListener("click", start);
 function openSettings() { $("settings").hidden = false; $("sound").focus(); }
-function closeSettings() { $("settings").hidden = true; ($("title").hidden ? big : $("play")).focus({ preventScroll: true }); }
+function closeSettings() { $("settings").hidden = true; if (kbUser) ($("title").hidden ? big : $("play")).focus({ preventScroll: true }); }
 $("gear").addEventListener("click", openSettings);
 $("closeSet").addEventListener("click", closeSettings);
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
@@ -845,12 +927,12 @@ addEventListener("resize", fitButton);
 
 // ================= boot =================
 syncToggles(); syncBuy(); scheduleLucky(); setTicker();
-$("play").focus();
+unfold(); fitButton();
 requestAnimationFrame(frame);
 
 // test hooks (harmless in normal play)
 window.__rb = { get S() { return S; }, set S(v) { S = v; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
-  rubberGain, fmt, step, vent, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+  rubberGain, fmt, step, vent, unfold, say, heatCap, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
   get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
   get frenzyUntil() { return frenzyUntil; } };
 }

@@ -2,6 +2,15 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.5.0 "First five minutes" (2026-12-10)
+- Heat is now opt-in danger: a built-in safety valve stops heat at 90%, so the button can't melt. After a few vents you can buy "Remove Safety Valve" to go past 90% (presses x1.5 more up there), with a pulsing warning and alarm from 85%. A normal tapper never melts in the first 5 minutes (fresh test at 7 taps/s: 0 melts, every tap counts; v0.4 had 4 melts in 25s).
+- The game unfolds: you start with just the button and the counter. Per-second, the heat bar, the VENT button, tabs and buy x10/Max appear as they become useful.
+- The button talks. Its lines teach you each system as it appears and react to milestones, melting, lucky buttons and being ignored for a minute.
+- "Next: ..." goal with a progress bar is always on screen.
+- Return presents: every 2 minutes away leaves a lucky button (up to 3) that waits for you instead of vanishing.
+- Polish: no yellow focus ring on touch, press numbers spread out instead of stacking, pop-ups moved to the top bar (and queue one at a time), lucky button avoids the heat bar and text.
+- Self-review. Fun: the first minute now teaches itself and feels generous; tapping never feels punished. Flat: the voice is helpful but not yet funny or mysterious, and there's no story pull toward the rebuild. Next: v0.6 adds rare surprise events, odd achievements and the slow reveal of who installed the button.
+
 ## v0.4.0 "Choices" (2026-12-10)
 - VENT button (or V): cash in all your heat at once for a burst of presses. Higher heat = much bigger vent, but hit 100% and it melts first. Heat is now a gamble, not just "tap fast".
 - Risk-taker upgrades: Pressure Gauge (vents x2), Red Line (presses x2 above 90% heat), Meltdown Bonus (melting fires a free vent + 15s x3 afterglow), Steam Turbine (vents x3).
