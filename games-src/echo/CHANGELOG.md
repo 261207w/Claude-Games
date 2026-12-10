@@ -1,5 +1,11 @@
 # Echo changelog
 
+## v0.6.0 (2026-12-10) — twists and stones
+- **Decoy stones:** you carry two per depth. Throw one (STONE button or F) and it clatters where it lands, lighting that spot and pulling Listeners towards it.
+- **Depth twists:** from depth 3 every depth rolls one: Hungry dark, Still air, Flooded, Bell tower, Shard storm, Restless or Crumbling. Riskier twists make shards worth double.
+- Listeners can never chase faster than you walk, so every chase is escapable (the Hungry dark twist could make them faster than you).
+- Play data now also records each depth's twist and stones thrown.
+
 ## v0.5.0 (2026-12-10) — fairer Listeners, play data
 - Listeners now give a warning: when one notices you it freezes and chitters for a moment before it comes for you, so you have time to move.
 - After you shake one off, it loses interest for a few seconds instead of locking straight back on.

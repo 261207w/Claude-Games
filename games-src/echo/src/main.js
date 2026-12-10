@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { SKINS, buildAtlas, drawPreview, COLS } from './skins.js';
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -266,7 +266,7 @@ let tone = 1;
 function setTone(t) {
   if (!M.tones) t = 1;
   tone = (t + 3) % 3;
-  const b = $('#toneBtn'); if (b) { b.style.setProperty('--tc', TONES[tone].hex); b.querySelector('span').textContent = TONES[tone].name; }
+  const b = null; if (b) { b.style.setProperty('--tc', TONES[tone].hex); b.querySelector('span').textContent = TONES[tone].name; }
 }
 
 // ---------- pulses ----------
@@ -522,6 +522,20 @@ const player = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, stepAcc: 0 };
 let crystals = [], listeners = [], door = null, level = 1, got = 0, need = 0, levelT = 0, doorOpen = false;
 let lastPing = -9, lastBig = -9;
 
+// one twist per depth from depth 3
+const MODS = [
+  { id: 'hungry', name: 'Hungry dark', desc: 'Listeners move faster. Shards are worth double.' },
+  { id: 'still', name: 'Still air', desc: 'Your footsteps light up much further.' },
+  { id: 'flooded', name: 'Flooded', desc: 'Lots of water. Shards are worth double.' },
+  { id: 'bells', name: 'Bell tower', desc: 'Bells everywhere, and you carry extra stones.' },
+  { id: 'storm', name: 'Shard storm', desc: 'Twice as many shards.' },
+  { id: 'restless', name: 'Restless', desc: 'Listeners click more often. Shards are worth double.' },
+  { id: 'crumbling', name: 'Crumbling', desc: 'More chasms. Shards are worth double.' },
+];
+let mod = null;
+const modIs = (id) => mod && mod.id === id;
+const shardValue = () => (mod && ['hungry', 'flooded', 'restless', 'crumbling'].includes(mod.id) ? 2 : 1);
+function pickMod(n) { if (!M.env || n < 3) return null; return MODS[Math.floor(rng(n * 977 + seedSalt * 13 + 5)() * MODS.length)]; }
 function levelCfg(n) {
   if (MODE === 'hunt') return { cw: 7, ch: 7, gems: 3, lis: 1, spd: 1 };
   if (MODE === 'calm') return { cw: 7, ch: 7, gems: 5, lis: 0, spd: 1 };
@@ -561,7 +575,14 @@ function clearLevel() {
 
 function startLevel(n) {
   clearLevel();
-  level = n; const cfg = levelCfg(n);
+  level = n; const cfg = Object.assign({}, levelCfg(n));
+  mod = pickMod(n);
+  if (modIs('hungry')) cfg.spd *= 1.2;
+  if (modIs('flooded')) cfg.water += 3;
+  if (modIs('bells')) cfg.bells += 3;
+  if (modIs('storm')) cfg.motes *= 2;
+  if (modIs('crumbling')) cfg.pits += 3;
+  stones = M.env ? 2 + (modIs('bells') ? 2 : 0) : 0; renderStones();
   const R = rng(n * 7919 + (MODE === 'echo' ? 0 : MODE === 'hunt' ? 101 : 202) + seedSalt);
   makeMaze(cfg.cw, cfg.ch, R, Math.floor(cfg.cw * cfg.ch * 0.18), cfg.cw >= 6 ? 2 : 1);
   if (M.env) decorate(cfg, R);
@@ -614,10 +635,10 @@ function startLevel(n) {
   placeGates(0, R, fi);
   if (M.env) placeFeatures(cfg, R, dist, fi);
   renderGems();
-  $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n + ' · ' + depthName(rng(n * 131 + 17)) : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
+  $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n + ' · ' + depthName(rng(n * 131 + 17)) + (mod ? ' · ' + mod.name : '') : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
   levelT = 0; lastPing = lastBig = -9;
   heardThisDepth = false;
-  say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : featureHint() || need + ' crystals hum somewhere in the dark', 4);
+  say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : n === 2 && M.env && !store.get('seenHints', {}).stones ? stoneHint() : mod ? mod.name + ': ' + mod.desc : featureHint() || need + ' crystals hum somewhere in the dark', 4.5);
   if (M.music) musicLayer(0);
 }
 let seedSalt = 0;
@@ -695,8 +716,8 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 canvas.addEventListener('wheel', (e) => { if (state !== 'play') return; e.preventDefault(); if (!wheelLock) { setTone(tone + (e.deltaY > 0 ? 1 : -1)); wheelLock = true; setTimeout(() => (wheelLock = false), 180); } }, { passive: false });
 let wheelLock = false;
-const tb = $('#toneBtn');
-tb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); initAudio(); setTone(tone + 1); });
+const tb = $('#throwBtn');
+tb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); initAudio(); throwStone(); });
 tb.addEventListener('click', (e) => e.preventDefault());
 const pb = $('#pulseBtn');
 pb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); initAudio(); try { pb.setPointerCapture(e.pointerId); } catch {} startCharge('btn'); });
@@ -710,7 +731,7 @@ window.addEventListener('keydown', (e) => {
     if (k === ' ' || k === 'spacebar') { e.preventDefault(); if (!e.repeat) { initAudio(); startCharge('key'); } return; }
     if (k === 'escape' || k === 'p') { e.preventDefault(); pause(); return; }
     if (k === '1' || k === '2' || k === '3') { setTone(+k - 1); return; }
-    if (k === 'r' || k === 'tab') { e.preventDefault(); setTone(tone + 1); return; }
+    if (k === 'f') { throwStone(); return; }
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
     keys.add(k);
   } else if (k === 'escape') {
@@ -790,7 +811,8 @@ function updateListeners(dt) {
       continue;
     }
     const base = l.mode === 'alert' ? 0 : l.mode === 'wander' ? 1.05 : l.mode === 'seek' ? 2.2 : 2.55;
-    const spd = base * l.spd * (levelT < 3 ? 0 : 1);
+    // never faster than you walk, so a chase is always escapable
+    const spd = Math.min(base * l.spd, l.mode === 'wander' ? 9 : 2.45) * (levelT < 3 ? 0 : 1);
     if (!l.path.length) {
       if (l.mode !== 'wander' && l.mode !== 'hunt') l.mode = 'wander';
       if (l.mode === 'wander') l.path = wanderTarget(l);
@@ -804,7 +826,7 @@ function updateListeners(dt) {
     l.nextClick -= dt;
     if (l.nextClick <= 0 && levelT > 2) {
       const hunting = l.mode === 'hunt';
-      l.nextClick = hunting ? 0.75 : l.mode === 'seek' ? 1.2 : 2.6 + Math.random() * 1.8;
+      l.nextClick = (hunting ? 0.75 : l.mode === 'seek' ? 1.2 : 2.6 + Math.random() * 1.8) * (modIs('restless') ? 0.65 : 1);
       const cr = M.env ? 4.8 + Math.min(level, 7) * 0.25 : 6.5;
       const lc = l.tone >= 0 ? TONES[l.tone].col : [1, 0.2, 0.28];
       emitPulse(l.x, l.z, { r: cr, str: S.calm ? 0.45 : 0.7, speed: 12, decay: 1.6, col: [1 * 0.65 + lc[0] * 0.35, 0.2 * 0.65 + lc[1] * 0.35, 0.28 * 0.65 + lc[2] * 0.35], kind: 'listener' });
@@ -974,6 +996,7 @@ function placeFeatures(cfg, R, dist, fi) {
 function clearFeatures() {
   for (const b of bells) scene.remove(b.obj); for (const m of motes) scene.remove(m.obj);
   bells = []; drips = []; motes = [];
+  for (const f of flying) scene.remove(f.obj); flying = [];
 }
 const NAMES_A = ['Quiet', 'Hollow', 'Drowned', 'Ringing', 'Deep', 'Forgotten', 'Weeping', 'Broken'];
 const NAMES_B = ['Halls', 'Wells', 'Vaults', 'Tunnels', 'Galleries', 'Hollows', 'Cisterns', 'Steps'];
@@ -1024,8 +1047,8 @@ function updateFeatures(dt) {
     m.obj.material.uniforms.uB.value = 0.07 + 0.05 * Math.sin(now * 3 + m.ph) + lit * 1.5;
     m.obj.position.y = m.y + Math.sin(now * 1.5 + m.ph) * 0.08;
     if (Math.hypot(player.x - m.x, player.z - m.z) < 0.75) {
-      m.got = true; scene.remove(m.obj); motesGot++; runLight++;
-      stats.light++; saveStats(); sndMote();
+      m.got = true; scene.remove(m.obj); motesGot++; runLight += shardValue();
+      stats.light += shardValue(); saveStats(); sndMote();
       $('#light').textContent = runLight + ' light';
       if (motesGot === motesAll) { stats.allMotes++; saveStats(); say('Every shard on this depth!', 1.8); }
       checkUnlocks();
@@ -1066,6 +1089,40 @@ function sndFall() {
   o.type = 'sine'; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(60, t + 1.2); env(g, t, 0.01, 0.3, 1.2); o.connect(g); out(g, 1); o.start(t); o.stop(t + 1.4);
 }
 
+// ---------- decoy stones ----------
+let stones = 0, flying = [];
+function stoneHint() { const seen = store.get('seenHints', {}); seen.stones = 1; store.set('seenHints', seen); return 'You carry stones. Throw one (' + (showTouchUI() ? 'the STONE button' : 'F') + ') to light a far spot and pull Listeners to it.'; }
+function renderStones() { const b = $('#throwBtn'); if (!b) return; b.querySelector('span').textContent = String(stones); b.classList.toggle('empty', stones <= 0); }
+function throwStone() {
+  if (state !== 'play' || !M.env || stones <= 0) return;
+  stones--; renderStones(); if (depthRec) depthRec.stones = (depthRec.stones || 0) + 1;
+  // fly forward until a wall, at most 9m
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  let d = 0.5; while (d < 9 && !solid(Math.floor((player.x + fx * (d + 0.4)) / TS), Math.floor((player.z + fz * (d + 0.4)) / TS))) d += 0.25;
+  const obj = entity(moteShape(), [0.85, 0.9, 1], 0.0); obj.position.set(player.x, 1.3, player.z); scene.add(obj);
+  flying.push({ sx: player.x, sz: player.z, ex: player.x + fx * d, ez: player.z + fz * d, t: 0, dur: 0.25 + d * 0.06, obj });
+  sndToss();
+}
+function updateStones(dt) {
+  for (const f of flying) {
+    f.t += dt; const k = Math.min(1, f.t / f.dur);
+    f.obj.position.set(f.sx + (f.ex - f.sx) * k, 1.3 + Math.sin(k * Math.PI) * 1 - k * 1.25, f.sz + (f.ez - f.sz) * k);
+    f.obj.material.uniforms.uB.value = 0.6;
+    if (k >= 1) {
+      f.done = true; scene.remove(f.obj);
+      emitPulse(f.ex, f.ez, { r: 6.5, str: 1.15, speed: 10, decay: 0.55, col: [0.85, 0.9, 1], kind: 'stone', y: 0.1 });
+      sndClack(f.ex, f.ez); alertAt(f.ex, f.ez, 15);
+    }
+  }
+  flying = flying.filter((f) => !f.done);
+}
+function sndToss() { if (!AC) return; const t = AC.currentTime, n = noise(0.15), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'highpass'; f.frequency.value = 2500; env(g, t, 0.01, 0.05, 0.12); n.connect(f); f.connect(g); out(g, 0.3); n.start(t); }
+function sndClack(x, z) {
+  if (!AC) return; const t = AC.currentTime, p = panner(x, z);
+  for (let k = 0; k < 3; k++) { const n = noise(0.05), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 1400 - k * 250; f.Q.value = 5; env(g, t + k * 0.11, 0.002, 0.6 / (k + 1), 0.05); n.connect(f); f.connect(g); g.connect(p); n.start(t + k * 0.11); }
+  out(p, 1);
+}
+
 // ---------- progress, stats and unlocks ----------
 const stats = Object.assign({ best: 0, light: 0, bells: 0, falls: 0, escapes: 0, splashes: 0, silent: 0, allMotes: 0, runs: 0 }, store.get('stats', {}));
 stats.best = Math.max(stats.best, store.get('best', 0));
@@ -1092,7 +1149,7 @@ let run = null, depthRec = null, botMode = false;
 const DATA_KEY = 'data';
 function dataLoad() { const d = store.get(DATA_KEY, []); return Array.isArray(d) ? d : []; }
 function dataStartRun() { run = { v: VERSION, at: new Date().toISOString().slice(0, 10), depths: [], end: null, light: 0 }; }
-function dataStartDepth(n) { depthRec = { d: n, t: 0, heard: 0, calls: 0, sneak: 0, walk: 0, shards: 0, shardsAll: 0 }; }
+function dataStartDepth(n) { depthRec = { mod: mod ? mod.id : null, stones: 0, d: n, t: 0, heard: 0, calls: 0, sneak: 0, walk: 0, shards: 0, shardsAll: 0 }; }
 function dataEndDepth(cause) {
   if (!run || !depthRec) return;
   depthRec.t = Math.round(levelT * 10) / 10; depthRec.shards = motesGot; depthRec.shardsAll = motesAll;
@@ -1160,7 +1217,7 @@ function updatePlayer(dt) {
       sndSplash(); alert(player.x, player.z, sneak ? 5 : 9.5, 'step'); stats.splashes++; if (stats.splashes % 10 === 0) { saveStats(); checkUnlocks(); }
     } else if (M.walkSight) {
       // every footstep is a small pulse in your current note: walking is how you see
-      emitPulse(player.x, player.z, { r: sneak ? 2.8 : 5.5, str: sneak ? 0.85 : 1.2, speed: 11, decay: sneak ? 0.9 : 0.7, col: TONES[tone].col, kind: 'step', y: 0.5, tn: tone });
+      emitPulse(player.x, player.z, { r: (sneak ? 2.8 : 5.5) * (modIs('still') ? 1.45 : 1), str: sneak ? 0.85 : 1.2, speed: 11, decay: sneak ? 0.9 : 0.7, col: TONES[tone].col, kind: 'step', y: 0.5, tn: tone });
       alert(player.x, player.z, sneak ? 1.5 : 4.5, 'step');
     } else {
       if (M.steps) emitPulse(player.x, player.z, { r: 2.6, str: 0.55, speed: 9, decay: 1.4, col: [0.8, 0.9, 1], kind: 'step', y: 0.2 });
@@ -1293,9 +1350,9 @@ function begin(n) {
   state = 'play'; hideScreens(); $('#hud').classList.add('on');
   pb.classList.toggle('on', showTouchUI());
   $('#joyRest').classList.toggle('on', showTouchUI());
-  tb.classList.toggle('on', !!MODES[MODE].tones); tb.classList.toggle('desk', !showTouchUI());
+  tb.classList.toggle('on', !!MODES[MODE].env); tb.classList.toggle('desk', !showTouchUI());
   stunTold = false; gateTold = false; toneTold = false;
-  $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call';
+  $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call · STONE: throw' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call · F: throw a stone';
   $('#hint').style.opacity = 1; setTimeout(() => ($('#hint').style.opacity = 0), 7000);
   M = MODES[MODE]; setTone(1); falling = 0;
   if (n === 1) { runLight = 0; newUnlocks = []; if (run) dataEndRun('quit'); dataStartRun(); }
@@ -1424,7 +1481,7 @@ function frame(t) {
   if (fpsT > 2) { const fps = frames / fpsT; if (fps < 42 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); renderer.setPixelRatio(pixelRatio); resize(); } frames = 0; fpsT = 0; void slowFrames; }
   if (state === 'play') {
     now += dt; levelT += dt;
-    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateListeners(dt); } updateListenerAudio();
+    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateStones(dt); updateListeners(dt); } updateListenerAudio();
     if (charging) {
       const f = clamp(((performance.now() - chargeStart) / 1000 - 0.28) / 0.5, 0, 1); setRing(M.ping ? f : 1);
     }
@@ -1459,8 +1516,8 @@ requestAnimationFrame(frame);
 // Test bot. It knows the map (crystals, exit), but only knows where a Listener is when it can see it
 // (lit by light), hear it (a click), or it is very close. With dodge on it sneaks near them, routes around
 // them and backs away when hunted.
-function botPlay(maxT, { callEvery = 99, dodge = false } = {}) {
-  let t = 0, nextCall = 2;
+function botPlay(maxT, { callEvery = 99, dodge = false, useStones = true } = {}) {
+  let t = 0, nextCall = 2, nextStone = 0;
   const mem = new Map(); // listener -> {x,z,t}
   const dt = 1 / 30;
   while (state === 'play' && t < maxT) {
@@ -1495,9 +1552,13 @@ function botPlay(maxT, { callEvery = 99, dodge = false } = {}) {
     }
     if (nx != null) { player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mx = 0; input.mz = dodge && nearest < 9 && !hunted ? 0.5 : 1; }
     else { input.mz = 0; }
+    if (dodge && useStones && stones > 0 && t > nextStone && (hunted || nearest < 7)) {
+      // lure it away: throw the stone the opposite way to where we are heading
+      nextStone = t + 3; const y0 = player.yaw; player.yaw += Math.PI; throwStone(); player.yaw = y0;
+    }
     if (t > nextCall && (!dodge || nearest > 12)) { nextCall = t + callEvery; lastBig = -9; doBig(1); }
     now += dt; levelT += dt; t += dt;
-    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateListeners(dt); }
+    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateStones(dt); updateListeners(dt); }
   }
   input.mz = 0;
   return { state, got, need, t: Math.round(t), won: $('#overTitle').textContent };
@@ -1512,12 +1573,12 @@ if (DEBUG) {
     points: () => world && world.n,
     autoplay(maxT = 240, callEvery = 99, big = true, dodge = false) { return botPlay(maxT, { callEvery, dodge }); },
     // play whole runs with the bot; returns one summary per run (bot runs are not saved as player data)
-    runs(n = 10, dodge = true, maxDepth = 12) {
+    runs(n = 10, dodge = true, maxDepth = 12, useStones = true) {
       const out = []; botMode = true;
       for (let r = 0; r < n; r++) {
         seedSalt = 1000 + r; begin(1);
         for (let guard = 0; guard < maxDepth; guard++) {
-          botPlay(400, { dodge, callEvery: 8 });
+          botPlay(400, { dodge, callEvery: 8, useStones });
           if (state === 'play') { dataEndRun('timeout'); break; }
           if (!lastRun || lastRun.end) { if (run === null) break; }
           if (run && level < maxDepth) begin(level + 1); else { if (run) dataEndRun('maxdepth'); break; }

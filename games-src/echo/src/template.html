@@ -61,11 +61,13 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   font-size:13px;letter-spacing:.06em}
 #pulseBtn.on{display:block}
 #pulseBtn svg{position:absolute;inset:-6px;width:100px;height:100px;pointer-events:none;transform:rotate(-90deg)}
-#toneBtn{position:absolute;right:calc(var(--sr) + 34px);bottom:calc(var(--sb) + 196px);width:64px;height:64px;border-radius:50%;--tc:#7fe6ff;
+#throwBtn{position:absolute;right:calc(var(--sr) + 34px);bottom:calc(var(--sb) + 196px);width:64px;height:64px;border-radius:50%;--tc:#7fe6ff;
   border:2px solid var(--tc);background:rgba(0,0,0,.35);color:var(--tc);pointer-events:auto;display:none;font-size:12px;letter-spacing:.04em;box-shadow:0 0 16px -4px var(--tc);touch-action:none}
-#toneBtn.on{display:block}
-#toneBtn.desk{bottom:calc(var(--sb) + 92px)}
-#toneBtn small{display:block;font-size:10px;opacity:.7}
+#throwBtn.on{display:block}
+#throwBtn.desk{bottom:calc(var(--sb) + 92px)}
+#throwBtn small{display:block;font-size:10px;opacity:.7}
+#throwBtn span{font-size:18px}
+#throwBtn.empty{opacity:.4}
 #joyRest{position:absolute;left:calc(var(--sl) + 28px);bottom:calc(var(--sb) + 40px);width:120px;height:120px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.18);display:none}
 #joyRest b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(127,230,255,.12)}
 #joyRest.on{display:block}
@@ -108,7 +110,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   <div id="msg"></div>
   <div id="joyRest"><b></b></div>
   <div id="joy"><b></b></div>
-  <button id="toneBtn" aria-label="Change pulse note"><span>Mid</span><small>NOTE</small></button>
+  <button id="throwBtn" aria-label="Throw a decoy stone"><span>2</span><small>STONE</small></button>
   <button id="pulseBtn" aria-label="Call: send a big pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(127,230,255,.9)" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="289" id="chargeRing"/></svg>PULSE</button>
   <div id="hint"></div>
 </div>
@@ -139,13 +141,15 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
       <li><b>Call</b> (the Pulse button, <span class="k">Space</span> or a click) sends one big pulse that shows far more, and makes crystals light up the area around them. It's loud.</li>
       <li>Collect the <b>crystals</b> and the <b style="color:var(--gold)">exit</b> lights up. Go deeper. Each run lasts until something gets you.</li>
       <li>Pick up <b style="color:var(--gold)">light shards</b> on the way. Light unlocks new dot styles (see Dots).</li>
-      <li><b style="color:var(--red)">Listeners</b> are blind and hunt by sound. Loud steps and calls bring them; corners hide you.</li>
+      <li><b style="color:var(--red)">Listeners</b> are blind and hunt by sound. Loud steps and calls bring them; corners hide you. When one notices you it freezes and chitters first: that's your moment to move.</li>
+      <li><b>Stones:</b> throw one (STONE button or <span class="k">F</span>) to light up a far spot and pull Listeners there. You get two per depth.</li>
+      <li>From depth 3 every depth has a <b>twist</b>, like faster Listeners or a storm of shards.</li>
       <li><b>Chasms:</b> where the floor dots stop, the floor stops. <b>Water</b> lights up wide but splashes loudly. <b>Bells</b> ring when your call hits them: they light everything and pull Listeners towards them.</li>
     </ul>
     <h2 style="margin-top:16px">Controls</h2>
     <ul>
       <li><b>Phone:</b> left thumb moves, right thumb drags to look. Push gently to sneak. Tap the right side or the Pulse button to call.</li>
-      <li><b>Keyboard:</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> or arrows to move and turn, <span class="k">Q</span>/<span class="k">E</span> turn, <span class="k">Shift</span> sneak, <span class="k">Space</span> call, <span class="k">Esc</span> pause.</li>
+      <li><b>Keyboard:</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> or arrows to move and turn, <span class="k">Q</span>/<span class="k">E</span> turn, <span class="k">Shift</span> sneak, <span class="k">Space</span> call, <span class="k">F</span> throw a stone, <span class="k">Esc</span> pause.</li>
       <li><b>Mouse:</b> drag to look, click to call.</li>
     </ul>
     <div class="row" style="margin-top:14px"><button class="btn" data-back>Back</button></div>
