@@ -3,7 +3,8 @@
 Live at https://exo-core-tidal.netlify.app (Netlify site `exo-core-tidal`, ID 7eebf7ea-29e6-44ab-ab96-3e8b0846f24e).
 
 ## How it is organised
-- `public/index.html`: the home screen. Never edit it to add a game.
+- `public/hub/`: the hub (home screen) and only the hub: `index.html` plus its icons. Never edit it to add a game. `public/index.html` is just a forwarder to `hub/` (keeps old links and every game's `../../` Back to hub link working).
+- `public/games.json`, `public/ideas.json`, `public/ideas/`: shared data, stay at the `public/` root.
 - `public/games.json`: the list of games. This is the only shared file.
 - `public/games/<game-id>/`: one folder per game. The game's own `index.html` plus its art: `spine.jpg` (160x800 cartridge spine), `label.jpg` (1000x800 cartridge label), `cover.jpg` (900x900) and `banner.jpg` (1200x630). See GAMES_GUIDE.md.
 

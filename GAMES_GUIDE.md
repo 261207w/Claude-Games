@@ -11,7 +11,7 @@ Every game must work on BOTH iPhone (Safari, portrait and landscape, notch/safe 
 Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit=cover` plus `env(safe-area-inset-*)`, no hover-only features, tap targets at least 44px, no reliance on right-click, scroll, or hold-to-select, `touch-action:none` on game canvases, prevent iOS zoom/scroll gestures during play, sound starts only after a first tap or key press, and the game scales to any window size without clipping text. Test at 390x844, 844x390, 768x1024 and 1280x720 before publishing.
 
 ## Files each game provides
-- `public/games/<id>/index.html` (relative paths only)
+- `public/games/<id>/index.html` (relative paths only). Everything a game needs lives inside its own folder: no files shared with other games or the hub, so one game breaking can't break another. The only links out are Back to hub (`../../`) and reading `../../games.json`.
 - `spine.jpg`: **160x800** portrait, the cartridge spine people see on the shelf. Template: `games-src/_templates/spine-template.png`.
   - Put the game's name in its own lettering, running bottom to top (rotate the text 90° anticlockwise), big and bold: on a phone the spine is only about 38px wide.
   - Keep everything important inside the white box (12px in from the sides, 80px in from top and bottom); the ends may be cropped on some screens.

@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.2.1 (2026-12-10)
+- Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work. Hub page is public/hub/index.html (uses <base href="../"> so data paths stay root-relative); icons in public/hub/. games.json, ideas.json and ideas/ stay at public/ root.
+
 ## Hub v3.2.0 (2026-12-10)
 - Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.
 - Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.
