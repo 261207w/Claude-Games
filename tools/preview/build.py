@@ -212,10 +212,12 @@ for g in data["games"]:
 with open(os.path.join(OUT, "games.json"), "w") as fh:
     json.dump(data, fh, indent=2)
 
+# hub v3+: hub lives at hub/index.html and root index.html only forwards there
+HUB_REL = "hub/index.html" if os.path.exists(os.path.join(OUT, "hub", "index.html")) else "index.html"
 SHIM = """<script>/* preview only (tools/preview): back-to-hub goes to the preview hub, not the live site */
-(function(){var hub=new URL("../../index.html",location.href).href,root=new URL("../../",location.href).href;
+(function(){var hub=new URL("../../HUB_REL",location.href).href,root=new URL("../../",location.href).href;
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.href.split("#")[0];
-if(h===root||h===hub||/^https:\\/\\/exo-core-tidal\\.netlify\\.app\\/?(index\\.html)?$/.test(h)){e.preventDefault();e.stopImmediatePropagation();location.href=hub;}},true);})();</script>"""
+if(h===root||h===hub||/^https:\\/\\/exo-core-tidal\\.netlify\\.app\\/?(index\\.html)?$/.test(h)){e.preventDefault();e.stopImmediatePropagation();location.href=hub;}},true);})();</script>""".replace("HUB_REL", HUB_REL)
 
 for dirpath, _, names in os.walk(os.path.join(OUT, "games")):
     for n in names:
@@ -223,18 +225,25 @@ for dirpath, _, names in os.walk(os.path.join(OUT, "games")):
             continue
         fp = os.path.join(dirpath, n)
         s = open(fp, encoding="utf-8").read()
-        s = re.sub(r'(["\'])\.\./\.\./\1', r'\1../../index.html\1', s)
+        s = re.sub(r'(["\'])\.\./\.\./\1', r'\1../../%s\1' % HUB_REL, s)
         s = re.sub(r"(<head[^>]*>)", lambda m: m.group(1) + "\n" + SHIM, s, count=1, flags=re.I)
         open(fp, "w", encoding="utf-8").write(s)
 
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 note = ('<div id="previewNote" style="text-align:center;color:#8d94b8;font-size:13px;padding:14px 8px 0;'
         'line-height:1.5">Private preview, not live. Built %s from %s.</div>\n' % (stamp, ", ".join(used)))
-hp = os.path.join(OUT, "index.html")
+SEARCH_META = ('<meta name="claude:search" content="Private test copy of the Claude Games hub: '
+               'a shelf of small browser games. Tap a game to pull out its cartridge and press Play; each game has a back button to the hub.">')
+if HUB_REL != "index.html":
+    # root forwarder: send straight to hub/index.html (the artifact host may not serve folder indexes)
+    rp = os.path.join(OUT, "index.html")
+    r = open(rp, encoding="utf-8").read()
+    r = re.sub(r'location\.replace\("hub/"\+\([^;]*?\)\+location\.search\+location\.hash\)', 'location.replace("hub/index.html"+location.hash)', r)
+    r = r.replace("<title>Claude Games</title>", "<title>Claude Games</title>\n" + SEARCH_META, 1)
+    open(rp, "w", encoding="utf-8").write(r)
+hp = os.path.join(OUT, HUB_REL)
 h = open(hp, encoding="utf-8").read()
-h = h.replace("<title>Claude Games</title>",
-              '<title>Claude Games</title>\n<meta name="claude:search" content="Private test copy of the Claude Games hub: '
-              'a list of small browser games. Tap a game to expand its card and press Play; each game has a back button to the hub.">', 1)
+h = h.replace("<title>Claude Games</title>", "<title>Claude Games</title>\n" + SEARCH_META, 1)
 # hub shows NEW when fresh(g); in the preview, NEW means "changed since the last soft publish"
 h, n_fresh = re.subn(r"function fresh\(g\)\{[^\n]*?\}(?=\s*\n|\s*function)", "function fresh(g){return !!g.previewNew}", h, count=1)
 if not n_fresh:
