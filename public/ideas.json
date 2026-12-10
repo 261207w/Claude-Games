@@ -1,6 +1,6 @@
 {
-  "batch": 4,
-  "updated": "2026-12-10T12:03:03Z",
+  "batch": 5,
+  "updated": "2026-12-10T12:23:23Z",
   "method": "games-src/ideas/IDEATION.md",
   "note": "Concepts only. These are not real games yet.",
   "ideas": [
@@ -263,6 +263,26 @@
       "spine": "ideas/synchrony/spine.jpg",
       "label": "ideas/synchrony/label.jpg",
       "created": "2026-12-10T12:02:06Z"
+    },
+    {
+      "id": "flicker",
+      "name": "Flicker",
+      "status": "idea",
+      "tag": "Calm · carry the candle",
+      "seed": "cup + system: a candle flame in a draught",
+      "score": 23,
+      "description": "The power's out. Carry a single candle through a creaky old house, cupping the flame from draughts, open windows and the dog's wagging tail. If it goes out, you're in the dark.",
+      "loop": "Seconds: shield the flame. Minutes: reach one room. Visits: explore the whole house.",
+      "color": "#ffb74d",
+      "color2": "#1a1008",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/flicker/spine.jpg",
+      "label": "ideas/flicker/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
     },
     {
       "id": "rootbound",
@@ -759,6 +779,285 @@
       "created": "2026-12-10T12:02:06Z"
     },
     {
+      "id": "dandelion",
+      "name": "Dandelion",
+      "status": "idea",
+      "tag": "Nature · blow the seeds",
+      "seed": "blow + system: seeds drifting on the wind",
+      "score": 22,
+      "description": "Blow a dandelion clock and steer its seeds on the breeze. Where they land, new flowers grow and blow again. Spread across a whole valley, season by season.",
+      "loop": "Seconds: blow and drift. Minutes: one gust of seeds. Visits: cover the valley in yellow.",
+      "color": "#c5e1a5",
+      "color2": "#2f5a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/dandelion/spine.jpg",
+      "label": "ideas/dandelion/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "figure-eight",
+      "name": "Figure Eight",
+      "status": "idea",
+      "tag": "Ice · draw with your skates",
+      "seed": "trace + system: skate blades on ice",
+      "score": 22,
+      "description": "Trace smooth curves with your finger and your skater carves them into the ice. Copy figure-skating patterns, land jumps on the turns, and win over the judges.",
+      "loop": "Seconds: trace a curve. Minutes: one routine. Visits: harder rinks, bigger shows.",
+      "color": "#b3e5fc",
+      "color2": "#2a4a7a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/figure-eight/spine.jpg",
+      "label": "ideas/figure-eight/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "icing",
+      "name": "Icing",
+      "status": "idea",
+      "tag": "Baking · pipe the cakes",
+      "seed": "squeeze + system: piping bag pressure",
+      "score": 22,
+      "description": "Squeeze a piping bag to decorate cakes. Press harder for fat swirls, lighter for fine lines. Match the customer's order before the cake has to go out.",
+      "loop": "Seconds: squeeze and trace. Minutes: one cake. Visits: wedding cakes and disasters.",
+      "color": "#f8bbd0",
+      "color2": "#6a2a4a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/icing/spine.jpg",
+      "label": "ideas/icing/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "shadowplay",
+      "name": "Shadowplay",
+      "status": "idea",
+      "tag": "Puzzle · make the shadow",
+      "seed": "turn + system: shadows from a lamp",
+      "score": 22,
+      "description": "Turn junk under a lamp until its shadow on the wall makes a rabbit, a swan or a dragon. A teapot and a fork can make surprising things.",
+      "loop": "Seconds: rotate an object. Minutes: solve one shadow. Visits: a shadow-puppet theatre.",
+      "color": "#ffe082",
+      "color2": "#1a1a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/shadowplay/spine.jpg",
+      "label": "ideas/shadowplay/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse",
+      "status": "idea",
+      "tag": "Ocean · swim like a jelly",
+      "seed": "pulse + system: jellyfish swimming",
+      "score": 22,
+      "description": "Tap to pulse and drift through the sea as a jellyfish. Each pulse pushes you a little; currents do the rest. Catch plankton and avoid turtles.",
+      "loop": "Seconds: pulse. Minutes: one current. Visits: grow longer tentacles, swim deeper.",
+      "color": "#ce93d8",
+      "color2": "#1a0a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/pulse/spine.jpg",
+      "label": "ideas/pulse/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "whirl",
+      "name": "Whirl",
+      "status": "idea",
+      "tag": "Arena · spin the tops",
+      "seed": "spin + system: spinning tops",
+      "score": 22,
+      "description": "Spin a wooden top into an arena by flicking your finger. Faster spins last longer and hit harder. Knock the other tops out before yours wobbles over.",
+      "loop": "Seconds: flick a spin. Minutes: one tournament. Visits: carve better tops.",
+      "color": "#ff7043",
+      "color2": "#2a1a1a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/whirl/spine.jpg",
+      "label": "ideas/whirl/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "pinwheel",
+      "name": "Pinwheel",
+      "status": "idea",
+      "tag": "Toy · power the village",
+      "seed": "swipe + system: wind power",
+      "score": 22,
+      "description": "A tiny village runs on pinwheels. Swipe to make the wind blow, keep the lights, mills and fairground rides turning, and don't blow the roofs off.",
+      "loop": "Seconds: swipe wind. Minutes: one evening. Visits: the village grows.",
+      "color": "#4fc3f7",
+      "color2": "#2a5a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/pinwheel/spine.jpg",
+      "label": "ideas/pinwheel/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "blot",
+      "name": "Blot",
+      "status": "idea",
+      "tag": "Art · ink blots",
+      "seed": "fold + inversion: the shapes people see",
+      "score": 22,
+      "description": "Drop ink on paper, fold it, and see what appears. Visitors tell you what they see in your blots, and you try to make blots that everyone sees the same way.",
+      "loop": "Seconds: drop and fold. Minutes: one visitor. Visits: an odd gallery.",
+      "color": "#212121",
+      "color2": "#e0e0e0",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/blot/spine.jpg",
+      "label": "ideas/blot/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "pressed",
+      "name": "Pressed",
+      "status": "idea",
+      "tag": "Calm · press flowers",
+      "seed": "arrange + constraint: everything flat in one frame",
+      "score": 22,
+      "description": "Collect flowers and leaves on a walk, then press and arrange them in a frame. Each request asks for a feeling: spring, a birthday, someone missed.",
+      "loop": "Seconds: place a petal. Minutes: one frame. Visits: walks through every season.",
+      "color": "#f8e1c4",
+      "color2": "#7a5a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/pressed/spine.jpg",
+      "label": "ideas/pressed/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "snail-mail",
+      "name": "Snail Mail",
+      "status": "idea",
+      "tag": "Comedy · deliver the post",
+      "seed": "crawl + constraint: you are very, very slow",
+      "score": 22,
+      "description": "You're a snail postie. Deliver letters across the garden overnight before the sun dries you out. Rain is your friend; birds are not.",
+      "loop": "Seconds: crawl and choose a path. Minutes: one night's round. Visits: the garden's gossip.",
+      "color": "#a5d6a7",
+      "color2": "#3a3a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/snail-mail/spine.jpg",
+      "label": "ideas/snail-mail/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "splash",
+      "name": "Splash",
+      "status": "idea",
+      "tag": "Silly · biggest splash",
+      "seed": "jump + system: puddle physics",
+      "score": 22,
+      "description": "You're a kid in wellies on a rainy walk home. Time your jumps for the biggest splashes, soak passers-by (gently), and get home before Mum sees the state of you.",
+      "loop": "Seconds: jump. Minutes: one walk home. Visits: rainier streets.",
+      "color": "#64b5f6",
+      "color2": "#2a3a5a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/splash/spine.jpg",
+      "label": "ideas/splash/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "jelly",
+      "name": "Jelly",
+      "status": "idea",
+      "tag": "Party · stack the jelly",
+      "seed": "jiggle + system: wobbly soft bodies",
+      "score": 22,
+      "description": "Stack wobbly jellies into a tower for a party. Everything wobbles, and wobbles make other things wobble. Get it to the table before it collapses.",
+      "loop": "Seconds: place and steady. Minutes: one tower. Visits: grander party tables.",
+      "color": "#e91e63",
+      "color2": "#3a0a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/jelly/spine.jpg",
+      "label": "ideas/jelly/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "sneeze",
+      "name": "Sneeze",
+      "status": "idea",
+      "tag": "Comedy · hold it in",
+      "seed": "hold + constraint: don't sneeze yet",
+      "score": 22,
+      "description": "Pepper, cats, pollen and a wedding where you absolutely must not sneeze. Hold your thumb to suppress it, and let go at the perfect, least awkward moment.",
+      "loop": "Seconds: hold. Minutes: one awkward event. Visits: worse and worse places to sneeze.",
+      "color": "#ffd54f",
+      "color2": "#5a3a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "spine": "ideas/sneeze/spine.jpg",
+      "label": "ideas/sneeze/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "restorer",
+      "name": "Restorer",
+      "status": "idea",
+      "tag": "Craft · restore old paintings",
+      "seed": "clean + system: old paintings",
+      "score": 22,
+      "description": "Clean centuries of grime from old paintings, fill the cracks and retouch the missing bits. Sometimes there's another painting hiding underneath.",
+      "loop": "Seconds: clean a patch. Minutes: restore one painting. Visits: the museum's secrets.",
+      "color": "#bcaaa4",
+      "color2": "#3a2a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/restorer/spine.jpg",
+      "label": "ideas/restorer/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
       "id": "gravity-choir",
       "name": "Gravity Choir",
       "status": "idea",
@@ -1136,6 +1435,164 @@
       "created": "2026-12-10T12:02:06Z"
     },
     {
+      "id": "maki",
+      "name": "Maki",
+      "status": "idea",
+      "tag": "Cooking · roll sushi",
+      "seed": "roll + system: a bamboo mat",
+      "score": 21,
+      "description": "Spread rice, add fillings and roll the bamboo mat with one smooth swipe. Too loose and it falls apart, too tight and it squishes. Cut it neatly and serve.",
+      "loop": "Seconds: spread and roll. Minutes: one order. Visits: run a sushi bar.",
+      "color": "#81c784",
+      "color2": "#1a2a1a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/maki/spine.jpg",
+      "label": "ideas/maki/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "pips",
+      "name": "Pips",
+      "status": "idea",
+      "tag": "Silly · seed spitting",
+      "seed": "spit + system: arcs and wind",
+      "score": 21,
+      "description": "It's the village fair's seed-spitting contest. Puff your cheeks, aim and let go. Wind, lean and how much watermelon you've eaten all matter.",
+      "loop": "Seconds: aim and spit. Minutes: one round. Visits: beat the champion.",
+      "color": "#ef5350",
+      "color2": "#2a3a1a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/pips/spine.jpg",
+      "label": "ideas/pips/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "mural",
+      "name": "Mural",
+      "status": "idea",
+      "tag": "Art · paint the wall",
+      "seed": "shake + system: spray paint drips",
+      "score": 21,
+      "description": "Shake the can and spray a mural on a grey wall. Hold too long and it drips; go too fast and it's patchy. The neighbourhood decides what stays.",
+      "loop": "Seconds: shake and spray. Minutes: one wall. Visits: brighten the whole street.",
+      "color": "#ab47bc",
+      "color2": "#2a2a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/mural/spine.jpg",
+      "label": "ideas/mural/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "knit",
+      "name": "Knit",
+      "status": "idea",
+      "tag": "Craft · knit a jumper",
+      "seed": "loop + system: real knitting stitches",
+      "score": 21,
+      "description": "Tap in a rhythm to knit row after row. Switch colours to make patterns, fix dropped stitches, and finish a jumper by Christmas.",
+      "loop": "Seconds: knit a stitch. Minutes: one piece. Visits: knit for the whole family.",
+      "color": "#ff8a65",
+      "color2": "#4a2a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/knit/spine.jpg",
+      "label": "ideas/knit/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "fuse",
+      "name": "Fuse",
+      "status": "idea",
+      "tag": "Show · plan the fireworks",
+      "seed": "draw + system: burning fuses",
+      "score": 21,
+      "description": "Draw fuses between fireworks so they go off in the right order and make a show that matches the music. Watch it all light up.",
+      "loop": "Seconds: draw a fuse. Minutes: one show. Visits: bigger festivals.",
+      "color": "#ff4081",
+      "color2": "#0a0a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/fuse/spine.jpg",
+      "label": "ideas/fuse/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "spiro",
+      "name": "Spiro",
+      "status": "idea",
+      "tag": "Toy · gear drawings",
+      "seed": "turn + system: gears that draw",
+      "score": 21,
+      "description": "Put a pen in a toothed wheel and turn it around another. Out come loops and flowers. Recreate target patterns, then make your own.",
+      "loop": "Seconds: turn the gear. Minutes: match one pattern. Visits: a sketchbook of swirls.",
+      "color": "#7e57c2",
+      "color2": "#1a1a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/spiro/spine.jpg",
+      "label": "ideas/spiro/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "red-string",
+      "name": "Red String",
+      "status": "idea",
+      "tag": "Detective · the string board",
+      "seed": "connect + system: clues on a board",
+      "score": 21,
+      "description": "Pin photos, notes and clippings to a board and connect them with red string. Link the right clues and the case cracks; link the wrong ones and you look a bit mad.",
+      "loop": "Seconds: pin and connect. Minutes: crack one case. Visits: the big conspiracy.",
+      "color": "#e53935",
+      "color2": "#2a1a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/red-string/spine.jpg",
+      "label": "ideas/red-string/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "cue",
+      "name": "Cue",
+      "status": "idea",
+      "tag": "Theatre · run the show",
+      "seed": "press + system: a live theatre show",
+      "score": 21,
+      "description": "You're the stage manager. Call the cues for lights, sound, curtains and trapdoors with the keyboard while the actors ad-lib and the props go missing.",
+      "loop": "Seconds: hit a cue. Minutes: one performance. Visits: bigger productions.",
+      "color": "#c62828",
+      "color2": "#1a0a0a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/cue/spine.jpg",
+      "label": "ideas/cue/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
       "id": "dust-motes",
       "name": "Sunbeam",
       "status": "idea",
@@ -1470,6 +1927,281 @@
       "created": "2026-12-10T12:02:06Z"
     },
     {
+      "id": "zen",
+      "name": "Zen",
+      "status": "idea",
+      "tag": "Calm · rake the garden",
+      "seed": "rake + system: gravel and stones",
+      "score": 20,
+      "description": "Rake patterns into a gravel garden around the stones. Monks visit and leave tiny notes. A quiet game for winding down.",
+      "loop": "Seconds: rake. Minutes: one garden. Visits: new temples, new stones.",
+      "color": "#e0d6c2",
+      "color2": "#5a4a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/zen/spine.jpg",
+      "label": "ideas/zen/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "crane",
+      "name": "Crane",
+      "status": "idea",
+      "tag": "Craft · fold paper",
+      "seed": "fold + system: real origami steps",
+      "score": 20,
+      "description": "Fold a sheet of paper with swipes, step by step, into cranes, frogs and boats. Learn real origami folds, then fold a thousand cranes for a wish.",
+      "loop": "Seconds: make a fold. Minutes: one model. Visits: the thousand-crane wish.",
+      "color": "#ffcdd2",
+      "color2": "#5a2a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/crane/spine.jpg",
+      "label": "ideas/crane/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "yo",
+      "name": "Yo",
+      "status": "idea",
+      "tag": "Tricks · yo-yo",
+      "seed": "flick + system: string and spin",
+      "score": 20,
+      "description": "Flick down and up with real yo-yo string physics. Learn tricks one by one: sleeper, walk the dog, around the world. String them into a routine.",
+      "loop": "Seconds: flick. Minutes: one routine. Visits: master harder tricks.",
+      "color": "#26c6da",
+      "color2": "#1a2a3a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/yo/spine.jpg",
+      "label": "ideas/yo/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "cradle",
+      "name": "Cradle",
+      "status": "idea",
+      "tag": "Puzzle · cat's cradle",
+      "seed": "loop + system: string figures on fingers",
+      "score": 20,
+      "description": "Hook and pull loops of string between fingers to make cat's cradle figures: the cup and saucer, the witch's broom, the Eiffel Tower.",
+      "loop": "Seconds: hook a loop. Minutes: one figure. Visits: figures from around the world.",
+      "color": "#ffab91",
+      "color2": "#3a2a2a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/cradle/spine.jpg",
+      "label": "ideas/cradle/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "tune-up",
+      "name": "Tune Up",
+      "status": "idea",
+      "tag": "Music · tune instruments",
+      "seed": "twist + system: string tension",
+      "score": 20,
+      "description": "A music shop full of out-of-tune instruments. Twist pegs to get each string just right by ear and by meter, then play a little tune to show it off.",
+      "loop": "Seconds: twist a peg. Minutes: one instrument. Visits: rarer instruments.",
+      "color": "#8d6e63",
+      "color2": "#2a1a12",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "spine": "ideas/tune-up/spine.jpg",
+      "label": "ideas/tune-up/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "bottled",
+      "name": "Bottled",
+      "status": "idea",
+      "tag": "Craft · ship in a bottle",
+      "seed": "tweeze + constraint: build it inside a bottle",
+      "score": 20,
+      "description": "Build tiny ships inside glass bottles with long tweezers, through the narrow neck. Fold the masts down, slide it in, pull the thread, and up they go.",
+      "loop": "Seconds: place a piece. Minutes: one ship. Visits: a shelf of bottles.",
+      "color": "#4db6ac",
+      "color2": "#0a2a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/bottled/spine.jpg",
+      "label": "ideas/bottled/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "vault",
+      "name": "Vault",
+      "status": "idea",
+      "tag": "Strategy · stop the thieves",
+      "seed": "design + inversion: build the vault, thieves try it",
+      "score": 20,
+      "description": "Design a bank vault with lasers, guards and locks. Then watch clever thieves try to break in. Patch the holes before the next gang shows up.",
+      "loop": "Seconds: place a defence. Minutes: one break-in. Visits: craftier thieves.",
+      "color": "#78909c",
+      "color2": "#1a1a24",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/vault/spine.jpg",
+      "label": "ideas/vault/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "labyrinth",
+      "name": "Labyrinth",
+      "status": "idea",
+      "tag": "Puzzle · outsmart the mouse",
+      "seed": "build + inversion: a maze for a mouse that learns",
+      "score": 20,
+      "description": "Build a maze. A clever mouse runs it and remembers. Every run it gets better, so keep changing the maze to keep it puzzled, but always solvable.",
+      "loop": "Seconds: place a wall. Minutes: one run. Visits: a smarter mouse.",
+      "color": "#a1887f",
+      "color2": "#2a2a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/labyrinth/spine.jpg",
+      "label": "ideas/labyrinth/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor",
+      "status": "idea",
+      "tag": "Codes · break the cipher",
+      "seed": "crack + system: rotor cipher machines",
+      "score": 20,
+      "description": "Intercepted messages arrive in code. Use cribs, patterns and a rotor machine to break them before the deadline. Every crack reveals the next part of the story.",
+      "loop": "Seconds: test a setting. Minutes: break one message. Visits: harder codes.",
+      "color": "#546e7a",
+      "color2": "#121a20",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/rotor/spine.jpg",
+      "label": "ideas/rotor/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "grid-fill",
+      "name": "Grid Fill",
+      "status": "idea",
+      "tag": "Words · make the crossword",
+      "seed": "build + inversion: you make the crossword",
+      "score": 20,
+      "description": "Build crosswords instead of solving them. Fit words into the grid so every crossing works, write cheeky clues, and see how the solvers do.",
+      "loop": "Seconds: place a word. Minutes: finish one grid. Visits: your puzzles get a following.",
+      "color": "#eeeeee",
+      "color2": "#424242",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/grid-fill/spine.jpg",
+      "label": "ideas/grid-fill/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "haiku",
+      "name": "Haiku",
+      "status": "idea",
+      "tag": "Words · garden poems",
+      "seed": "arrange + constraint: 5-7-5 syllables",
+      "score": 20,
+      "description": "Arrange word tiles into haiku. The garden changes with each poem: a frog poem brings frogs, a moon poem brings night.",
+      "loop": "Seconds: place a word. Minutes: one poem. Visits: a garden full of your poems.",
+      "color": "#a5d6a7",
+      "color2": "#2a3a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/haiku/spine.jpg",
+      "label": "ideas/haiku/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "constellation",
+      "name": "Constellation",
+      "status": "idea",
+      "tag": "Sky · draw the stars",
+      "seed": "connect + inversion: invent the myths",
+      "score": 20,
+      "description": "Connect stars into constellations and give them myths. Villagers below use your sky to navigate and tell stories, for better or worse.",
+      "loop": "Seconds: connect stars. Minutes: one night sky. Visits: a whole mythology.",
+      "color": "#3949ab",
+      "color2": "#050a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/constellation/spine.jpg",
+      "label": "ideas/constellation/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "parser",
+      "name": "Parser",
+      "status": "idea",
+      "tag": "Comedy · be the game",
+      "seed": "interpret + inversion: you are the text adventure",
+      "score": 20,
+      "description": "You're an old text adventure. A player types commands like 'eat door' and 'go nort'. Decide what happens, keep them entertained, and stop them breaking your story.",
+      "loop": "Seconds: answer a command. Minutes: one player's quest. Visits: weirder players.",
+      "color": "#00e676",
+      "color2": "#001a0a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/parser/spine.jpg",
+      "label": "ideas/parser/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "tailor",
+      "name": "Tailor",
+      "status": "idea",
+      "tag": "Puzzle · cut the cloth",
+      "seed": "cut + system: fitting patterns on cloth",
+      "score": 20,
+      "description": "Lay pattern pieces on a roll of cloth so you waste as little as possible, then cut and stitch. Customers have odd shapes and odder demands.",
+      "loop": "Seconds: place a piece. Minutes: one order. Visits: a famous tailor's shop.",
+      "color": "#ad1457",
+      "color2": "#2a0a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/tailor/spine.jpg",
+      "label": "ideas/tailor/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
       "id": "allotment",
       "name": "Allotment",
       "status": "idea",
@@ -1679,6 +2411,259 @@
       "spine": "ideas/ghost-writer/spine.jpg",
       "label": "ideas/ghost-writer/label.jpg",
       "created": "2026-12-10T12:02:06Z"
+    },
+    {
+      "id": "coalition",
+      "name": "Coalition",
+      "status": "idea",
+      "tag": "Politics · build a majority",
+      "seed": "bargain + system: votes and parties",
+      "score": 19,
+      "description": "Small parties, big egos. Trade promises to build a majority and pass your bill, without breaking so many promises that the voters notice.",
+      "loop": "Seconds: make an offer. Minutes: pass one bill. Visits: harder parliaments.",
+      "color": "#5c6bc0",
+      "color2": "#1a1a3a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/coalition/spine.jpg",
+      "label": "ideas/coalition/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "tank",
+      "name": "Tank",
+      "status": "idea",
+      "tag": "Nature · balance a fish tank",
+      "seed": "balance + system: an aquarium food web",
+      "score": 19,
+      "description": "Build a fish tank where everything keeps everything else alive: plants, snails, shrimp, fish. Get the balance right and it runs itself.",
+      "loop": "Seconds: add or tweak. Minutes: survive a week. Visits: bigger tanks, stranger fish.",
+      "color": "#26a69a",
+      "color2": "#0a2a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/tank/spine.jpg",
+      "label": "ideas/tank/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "taster",
+      "name": "Taster",
+      "status": "idea",
+      "tag": "Deduction · guess the recipe",
+      "seed": "taste + deduction: work out the recipe",
+      "score": 19,
+      "description": "A rival chef's famous dish. Taste notes come back as clues: salty, smoky, a hint of something. Test ingredients to work out the secret recipe.",
+      "loop": "Seconds: test an ingredient. Minutes: crack one dish. Visits: the rival's whole menu.",
+      "color": "#ffb74d",
+      "color2": "#3a2a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/taster/spine.jpg",
+      "label": "ideas/taster/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "status": "idea",
+      "tag": "Logistics · run the docks",
+      "seed": "stack + system: ships and cranes",
+      "score": 19,
+      "description": "Run a busy dock. Unload ships with cranes, stack containers so the right ones come out first, and get every lorry out on time.",
+      "loop": "Seconds: move a container. Minutes: one tide. Visits: bigger ports.",
+      "color": "#0288d1",
+      "color2": "#0a1a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/port/spine.jpg",
+      "label": "ideas/port/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "elevator-code",
+      "name": "Elevator Code",
+      "status": "idea",
+      "tag": "Logic · program the lifts",
+      "seed": "program + system: lifts in a skyscraper",
+      "score": 19,
+      "description": "Write simple rules for a skyscraper's lifts. Morning rush, lunch, a fire drill. Get everyone where they're going with the fewest grumbles.",
+      "loop": "Seconds: change a rule. Minutes: one day. Visits: taller buildings.",
+      "color": "#ffa726",
+      "color2": "#1a1a24",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/elevator-code/spine.jpg",
+      "label": "ideas/elevator-code/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "night-train",
+      "name": "Night Train",
+      "status": "idea",
+      "tag": "Cosy · run the sleeper",
+      "seed": "manage + system: a sleeper train",
+      "score": 19,
+      "description": "Run the sleeper train across a continent. Assign cabins, wake passengers for their stops, serve tea, and solve the small mysteries that happen at night.",
+      "loop": "Seconds: help a passenger. Minutes: one night's journey. Visits: new routes.",
+      "color": "#283593",
+      "color2": "#0a0a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/night-train/spine.jpg",
+      "label": "ideas/night-train/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "changes",
+      "name": "Changes",
+      "status": "idea",
+      "tag": "Rhythm · ring the bells",
+      "seed": "pull + system: bell-ringing patterns",
+      "score": 19,
+      "description": "Ring church bells in the patterns bell-ringers really use, swapping the order each round. Keep perfect time with your band for a whole peal.",
+      "loop": "Seconds: pull your rope. Minutes: one peal. Visits: grander towers.",
+      "color": "#8d6e63",
+      "color2": "#1a1210",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/changes/spine.jpg",
+      "label": "ideas/changes/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "butler",
+      "name": "Butler",
+      "status": "idea",
+      "tag": "Logic · program the robot",
+      "seed": "program + system: a robot's chores",
+      "score": 19,
+      "description": "Give a polite robot butler instructions to tidy the house. It follows them exactly, which is the problem.",
+      "loop": "Seconds: add an instruction. Minutes: one chore. Visits: messier houses.",
+      "color": "#90a4ae",
+      "color2": "#1a2a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/butler/spine.jpg",
+      "label": "ideas/butler/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "puzzlewright",
+      "name": "Puzzlewright",
+      "status": "idea",
+      "tag": "Design · build escape rooms",
+      "seed": "design + inversion: build an escape room",
+      "score": 19,
+      "description": "Design escape rooms: hide keys, link locks and write clues. Groups of visitors try them and leave reviews: too easy, too hard, or perfect.",
+      "loop": "Seconds: place a puzzle. Minutes: one room. Visits: a five-star escape business.",
+      "color": "#6d4c41",
+      "color2": "#1a120a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/puzzlewright/spine.jpg",
+      "label": "ideas/puzzlewright/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "appraiser",
+      "name": "Appraiser",
+      "status": "idea",
+      "tag": "Deduction · real or fake?",
+      "seed": "inspect + deduction: spot the fakes",
+      "score": 19,
+      "description": "People bring treasures to your antiques stall. Check the marks, the materials and the stories. Spot the fakes, price the real ones, and find the occasional jackpot.",
+      "loop": "Seconds: inspect a detail. Minutes: value one item. Visits: rarer treasures.",
+      "color": "#d4af37",
+      "color2": "#2a1a0a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/appraiser/spine.jpg",
+      "label": "ideas/appraiser/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "glyphsmith",
+      "name": "Glyphsmith",
+      "status": "idea",
+      "tag": "Design · make a font",
+      "seed": "draw + system: letterforms",
+      "score": 18,
+      "description": "Design your own font, letter by letter, with curves and points. Signs, books and shopfronts in a little town start using it.",
+      "loop": "Seconds: shape a curve. Minutes: one letter. Visits: a whole typeface.",
+      "color": "#212121",
+      "color2": "#ffecb3",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/glyphsmith/spine.jpg",
+      "label": "ideas/glyphsmith/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "beekeeper",
+      "name": "Beekeeper",
+      "status": "idea",
+      "tag": "Cosy · keep bees",
+      "seed": "tend + system: hive frames",
+      "score": 18,
+      "description": "Look after hives through the year. Check frames, spot the queen, keep mites away, plant the right flowers, and harvest honey without upsetting anyone.",
+      "loop": "Seconds: check a frame. Minutes: one season. Visits: more hives, rarer honey.",
+      "color": "#fbc02d",
+      "color2": "#3a2a0a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "spine": "ideas/beekeeper/spine.jpg",
+      "label": "ideas/beekeeper/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "life-support",
+      "name": "Life Support",
+      "status": "idea",
+      "tag": "Survival · keep the crew alive",
+      "seed": "balance + system: air, water and food in orbit",
+      "score": 18,
+      "description": "Keep a small space station's crew breathing, drinking and fed. Every machine affects the others, and something always breaks.",
+      "loop": "Seconds: adjust a system. Minutes: survive one day. Visits: longer missions.",
+      "color": "#00acc1",
+      "color2": "#000a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "spine": "ideas/life-support/spine.jpg",
+      "label": "ideas/life-support/label.jpg",
+      "created": "2026-12-10T12:23:23Z"
     }
   ]
 }

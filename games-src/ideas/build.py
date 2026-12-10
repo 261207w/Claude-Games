@@ -524,9 +524,10 @@ def main():
         L.append(f"| {name} | {seed} | " + " | ".join(map(str, sc)) + f" | {sum(sc)} | {'**Shelf**' if not note else 'Out: ' + note} |")
     if retired:
         L += ["", "## Retired from the shelf this batch", ""] + [f"- {p[1]}: {p[4]}" for p in retired]
-    if BATCH == 4:
-        L += ["", "Made mainly for phones: " + ", ".join(it["name"] for it in ideas if it["primary"] == "mobile"),
-              "", "Made mainly for PC: " + ", ".join(it["name"] for it in ideas if it["primary"] == "pc")]
+    if BATCH >= 4:
+        mine = {r[0] for r in rows if not r[4]}
+        L += ["", "Made mainly for phones: " + ", ".join(it["name"] for it in ideas if it["primary"] == "mobile" and it["id"] in mine),
+              "", "Made mainly for PC: " + ", ".join(it["name"] for it in ideas if it["primary"] == "pc" and it["id"] in mine)]
     L += ["", "## On the shelf now", ""] + [f"- {it['name']} ({it['score']}): {it['seed']}" for it in ideas]
     open(os.path.join(HERE, "batches", f"batch-{BATCH}.md"), "w").write("\n".join(L) + "\n")
     print("ideas:", len(ideas))
