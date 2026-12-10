@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d1a">
 <title>Claude Games</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
 :root{--bg:#0b0d1a;--fg:#f2f4ff;--dim:#8d94b8;--card:#151932;--card2:#1a1f3d;--line:rgba(255,255,255,.09);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -62,14 +65,47 @@ footer b{color:var(--fg);font-weight:600}
 /* room so the last item is never under the "Powered by Netlify" badge (bottom-right) */
 .badge-room{height:64px}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+.gear{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--fg);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px var(--line)}
+.gear svg{width:22px;height:22px}
+.gear:focus-visible,.btn:focus-visible,.x:focus-visible{outline:2px solid #9db0ff;outline-offset:3px}
+@media (hover:hover){.gear:hover{background:rgba(255,255,255,.14)}}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(5,6,14,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet{position:relative;width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--card2);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);transform:translateY(14px) scale(.98);transition:transform .3s var(--ease)}
+.scrim.on .sheet{transform:none}
+.sheet h2{margin:0 0 16px;font-size:22px;letter-spacing:-.01em}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--fg);font-size:18px;cursor:pointer}
+.appicon{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.appicon img{width:84px;height:84px;border-radius:19px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.appicon b{display:block;font-size:17px}
+.appicon span{color:var(--dim);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;text-decoration:none;color:#fff;font-weight:700;font-size:16px;background:linear-gradient(145deg,#2f6bff,#7a3cff);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.how{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:#c3c8e6;font-size:14px}
+.how b{color:var(--fg)}
+.how ol{margin:6px 0 0;padding-left:20px}
+.how li{margin:3px 0}
+.setver{margin:16px 0 0;color:var(--dim);font-size:13px;text-align:center}
 .err{color:var(--dim);text-align:center;padding:40px 0}
 </style>
 </head>
 <body>
+<button class="gear" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <header><h1 id="title">Claude Games</h1><p>Tap a game to see more</p></header>
 <main><ul class="list" id="list"></ul></main>
-<footer id="foot"><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.0.0</span></footer>
+<footer id="foot"><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.1.0</span></footer>
 <div class="badge-room"></div>
+<div class="scrim" id="scrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <button class="x" id="setClose" aria-label="Close settings">✕</button>
+    <h2 id="setTitle">Settings</h2>
+    <div class="appicon"><img src="apple-touch-icon.png" alt="Claude Games app icon"><div><b>Claude Games icon</b><span>For your iPhone home screen</span></div></div>
+    <a class="btn" href="claude-games-icon.png" download="Claude Games icon.png">Download icon</a>
+    <div class="how"><b>Easiest way to put it on your iPhone:</b>
+      <ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+      The icon is picked up automatically, so you don't need to download it for this.</div>
+    <p class="setver">Hub v2.1.0</p>
+  </div>
+</div>
 <script>
 /* Games come from games.json. To add a game, see HUB.md: drop a folder in games/ and add one entry to games.json. Nothing in this file needs to change. */
 (function(){
@@ -114,7 +150,17 @@ footer b{color:var(--fg);font-weight:600}
       list.appendChild(li);
     });
   }
+  var scrim=document.getElementById("scrim"),gear=document.getElementById("gear"),setClose=document.getElementById("setClose"),main=[document.querySelector("header"),document.querySelector("main"),document.querySelector("footer"),gear];
+  function settings(on){
+    scrim.classList.toggle("on",on);
+    main.forEach(function(el){if(on)el.setAttribute("inert","");else el.removeAttribute("inert")});
+    if(on)setTimeout(function(){setClose.focus()},50);else gear.focus();
+  }
+  gear.addEventListener("click",function(){settings(true)});
+  setClose.addEventListener("click",function(){settings(false)});
+  scrim.addEventListener("click",function(e){if(e.target===scrim)settings(false)});
   addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&scrim.classList.contains("on")){settings(false);return}
     if(e.key==="Escape"&&openEl){var b=openEl.querySelector(".row");setOpen(openEl,false);openEl=null;b.focus()}
   });
   fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
