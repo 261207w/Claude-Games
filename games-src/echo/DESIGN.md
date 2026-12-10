@@ -1,0 +1,19 @@
+# Echo design notes
+
+## The four directions considered (2026-12-10)
+1. **Hunted** (prototype A): stealth horror. Blind Listeners hunt by sound; every pulse is a risk.
+2. **Resonance** (prototype B): calm, musical. Crystals hum and sing when pulsed; the dark remembers what you've seen; music builds.
+3. **Sonar Diver**: arcade descent down a deep-sea trench, pinging sonar to dodge rocks and collect creatures. Dropped: plays like a regular runner once you can see.
+4. **Echo Chamber Puzzles**: pulses bounce to reveal hidden switches. Dropped: too close to Prism Lab's reflection puzzles.
+
+## Prototype verdict
+- A had real stakes and the best moments (a red silhouette appearing at the end of a corridor), but silent crystals made searching feel random and every pulse felt punishing.
+- B was beautiful and relaxing but had no tension; a map-aware test bot cleared every run, and the memory glow undid the darkness.
+- Combined build keeps A's Listeners and their clicking, B's humming/singing crystals, 3D audio and music layers, adds a quiet ping vs loud pulse choice (the core risk/reward) and footstep ripples. Memory glow dropped.
+- Bot tests (map-aware, never hides): quiet pinging survives far longer than spamming big pulses; depth 4+ needs actual evading.
+
+## Ideas backlog
+- Decoy stones to throw (make noise somewhere else).
+- Hiding alcoves; Listeners that patrol set routes.
+- Levels with water (slows you, loud footsteps) and open caverns.
+- Daily seed, time trial.

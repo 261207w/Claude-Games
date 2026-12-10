@@ -1,0 +1,983 @@
+// Echo: see by sound. Single-page three.js game for the Claude Games hub.
+import {
+  WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, Points, ShaderMaterial,
+  AdditiveBlending, Vector3, Vector4, Color,
+} from 'three';
+
+const VERSION = '0.1.0';
+const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
+const DEBUG = /[?&]debug/.test(location.search);
+
+// ---------- modes ----------
+// hunt  = prototype A (tension: Listeners, silent crystals)
+// calm  = prototype B (resonance: humming crystals, memory glow, no enemies)
+// echo  = the combined game
+const MODES = {
+  hunt: { listeners: true, hum: false, memory: false, ping: false, steps: false, xray: false, music: false },
+  calm: { listeners: false, hum: true, memory: true, ping: false, steps: false, xray: true, music: true },
+  echo: { listeners: true, hum: true, memory: false, ping: true, steps: true, xray: true, music: true },
+};
+let MODE = 'echo';
+let M = MODES.echo;
+
+// ---------- settings ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('echo.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('echo.' + k, JSON.stringify(v)); } catch {} },
+};
+const S = { vol: store.get('vol', 0.8), sens: store.get('sens', 1), calm: store.get('calm', false), touchUI: store.get('touchUI', false) };
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- renderer ----------
+const canvas = $('#gl');
+const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(pixelRatio);
+renderer.setClearColor(0x000000, 1);
+const scene = new Scene();
+const camera = new PerspectiveCamera(72, 1, 0.05, 80);
+camera.rotation.order = 'YXZ';
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 88 : 70;
+  camera.updateProjectionMatrix();
+  pointScale = h * pixelRatio * 0.03;
+  for (const m of mats) m.uniforms.uScale.value = pointScale;
+}
+let pointScale = 30;
+const mats = [];
+
+// ---------- world ----------
+const TS = 2;      // tile size (m)
+const WH = 2.6;    // wall height
+const NP = 8;      // pulse slots
+let W = 0, H = 0, grid = null;
+const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || grid[y * W + x] === 1;
+
+function makeMaze(cw, ch, R, braid, rooms) {
+  W = cw * 2 + 1; H = ch * 2 + 1;
+  grid = new Uint8Array(W * H).fill(1);
+  const seen = new Uint8Array(cw * ch);
+  const stack = [[0, 0]]; seen[0] = 1; grid[W + 1] = 0;
+  const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const n = D.filter(([dx, dy]) => { const a = x + dx, b = y + dy; return a >= 0 && b >= 0 && a < cw && b < ch && !seen[b * cw + a]; });
+    if (!n.length) { stack.pop(); continue; }
+    const [dx, dy] = n[Math.floor(R() * n.length)];
+    const a = x + dx, b = y + dy; seen[b * cw + a] = 1;
+    grid[(2 * y + 1 + dy) * W + 2 * x + 1 + dx] = 0; grid[(2 * b + 1) * W + 2 * a + 1] = 0;
+    stack.push([a, b]);
+  }
+  // braid: open extra walls so there are loops to escape through
+  for (let i = 0; i < braid; i++) {
+    const x = 1 + Math.floor(R() * (W - 2)), y = 1 + Math.floor(R() * (H - 2));
+    if (grid[y * W + x] && ((x % 2 === 0 && y % 2 === 1) || (x % 2 === 1 && y % 2 === 0))) grid[y * W + x] = 0;
+  }
+  // rooms with a pillar: these look great when pulsed
+  for (let i = 0; i < rooms; i++) {
+    const rx = 1 + 2 * Math.floor(R() * (cw - 2)), ry = 1 + 2 * Math.floor(R() * (ch - 2));
+    for (let y = ry; y < ry + 3; y++) for (let x = rx; x < rx + 3; x++) grid[y * W + x] = 0;
+    if (R() < 0.7) grid[(ry + 1) * W + rx + 1] = 1;
+  }
+}
+
+// line of sight on the tile grid (world coords)
+function los(ax, az, bx, bz) {
+  let x = ax / TS, y = az / TS; const ex = bx / TS, ey = bz / TS;
+  let ix = Math.floor(x), iy = Math.floor(y); const tx = Math.floor(ex), ty = Math.floor(ey);
+  const dx = ex - x, dy = ey - y, sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+  const tdx = dx !== 0 ? Math.abs(1 / dx) : 1e9, tdy = dy !== 0 ? Math.abs(1 / dy) : 1e9;
+  let tmx = dx !== 0 ? (sx > 0 ? ix + 1 - x : x - ix) * tdx : 1e9;
+  let tmy = dy !== 0 ? (sy > 0 ? iy + 1 - y : y - iy) * tdy : 1e9;
+  let n = Math.abs(tx - ix) + Math.abs(ty - iy);
+  while (n-- > 0) {
+    if (tmx < tmy) { ix += sx; tmx += tdx; } else { iy += sy; tmy += tdy; }
+    if (solid(ix, iy)) return false;
+  }
+  return true;
+}
+
+// ---------- point cloud ----------
+const VERT = `
+attribute vec3 color; attribute vec4 aHitA; attribute vec4 aHitB; attribute float aSeed; attribute float aMem;
+uniform float uTime; uniform float uScale; uniform float uMem; uniform float uFlash;
+uniform vec4 uP[${NP}]; uniform vec4 uQ[${NP}]; uniform vec3 uC[${NP}];
+varying vec3 vCol; varying float vB;
+void main(){
+  vec4 mv = modelViewMatrix*vec4(position,1.);
+  vec3 col = vec3(0.); float tot = 0.; float fr = 0.;
+  for(int i=0;i<${NP};i++){
+    float h = i<4 ? aHitA[i] : aHitB[i-4];
+    if(h<.5) continue;
+    float d = distance(position, uP[i].xyz);
+    if(d > uQ[i].x) continue;
+    float age = uTime - uP[i].w - d/uQ[i].z;
+    if(age < 0.) continue;
+    float fall = pow(1. - d/uQ[i].x, .7);
+    float glow = uQ[i].y*fall*exp(-age*uQ[i].w);
+    float front = uQ[i].y*fall*exp(-age*9.)*uFlash;
+    col += mix(color, uC[i], .55)*glow + uC[i]*front*1.4;
+    tot += glow + front; fr += front;
+  }
+  float mem = aMem*uMem;
+  col += color*mem; tot += mem;
+  float fog = exp(-max(-mv.z-4.,0.)*.035);
+  vCol = col*fog; vB = tot*fog;
+  gl_PointSize = clamp(uScale*(.75+aSeed*.6)/max(-mv.z,.1)*(1.+fr*.8), 1., uScale*.22);
+  gl_Position = projectionMatrix*mv;
+}`;
+const FRAG = `
+varying vec3 vCol; varying float vB;
+void main(){
+  if(vB < .004) discard;
+  vec2 c = gl_PointCoord-.5; float r = dot(c,c);
+  if(r > .25) discard;
+  float a = smoothstep(.25, .02, r);
+  gl_FragColor = vec4(vCol*a, a);
+}`;
+
+function pulseUniforms() {
+  return {
+    uTime: { value: 0 }, uScale: { value: pointScale }, uMem: { value: 0 }, uFlash: { value: 1 },
+    uP: { value: Array.from({ length: NP }, () => new Vector4(0, -99, 0, -99)) },
+    uQ: { value: Array.from({ length: NP }, () => new Vector4(0.001, 0, 10, 1)) },
+    uC: { value: Array.from({ length: NP }, () => new Vector3(1, 1, 1)) },
+  };
+}
+const sharedU = pulseUniforms();
+function makeMat() {
+  const m = new ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG, uniforms: sharedU,
+    transparent: true, depthWrite: false, depthTest: true, blending: AdditiveBlending,
+  });
+  mats.push(m);
+  return m;
+}
+const worldMat = makeMat();
+
+let world = null; // {geo, pts, pos, chk, hitA, hitB, mem, tileStart, tileEnd}
+function buildPoints(R) {
+  const P = [], C = [], K = [], SEED = [];
+  const tileStart = new Int32Array(W * H), tileEnd = new Int32Array(W * H);
+  const wallC = [0.62, 0.78, 0.9], floorC = [0.35, 0.42, 0.5], ceilC = [0.22, 0.26, 0.33];
+  const add = (x, y, z, c, kx, kz, j = 0.08) => {
+    P.push(x, y, z);
+    const v = 1 - j + R() * j * 2; C.push(c[0] * v, c[1] * v, c[2] * v);
+    K.push(kx, kz); SEED.push(R());
+  };
+  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
+    const i = ty * W + tx; tileStart[i] = P.length / 3;
+    if (!solid(tx, ty)) {
+      const x0 = tx * TS, z0 = ty * TS, cx = x0 + TS / 2, cz = z0 + TS / 2;
+      // floor: jittered grid
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+        const x = x0 + (a + 0.2 + R() * 0.6) * TS / 3, z = z0 + (b + 0.2 + R() * 0.6) * TS / 3;
+        add(x, 0, z, floorC, x, z);
+      }
+      for (let k = 0; k < 2; k++) { const x = x0 + R() * TS, z = z0 + R() * TS; add(x, WH, z, ceilC, x, z); }
+      // walls facing this tile
+      const faces = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      for (const [dx, dz] of faces) {
+        if (!solid(tx + dx, ty + dz)) continue;
+        const nA = 7, nH = 9;
+        for (let a = 0; a < nA; a++) for (let h = 0; h < nH; h++) {
+          const u = (a + 0.15 + R() * 0.7) / nA, y = (h + 0.15 + R() * 0.7) / nH * WH;
+          let x, z;
+          if (dz !== 0) { x = x0 + u * TS; z = dz < 0 ? z0 : z0 + TS; }
+          else { z = z0 + u * TS; x = dx < 0 ? x0 : x0 + TS; }
+          add(x, y, z, wallC, x - dx * 0.06, z - dz * 0.06);
+        }
+        // crisp base and top edge lines give the space structure
+        for (let a = 0; a < 10; a++) {
+          const u = (a + 0.5) / 10;
+          for (const y of [0.02, WH - 0.02]) {
+            let x, z;
+            if (dz !== 0) { x = x0 + u * TS; z = dz < 0 ? z0 : z0 + TS; }
+            else { z = z0 + u * TS; x = dx < 0 ? x0 : x0 + TS; }
+            add(x, y, z, [0.75, 0.9, 1], x - dx * 0.06, z - dz * 0.06, 0.02);
+          }
+        }
+      }
+      void cx; void cz;
+    }
+    tileEnd[i] = P.length / 3;
+  }
+  const n = P.length / 3;
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new BufferAttribute(new Float32Array(P), 3));
+  geo.setAttribute('color', new BufferAttribute(new Float32Array(C), 3));
+  geo.setAttribute('aSeed', new BufferAttribute(new Float32Array(SEED), 1));
+  const hitA = new BufferAttribute(new Float32Array(n * 4), 4);
+  const hitB = new BufferAttribute(new Float32Array(n * 4), 4);
+  const mem = new BufferAttribute(new Float32Array(n), 1);
+  geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aMem', mem);
+  geo.computeBoundingSphere();
+  const pts = new Points(geo, worldMat);
+  pts.frustumCulled = false;
+  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, mem, tileStart, tileEnd, n };
+}
+
+// ---------- pulses ----------
+const pulses = []; // live pulses for entity reveal: {x,y,z,t0,r,speed,str,decay,col,slot}
+let slotBig = 2; // slots 0-1 footsteps, 2-7 pings/big/listener
+function emitPulse(x, z, opts) {
+  const { r, str, speed = 14, decay = 0.45, col = [0.5, 0.9, 1], kind = 'big', y = 1.4 } = opts;
+  let slot;
+  if (kind === 'step') slot = (stepFlip ^= 1);
+  else { slot = slotBig; slotBig = slotBig >= NP - 1 ? 2 : slotBig + 1; }
+  const t0 = now;
+  sharedU.uP.value[slot].set(x, y, z, t0);
+  sharedU.uQ.value[slot].set(r, str, speed, decay);
+  sharedU.uC.value[slot].set(col[0], col[1], col[2]);
+  // occlusion: which points this pulse can reach
+  const arr = slot < 4 ? world.hitA.array : world.hitB.array, off = slot & 3;
+  for (let i = off; i < arr.length; i += 4) arr[i] = 0;
+  const tr = Math.ceil(r / TS) + 1, cx = Math.floor(x / TS), cz = Math.floor(z / TS);
+  const memArr = world.mem.array, setMem = M.memory && kind !== 'listener';
+  for (let ty = Math.max(0, cz - tr); ty <= Math.min(H - 1, cz + tr); ty++)
+    for (let tx = Math.max(0, cx - tr); tx <= Math.min(W - 1, cx + tr); tx++) {
+      const ti = ty * W + tx; const s = world.tileStart[ti], e = world.tileEnd[ti];
+      if (s === e) continue;
+      for (let p = s; p < e; p++) {
+        const kx = world.chk[p * 2], kz = world.chk[p * 2 + 1];
+        const ddx = kx - x, ddz = kz - z;
+        if (ddx * ddx + ddz * ddz > r * r) continue;
+        if (los(x, z, kx, kz)) { arr[p * 4 + off] = 1; if (setMem) memArr[p] = 1; }
+      }
+    }
+  (slot < 4 ? world.hitA : world.hitB).needsUpdate = true;
+  if (setMem) world.mem.needsUpdate = true;
+  const pu = { x, y, z, t0, r, speed, str, decay, col, kind, slot };
+  pulses.push(pu);
+  if (pulses.length > 16) pulses.shift();
+  return pu;
+}
+let stepFlip = 0;
+
+// brightness an entity at (x,z) gets from all player pulses right now
+function litBy(x, z, through, tFade = 0.6) {
+  let b = 0;
+  for (const p of pulses) {
+    if (p.kind === 'listener') continue;
+    const d = Math.hypot(x - p.x, z - p.z);
+    if (d > p.r) continue;
+    const age = now - p.t0 - d / p.speed;
+    if (age < 0) continue;
+    if (!through && !los(p.x, p.z, x, z)) continue;
+    const xr = through && !los(p.x, p.z, x, z) ? 0.45 : 1;
+    if (through && xr < 1 && p.kind !== 'big') continue;
+    b += p.str * Math.pow(1 - d / p.r, 0.5) * Math.exp(-age * tFade) * xr;
+  }
+  return b;
+}
+
+// ---------- entity point shapes ----------
+const ENT_VERT = `
+attribute float aSeed; uniform float uTime; uniform float uScale; uniform float uB; uniform vec3 uCol; uniform float uWob;
+varying vec3 vCol; varying float vB;
+void main(){
+  vec3 p = position;
+  p.x += sin(uTime*3.+aSeed*40.)*uWob; p.z += cos(uTime*2.6+aSeed*31.)*uWob;
+  p.y += sin(uTime*1.7+aSeed*17.)*uWob*.5;
+  vec4 mv = modelViewMatrix*vec4(p,1.);
+  vB = uB; vCol = uCol*uB;
+  gl_PointSize = clamp(uScale*(.9+aSeed*.6)/max(-mv.z,.1), 1., 26.);
+  gl_Position = projectionMatrix*mv;
+}`;
+function entity(points, col, wob = 0.02) {
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+  geo.setAttribute('aSeed', new BufferAttribute(new Float32Array(points.length / 3).map(Math.random), 1));
+  const m = new ShaderMaterial({
+    vertexShader: ENT_VERT, fragmentShader: FRAG,
+    uniforms: { uTime: sharedU.uTime, uScale: { value: pointScale }, uB: { value: 0 }, uCol: { value: new Color(...col) }, uWob: { value: wob } },
+    transparent: true, depthWrite: false, blending: AdditiveBlending,
+  });
+  mats.push(m);
+  const o = new Points(geo, m); o.frustumCulled = false;
+  return o;
+}
+function crystalShape(R) {
+  const p = [];
+  for (let i = 0; i < 70; i++) {
+    // points on an octahedron surface
+    let a = R() * 2 - 1, b = R() * 2 - 1, c = R() * 2 - 1; const s = Math.abs(a) + Math.abs(b) + Math.abs(c) || 1;
+    p.push(a / s * 0.22, c / s * 0.42, b / s * 0.22);
+  }
+  return p;
+}
+function listenerShape(R) {
+  const p = [];
+  for (let i = 0; i < 260; i++) {
+    const t = R();
+    if (t < 0.15) { // head
+      const u = R() * Math.PI * 2, v = Math.acos(R() * 2 - 1), r = 0.2;
+      p.push(Math.sin(v) * Math.cos(u) * r, 1.85 + Math.cos(v) * r * 1.2, Math.sin(v) * Math.sin(u) * r);
+    } else if (t < 0.6) { // tall thin body
+      const y = 0.3 + R() * 1.4, u = R() * Math.PI * 2, r = 0.12 + 0.1 * Math.sin((y - 0.3) / 1.4 * Math.PI);
+      p.push(Math.cos(u) * r, y, Math.sin(u) * r);
+    } else { // long arms and legs
+      const side = R() < 0.5 ? -1 : 1, leg = R() < 0.45, s = R();
+      if (leg) p.push(side * (0.08 + s * 0.12), 0.3 - s * 0.3, (R() - 0.5) * 0.05);
+      else p.push(side * (0.15 + s * 0.35), 1.55 - s * 0.95, (R() - 0.5) * 0.08 + s * 0.15);
+    }
+  }
+  return p;
+}
+function doorShape() {
+  const p = [];
+  for (let i = 0; i < 90; i++) {
+    const t = i / 90;
+    if (t < 0.36) p.push(-0.6, t / 0.36 * 2.1, 0);
+    else if (t < 0.72) p.push(0.6, (t - 0.36) / 0.36 * 2.1, 0);
+    else p.push(-0.6 + (t - 0.72) / 0.28 * 1.2, 2.1, 0);
+  }
+  for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = Math.random() * 0.55; p.push(Math.cos(a) * r, 0.02, Math.sin(a) * r); }
+  return p;
+}
+
+// ---------- audio ----------
+let AC = null, master = null, verbIn = null, musicBus = null;
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = S.vol; master.connect(AC.destination);
+    const verb = AC.createConvolver();
+    const len = Math.floor(AC.sampleRate * 3), b = AC.createBuffer(2, len, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    verb.buffer = b;
+    verbIn = AC.createGain(); verbIn.gain.value = 0.55; verbIn.connect(verb); verb.connect(master);
+    musicBus = AC.createGain(); musicBus.gain.value = 0.0; musicBus.connect(master); musicBus.connect(verbIn);
+  } catch { AC = null; }
+}
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function out(node, wet = 0.6) { node.connect(master); const w = AC.createGain(); w.gain.value = wet; node.connect(w); w.connect(verbIn); }
+function panner(x, z) {
+  const p = AC.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.5; p.rolloffFactor = 1.3; p.maxDistance = 60;
+  setPos(p, x, z); return p;
+}
+function setPos(p, x, z, y = 1.2) {
+  if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
+}
+function sndPulse(big, charge = 1) {
+  if (!AC) return; const t = AC.currentTime;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(big ? 900 : 1700, t); o.frequency.exponentialRampToValueAtTime(big ? 140 : 900, t + (big ? 0.5 : 0.12));
+  env(g, t, 0.005, big ? 0.5 * (0.6 + charge * 0.4) : 0.22, big ? 0.7 : 0.16);
+  o.connect(g); out(g, big ? 1.2 : 0.7); o.start(t); o.stop(t + 1.2);
+  if (big) { // airy whoosh
+    const n = noise(0.9), f = AC.createBiquadFilter(), g2 = AC.createGain();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.8); f.Q.value = 0.8;
+    env(g2, t, 0.02, 0.25, 0.8); n.connect(f); f.connect(g2); out(g2, 1); n.start(t);
+  }
+}
+let noiseBuf = null;
+function noise(sec) {
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const st = s.start.bind(s); s.start = (t = AC.currentTime) => { st(t, Math.random() * 1.5); s.stop(t + sec); };
+  return s;
+}
+function sndStep() {
+  if (!AC) return; const t = AC.currentTime, n = noise(0.08), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'lowpass'; f.frequency.value = 500 + Math.random() * 200; env(g, t, 0.004, 0.08, 0.07);
+  n.connect(f); f.connect(g); out(g, 0.3); n.start(t);
+}
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+const note = (i, base = 220) => base * Math.pow(2, SCALE[((i % SCALE.length) + SCALE.length) % SCALE.length] / 12 + Math.floor(i / SCALE.length));
+function sndChime(freq, x, z, vol = 0.18) {
+  if (!AC) return; const t = AC.currentTime;
+  const p = x == null ? null : panner(x, z);
+  for (const [m, v] of [[1, 1], [2.01, 0.35], [3.98, 0.12]]) {
+    const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = freq * m; env(g, t, 0.004, vol * v, 1.6);
+    o.connect(g); if (p) g.connect(p); else out(g, 0.8); o.start(t); o.stop(t + 1.8);
+  }
+  if (p) out(p, 0.8);
+}
+function sndClick(x, z, hunting) {
+  if (!AC) return; const t = AC.currentTime, p = panner(x, z);
+  for (let k = 0; k < (hunting ? 3 : 2); k++) {
+    const n = noise(0.03), f = AC.createBiquadFilter(), g = AC.createGain();
+    f.type = 'bandpass'; f.frequency.value = 3200 + Math.random() * 800; f.Q.value = 4;
+    env(g, t + k * 0.07, 0.002, 0.7, 0.025); n.connect(f); f.connect(g); g.connect(p); n.start(t + k * 0.07);
+  }
+  out(p, 0.9);
+}
+function sndCaught() {
+  if (!AC) return; const t = AC.currentTime, n = noise(1.2), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'lowpass'; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(100, t + 1.1);
+  env(g, t, 0.01, 0.6, 1.1); n.connect(f); f.connect(g); out(g, 1); n.start(t);
+  const o = AC.createOscillator(), g2 = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + 1);
+  env(g2, t, 0.01, 0.2, 1); o.connect(g2); out(g2, 0.5); o.start(t); o.stop(t + 1.2);
+}
+function makeHum(x, z, freq) {
+  if (!AC) return null;
+  const p = panner(x, z); p.refDistance = 1.2; p.rolloffFactor = 1.6;
+  const g = AC.createGain(); g.gain.value = 0;
+  const o1 = AC.createOscillator(), o2 = AC.createOscillator(); o1.frequency.value = freq; o2.frequency.value = freq * 1.503; o2.detune.value = 6;
+  const g2 = AC.createGain(); g2.gain.value = 0.3; o2.connect(g2); g2.connect(g); o1.connect(g);
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.3 + Math.random() * 0.3; lg.gain.value = 0.03;
+  lfo.connect(lg); lg.connect(g.gain);
+  g.connect(p); out(p, 0.5);
+  o1.start(); o2.start(); lfo.start();
+  g.gain.setTargetAtTime(0.06, AC.currentTime, 0.5);
+  return { stop() { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.1); lg.disconnect(); setTimeout(() => { try { o1.stop(); o2.stop(); lfo.stop(); } catch {} }, 600); } };
+}
+let musicVoices = [];
+function musicLayer(i) {
+  if (!AC || !M.music) return;
+  const freqs = [110, 164.81, 220, 277.18, 329.63, 440];
+  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+  o.type = 'triangle'; o.frequency.value = freqs[i % freqs.length]; f.type = 'lowpass'; f.frequency.value = 900;
+  g.gain.value = 0; o.connect(f); f.connect(g); g.connect(musicBus); o.start();
+  g.gain.setTargetAtTime(0.05, AC.currentTime, 1.5);
+  musicVoices.push({ o, g });
+  musicBus.gain.setTargetAtTime(0.8, AC.currentTime, 1);
+}
+function stopMusic() {
+  if (!AC) return;
+  for (const v of musicVoices) { v.g.gain.setTargetAtTime(0, AC.currentTime, 0.4); const o = v.o; setTimeout(() => { try { o.stop(); } catch {} }, 2000); }
+  musicVoices = [];
+}
+function updateListenerAudio() {
+  if (!AC) return;
+  const L = AC.listener, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  if (L.positionX) {
+    L.positionX.value = player.x; L.positionY.value = 1.5; L.positionZ.value = player.z;
+    L.forwardX.value = fx; L.forwardY.value = 0; L.forwardZ.value = fz; L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0;
+  } else { L.setPosition(player.x, 1.5, player.z); L.setOrientation(fx, 0, fz, 0, 1, 0); }
+}
+
+// ---------- game state ----------
+let now = 0;
+let state = 'title'; // title | play | pause | over | win
+const player = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, stepAcc: 0 };
+let crystals = [], listeners = [], door = null, level = 1, got = 0, need = 0, levelT = 0, doorOpen = false;
+let lastPing = -9, lastBig = -9;
+
+function levelCfg(n) {
+  if (MODE === 'hunt') return { cw: 7, ch: 7, gems: 3, lis: 1, spd: 1 };
+  if (MODE === 'calm') return { cw: 7, ch: 7, gems: 5, lis: 0, spd: 1 };
+  const t = [
+    { cw: 5, ch: 5, gems: 2, lis: 0, spd: 1 },
+    { cw: 6, ch: 6, gems: 3, lis: 1, spd: 0.85 },
+    { cw: 7, ch: 7, gems: 3, lis: 1, spd: 1 },
+    { cw: 8, ch: 8, gems: 4, lis: 2, spd: 1 },
+    { cw: 9, ch: 9, gems: 4, lis: 2, spd: 1.08 },
+  ];
+  return t[n - 1] || { cw: Math.min(9 + Math.floor((n - 5) / 2), 12), ch: Math.min(9 + Math.floor((n - 5) / 2), 12), gems: 5, lis: Math.min(2 + Math.floor((n - 4) / 3), 4), spd: Math.min(1.08 + (n - 5) * 0.03, 1.3) };
+}
+
+function tileCenter(tx, ty) { return [tx * TS + TS / 2, ty * TS + TS / 2]; }
+function bfs(sx, sy) {
+  const dist = new Int16Array(W * H).fill(-1); const q = [sy * W + sx]; dist[q[0]] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % W, y = (c / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (!solid(a, b) && dist[b * W + a] < 0) { dist[b * W + a] = dist[c] + 1; q.push(b * W + a); } }
+  }
+  return dist;
+}
+
+function clearLevel() {
+  if (world) { scene.remove(world.pts); world.geo.dispose(); }
+  for (const c of crystals) { scene.remove(c.obj); c.hum && c.hum.stop(); }
+  for (const l of listeners) scene.remove(l.obj);
+  if (door) scene.remove(door.obj);
+  crystals = []; listeners = []; door = null; pulses.length = 0;
+  for (let i = 0; i < NP; i++) { sharedU.uP.value[i].set(0, -99, 0, -99); sharedU.uQ.value[i].set(0.001, 0, 10, 1); }
+  stopMusic();
+}
+
+function startLevel(n) {
+  clearLevel();
+  level = n; const cfg = levelCfg(n);
+  const R = rng(n * 7919 + (MODE === 'echo' ? 0 : MODE === 'hunt' ? 101 : 202) + seedSalt);
+  makeMaze(cfg.cw, cfg.ch, R, Math.floor(cfg.cw * cfg.ch * 0.18), cfg.cw >= 6 ? 2 : 1);
+  world = buildPoints(R); scene.add(world.pts);
+  sharedU.uMem.value = M.memory ? 0.07 : 0;
+  // start top-left, door at the farthest tile
+  const dist = bfs(1, 1);
+  let far = 0, fi = W + 1; for (let i = 0; i < dist.length; i++) if (dist[i] > far) { far = dist[i]; fi = i; }
+  [player.x, player.z] = tileCenter(1, 1);
+  // face the open direction
+  player.yaw = !solid(2, 1) ? -Math.PI / 2 : Math.PI;
+  player.pitch = 0;
+  const [dx, dz] = tileCenter(fi % W, (fi / W) | 0);
+  door = { x: dx, z: dz, obj: entity(doorShape(), [1, 0.82, 0.45], 0.01) };
+  door.obj.position.set(dx, 0, dz); scene.add(door.obj);
+  // crystals: spread out, mid-to-far from start
+  const open = []; for (let i = 0; i < dist.length; i++) if (dist[i] > 6 && i !== fi) open.push(i);
+  need = cfg.gems; got = 0; doorOpen = false;
+  const used = [];
+  for (let k = 0; k < need && open.length; k++) {
+    let best = null, bs = -1;
+    for (let t = 0; t < 24; t++) {
+      const c = open[Math.floor(R() * open.length)];
+      const cx = c % W, cy = (c / W) | 0;
+      const md = Math.min(99, ...used.map((u) => Math.abs(u % W - cx) + Math.abs(((u / W) | 0) - cy)), Math.abs(cx - (fi % W)) + Math.abs(cy - ((fi / W) | 0)));
+      if (md > bs) { bs = md; best = c; }
+    }
+    used.push(best);
+    const [x, z] = tileCenter(best % W, (best / W) | 0);
+    const hue = new Color().setHSL((0.45 + k * 0.17) % 1, 0.9, 0.62);
+    const obj = entity(crystalShape(R), [hue.r, hue.g, hue.b], 0.008);
+    obj.position.set(x, 1.1, z); scene.add(obj);
+    const freq = note(k * 2, 220);
+    crystals.push({ x, z, obj, got: false, freq, hue, glow: 0, hum: M.hum ? makeHum(x, z, freq / 2) : null, lastRing: -9 });
+  }
+  // listeners: far from the player
+  if (M.listeners) {
+    const far2 = []; for (let i = 0; i < dist.length; i++) if (dist[i] > Math.max(10, far * 0.45)) far2.push(i);
+    for (let k = 0; k < cfg.lis && far2.length; k++) {
+      const c = far2[Math.floor(R() * far2.length)];
+      const [x, z] = tileCenter(c % W, (c / W) | 0);
+      const obj = entity(listenerShape(R), [1, 0.25, 0.32], 0.025); obj.position.set(x, 0, z); scene.add(obj);
+      listeners.push({ x, z, obj, path: [], mode: 'wander', target: null, nextClick: 2 + R() * 3, huntT: 0, spd: cfg.spd, glow: 0, face: 0 });
+    }
+  }
+  renderGems();
+  $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
+  levelT = 0; lastPing = lastBig = -9;
+  say(n === 1 && MODE === 'echo' ? 'Tap to ping. Hold for a big pulse.' : need + ' crystals hum somewhere in the dark', 3.5);
+  if (M.music) musicLayer(0);
+}
+let seedSalt = 0;
+
+function renderGems() {
+  const g = $('#gems'); g.innerHTML = '';
+  crystals.forEach((c) => { const i = document.createElement('i'); i.style.color = '#' + c.hue.getHexString(); if (c.got) { i.className = 'got'; i.style.background = i.style.color; } g.appendChild(i); });
+}
+let msgT = 0;
+function say(t, dur = 2.5) { const m = $('#msg'); m.textContent = t; m.classList.add('on'); msgT = dur; }
+
+// ---------- input ----------
+const keys = new Set();
+const input = { mx: 0, mz: 0, turn: 0 };
+let charging = false, chargeStart = 0, chargeSrc = null;
+const isTouchDevice = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+function showTouchUI() { return isTouchDevice || S.touchUI; }
+
+function startCharge(src) { if (state !== 'play' || charging) return; charging = true; chargeStart = performance.now(); chargeSrc = src; }
+function releaseCharge(src, cancel = false) {
+  if (!charging || chargeSrc !== src) return;
+  charging = false; setRing(0);
+  if (cancel) return;
+  const held = (performance.now() - chargeStart) / 1000;
+  if (!M.ping || held > 0.28) doBig(M.ping ? clamp((held - 0.28) / 0.5, 0, 1) : 1); else doPing();
+}
+function doPing() {
+  if (now - lastPing < 0.3) return; lastPing = now;
+  emitPulse(player.x, player.z, { r: 7, str: 1, speed: 16, decay: 0.9, col: [0.55, 0.95, 1], kind: 'ping' });
+  sndPulse(false); alert(player.x, player.z, 8, 'ping');
+}
+function doBig(charge) {
+  if (now - lastBig < (M.ping ? 1.6 : 1.2)) { if (M.ping) doPing(); return; }
+  lastBig = now;
+  const r = M.ping ? 12 + charge * 12 : 20;
+  emitPulse(player.x, player.z, { r, str: 1.25, speed: 13, decay: M.memory ? 0.3 : 0.42, col: [0.45, 0.85, 1], kind: 'big' });
+  sndPulse(true, charge); alert(player.x, player.z, r + 4, 'big');
+}
+function setRing(f) { const r = $('#chargeRing'); if (r) r.style.strokeDashoffset = String(289 * (1 - f)); }
+
+const ptrs = new Map(); // id -> {kind, x0,y0,x,y,t0,moved}
+canvas.addEventListener('pointerdown', (e) => {
+  if (state !== 'play') return;
+  canvas.focus({ preventScroll: true }); initAudio();
+  const w = window.innerWidth;
+  const touch = e.pointerType !== 'mouse';
+  const kind = touch && e.clientX < w * 0.45 ? 'joy' : 'look';
+  ptrs.set(e.pointerId, { kind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false });
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
+  if (kind === 'joy') { const j = $('#joy'); j.style.display = 'block'; j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.firstChild.style.transform = ''; }
+  else startCharge('ptr' + e.pointerId);
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (p.kind === 'look') {
+    if (!p.moved && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) { p.moved = true; releaseCharge('ptr' + e.pointerId, true); }
+    if (p.moved) { const k = 0.0055 * S.sens; player.yaw -= dx * k; player.pitch = clamp(player.pitch - dy * k * 0.7, -0.6, 0.6); }
+  } else {
+    let jx = p.x - p.x0, jy = p.y - p.y0; const l = Math.hypot(jx, jy), mx = 55;
+    if (l > mx) { jx *= mx / l; jy *= mx / l; }
+    input.mx = jx / mx; input.mz = -jy / mx;
+    $('#joy').firstChild.style.transform = `translate(${jx}px,${jy}px)`;
+  }
+});
+function endPtr(e) {
+  const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId);
+  if (p.kind === 'joy') { input.mx = input.mz = 0; $('#joy').style.display = 'none'; }
+  else releaseCharge('ptr' + e.pointerId, p.moved);
+}
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', (e) => { const p = ptrs.get(e.pointerId); if (p) p.moved = true; endPtr(e); });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+const pb = $('#pulseBtn');
+pb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); initAudio(); try { pb.setPointerCapture(e.pointerId); } catch {} startCharge('btn'); });
+pb.addEventListener('pointerup', (e) => { e.preventDefault(); releaseCharge('btn'); });
+pb.addEventListener('pointercancel', () => releaseCharge('btn', true));
+pb.addEventListener('click', (e) => e.preventDefault());
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (state === 'play') {
+    if (k === ' ' || k === 'spacebar') { e.preventDefault(); if (!e.repeat) { initAudio(); startCharge('key'); } return; }
+    if (k === 'escape' || k === 'p') { e.preventDefault(); pause(); return; }
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+    keys.add(k);
+  } else if (k === 'escape') {
+    if (state === 'pause' && !$('#pause').classList.contains('on')) { show('pause'); return; }
+    if (state === 'pause') { resume(); return; }
+    if (state === 'title' && !$('#title').classList.contains('on')) { show('title'); return; }
+    if (state === 'title') location.href = hubHref;
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase(); keys.delete(k);
+  if (k === ' ' || k === 'spacebar') releaseCharge('key');
+});
+window.addEventListener('blur', () => { keys.clear(); if (state === 'play') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.screen')) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault());
+
+// ---------- listeners (enemies) ----------
+function alert(x, z, range, kind) {
+  for (const l of listeners) {
+    const d = Math.hypot(l.x - x, l.z - z);
+    if (d > range) continue;
+    if (kind === 'step' && d > 2.6) continue;
+    l.mode = l.mode === 'hunt' ? 'hunt' : 'seek';
+    l.target = [x, z]; l.path = pathTo(l, x, z);
+    l.nextClick = Math.min(l.nextClick, 0.6);
+  }
+}
+function pathTo(l, x, z) {
+  const sx = Math.floor(l.x / TS), sy = Math.floor(l.z / TS), tx = Math.floor(x / TS), ty = Math.floor(z / TS);
+  const dist = bfs(tx, ty); if (dist[sy * W + sx] < 0) return [];
+  const path = []; let cx = sx, cy = sy, guard = 400;
+  while ((cx !== tx || cy !== ty) && guard--) {
+    let best = null;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = cx + dx, b = cy + dy; if (!solid(a, b) && dist[b * W + a] === dist[cy * W + cx] - 1) { best = [a, b]; break; } }
+    if (!best) break; cx = best[0]; cy = best[1]; path.push(tileCenter(cx, cy));
+  }
+  if (path.length) path[path.length - 1] = [x, z];
+  return path;
+}
+function wanderTarget(l) {
+  const sx = Math.floor(l.x / TS), sy = Math.floor(l.z / TS);
+  const dist = bfs(sx, sy); const c = [];
+  for (let i = 0; i < dist.length; i++) if (dist[i] > 3 && dist[i] < 12) c.push(i);
+  if (!c.length) return [];
+  const t = c[Math.floor(Math.random() * c.length)];
+  const [x, z] = tileCenter(t % W, (t / W) | 0); return pathTo(l, x, z);
+}
+function updateListeners(dt) {
+  for (const l of listeners) {
+    const base = l.mode === 'wander' ? 1.05 : l.mode === 'seek' ? 2.2 : 2.55;
+    const spd = base * l.spd * (levelT < 3 ? 0 : 1);
+    if (!l.path.length) {
+      if (l.mode !== 'wander' && l.mode !== 'hunt') l.mode = 'wander';
+      if (l.mode === 'wander') l.path = wanderTarget(l);
+    }
+    if (l.path.length) {
+      const [tx, tz] = l.path[0]; const dx = tx - l.x, dz = tz - l.z, d = Math.hypot(dx, dz);
+      if (d < 0.1) l.path.shift();
+      else { const s = Math.min(d, spd * dt); l.x += dx / d * s; l.z += dz / d * s; l.face = Math.atan2(dx, dz); }
+    }
+    // clicking: the Listener's own echolocation
+    l.nextClick -= dt;
+    if (l.nextClick <= 0 && levelT > 2) {
+      const hunting = l.mode === 'hunt';
+      l.nextClick = hunting ? 0.75 : l.mode === 'seek' ? 1.2 : 2.6 + Math.random() * 1.8;
+      const cr = 6.5;
+      emitPulse(l.x, l.z, { r: cr, str: S.calm ? 0.45 : 0.7, speed: 12, decay: 1.6, col: [1, 0.2, 0.28], kind: 'listener' });
+      sndClick(l.x, l.z, hunting); l.glow = 1;
+      const pd = Math.hypot(player.x - l.x, player.z - l.z);
+      if (pd < cr && los(l.x, l.z, player.x, player.z)) {
+        if (l.mode !== 'hunt') say('It heard you. Break its line of sight!', 2);
+        l.mode = 'hunt'; l.huntT = 3.5; l.path = pathTo(l, player.x, player.z);
+      }
+    }
+    if (l.mode === 'hunt') {
+      l.huntT -= dt;
+      if (l.huntT <= 0) { l.mode = 'seek'; }
+      else if (Math.random() < dt * 3) l.path = pathTo(l, player.x, player.z);
+    }
+    l.glow = Math.max(0, l.glow - dt * 1.5);
+    const seen = litBy(l.x, l.z, false, 0.9) * 1.4;
+    l.obj.position.set(l.x, 0, l.z); l.obj.rotation.y = l.face;
+    l.obj.material.uniforms.uB.value = Math.min(1.6, seen + l.glow * 0.8);
+    const pd = Math.hypot(player.x - l.x, player.z - l.z);
+    if (pd < 0.75) caught();
+  }
+  // red vignette when something is close
+  let near = 99; for (const l of listeners) near = Math.min(near, Math.hypot(player.x - l.x, player.z - l.z));
+  const v = clamp(1 - (near - 1) / 6, 0, 1);
+  $('#vign').style.boxShadow = `inset 0 0 160px 40px rgba(255,30,50,${(v * 0.45).toFixed(3)})`;
+}
+
+// ---------- player ----------
+function collide() {
+  const r = 0.3, tx = Math.floor(player.x / TS), tz = Math.floor(player.z / TS);
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    const x = tx + dx, z = tz + dz; if (!solid(x, z)) continue;
+    const nx = clamp(player.x, x * TS, x * TS + TS), nz = clamp(player.z, z * TS, z * TS + TS);
+    const ddx = player.x - nx, ddz = player.z - nz, d2 = ddx * ddx + ddz * ddz;
+    if (d2 < r * r) { const d = Math.sqrt(d2) || 1e-4; player.x += ddx / d * (r - d); player.z += ddz / d * (r - d); }
+  }
+}
+function updatePlayer(dt) {
+  let mz = input.mz, mx = input.mx, turn = 0;
+  if (keys.has('w') || keys.has('arrowup')) mz += 1;
+  if (keys.has('s') || keys.has('arrowdown')) mz -= 1;
+  if (keys.has('a')) mx -= 1;
+  if (keys.has('d')) mx += 1;
+  if (keys.has('arrowleft') || keys.has('q')) turn += 1;
+  if (keys.has('arrowright') || keys.has('e')) turn -= 1;
+  player.yaw += turn * dt * 2.2 * S.sens;
+  const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
+  const spd = 2.7, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const vx = (fx * mz + -fz * mx) * spd, vz = (fz * mz + fx * mx) * spd;
+  const ox = player.x, oz = player.z;
+  const steps = 3;
+  for (let i = 0; i < steps; i++) { player.x += vx * dt / steps; player.z += vz * dt / steps; collide(); }
+  const moved = Math.hypot(player.x - ox, player.z - oz);
+  player.bob += moved * 3.2;
+  player.stepAcc += moved;
+  if (player.stepAcc > 1.15) {
+    player.stepAcc = 0; sndStep();
+    if (M.steps) emitPulse(player.x, player.z, { r: 2.6, str: 0.55, speed: 9, decay: 1.4, col: [0.8, 0.9, 1], kind: 'step', y: 0.2 });
+    alert(player.x, player.z, 2.6, 'step');
+  }
+  camera.position.set(player.x, 1.5 + Math.sin(player.bob) * 0.03, player.z);
+  camera.rotation.set(player.pitch, player.yaw, 0);
+}
+
+function updateCrystals(dt) {
+  for (const c of crystals) {
+    if (c.got) continue;
+    const lit = litBy(c.x, c.z, M.xray, M.memory ? 0.25 : 0.4);
+    c.glow = Math.max(c.glow - dt * 0.4, Math.min(1.6, lit * 1.6));
+    // ring when a pulse front reaches it
+    for (const p of pulses) {
+      if (p.kind === 'listener' || p.kind === 'step' || p.t0 <= c.lastRing) continue;
+      const d = Math.hypot(c.x - p.x, c.z - p.z); if (d > p.r) continue;
+      if (now - p.t0 >= d / p.speed) {
+        c.lastRing = p.t0;
+        if (M.hum || M.xray) { const clear = los(p.x, p.z, c.x, c.z); if (clear || p.kind === 'big') sndChime(c.freq * 2, c.x, c.z, clear ? 0.16 : 0.07); }
+      }
+    }
+    const tw = M.hum ? 0.04 + 0.03 * Math.sin(now * 2 + c.freq) : 0;
+    c.obj.material.uniforms.uB.value = c.glow + tw;
+    c.obj.rotation.y += dt * 0.8;
+    c.obj.position.y = 1.1 + Math.sin(now * 1.3 + c.freq) * 0.06;
+    if (Math.hypot(player.x - c.x, player.z - c.z) < 0.8) collect(c);
+  }
+  // door
+  const lit = litBy(door.x, door.z, doorOpen && M.xray, 0.5);
+  door.obj.material.uniforms.uB.value = doorOpen ? 0.55 + 0.25 * Math.sin(now * 3) + lit : lit * 0.8;
+  if (doorOpen && Math.hypot(player.x - door.x, player.z - door.z) < 0.9) win();
+}
+function collect(c) {
+  c.got = true; got++; scene.remove(c.obj); c.hum && c.hum.stop();
+  for (let i = 0; i < 4; i++) setTimeout(() => sndChime(note(i * 2 + got, 330), null, null, 0.13), i * 90);
+  emitPulse(c.x, c.z, { r: 5, str: 0.9, speed: 10, decay: 0.8, col: [c.hue.r, c.hue.g, c.hue.b], kind: 'ping' });
+  musicLayer(got);
+  renderGems();
+  if (got >= need) {
+    doorOpen = true; say(MODE === 'calm' ? 'All crystals found. The way out is glowing.' : 'The exit is open. Find the gold light.', 3);
+    if (AC) { const p = panner(door.x, door.z); door.hum = makeHum(door.x, door.z, 82.4); void p; }
+  } else say(got + ' of ' + need, 1.4);
+}
+function caught() {
+  if (state !== 'play') return;
+  state = 'over'; sndCaught(); setFlash(0.7);
+  $('#overTitle').textContent = 'Caught';
+  $('#overText').textContent = MODE === 'echo' ? 'The Listener found you at depth ' + level + '.' : 'It found you.';
+  $('#retryBtn').textContent = 'Try again';
+  setTimeout(() => show('over'), 700);
+  stopHums();
+}
+function win() {
+  if (state !== 'play') return;
+  state = 'over'; stopHums();
+  for (let i = 0; i < 6; i++) setTimeout(() => sndChime(note(i * 2, 262), null, null, 0.12), i * 110);
+  if (MODE === 'echo') {
+    const best = Math.max(store.get('best', 0), level); store.set('best', best);
+    $('#overTitle').textContent = 'Depth ' + level + ' cleared';
+    $('#overText').textContent = 'Deeper is bigger, with more Listeners.';
+    $('#retryBtn').textContent = 'Go deeper';
+    nextLevel = level + 1;
+  } else {
+    $('#overTitle').textContent = 'You got out';
+    $('#overText').textContent = 'That was prototype ' + (MODE === 'hunt' ? 'A' : 'B') + '. Try the other one too.';
+    $('#retryBtn').textContent = 'Play again'; nextLevel = 1; seedSalt++;
+  }
+  setTimeout(() => show('over'), 400);
+}
+function stopHums() { for (const c of crystals) if (c.hum) { c.hum.stop(); c.hum = null; } if (door && door.hum) { door.hum.stop(); door.hum = null; } stopMusic(); }
+let nextLevel = 1;
+function setFlash(o) { const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = S.calm ? o * 0.4 : o; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
+
+// ---------- screens ----------
+let prevScreen = 'title';
+function show(id) {
+  $('#hud').classList.remove('on'); $('#msg').classList.remove('on'); msgT = 0;
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
+  const first = $('#' + id + ' .btn.big') || $('#' + id + ' .btn');
+  if (first && !isTouchDevice) setTimeout(() => first.focus({ preventScroll: true }), 30);
+}
+function hideScreens() { document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on')); }
+function begin(n) {
+  demoBuilt = false; initAudio();
+  state = 'play'; hideScreens(); $('#hud').classList.add('on');
+  pb.classList.toggle('on', showTouchUI());
+  $('#hint').textContent = showTouchUI() ? 'Left thumb: move · Right thumb: look · Tap: ping · Hold: big pulse' : 'WASD / arrows to move · drag or Q/E to look · Space: tap to ping, hold for a big pulse';
+  $('#hint').style.opacity = 1; setTimeout(() => ($('#hint').style.opacity = 0), 7000);
+  startLevel(n);
+  canvas.focus({ preventScroll: true });
+}
+function pause() {
+  if (state !== 'play') return; state = 'pause'; charging = false; setRing(0); keys.clear(); input.mx = input.mz = 0; ptrs.clear(); $('#joy').style.display = 'none';
+  if (AC) AC.suspend(); show('pause');
+}
+function resume() { state = 'play'; hideScreens(); $('#hud').classList.add('on'); if (AC) AC.resume(); canvas.focus({ preventScroll: true }); last = performance.now(); }
+function toTitle() { demoBuilt = false; clearLevel(); stopHums(); state = 'title'; $('#hud').classList.remove('on'); $('#vign').style.boxShadow = 'none'; show('title'); updateBest(); if (AC) AC.resume(); }
+function updateBest() { const b = store.get('best', 0); $('#best').textContent = !PROTO && b ? 'Deepest reached: ' + b : ''; }
+
+// hub link: relative on the site, absolute elsewhere (e.g. the Claude test artifact)
+const onSite = /netlify\.app$/.test(location.hostname) || location.hostname === 'localhost' || location.protocol === 'file:';
+const hubHref = onSite ? '../../' : 'https://exo-core-tidal.netlify.app/';
+document.querySelectorAll('.hubLink').forEach((a) => (a.href = hubHref));
+document.querySelectorAll('.verNum').forEach((s) => (s.textContent = 'v' + VERSION));
+
+$('#playBtn').onclick = () => begin(1);
+$('#howBtn').onclick = () => { prevScreen = 'title'; show('how'); };
+$('#setBtn').onclick = () => { prevScreen = 'title'; show('settings'); };
+$('#pHowBtn').onclick = () => { prevScreen = 'pause'; show('how'); };
+$('#pSetBtn').onclick = () => { prevScreen = 'pause'; show('settings'); };
+document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => show(prevScreen)));
+$('#pauseBtn').onclick = (e) => { e.stopPropagation(); pause(); };
+$('#resumeBtn').onclick = resume;
+$('#restartBtn').onclick = () => begin(level);
+$('#quitBtn').onclick = toTitle;
+$('#retryBtn').onclick = () => begin($('#retryBtn').textContent === 'Go deeper' ? nextLevel : (MODE === 'echo' ? level : 1));
+$('#overQuit').onclick = toTitle;
+const sVol = $('#sVol'), sSens = $('#sSens'), sCalm = $('#sCalm'), sTouch = $('#sTouch');
+sVol.value = S.vol; sSens.value = S.sens; sCalm.checked = S.calm; sTouch.checked = S.touchUI;
+sVol.oninput = () => { S.vol = +sVol.value; store.set('vol', S.vol); if (master) master.gain.value = S.vol; };
+sSens.oninput = () => { S.sens = +sSens.value; store.set('sens', S.sens); };
+sCalm.onchange = () => { S.calm = sCalm.checked; store.set('calm', S.calm); sharedU.uFlash.value = S.calm ? 0.35 : 1; };
+sTouch.onchange = () => { S.touchUI = sTouch.checked; store.set('touchUI', S.touchUI); };
+sharedU.uFlash.value = S.calm ? 0.35 : 1;
+if (isTouchDevice) sTouch.closest('label').style.display = 'none';
+
+if (PROTO) {
+  const box = $('#proto'); box.style.display = 'flex'; $('#mainBtns').style.display = 'none';
+  $('#title .sub').textContent = 'Two prototype directions for Echo. Try both.';
+  const opts = [
+    ['hunt', 'A · Hunted', 'Tension. A blind Listener stalks the maze and comes to your pulses. Crystals are silent.'],
+    ['calm', 'B · Resonance', 'Calm. Crystals hum and sing when your pulse touches them. The dark remembers what you saw. Music builds.'],
+    ['echo', 'Combined (the real game)', 'The best of both, with quiet pings and loud pulses, and levels that go deeper.'],
+  ];
+  for (const [m, t, d] of opts) {
+    const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `<span>${t}</span><small>${d}</small>`;
+    b.onclick = () => { MODE = m; M = MODES[m]; seedSalt = 0; begin(1); };
+    box.appendChild(b);
+  }
+}
+updateBest();
+
+// ---------- loop ----------
+let last = performance.now(), slowFrames = 0, fpsT = 0, frames = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  let dt = (t - last) / 1000;
+  if (dt < 1 / 75) return; // cap ~60fps on 120Hz screens
+  last = t; dt = Math.min(dt, 0.05);
+  // adaptive quality
+  frames++; fpsT += dt;
+  if (fpsT > 2) { const fps = frames / fpsT; if (fps < 42 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); renderer.setPixelRatio(pixelRatio); resize(); } frames = 0; fpsT = 0; void slowFrames; }
+  if (state === 'play') {
+    now += dt; levelT += dt;
+    updatePlayer(dt); updateCrystals(dt); updateListeners(dt); updateListenerAudio();
+    if (charging) {
+      const f = clamp(((performance.now() - chargeStart) / 1000 - 0.28) / 0.5, 0, 1); setRing(M.ping ? f : 1);
+    }
+    if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#msg').classList.remove('on'); }
+  } else if (state === 'title' || state === 'over') {
+    now += dt; idleDemo(dt);
+  }
+  sharedU.uTime.value = now;
+  renderer.render(scene, camera);
+}
+
+// title backdrop: a slow drift through a demo maze with pulses
+let demoT = 0, demoBuilt = false;
+function idleDemo(dt) {
+  if (state === 'title' && !demoBuilt) {
+    clearLevel(); const R = rng(4242); makeMaze(6, 6, R, 8, 2); world = buildPoints(R); scene.add(world.pts);
+    [player.x, player.z] = tileCenter(5, 5); player.yaw = 0.6; player.pitch = -0.05; demoBuilt = true; demoT = 0;
+  }
+  if (state !== 'title') return;
+  demoT += dt; player.yaw += dt * 0.08;
+  camera.position.set(player.x, 1.5, player.z); camera.rotation.set(player.pitch, player.yaw, 0);
+  if (demoT > 2.4) { demoT = 0; emitPulse(player.x, player.z, { r: 16, str: 1.1, speed: 9, decay: 0.5, col: [0.45, 0.85, 1], kind: 'big' }); }
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+resize();
+requestAnimationFrame(frame);
+
+if (DEBUG) {
+  window.EchoDebug = {
+    get state() { return state; }, player, get listeners() { return listeners; }, get crystals() { return crystals; },
+    get door() { return door; }, get grid() { return { W, H, grid }; },
+    ping: () => doPing(), big: (c = 1) => doBig(c), begin: (n, m) => { if (m) { MODE = m; M = MODES[m]; } begin(n); },
+    step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); updateCrystals(1 / 60); updateListeners(1 / 60); } },
+    points: () => world && world.n,
+    autoplay(maxT = 240, pulseEvery = 2.5, big = false) {
+      let t = 0, nextP = 1;
+      while (state === 'play' && t < maxT) {
+        const targets = crystals.filter((c) => !c.got).map((c) => [c.x, c.z]);
+        if (doorOpen) targets.push([door.x, door.z]);
+        const ptx = Math.floor(player.x / TS), ptz = Math.floor(player.z / TS);
+        let best = null, bd = 1e9;
+        for (const [x, z] of targets) { const d = bfs(Math.floor(x / TS), Math.floor(z / TS))[ptz * W + ptx]; if (d >= 0 && d < bd) { bd = d; best = [x, z]; } }
+        if (best) {
+          const dist = bfs(Math.floor(best[0] / TS), Math.floor(best[1] / TS));
+          let nx = best[0], nz = best[1];
+          if (bd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b = ptz + dy; if (!solid(a, b) && dist[b * W + a] === bd - 1) { [nx, nz] = tileCenter(a, b); break; } }
+          player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mz = 1; input.mx = 0;
+        }
+        if (t > nextP) { nextP = t + pulseEvery; if (big) { lastBig = -9; doBig(1); } else doPing(); }
+        now += 1 / 30; levelT += 1 / 30; t += 1 / 30;
+        updatePlayer(1 / 30); updateCrystals(1 / 30); updateListeners(1 / 30);
+      }
+      input.mz = 0;
+      return { state, got, need, t: Math.round(t), won: $('#overTitle').textContent };
+    },
+  };
+}

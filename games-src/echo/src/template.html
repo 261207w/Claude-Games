@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>Echo</title>
+<meta name="claude:search" content="Echo is a first-person 3D game set in total darkness. Tap to send out a sound pulse that briefly draws the maze as glowing dots, find the singing crystals and reach the exit while blind creatures listen for you. Plays on phone and laptop with touch, mouse or keyboard.">
+<style>
+/* VOICE: hushed, tense, beautiful. IDEA: a sonar screen in a cave. PICTURE: the game itself, dots in the dark.
+   COLOUR: black, ice cyan for your pulses, warning red for the Listener, gold for the exit. TYPE: system sans, light weights. LAYOUT: full-screen canvas, thin overlay UI. */
+:root{--cy:#7fe6ff;--red:#ff4a5a;--gold:#ffd27a;--ink:#e8f7ff;--dim:#7f98a6;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;min-width:48px;padding:0 20px;
+  border-radius:999px;border:1px solid rgba(127,230,255,.35);background:rgba(10,24,32,.72);color:var(--ink);
+  text-decoration:none;font-size:16px;letter-spacing:.02em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.btn.big{min-height:60px;padding:0 40px;font-size:20px;background:rgba(127,230,255,.16);border-color:var(--cy)}
+.btn.small{min-height:44px;padding:0 14px;font-size:14px}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:calc(var(--st) + 64px) calc(var(--sr) + 20px) calc(var(--sb) + 28px) calc(var(--sl) + 20px);text-align:center;
+  background:radial-gradient(ellipse at 50% 60%,rgba(0,20,30,.35),rgba(0,0,0,.82));overflow-y:auto;touch-action:pan-y}
+.screen.on{display:flex}
+#title h1{margin:0;font-weight:200;font-size:clamp(56px,14vw,120px);letter-spacing:.32em;padding-left:.32em;line-height:1;
+  color:#fff;text-shadow:0 0 24px rgba(127,230,255,.7),0 0 60px rgba(127,230,255,.35)}
+#title .sub{color:var(--dim);max-width:30em;margin:0 0 6px}
+.ver{color:var(--dim);font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.corner{position:fixed;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px);z-index:20}
+.panel{max-width:520px;width:100%;text-align:left;background:rgba(6,16,22,.86);border:1px solid rgba(127,230,255,.22);
+  border-radius:18px;padding:20px 22px}
+.panel h2{margin:0 0 10px;font-weight:400;font-size:24px}
+.panel p,.panel li{color:#bcd3de;margin:6px 0}
+.panel ul{padding-left:20px;margin:6px 0}
+.panel label{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px}
+.panel input[type=range]{width:55%;height:44px;accent-color:var(--cy)}
+.panel input[type=checkbox]{width:26px;height:26px;accent-color:var(--cy)}
+.k{display:inline-block;border:1px solid #456;border-radius:6px;padding:0 6px;font-size:13px;color:#dff}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#hud.on{display:block}
+#hud .tl{position:absolute;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px);display:flex;gap:10px;pointer-events:auto}
+#hud .tc{position:absolute;top:calc(var(--st) + 18px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+#gems{display:flex;gap:8px}
+#gems i{width:14px;height:14px;transform:rotate(45deg);border:1.5px solid rgba(255,255,255,.45);display:block}
+#gems i.got{border-color:transparent;box-shadow:0 0 10px currentColor}
+#lvl{font-size:13px;color:var(--dim)}
+#msg{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-size:clamp(18px,4.5vw,26px);font-weight:300;
+  text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 0 12px #000;width:90%;max-width:640px}
+#msg.on{opacity:1}
+#pulseBtn{position:absolute;right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 92px);width:88px;height:88px;border-radius:50%;
+  border:2px solid rgba(127,230,255,.6);background:rgba(127,230,255,.08);pointer-events:auto;display:none;touch-action:none;color:var(--cy);
+  font-size:13px;letter-spacing:.06em}
+#pulseBtn.on{display:block}
+#pulseBtn svg{position:absolute;inset:-6px;width:100px;height:100px;pointer-events:none;transform:rotate(-90deg)}
+#joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);display:none}
+#joy b{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(127,230,255,.25)}
+#hint{position:absolute;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);color:var(--dim);font-size:13px;text-align:center;width:min(90%,560px);transition:opacity 1s}
+#vign{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 160px 40px rgba(255,30,50,0);transition:box-shadow .3s}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:6;background:#ff2840;opacity:0;transition:opacity .6s}
+#proto{display:none;flex-direction:column;gap:10px;width:100%;max-width:520px}
+#proto .btn{justify-content:flex-start;text-align:left;min-height:64px;border-radius:16px;padding:10px 18px;flex-direction:column;align-items:flex-start;gap:2px}
+#proto .btn small{color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Game view"></canvas>
+<div id="vign"></div><div id="flash"></div>
+
+<div id="hud">
+  <div class="tl"><button class="btn small" id="pauseBtn" aria-label="Pause and settings">❚❚</button></div>
+  <div class="tc"><div id="gems"></div><div id="lvl"></div></div>
+  <div id="msg"></div>
+  <div id="joy"><b></b></div>
+  <button id="pulseBtn" aria-label="Pulse: tap for a ping, hold for a big pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(127,230,255,.9)" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="289" id="chargeRing"/></svg>PULSE</button>
+  <div id="hint"></div>
+</div>
+
+<section class="screen on" id="title">
+  <a class="btn small corner hubLink" href="../../" aria-label="Back to games hub">‹ Games hub</a>
+  <h1>ECHO</h1>
+  <p class="sub">You can't see. Make a sound and the dark answers. Find the singing crystals and get out, quietly.</p>
+  <div id="proto"></div>
+  <div class="row" id="mainBtns">
+    <button class="btn big" id="playBtn">Play</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="howBtn">How to play</button>
+    <button class="btn" id="setBtn">Settings</button>
+  </div>
+  <p class="ver" id="best"></p>
+  <p class="ver">Headphones make it much better · <span class="verNum"></span></p>
+</section>
+
+<section class="screen" id="how">
+  <div class="panel">
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Pulse:</b> tap for a quiet ping that shows what's close. Hold, then let go, for a big pulse that shows far more but is loud.</li>
+      <li><b>Crystals</b> hum. Follow the sound, or pulse to see them glow (big pulses show them through walls). Walk into them to collect.</li>
+      <li>Collect them all and the <b style="color:var(--gold)">exit</b> lights up. Reach it to go deeper.</li>
+      <li><b style="color:var(--red)">Listeners</b> are blind. They hunt by sound and click to find you, flashing red. Loud pulses bring them; corners hide you.</li>
+    </ul>
+    <h2 style="margin-top:16px">Controls</h2>
+    <ul>
+      <li><b>Phone:</b> left thumb moves, right thumb drags to look. Tap the right side or the Pulse button to ping; hold it for a big pulse.</li>
+      <li><b>Keyboard:</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> or arrows to move and turn, <span class="k">Q</span>/<span class="k">E</span> turn, <span class="k">Space</span> pulse (hold for big), <span class="k">Esc</span> pause.</li>
+      <li><b>Mouse:</b> drag to look, click to ping, hold the button for a big pulse.</li>
+    </ul>
+    <div class="row" style="margin-top:14px"><button class="btn" data-back>Back</button></div>
+  </div>
+</section>
+
+<section class="screen" id="settings">
+  <div class="panel">
+    <h2>Settings</h2>
+    <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+    <label>Look speed <input type="range" id="sSens" min="0.4" max="2.2" step="0.1"></label>
+    <label>Gentle flashes <input type="checkbox" id="sCalm"></label>
+    <label>Show touch controls on laptop <input type="checkbox" id="sTouch"></label>
+    <p class="ver">Echo <span class="verNum"></span></p>
+    <div class="row" style="margin-top:10px" id="setBtns">
+      <button class="btn" data-back>Back</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="pause">
+  <div class="panel" style="text-align:center">
+    <h2>Paused</h2>
+    <div class="row" style="flex-direction:column;align-items:stretch;margin-top:8px">
+      <button class="btn big" id="resumeBtn">Resume</button>
+      <button class="btn" id="pSetBtn">Settings</button>
+      <button class="btn" id="pHowBtn">How to play</button>
+      <button class="btn" id="restartBtn">Restart level</button>
+      <button class="btn" id="quitBtn">Quit to title</button>
+      <a class="btn hubLink" href="../../">Back to games hub</a>
+    </div>
+    <p class="ver" style="margin-top:12px">Echo <span class="verNum"></span></p>
+  </div>
+</section>
+
+<section class="screen" id="over">
+  <div class="panel" style="text-align:center">
+    <h2 id="overTitle">Caught</h2>
+    <p id="overText"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn big" id="retryBtn">Try again</button>
+      <button class="btn" id="overQuit">Title</button>
+    </div>
+  </div>
+</section>
+<!--SCRIPT-->
+</body>
+</html>

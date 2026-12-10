@@ -1,0 +1,11 @@
+// Builds dist/index.html (the game) and dist/proto.html (prototype picker) as single self-contained files.
+import { build } from 'esbuild';
+import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2019', write: false, legalComments: 'none' });
+const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const tpl = readFileSync('src/template.html', 'utf8');
+mkdirSync('dist', { recursive: true });
+const page = (pre) => tpl.replace('<!--SCRIPT-->', () => `<script>${pre}</script>\n<script>${js}</script>`);
+writeFileSync('dist/index.html', page(''));
+writeFileSync('dist/proto.html', page('window.ECHO_PROTO=true;').replace('<title>Echo</title>', '<title>Echo prototypes</title>'));
+console.log('built', (js.length / 1024).toFixed(0) + ' KB js');
