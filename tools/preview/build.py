@@ -90,6 +90,7 @@ if os.path.isdir(OUT):
 os.makedirs(OUT)
 
 used = ["main " + short("origin/main")]
+hub_extra = {}  # per-game fields the hub branch adds (e.g. platforms, iterations)
 src = {}  # game id -> ref its files came from
 copy_from("origin/main", "public/", OUT)
 data = games_json("origin/main")
@@ -104,6 +105,9 @@ for b in sorted(x for x in branches if x.startswith("hub/")):
             continue
         copy_from(ref, f, OUT)
     hj = games_json(ref) or {}
+    for g in hj.get("games", []):
+        if g.get("id"):
+            hub_extra[g["id"]] = g
     for k, v in hj.items():
         if k != "games":
             data[k] = v
@@ -148,6 +152,11 @@ for b in sorted(x for x in branches if x.startswith("game/")):
         else:
             lst[idx] = entry
     used.append("%s %s" % (b, short(ref)))
+
+# hub-added per-game fields: fill only keys the game's own entry doesn't have
+for g in data["games"]:
+    for k, v in hub_extra.get(g.get("id"), {}).items():
+        g.setdefault(k, v)
 
 # --- NEW badge: games whose files changed since the last soft publish ---
 try:
