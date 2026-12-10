@@ -153,15 +153,15 @@
       "back": "games/rattle/back.jpg",
       "color": "#ff7a59",
       "color2": "#1a2236",
-      "description": "Two real 3D dice trapped in a glass box the size of your screen. Tilt and shake your phone to roll them, or drag, flick and press Roll on a laptop. Clacky sounds, a running total, up to six dice. Works on phone and laptop.",
-      "version": "0.1.1",
-      "updated": "2026-12-10T16:12:43Z",
+      "description": "A glass box the size of your screen, full of little things: dice, marbles, bouncy balls, coins, wood blocks and rubber ducks. Tilt or shake your phone to send them clattering, grab them with your finger, or fill the box with sloshing liquid. Works on phone and laptop.",
+      "version": "0.2.0",
+      "updated": "2026-12-10T20:52:28Z",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 1,
-      "demo": true
+      "iterations": 2,
+      "demo": false
     },
     {
       "id": "flood-your-town",
