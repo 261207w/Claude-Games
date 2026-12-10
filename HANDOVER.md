@@ -1,338 +1,461 @@
 # Claude Games: full handover
 
-Last updated: 2026-12-10 15:40 UTC (handover doc v1.0)
+Last updated: 2026-12-10 16:10 UTC (handover doc v2.0, after publish #4 and the GitHub Pages switch)
 
-This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then use the "First hour" checklist (section 16). Where this document and the repo disagree, the repo (newest branch) is the truth; fix this document.
+This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then follow the "First hour" checklist (section 17). Where this document and the repo disagree, the repo (newest branch) is the truth: fix this document.
 
-**KEEP THIS FILE CURRENT.** Whenever something relevant changes (a game ships a version, a branch is created or merged, a publish happens, a rule from Wes is added, a URL/slug/key location changes, the backend or hosting moves), update `HANDOVER.md` in the same piece of work. Two copies exist and must match:
-1. `HANDOVER.md` in the repo root (branch `docs/handover` until Wes merges it to `main`; after that, on whichever branch you are working, merged with your next publish).
-2. `/mnt/project-files/HANDOVER.md` in the Claude project's shared folder (the failsafe, always current, never waits for a publish).
+**KEEP THIS FILE CURRENT.** Update `HANDOVER.md` as part of the same piece of work whenever something relevant changes: a game ships a version, a branch is created or merged, a publish happens, Wes adds a rule, a URL, slug or key location changes, or the backend or hosting moves. Three copies exist and must say the same thing:
+1. `HANDOVER.md` in the repo root. Edit it on branch `docs/handover`; it reaches `main` with the next hard publish.
+2. `/mnt/project-files/HANDOVER.md` in the Claude project's shared files. This is the failsafe copy and is always current; it doesn't wait for a publish. Its images live in `/mnt/project-files/handover/`.
+3. Google Drive, in the backend account's folder "Claude Games backend" > "Docs (how it works)" (folder id 1eOqBDGUXlkKWHMbaeMQ--eikU0vxRWET), with the diagram and the plain guide. That folder is shared with Wes's main Google account, so Claude can write to it through the Google Drive connector (upload from a copy under /home/user).
 
-Never write secrets (backend read key, tokens, passwords) into this file. Say *where* they are kept instead.
+**SECRETS.** The repo is **PUBLIC**. Never commit the backend read key, tokens, passwords or private Drive/Sheet links, and never put them in this file. They live only in the Claude project's private file **`/mnt/project-files/SECRETS.md`**. A Claude in the project can also find them in project memory (`/channel_private/backend.md`). If you can't reach either, ask Wes. The backend web app URL is fine to show: it is public by design and sits in `games.json`.
+
+---
+
+## 0. Diagram: how it all fits together
+
+![How Claude Games works](docs/how-it-works.png)
+
+The source is `docs/how-it-works.svg`, drawn by a small Python script; edit the SVG or redraw it, then render it with `google-chrome --headless=new --screenshot=out.png --window-size=1600,1360 file:///path/how-it-works.svg`. Wes's plain-English version is `docs/HOW-IT-WORKS.md`. Copies are in the project files under `handover/` and in the Drive "Docs (how it works)" folder. Redraw the diagram whenever the architecture changes.
 
 ---
 
 ## 1. What this is, in one paragraph
 
-Wes (GitHub `261207w`, not a coder) makes small browser games with Claude and puts them on one hub website that looks like a shelf of game cartridges. Live site: **https://exo-core-tidal.netlify.app** (Netlify site `exo-core-tidal`, site ID 7eebf7ea-29e6-44ab-ab96-3e8b0846f24e). Repo: **https://github.com/261207w/Claude-Games**. Pushing to `main` publishes the `public/` folder live through Netlify. Every game is a single self-contained `index.html` in `public/games/<id>/`, listed in `public/games.json`. Work happens on per-game branches; going live is batched and only on Wes's say-so, because Netlify publishes are limited. A private Claude artifact ("preview hub") mirrors the newest work on every branch so Wes can play test builds for free.
+Wes (GitHub `261207w`, not a coder) makes small browser games with Claude and puts them on one hub website that looks like a shelf of game cartridges. Every game is a single self-contained `index.html` in `public/games/<id>/`, listed in `public/games.json`. The repo is **https://github.com/261207w/Claude-Games** (public). A push to `main` publishes `public/` to **GitHub Pages, https://261207w.github.io/Claude-Games/** (main host, free, unlimited), and also still to **Netlify, https://exo-core-tidal.netlify.app** (old host, now a backup, about 20 deploys a month). Work happens on per-game branches, and going live waits for Wes's say-so. A private Claude artifact (the "preview hub") mirrors the newest work on every branch so Wes can play test builds for free. One free Google Apps Script on Wes's dedicated Google account (**backendclaude0@gmail.com**; older notes call it "claudebackend0", which was a typo) collects opt-in play data, captures, feedback, suggestions and votes into Google Drive.
 
 ---
 
 ## 2. Wes: who he is and how to work with him
 
-- Not a coder. Plain language, full sentences, never condescending. Sometimes he just wants a tool: be concise, blunt and honest.
-- Take initiative on anything reversible (branches, test builds, preview refreshes, file edits), then say what you did. Ask before anything irreversible or that costs a publish.
-- Every update message: what you did, what didn't fit, the version number, and whether it is **live** or **not yet published**.
+- Not a coder. Use plain language and full sentences, and never be condescending. Sometimes he just wants a tool: be concise, blunt and honest.
+- Take initiative on anything reversible (branches, test builds, preview refreshes, file edits), then say what you did. Ask before anything irreversible or public.
+- Every update message says what you did, what didn't fit, the version number, and whether it is **live** or **not yet published**.
 - When a game reaches a pause, end the update with a few suggested next steps across research, new features, bug fixes and code fixes, for Wes to pick from.
-- **LOW CREDIT MODE (Wes, 2026-12-10 08:13, still in force):** spend far fewer Claude credits. One thread/game at a time, only on Wes's ask. No autonomous dev cycles, idea batches, proactive rebuilds or "keep rolling" work. This overrides the older "AFK delegation" rule (coordinator soft-publishing freely while he's away).
-- He likes: distinctive looks, motion with touch equivalents, sound design, visible version numbers + changelogs, experimental ideas (not "sloppy phone ad" games), real methods behind decisions.
-- "STATUS CHECK" from Wes = brief overview: which games are active vs idle, what each active thread is doing, what needs Wes.
-- When Wes asks for something to do, give an "idle list": idle games plus their suggested next steps.
+- **LOW CREDIT MODE (Wes, 2026-12-10 08:13, still in force):** spend far fewer Claude credits. Work on one thread or game at a time, and only when Wes asks. No autonomous dev cycles, idea batches, proactive rebuilds or "keep rolling" work. This overrides the older "AFK delegation" rule, under which the coordinator soft-published freely while he was away.
+- He likes distinctive looks, motion with touch equivalents, sound design, visible version numbers and changelogs, experimental ideas (not "sloppy phone ad" games), and real methods behind decisions.
+- A "STATUS CHECK" from Wes means a brief overview: which games are active and which are idle, what each active thread is doing, and what needs Wes.
+- When Wes asks for something to do, give him an "idle list": the idle games plus their suggested next steps.
+- He wants everything documented for safety, including keys (which go in SECRETS.md), so a new AI could take over from the project files alone.
 
 ### Vocabulary
 | Wes says | Means |
 |---|---|
 | **Soft publish** (old name "Claude publish") | Refresh the private preview hub artifact. Free. |
-| **Hard publish** (old name "Full publish") | Push to `main` = live on the website. Costs a Netlify publish. Wes only does this to share with friends. |
+| **Hard publish** (old name "Full publish") | Push to `main`, which makes it live on GitHub Pages (and Netlify while it's still connected). |
 | **Release** | Soft publish, unless he explicitly says hard publish. |
-| **Test artifact** | The per-game private Claude artifact for one game. |
+| **Test artifact** | The private Claude artifact for one game. |
 
-When something is publishable, show Wes a card with two buttons: **"Soft publish"** and **"Hard publish"** (with what's going out and an estimate of hard publishes left).
+When something is publishable, show Wes a card with two buttons, **"Soft publish"** and **"Hard publish"**, saying what would go out. Hard publishes are now free on GitHub Pages, but they still only happen when Wes says so: going live is his call.
 
 ---
 
 ## 3. Standing rules (every game, every update)
 
-1. **Own your lane.** A game thread touches only `public/games/<id>/`, `games-src/<id>/` and its own entry in `public/games.json`. Never edit the hub to add a game. Always start from current `main` (plus your own branch), never a stale copy.
-2. **Branches, not main.** Commit every update, even minor, to the game's branch (`game/<id>`) and push the branch. Push to `main` only when Wes says hard publish (or ask him if a change seems major). When you do publish, batch everything into one push and send Wes a phone notification with the link.
-3. **Test artifact every update.** Republish that game's private Claude test artifact (same slug, so the link never changes) and link it. Then refresh the preview hub (soft publish) so it shows the new build. Notify Wes (PushNotification) whenever a new playable build or soft publish is ready, even while he's away; don't batch-hold these.
-4. **Version everywhere.** Show the version on the title screen and in settings; bump every update; keep the games.json `version` and `updated` (ISO UTC, `date -u +%Y-%m-%dT%H:%M:%SZ`) current.
-5. **Changelog button.** The version number is a button in the game's own style with small "View changelog" text under it, opening a scrollable in-game changelog. Keep `games-src/<id>/CHANGELOG.md` (newest on top) matching the version; most games inject it at build time.
-6. **Devices.** Must work on iPhone Safari (portrait, landscape, safe areas/notch) and laptop, with touch-only, keyboard-only and mouse+keyboard. Pointer events, `viewport-fit=cover` + `env(safe-area-inset-*)`, no hover-only features, tap targets ≥ 44 px, `touch-action:none` on canvases, sound only after first input, nothing clipped. Test at **390x844, 844x390, 768x1024, 1280x720**.
-7. **iOS no-select rule.** No tap-selectable HTML text/emoji/buttons: `user-select:none` / `-webkit-user-select:none` on everything except real text inputs. Use SVG icons rather than emoji glyphs for small buttons where possible.
-8. **Back to games hub** button in every game, relative link `../../` (works on Netlify, GitHub Pages subpath and the offline zip), reachable by touch, mouse and keyboard. Esc on the title screen going to the hub is a nice extra.
-9. **Netlify badge.** Keep corner buttons clear of the "Powered by Netlify" badge (bottom-right).
-10. **Art.** Each game provides `spine.jpg` 160x800, `label.jpg` 1000x800, `back.jpg` 1000x800 (plain, subtle pattern, readable under text, no text), `cover.jpg` 900x900, `banner.jpg` 1200x630. Templates in `games-src/_templates/`. Refresh art only when the game has drifted noticeably.
-11. **Platform tags.** games.json entries carry `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
-12. **Gameplay data.** Every game collects relevant, anonymous play data and the thread reviews it before the next version (section 9).
-13. **Captures, usage, feedback** (from hub v3.1/backend): Save image (+ Make GIF where motion matters), opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage via hub-wide `cg:shareData`, and a Feedback box. Formats in `BACKEND.md` (section 10). Not yet added to any game: planned "one game at a time".
-14. **Originality.** Original games only. No recreations of existing games, characters or IP (Glimmerkin must never use Pokémon/Nintendo/Game Boy names or looks).
-15. **Links public** so Wes can share them (the preview hub artifact is public; per-game test artifacts are private by default, Wes shares them himself).
+1. **Own your lane.** A game thread touches only `public/games/<id>/`, `games-src/<id>/` and its own entry in `public/games.json`. Never edit the hub to add a game. Always start from the current `main` (plus your own branch), never a stale copy.
+2. **Branches, not main.** Commit every update, even a minor one, to the game's branch (`game/<id>`) and push the branch. Push to `main` only when Wes says hard publish (ask him first if a change seems major). Batch everything into one push and notify Wes with the link.
+3. **Test artifact every update.** Republish that game's private Claude test artifact to the same slug, so the link never changes, and link it in the thread. Then refresh the preview hub (soft publish). Notify Wes (PushNotification) whenever a new playable build or soft publish is ready, even while he's away; don't hold these back to batch them.
+4. **Version everywhere.** Show the version on the title screen and in settings, and bump it on every update. Keep `version` and `updated` current in the games.json entry (`updated` is ISO UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`), and bump `iterations`.
+5. **Changelog button.** The version number is a button in the game's own style, with small "View changelog" text under it, that opens a scrollable in-game changelog. Keep `games-src/<id>/CHANGELOG.md` (newest on top) matching the version; most games inject it at build time.
+6. **Devices.** Games must work in iPhone Safari (portrait, landscape and safe areas/notch) and on a laptop, with touch only, keyboard only, and mouse plus keyboard. Use pointer events, `viewport-fit=cover` + `env(safe-area-inset-*)`, no hover-only features, tap targets of at least 44 px, `touch-action:none` on canvases, sound only after the first input, and nothing clipped. Test at **390x844, 844x390, 768x1024 and 1280x720**.
+7. **iOS no-select rule.** No HTML text, emoji or buttons that a tap can select: put `user-select:none` and `-webkit-user-select:none` on everything except real text inputs. Prefer SVG icons to emoji for small buttons.
+8. **Back to games hub** button in every game, with the relative link `../../`. That works on GitHub Pages under `/Claude-Games/`, on Netlify and in the offline zip. It must be reachable by touch, mouse and keyboard. Esc on the title screen going to the hub is a nice extra. **Never use absolute `/` paths**: they break on Pages.
+9. **Netlify badge.** Keep corner buttons clear of the bottom-right corner, where Netlify shows its "Powered by Netlify" badge.
+10. **Art.** Each game provides `spine.jpg` 160x800, `label.jpg` 1000x800, `back.jpg` 1000x800 (plain or a subtle pattern, readable under text, no text on it), `cover.jpg` 900x900 and `banner.jpg` 1200x630. Templates are in `games-src/_templates/`. Refresh the art only when the game has drifted noticeably from it.
+11. **Platform tags.** Each games.json entry carries `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
+12. **Gameplay data.** Every game collects relevant, anonymous play data, and its thread reviews that data before the next version (section 10).
+13. **Captures, usage and feedback** (BACKEND.md, GAMES_GUIDE.md): each game gets Save image (plus Make GIF where motion matters), an opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage data via the hub-wide `cg:shareData`, and a Feedback box. **No game has these yet.** Plan: add them one game at a time.
+14. **Originality.** Original games only. No recreations of existing games, characters or IP. Glimmerkin must never use Pokémon, Nintendo or Game Boy names or looks.
+15. **Shareable links.** Game links must be public so Wes can share them. The preview hub artifact is public; per-game test artifacts start private.
 
 ---
 
-## 4. Architecture and folder layout
+## 4. Architecture and folder layout (main, after publish #4)
 
 ```
-Claude-Games/
+Claude-Games/   (PUBLIC repo)
 ├── HANDOVER.md            this file
-├── HUB.md                 hub rules + games.json/ideas.json spec (newest copy on hub/redesign)
-├── GAMES_GUIDE.md         compatibility + art + captures rules for games (newest on hub/redesign)
-├── BACKEND.md, DECISIONS.md   (infra/backend branch) backend formats; next-game picking
+├── HUB.md                 hub rules + games.json / ideas.json spec
+├── GAMES_GUIDE.md         compatibility, art and captures rules for games
+├── BACKEND.md             what games and the hub send to the backend
+├── DECISIONS.md           how Claude could pick what to build next (not switched on)
 ├── CHANGELOG-hub.md       hub changelog (shown in hub Settings > What's new)
-├── public/                THE WEBSITE (only this is published)
-│   ├── index.html         on main: the hub itself (v2.6.1). On hub/redesign: a forwarder to hub/
-│   ├── hub/index.html     (hub/redesign) the hub page, uses <base href="../">, + icons
-│   ├── games.json         list of games (only shared file)
-│   ├── ideas.json, ideas/<id>/{spine,label}.jpg   concept cartridges (ideas branches)
+├── docs/                  how-it-works.png/.svg, HOW-IT-WORKS.md (on docs/handover until the next publish)
+├── .github/workflows/pages.yml   builds and deploys GitHub Pages on every push to main
+├── .netlify/netlify.toml  leftover from the original workspace; ignore it
+├── public/                THE WEBSITE (only this folder is published)
+│   ├── index.html         forwarder to hub/ (keeps old links and every game's ../../ working)
+│   ├── hub/index.html     the hub page (<base href="../">) + icons
+│   ├── games.json         list of games + top-level config (backend URLs, download)
+│   ├── ideas.json, ideas/<id>/{spine,label}.jpg   concept cartridges (200 ideas)
 │   └── games/<id>/        index.html + spine/label/back/cover/banner.jpg, fully self-contained
 ├── games-src/<id>/        each game's source, build scripts, CHANGELOG.md, design notes, tools
 ├── games-src/_templates/  spine/label templates
-├── games-src/ideas/       idea generator (IDEATION.md method, pool*.py, build.py)
-├── tools/
-│   ├── offline.py         (hub/redesign) offline "download all games" zip builder
-│   ├── list-game-versions.py  (hub/redesign) WIP version-history helper
-│   ├── deploy.sh          OLD, ignore (deploy = push to main)
-│   ├── preview/build.py   (tools/preview) builds the private preview hub
-│   ├── backend/           (infra/backend) Code.gs, SETUP.md, pull.py
-│   ├── decisions/         (infra/backend) weights.json, rank.py
-│   └── build_site.py      (infra/backend) GitHub Pages site + zip builder
-└── .github/workflows/pages.yml  (infra/backend) GitHub Pages deploy on push to main
+├── games-src/ideas/       idea generator (IDEATION.md method + lessons, pool*.py, build.py)
+├── games-src/hub-concepts/ old hub design concepts
+└── tools/
+    ├── build_site.py      Pages build: copies public/ to _site/ and makes claude-games.zip
+    ├── offline.py         offline "download all games" zip (used by build_site.py)
+    ├── preview/build.py   builds the private preview hub (also --live mode)
+    ├── backend/           Code.gs (the Apps Script), SETUP.md (Wes's steps), pull.py (download data)
+    ├── decisions/         weights.json, rank.py (next-game picking, not running)
+    ├── list-game-versions.py  WIP version-history helper
+    └── deploy.sh          OBSOLETE, don't use (deploying = push to main)
 ```
 
-Netlify publishes `public/` from `main` automatically (~1 minute) with no login needed. The `.netlify/netlify.toml` on hub/redesign is a leftover from the original workspace; ignore it.
-
-### games.json entry (game)
+### games.json
+Top level (live values):
+```json
+{"title":"Claude Games","footer":"This is all my games I made with Claude.",
+ "backend":"https://script.google.com/macros/s/<deployment id>/exec",
+ "captures":"<same URL>","usage":"<same URL>",
+ "download":"https://261207w.github.io/Claude-Games/claude-games.zip",
+ "games":[ ... ]}
+```
+A game entry:
 ```json
 {"id":"<id>","name":"...","tag":"Genre · hook","status":"live","path":"games/<id>/",
- "version":"1.0.0","updated":"2026-12-10T01:15:42Z",
+ "version":"1.0.0","updated":"2026-12-10T01:15:42Z","iterations":1,"platforms":["pc","mobile"],
  "spine":"games/<id>/spine.jpg","label":"games/<id>/label.jpg","back":"games/<id>/back.jpg",
  "cover":"games/<id>/cover.jpg","banner":"games/<id>/banner.jpg",
- "color":"#hex","color2":"#hex","description":"...","platforms":["pc","mobile"],"iterations":1}
+ "color":"#hex","color2":"#hex","description":"..."}
 ```
-Top-level keys the hub reads (hub v3.2.2): `title`, `footer`, `backend` (Apps Script URL), `captures` and `usage` (same URL), `download` (zip URL). None of the backend URLs are filled in yet. `status:"soon"` placeholders are hidden by the hub; a new game replaces one or is appended. `iterations` drives default shelf order (most first); fallback derived from version.
+The hub hides `status:"soon"` placeholders. `iterations` sets the default shelf order (most first). Every path is relative to `public/`.
 
 ---
 
-## 5. Branches (state on 2026-12-10 15:30 UTC)
+## 5. Hosting and how to update the live site
 
-The repo is cloned **shallow** in Claude sessions; fetch other branches with explicit refspecs:
-`git fetch --depth 5 origin "+refs/heads/<b>:refs/remotes/origin/<b>"`. Push with `git -c push.negotiate=true push -u origin <b>`. Git **tags can't be pushed** through the Claude proxy (use a branch instead).
+### Hosts
+| Host | URL | How it updates | Limits |
+|---|---|---|---|
+| **GitHub Pages** (main) | https://261207w.github.io/Claude-Games/ (hub at `/hub/`, zip at `/claude-games.zip`) | GitHub Actions workflow `.github/workflows/pages.yml` runs on every push to `main` (and by hand via workflow_dispatch). It runs `python3 tools/build_site.py public _site` and deploys `_site`. | Free, unlimited. Pages Source is set to "GitHub Actions" (Wes did this 2026-12-10). |
+| **Netlify** (backup) | https://exo-core-tidal.netlify.app (site `exo-core-tidal`, ID 7eebf7ea-29e6-44ab-ab96-3e8b0846f24e) | Auto-deploys `public/` from `main`. | About 20 deploys a month on the free tier. 4 used in Dec 2026, so roughly 16 left. Stays connected until Wes disconnects it (Netlify > Site settings > Build & deploy > unlink the repo, or delete the site). |
 
-| Branch | Head | What |
+Pages is served from a **subpath** (`/Claude-Games/`), so every link must be relative. Netlify Forms are gone; everything goes to the backend.
+
+### How to hard publish (only when Wes says so)
+1. Make a fresh shallow clone: `git clone --depth 1 https://github.com/261207w/Claude-Games`.
+2. Fetch each branch you're shipping with an explicit refspec: `git fetch --depth 60 origin "+refs/heads/<b>:refs/remotes/origin/<b>"`.
+3. Make a local `release` branch from `origin/main` and merge each branch into it (hub, games, ideas, infra, docs/handover). Resolve `public/games.json` by hand: the hub/infra branches own the top-level keys and each game branch owns its own entry. `python3 -I tools/preview/build.py --live` builds a merged `public/` the same way the preview does, without the preview tweaks, which helps you check the merge.
+4. Test locally: `cd public && python3 -m http.server`, then use Playwright at the four sizes. Open each game and check back-to-hub, from a URL under a subpath too (for example serve the repo root and open `/public/`).
+5. Update the publish count and branch table in this file (on the release branch).
+6. Run `git -c push.negotiate=true push origin release:main` **once**.
+7. Watch the deploy: `gh api "repos/261207w/Claude-Games/actions/runs?per_page=3" --jq '.workflow_runs[]|[.id,.status,.conclusion]|@tsv'`. If the run failed for a transient reason, re-run it with `gh api -X POST repos/261207w/Claude-Games/actions/runs/<id>/rerun-failed-jobs`.
+8. Check the live site with WebFetch on `https://261207w.github.io/Claude-Games/games.json` (the sandbox blocks curl to *.netlify.app; WebFetch works).
+9. Update project memory, the project-files copy and the Drive copy of this doc, and notify Wes with the link.
+
+### Publish history
+| # | When (UTC) | main | What |
+|---|---|---|---|
+| 1 | 2026-12-10 early | 4a4f18d | hub 2.1, Red Button 0.1.0, Exo 1.7.3 |
+| 2 | 2026-12-10 02:52 | 0723dff | hub 2.6, Exo 1.9.0, RB 0.7.0, Prism 0.9.0, Echo 0.7.1, Glimmerkin 0.1.0, ideas 9 |
+| 3 | 2026-12-10 10:47 | b761104 | hub 2.6.1, Exo 2.1.0, RB 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
+| 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
+
+### Offline zip
+`python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
+
+---
+
+## 6. Branches (2026-12-10 16:00 UTC)
+
+Claude sessions clone the repo **shallow**: fetch other branches with explicit refspecs, and push with `git -c push.negotiate=true push`. Git **tags can't be pushed** through the Claude proxy, so archive with a branch instead.
+
+| Branch | Head | State |
 |---|---|---|
-| `main` | (publish #4) | LIVE. Publish #4 (2026-12-10 ~15:50 UTC): hub 3.2.2 (public/hub/), backend + GitHub Pages workflow, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), this HANDOVER.md; plus Red Button 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0 |
-| `hub/redesign` | 5529a1a | Hub v3.2.2 (not live), hub moved to public/hub/, offline.py, newest HUB.md/GAMES_GUIDE.md |
-| `infra/backend` | 7ba0845 | Apps Script backend, Pages workflow, build_site.py, decision weights (not live) |
-| `tools/preview` | 03039e7 | Preview hub builder |
-| `ideas/batch-1..5` | batch-5 db858c7 | Concept cartridges; batch-5 has all 136 ideas (each batch branched off the previous) |
-| `game/exo-core` | 009b3ce | Exo Core 2.1.1 |
-| `game/red-button` | 2a3b937 | Red Button 0.8.0 |
-| `game/prism-lab` | 254be9c | Prism Lab 0.9.1 |
-| `game/echo` | 08992ba | Echo 0.8.0 (Night Flight) |
-| `game/echo-maze` | | Old Echo maze version (v0.1–0.7.1), archive only |
-| `game/glasshouse` | e7c8234 | Glasshouse 0.2.0 |
-| `game/glimmerkin` | f22736b | Glimmerkin 0.1.1 (back burner) |
-| `game/rattle` | 5f9b812 | Rattle 0.1.0 |
-| `game/flood-your-town` | 2bdb00b | Flood your town 0.1.0 (888ee60 + ignore build output); not on main at all |
-| `docs/handover` | | This document |
+| `main` | 722c798 | LIVE = publish #4. Every branch below is merged into it, except where noted. |
+| `docs/handover` | (this doc v2.0) | Ahead of main: handover v1.1–v2.0 + `docs/` diagram and guide. Ships with the next hard publish. |
+| `hub/redesign` | 79e74bf | Hub v3.2.2. 79e74bf only adds the games.json URLs that are already on main. |
+| `infra/backend` | 3101014 | Backend, Pages workflow, build_site.py, decision weights. On main. |
+| `tools/preview` | b797001 | Preview builder (supports public/hub/, file manifest, lean publishes, `--live`). The builder isn't on main; main's tools/preview/ is older. |
+| `ideas/batch-1..6` | batch-6 114be28 | Idea shelf; batch-6 holds all 200 ideas (each batch branched off the one before). On main. |
+| `game/exo-core` | 009b3ce | 2.1.1, on main |
+| `game/red-button` | 2a3b937 | 0.8.0, on main |
+| `game/prism-lab` | 254be9c | 0.9.1, on main |
+| `game/echo` | 08992ba | 0.8.0, on main |
+| `game/echo-maze` | b1b01aa | Archive of the old Echo maze game (v0.1–0.7.1). Never merge it. |
+| `game/glasshouse` | e7c8234 | 0.2.0, on main |
+| `game/glimmerkin` | f22736b | 0.1.1, on main (back burner) |
+| `game/rattle` | 5f9b812 | 0.1.0, on main |
+| `game/flood-your-town` | 2bdb00b | 0.1.0, on main |
 
-**Not yet live (waiting for a hard publish):** nothing as of publish #4. Every branch's work is on main.
-
-### How to do a hard publish (only when Wes says so)
-1. Fresh shallow clone; fetch every branch to ship with explicit refspecs.
-2. Make a local `release` branch from `origin/main`; merge each branch in (hub, games, ideas, infra). Resolve `public/games.json` by hand: hub branch owns top-level keys + hub fields; each game branch owns its own entry.
-3. Test locally (serve `public/` with `python3 -m http.server`, Playwright at the 4 sizes, open each game, check back-to-hub).
-4. `git push origin release:main` **once**. Netlify publishes in ~1 minute.
-5. Check live with WebFetch (curl to *.netlify.app is blocked from the Claude sandbox).
-6. Update the publish count here and in project memory; notify Wes with the link.
-
-**Hard publishes so far: 4** this month (Dec 2026): #1 main 4a4f18d, #2 main 0723dff (02:52 UTC), #3 main b761104 (10:47 UTC), #4 (~15:50 UTC, switch to GitHub Pages; Wes sets Pages Source to GitHub Actions). Netlify free tier is roughly 20 deploys/month; real balance unknown; estimate ~16 left. Once GitHub Pages is the main host, publishes are free and this limit goes away.
+New work: branch off the current `main` (or keep using the game's branch after merging main into it).
 
 ---
 
-## 6. The games
+## 7. The games (8 live)
 
-General build pattern: edit source in `games-src/<id>/`, run its build, copy the built single file to `public/games/<id>/index.html`, bump version in code + CHANGELOG.md + games.json, commit to `game/<id>`, push branch, republish the test artifact from a copy **under /home/user** (publish_files refuses /tmp), refresh the preview hub.
+General build pattern: edit the source in `games-src/<id>/`, run its build, and copy the built single file to `public/games/<id>/index.html`. Bump the version in the code, CHANGELOG.md and games.json. Commit to `game/<id>` and push the branch. Republish the test artifact from a copy **under /home/user** (publish_files refuses /tmp), then refresh the preview hub.
 
-Testing everywhere: `pip install playwright` and launch with `executable_path="/usr/bin/google-chrome"` (Playwright's browser download is blocked). Serve over `python3 -m http.server`.
+Testing everywhere: `pip install playwright`, then launch with `executable_path="/usr/bin/google-chrome"` (Playwright's own browser download is blocked). Serve over `python3 -m http.server`.
 
-Artifacts with play data must have the `db` capability declared (`declare_capabilities`) **before** publishing, and pages with a db get no auto thumbnail, so publish a `thumb.jpg` and add `<link rel="artifact-thumbnail" href="thumb.jpg">`.
+Artifacts that collect play data must have the `db` capability declared (`declare_capabilities`) **before** publishing. Pages with a db get no automatic thumbnail, so publish a `thumb.jpg` and add `<link rel="artifact-thumbnail" href="thumb.jpg">`.
 
-### 6.1 Exo Core (`exo-core`), main focus game
-- One-button arcade survival: spin a shield round the core, block incoming, combos, cash out. Multiplayer exists and is good (leave it).
-- Version: **2.1.1 TIDAL** on branch (009b3ce); 2.1.0 is live. Not yet published: 2.1.1 (relative hub link so it works on Pages).
-- Source: `games-src/exo-core/r6/` (current round; r1–r5 are history). Version const `GAME_VERSION` in `r6/gyre-view.js`. Core CV is 5 (bots file must match).
-- Build: `cd games-src/exo-core && python3 tools/mkartifact.py r6` → `final/gyre-artifact.html` (keeps the existing file's `<head>`, so edit the head there) → copy to `public/games/exo-core/index.html`.
-- Any change to `r6/gyre-core.js`: re-record arena bots `node tools/mkbots.js` (~10 min), then `node tools/mptest.js` and `node tools/invariants.js r6/gyre-core.js` (~5 min).
-- Changelog: `docs/CHANGELOG.md` (table + newest section on top), shown in game. Process notes: `PROCESS.md`, `docs/NEXT.md`.
-- Title: version button (changelog) + ALL GAMES hub button; Esc on title = hub. Sub-screen back buttons top-left (`backRect/drawBackBtn`).
-- Art: `tools/art.py` (spine, label), `tools/art2.py` (cover, banner, back) with PIL.
-- Test artifact: slug `3eb52864-bbe0-42f6-9e1f-104337e80694`, https://claude.ai/artifact/8k7pkrGJbPf7jA58bzoy5D (db declared 2026-12-10 10:11).
-- Data: artifact db collection `runs` (`runs-dev` in dev mode), saved on pause/menu/game over; seed + run-length-encoded button log = exact replay. Review: `tools/analyse.js` replays runs through the core; bot sims fill gaps.
-- Review doc (Claude Doc): https://claude.ai/artifact/B9gQVt8EEhkDMbkrf1ePQC.
-- Wes's open wishlist (2.1.0 did carriers bomb/coin/ward, laser + buddy powerups, magnet pull, killed-by card, upgrade callout, iOS fix): more positive and coin-filled modifiers; bomb-modifier enemies (~1/20 upgradable to 1/10, upgradable chain blast radius); more forgiving shield suck-in; eye-catching skill-tree pop-up on death; death screen naming the killer with a diorama + codex entry; extra shield types; Pickets/Seesaw twin (docs/NEXT.md); landscape skill tree is tiny on phones.
+| Game | Version | iterations | Test artifact |
+|---|---|---|---|
+| Exo Core | 2.1.1 | 15 | https://claude.ai/artifact/8k7pkrGJbPf7jA58bzoy5D |
+| Red Button | 0.8.0 | 9 | slug 6dca8d79-47af-4e33-a75c-b05a9b81f741 |
+| Prism Lab | 0.9.1 | 10 | https://claude.ai/artifact/PW2CzsekeRBGbqr2U3rF5p |
+| Echo | 0.8.0 | 9 | https://claude.ai/artifact/DrzwYzy4kaSHTv6VRGcNET |
+| Glimmerkin | 0.1.1 | 2 | https://claude.ai/artifact/GVeWnHnznXjecNMqrHkaBA |
+| Glasshouse | 0.2.0 | 3 | https://claude.ai/artifact/Mdw8qo7j9b8pcdoxfP1aHb |
+| Rattle | 0.1.0 | 1 | https://claude.ai/artifact/FGAJJ3wLYhqnPY1SVCUXMd |
+| Flood your town | 0.1.0 | 1 | slug aa7ba10e-9ad2-4358-813c-538e70c45f37 |
 
-### 6.2 Red Button (`red-button`), Claude's own experiment
-- Clicker: presses as currency, pressers (idle), heat multiplier with overheat, lucky gold button, upgrades, Rebuild (prestige, rubber), achievements, away earnings (FULL speed, Wes said no half speed), news ticker, an ending/finale.
-- Wes put Claude in charge of it (own dev cycle in `games-src/red-button/DESIGN.md`: review → pick 1–3 changes → build → checks/sim/screenshots → bump → commit → test artifact). That hourly cycle is suspended under low credit mode.
-- Version **0.8.0** (2a3b937), live. PAUSED; Wes playtests next.
-- Single file `public/games/red-button/index.html` (no separate build). In-game changelog injected from `CHANGELOG.md` by `inject_changelog.py` between CHANGELOG markers. The in-game **"How this was made"** page must be updated every version. Tools in `games-src/red-button/tools/` (finale.js, perf.js, analyse.js etc.), review notes in REVIEW.md.
-- Test artifact slug `6dca8d79-47af-4e33-a75c-b05a9b81f741` (db declared).
-- Data: `TL` object, collection `sessions` (one doc per session, saved every 2 min + on hide). Review: db_list `sessions` to JSON, `node games-src/red-button/tools/analyse.js file.json`. Had 0 sessions as of 08:13 (Wes plays via preview hub, which records nothing).
-- Next ideas (DESIGN.md round plan): rubber shop, heat-scaled sound, skins from achievements, daily bonus, late-game pressers.
+### 7.1 Exo Core (`exo-core`), the main focus game
+- One-button arcade survival: spin a shield round the core, block everything that comes in, build combos and cash out. Multiplayer exists and is good, so leave it alone.
+- **2.1.1 TIDAL**, live. Paused while low credit mode is on, but it's the next focus when Wes asks.
+- Source: `games-src/exo-core/r6/` is the current round; r1–r5 are history. The version is `GAME_VERSION` in `r6/gyre-view.js`. Core CV is 5, and the bots file must match it.
+- Build: `cd games-src/exo-core && python3 tools/mkartifact.py r6` writes `final/gyre-artifact.html`. It keeps the existing file's `<head>`, so make head edits there. Copy the result to `public/games/exo-core/index.html`.
+- After any change to `r6/gyre-core.js`: re-record the arena bots with `node tools/mkbots.js` (about 10 min), then run `node tools/mptest.js` and `node tools/invariants.js r6/gyre-core.js` (about 5 min).
+- Changelog: `docs/CHANGELOG.md` (a table plus sections, newest on top), shown in the game. Process notes are in `PROCESS.md` and `docs/NEXT.md`.
+- Title screen: the version button (opens the changelog) and an ALL GAMES hub button; Esc on the title goes to the hub. goHub uses a relative `../../` when the game is under `/games/<id>/`. Sub-screen back buttons sit top-left (`backRect/drawBackBtn`).
+- Art: `tools/art.py` (spine, label) and `tools/art2.py` (cover, banner, back), drawn with PIL.
+- Test artifact slug `3eb52864-bbe0-42f6-9e1f-104337e80694` (db declared).
+- Data: artifact db collection `runs` (`runs-dev` in dev mode), saved on pause, on leaving to the menu and at game over. Seed plus the run-length-encoded button log replays a run exactly. `tools/analyse.js` replays saved runs; bot sims fill the gaps.
+- Review doc: https://claude.ai/artifact/B9gQVt8EEhkDMbkrf1ePQC.
+- Wes's open wishlist (2.1.0 already did carriers bomb/coin/ward, laser and buddy powerups, magnet pull, the killed-by card, the upgrade callout and the iOS fix):
+  - more positive and coin-filled modifiers;
+  - bomb-modifier enemies (about 1 in 20, upgradable to 1 in 10, with an upgradable chain blast radius);
+  - a more forgiving shield suck-in;
+  - an eye-catching skill-tree pop-up on death;
+  - a death screen naming the killer, with a diorama and a codex entry;
+  - extra shield types;
+  - the Pickets/Seesaw twin (docs/NEXT.md);
+  - a bigger landscape skill tree on phones.
 
-### 6.3 Prism Lab (`prism-lab`), Wes's own idea
-- Light physics puzzle: split white light with prisms, mirrors, lenses, filters; fill colour dots. R650/G532/B450 nm channels, exaggerated Cauchy dispersion, Snell + TIR, additive mix. Board 1000x700, rotated 90° in portrait. 5 chapters, 20 levels, hints = ghost solution pieces, dev-mode sandbox, graphics quality setting.
-- Version **0.9.1** (254be9c), live. PAUSED.
-- Source `games-src/prism-lab/src/` (engine.js, levels.js, game.js, art.js). `VERSION` in src/game.js. Build: `python3 games-src/prism-lab/build.py` (parses CHANGELOG.md "## vX (date) — title" + "- " bullets into the game).
-- After any level change: `node games-src/prism-lab/tools/solve.js` (random solver; rerun before believing NO SOLUTION; par must match; `SOL=1 R=60` regenerates `sol`). Saves keyed by level NAME (renaming loses stars).
-- Test artifact `b6365d15-1598-4a3a-a70f-6bcd0348d577`, https://claude.ai/artifact/PW2CzsekeRBGbqr2U3rF5p (db + thumb.jpg; keep the thumbnail tag). `?debug` exposes `PLDebug`.
-- Data: `TEL` in game.js, one record per attempt → db `plays` + localStorage `prismlab.plays`; `tools/analyse.js`.
-- Next: real play-data review once Wes plays; tilting marble mode (Wes's other idea, to combine).
+### 7.2 Red Button (`red-button`), Claude's own experiment
+- A clicker. Presses are the currency. Pressers earn while idle. Heat multiplies presses but overheats. A lucky gold button appears now and then. There are upgrades, Rebuild (prestige, paid in rubber), achievements, away earnings at FULL speed (Wes: no half speed), a news ticker and an ending.
+- Wes put Claude in charge of it. Its own dev cycle is written in `games-src/red-button/DESIGN.md`: review, pick 1–3 changes, build, run the checks, sim and screenshots, bump the version, commit, test artifact. That hourly cycle is suspended in low credit mode.
+- **0.8.0**, live, PAUSED. Wes playtests next.
+- It's a single file, `public/games/red-button/index.html`, with no separate build. `inject_changelog.py` injects the in-game changelog from `CHANGELOG.md` between the CHANGELOG markers. The in-game **"How this was made"** page must be updated every version. Tools are in `games-src/red-button/tools/`; review notes are in REVIEW.md.
+- Data: the `TL` object writes db collection `sessions`, one doc per session, saved every 2 min and on hide. Review: db_list `sessions` to a JSON file, then run `node games-src/red-button/tools/analyse.js file.json`.
+- Next ideas (DESIGN.md): a rubber shop, sound that gets heavier with heat, skins from achievements, a daily bonus, more late-game pressers.
 
-### 6.4 Echo (`echo`)
-- 3D see-by-sound, three.js. v0.8.0 **Night Flight**: bat flies down an endless procedural cave; clicks light it up briefly; moths = more clicks; 5 zones. (Maze version saved on `game/echo-maze`; Wes found mazes not fun.)
-- Version **0.8.0** (08992ba), live. PAUSED.
-- Build: `cd games-src/echo && npm i && node build.mjs` → copy `dist/index.html` to `public/games/echo/`. Code: src/core.js, main.js, skins.js, template.html. `?debug` → `EchoDebug.runs(n,...)` bot.
-- Test artifact `6828d0d6-fe0b-409f-8d29-1cb5c3b989e8`, https://claude.ai/artifact/DrzwYzy4kaSHTv6VRGcNET.
-- Data: local only (localStorage `echo.flightData`, last 150 flights). Not yet in an artifact db.
-- Next: db play data, Ricochet prototype is the backup concept (DESIGN.md).
+### 7.3 Prism Lab (`prism-lab`), Wes's own idea
+- Light physics puzzle: split white light with prisms, bounce it with mirrors, and use lenses and filters to fill colour dots. Light runs on R650/G532/B450 nm channels with exaggerated Cauchy dispersion, Snell's law and total internal reflection, and colours mix additively. The board is 1000x700, rotated 90° in portrait. 5 chapters, 20 levels, hints (ghost solution pieces), a dev-mode sandbox and a graphics quality setting.
+- **0.9.1**, live, PAUSED.
+- Source: `games-src/prism-lab/src/` (engine.js, levels.js, game.js, art.js), with `VERSION` in src/game.js. Build: `python3 games-src/prism-lab/build.py`, which injects CHANGELOG.md (entries "## vX (date) — title" plus "- " bullets).
+- After any level change, run `node games-src/prism-lab/tools/solve.js`. The solver is random, so rerun it before believing NO SOLUTION. Par must match its output. `SOL=1 R=60` regenerates `sol`. Saves are keyed by level NAME, so renaming a level loses its stars.
+- Test artifact slug `b6365d15-1598-4a3a-a70f-6bcd0348d577` (db + thumb.jpg). `?debug` exposes `PLDebug`.
+- Data: `TEL` in game.js writes one record per attempt to db `plays` and to localStorage `prismlab.plays`. Summarise with `tools/analyse.js`.
+- Next: a real play-data review once Wes plays, and a tilting marble mode (Wes's other idea, to combine with this one).
 
-### 6.5 Glasshouse (`glasshouse`)
-- Wipe the fog off a bus window to spot things: routes N1–N3, four streets, snow, 18 targets, 6 rare sightings, sketchbook.
-- Version **0.2.0** (e7c8234), live. PAUSED. v0.3 (polish, sound, art, iPhone feel, self-review) not started.
-- Single file `public/games/glasshouse/index.html`; notes/changelog/`make_art.py` in games-src/glasshouse/. Test hooks `window.__gh`.
-- Test artifact `a71ee931-fb4e-4cdb-994b-09ea294c8b46`, https://claude.ai/artifact/Mdw8qo7j9b8pcdoxfP1aHb (artifact copy points hub button at live site with target=_top; repo copy uses ../../). Data: db `runs`, one doc per ride.
+### 7.4 Echo (`echo`)
+- 3D see-by-sound game in three.js. **Night Flight** (v0.8.0): a bat flies down an endless procedural cave, and each click lights it up briefly. Moths give more clicks. 5 zones. The old maze version is archived on `game/echo-maze`, because Wes found mazes not fun.
+- **0.8.0**, live, PAUSED.
+- Build: `cd games-src/echo && npm i && node build.mjs`, then copy `dist/index.html`. Code: src/core.js, main.js, skins.js, template.html. `?debug` exposes the `EchoDebug.runs(n,...)` bot.
+- Test artifact slug `6828d0d6-fe0b-409f-8d29-1cb5c3b989e8`.
+- Data is local only: localStorage `echo.flightData`, last 150 flights. **Next:** move it to an artifact db. The Ricochet prototype is the backup concept (DESIGN.md).
 
-### 6.6 Rattle (`rattle`)
-- Real 3D dice trapped in the phone; tilt to roll (three.js r170 + cannon-es). Fallbacks: drag tilt, flick, arrows/WASD, Space/R.
-- Version **0.1.0** (5f9b812), live. Idle.
-- Build: `cd games-src/rattle && npm i && node build.mjs` (`--artifact` → dist/artifact.html with thumbnail tag); copy dist/index.html.
-- **Claude artifacts block motion sensors**: tilt only works on the real site.
-- Test artifact `737dd3f7-47b1-4fa4-a1b1-d7b1a9d2e98c`, https://claude.ai/artifact/FGAJJ3wLYhqnPY1SVCUXMd. Data: db `sessions`.
+### 7.5 Glasshouse (`glasshouse`)
+- Wipe the fog off a bus window to spot things: routes N1–N3, four streets, snow, 18 targets, 6 rare sightings, a sketchbook.
+- **0.2.0**, live, PAUSED. v0.3 (polish, sound, art, iPhone feel, self-review) isn't started.
+- Single file. Notes, changelog and `make_art.py` are in games-src/glasshouse/. Test hooks: `window.__gh`.
+- Test artifact slug `a71ee931-fb4e-4cdb-994b-09ea294c8b46`. The artifact copy points the hub button at the live site with target=_top. Data: db `runs`, one doc per ride.
 
-### 6.7 Flood your town (`flood-your-town`), PC only
-- Pick a real place; ~1 mile square (configurable) of satellite ground + 3D buildings in a glass tank; a tap at the top pours a GPU shallow-water sim. Lots of settings; dev mode unlocks max map/water resolution and scale.
-- Version **0.1.0** (888ee60), **not on main, not live**. Paused after v0.1.
-- Build: `cd games-src/flood-your-town && npm install && node build.mjs` → dist/index.html (+ dist/artifact.html). Art: `python3 -I games-src/flood-your-town/make_art.py` from repo root.
-- Data sources (free, no keys): Nominatim search, Esri World Imagery tiles, AWS Terrarium elevation, Overpass buildings (3 mirrors). Artifacts block all outside fetches, so the test artifact only does "Demo town". Overpass fails through the Claude proxy; tests fake it via Playwright routing.
-- Test artifact `aa7ba10e-9ad2-4358-813c-538e70c45f37` (db `sessions`). games.json `platforms ["pc"]`, iterations 1.
+### 7.6 Rattle (`rattle`)
+- Real 3D dice trapped in the phone: tilt to roll (three.js r170 + cannon-es). Fallbacks: drag to tilt, flick, arrows/WASD, Space/R.
+- **0.1.0**, live, idle.
+- Build: `cd games-src/rattle && npm i && node build.mjs` (`--artifact` gives dist/artifact.html with the thumbnail tag).
+- Claude artifacts **block motion sensors**, so tilt only works on the real site.
+- Test artifact slug `737dd3f7-47b1-4fa4-a1b1-d7b1a9d2e98c`. Data: db `sessions`.
 
-### 6.8 Glimmerkin (`glimmerkin`), BACK BURNER
-- Original creature-catching RPG in a customisable retro handheld frame, made for Wes's brother. Wes doesn't like the genre: **do no work unless Wes asks.** Weighted ×0.1 in decision weights.
-- Version **0.1.1** (f22736b), live.
-- Build `python3 games-src/glimmerkin/build.py` (asserts VERSION in engine.js == top changelog entry). Art `tools/art.py`. Canvas 160x144, 5x7 bitmap font.
-- Test artifact `7d790621-c5ae-4be7-ade7-453f27d93249`, https://claude.ai/artifact/GVeWnHnznXjecNMqrHkaBA. Data: db `plays`, `tools/analyse.js`.
+### 7.7 Flood your town (`flood-your-town`), PC only
+- Pick a real place, and you get about a mile square (configurable) of satellite ground and 3D buildings inside a glass tank. A tap at the top pours a GPU shallow-water sim. Lots of settings; dev mode unlocks maximum map and water resolution and scale.
+- **0.1.0**, live since publish #4, paused.
+- Build: `cd games-src/flood-your-town && npm install && node build.mjs` writes dist/index.html and dist/artifact.html. Art: `python3 -I games-src/flood-your-town/make_art.py` from the repo root.
+- Data sources (free, no keys): Nominatim search, Esri World Imagery, AWS Terrarium elevation, Overpass buildings (3 mirrors). Artifacts block outside fetches, so the test artifact only offers "Demo town". Real towns work on the live site.
+- Test artifact slug `aa7ba10e-9ad2-4358-813c-538e70c45f37` (db `sessions`).
+
+### 7.8 Glimmerkin (`glimmerkin`), BACK BURNER
+- An original creature-catching RPG in a customisable retro handheld frame, made for Wes's brother. Wes doesn't like the genre, so **do no work on it unless Wes asks**. Decision weights multiply it by 0.1.
+- **0.1.1**, live.
+- Build: `python3 games-src/glimmerkin/build.py` (asserts that VERSION in engine.js equals the top changelog entry). Art: `tools/art.py`. Canvas 160x144 with a 5x7 bitmap font.
+- Test artifact slug `7d790621-c5ae-4be7-ade7-453f27d93249`. Data: db `plays`, summarised by `tools/analyse.js`.
 
 ### Adding a new game (checklist)
-Build to section 3 rules → `public/games/<id>/` with index.html + all art → games.json entry (replace a "soon" slot or append; include platforms, version, updated, back) → source in `games-src/<id>/` with CHANGELOG.md → branch `game/<id>` → test at 4 sizes → test artifact (db declared + thumb) → preview refresh → tell Wes the version and ask before hard publishing. If the game came from the idea shelf, remove it from ideas (pool note so build skips it).
+1. Build it to the section 3 rules.
+2. Create `public/games/<id>/` with index.html and all the art.
+3. Add a games.json entry, appended or replacing a "soon" slot, with platforms, version, updated, iterations and back.
+4. Put the source in `games-src/<id>/` with a CHANGELOG.md, on branch `game/<id>`.
+5. Test at the 4 sizes and on a subpath.
+6. Publish a test artifact (db declared, thumb.jpg) and refresh the preview.
+7. Tell Wes the version and ask before hard publishing.
+8. If the game came from the idea shelf, mark it in pool.py so the ideas build drops it.
+9. Update this file.
 
 ---
 
-## 7. The hub
+## 8. The hub
 
-- Live: **v2.6.1** (main, `public/index.html`). Branch `hub/redesign`: **v3.2.2** (5529a1a), not live.
-- Design: games stand as cartridge **spines** on wooden shelves (version printed, NEW tab if updated < 48 h). Tap/click a spine: cartridge pulls out (leaves a gap), swings round as a solid 6-face 3D box with `label.jpg`; flip (tap/click/drag, snap 0/180) to `back.jpg` with the description; Play = cartridge slides into the console slot (receptacle) at the bottom, fade to black, game opens. Synth music + SFX in WebAudio (no files), mute top-left.
-- Settings: music/SFX toggles, 8 themes (`hubTheme`), "Show ALL ideas" (3 random ideas always shown otherwise; ideas fill the rest of the last shelf, plus a new shelf if < 3 fit), "Help improve the games" (`cg:shareData`), Download all games, What's new (CHANGELOG-hub.md), version.
-- Ideas: teal see-through cartridges after a lightbulb IDEAS marker; "Vouch for this game" (suck-in + confetti) and "I'm interested"; "+ Suggest a game" makes a local idea cartridge (`hubSug`) and sends to backend. Roadmap button. Captures band under the title (sample art until real captures exist; filters to the opened game). Drag to rearrange (`hubOrder`).
-- v3.2.1 moved the hub to `public/hub/index.html` (`<base href="../">`); `public/index.html` forwards; games.json/ideas.json/ideas/ stay at public root.
-- v3.2.2 talks only to the Apps Script backend (Netlify Forms removed).
-- Hub test artifact (older v2.6 build): https://claude.ai/artifact/8LC3R4sckKddf1NLfAAYSU.
-- WIP, paused: version history (play old versions). `tools/list-game-versions.py` finds past versions from main commit subjects; plan = `public/archive/<id>/<ver>/` + `public/versions.json`, injected `<base>` + localStorage key prefix so old builds don't touch new saves.
-- Known: "Download icon" does nothing inside artifacts (downloads blocked). A "games missing" report once was likely loading mid-deploy.
-
----
-
-## 8. Private preview hub (soft publish)
-
-- Public link (never changes): **https://claude.ai/artifact/KMfYSTrLov8o75wPLPbLy9**, slug `94a71fa8-65b1-49c7-80b5-320bd2a69a74`. It is now shared **public**, so republishing needs `shared_live: "public"` and `artifact_title` (read both from `get_artifact`).
-- Builder: branch `tools/preview`, `tools/preview/build.py`. Never pushes anything.
-- Refresh steps:
-  1. Clone to `/home/user/claude-games`, `git fetch origin tools/preview && git checkout tools/preview` (or copy the script).
-  2. `python3 -I tools/preview/build.py` → fetches all branches, writes `/home/user/claude-games-preview/`, prints `PUBLISH_FILES=[{as,path}...]`.
-  3. `get_artifact` for base_version, then `publish_files` with slug, base_version, `mode:"replace"`, that file list, shared_live/artifact_title.
-  4. `python3 -I tools/preview/build.py --published` (writes `/mnt/project-files/preview/last-published.json`; NEW badges = game folder changed since last soft publish).
-  5. PushNotification to Wes.
-- Merge rule: main is base; `hub/*` ahead of main supplies hub files; `game/<id>` ahead of main supplies `public/games/<id>/` + its games.json entry; `ideas/*` supplies ideas.json + ideas/. Fills missing version/updated. Rewrites game paths to index.html and back-to-hub links to the preview hub; shows "Private preview, not live" note.
-- **Needs updating** for hub v3.2.1+ (hub now in public/hub/) before the next soft publish: check the builder still finds the hub, and that it picks the newest ideas branch (batch-5) and game/flood-your-town.
-- **The preview records no play data** (no db declared on it). Plays there don't feed any game's review.
-- Last soft publish: 2026-12-10 11:48 UTC.
+- **v3.2.2**, live (`public/hub/index.html`, with `public/index.html` forwarding to it).
+- **Shelf:** games stand on wooden shelves as cartridge spines, showing the version and a NEW tab if `updated` is under 48 h old.
+- **Opening a game:** tap or click a spine and the cartridge pulls out (leaving a gap) and swings round as a solid 3D box showing `label.jpg`. Flip it (tap, click or drag; it snaps to 0° or 180°) to see `back.jpg` with the description. Play slides the cartridge into the console slot at the bottom and fades to black before the game opens.
+- **Sound:** synth music and sound effects made in WebAudio (no audio files), with mute top-left.
+- **Settings:** music and SFX toggles, 8 themes (`hubTheme`), "Show ALL ideas", "Help improve the games" (`cg:shareData`), Download all games, What's new (CHANGELOG-hub.md) and the version.
+- **Ideas:** teal see-through cartridges after a lightbulb IDEAS marker. 3 random ideas always show, re-picked on each load, and ideas fill the rest of the last shelf (a new shelf if fewer than 3 fit). Each idea has "Vouch for this game" and "I'm interested". "+ Suggest a game" makes a local idea cartridge (`hubSug`) and sends the suggestion to the backend. Votes and suggestions go to the backend.
+- **Also:** a Roadmap button, and a captures band under the title (sample art until real captures arrive; it filters to the game you open). Drag to rearrange (`hubOrder`).
+- Hub test artifact (old v2.6 build): https://claude.ai/artifact/8LC3R4sckKddf1NLfAAYSU.
+- WIP, paused: version history (play old versions). `tools/list-game-versions.py` finds past versions from main's commit subjects. The plan is `public/archive/<id>/<ver>/` + `public/versions.json`, with an injected `<base>` and a localStorage key prefix so old builds don't touch new saves.
+- Known: "Download icon" does nothing inside artifacts (downloads are blocked there).
 
 ---
 
-## 9. Gameplay data (today)
+## 9. Private preview hub (soft publish)
 
-- Inside Claude artifacts: `claude.use("db")` collections per game (see each game). Only owner/editors can write; read with `db_list`/`db_query`, then each game's `tools/analyse.js`.
-- On the live website: **nothing is collected yet** (`claude` doesn't exist there). The Apps Script backend (section 10) is the fix; games must add the `usage` call gated on `cg:shareData`.
-- Rules: anonymous, random run/session id, no names, typed text, exact location or device ids.
-
----
-
-## 10. Backend (Google Apps Script on account claudebackend0)
-
-- Status: **code written, NOT deployed.** Branch `infra/backend`. Wes must do `tools/backend/SETUP.md` signed in as the dedicated Google account **claudebackend0** (Claude can't sign in): paste `tools/backend/Code.gs` into a new Apps Script project, run `setup()` (logs a Drive folder, spreadsheet and a READ KEY), Deploy > Web app, Execute as Me, Access Anyone, send Claude the `/exec` URL and read key.
-- After that: put the URL in games.json top-level `backend`, `captures`, `usage`; store URL + read key location in project memory (`/channel_private/backend.md`), **never in the repo or this file**.
-- Updating the script: paste, save, Deploy > Manage deployments > edit > New version (URL stays). Never "New deployment" (URL changes).
-- Endpoints (all POST `Content-Type: text/plain` JSON to avoid CORS preflight): `capture` {game, version, data:dataURL ≤2 MB}, `usage` {game, version, session, platform, data ≤40 KB}, `feedback` {game, version, platform, text ≤2000}, `suggest` {name, text, platforms}, `vote` {kind vouch|interest, id, session}. GETs: `?limit=120[&game=id]` captures list; `?action=votes`; export needs the read key.
-- Storage: Drive folder "Claude Games backend": `captures/<game>/`, `captures/_pending/`; spreadsheet "Claude Games data" tabs usage, feedback, suggestions, votes, captures, summary. Daily caps: 300 captures, 20k usage, 1k feedback, 300 suggestions, 5k votes. `AUTO_APPROVE_CAPTURES` can be set false for moderation.
-- Pulling data: `CG_BACKEND_URL=<url> CG_BACKEND_KEY=<key> python3 -I tools/backend/pull.py` → `data-pull/` (git-ignored, never commit).
-- The hub's older `tools/captures` script is superseded; formats compatible.
+- Public link that never changes: **https://claude.ai/artifact/KMfYSTrLov8o75wPLPbLy9**, slug `94a71fa8-65b1-49c7-80b5-320bd2a69a74`. It's shared **public**, so a republish needs `shared_live:"public"` and `artifact_title` (take both from `get_artifact`).
+- Builder: `tools/preview/build.py` on branch **`tools/preview`** (b797001). Check out that branch, or copy the script from it.
+- Refresh:
+  1. Clone to `/home/user/claude-games`, then run `git fetch origin tools/preview && git checkout tools/preview`.
+  2. Run `python3 -I tools/preview/build.py`. It fetches all branches, writes `/home/user/claude-games-preview/` and prints a `PUBLISH_FILES` list (only the changed files, thanks to a manifest).
+  3. Call `get_artifact` to get the base_version, then `publish_files` with the slug, base_version and file list, plus shared_live and artifact_title.
+  4. Run `python3 -I tools/preview/build.py --published`. It saves `/mnt/project-files/preview/last-published.json`, which drives the NEW badges.
+  5. Send Wes a PushNotification.
+- Merge rule: main is the base. A `hub/*` branch ahead of main supplies the hub files. A `game/<id>` branch ahead of main supplies `public/games/<id>/` and its games.json entry. The newest `ideas/*` branch supplies the ideas. The preview rewrites back-to-hub links and shows a "Private preview, not live" note. `--live` builds the same merge without these preview tweaks.
+- Latest: build 32, about 15:55 UTC 2026-12-10.
+- **The preview collects no play data** (no db declared), and Wes plays there mostly.
 
 ---
 
-## 11. Hosting
+## 10. Gameplay data
 
-- **Netlify** (current live host): site `exo-core-tidal`, publishes `public/` on push to main. ~20 deploys/month free; 3 used in Dec 2026.
-- **GitHub Pages** (planned, free, unlimited): workflow `.github/workflows/pages.yml` + `tools/build_site.py` on `infra/backend`. Needs (a) the workflow on main (next hard publish) and (b) Wes setting repo Settings > Pages > Source: "GitHub Actions". URL will be **https://261207w.github.io/Claude-Games/** (a subpath, so every link must be relative). Also serves `claude-games.zip`. Netlify keeps running in parallel until Wes switches.
-- **Offline zip**: `python3 tools/offline.py <public dir> <zip>` (hub/redesign). Inlines games.json/ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links for file://, keeps votes local. Latest: `/mnt/project-files/hub/claude-games-offline-v3.2.2.zip`. build_site.py uses offline.py when present.
+- **Inside Claude artifacts:** each game has its own `claude.use("db")` collection (listed per game above). Read it with `db_list` or `db_query`, then run the game's `tools/analyse.js`. Exo Core is the reference pattern: seed plus input log, outcome numbers, a random run id.
+- **On the live website:** the backend is ready, but **no game sends usage yet**. Each game needs the `usage` POST, gated on `localStorage cg:shareData === "1"`, as described in BACKEND.md.
+- Always anonymous: a random session id, and no names, typed text, exact location or device ids.
+
+---
+
+## 11. Backend (Google Apps Script on backendclaude0@gmail.com)
+
+- **Status: LIVE.** Wes deployed it 2026-12-10 at about 15:41–15:47 UTC. Smoke tests passed for ping, captures list, votes, export refusal without the key, and feedback; there's one test row with game "backend-test" in the feedback tab. Capture upload isn't tested yet, because a test picture would show publicly. The data pull with the read key was tested at 15:48.
+- Owner account: **backendclaude0@gmail.com** (Wes's dedicated Google account for Claude projects; older notes, SETUP.md and Code.gs comments say "claudebackend0", which is wrong). Claude can't sign in, so Wes does anything in the Google UI. The "Claude Games backend" Drive folder is shared with Wes's main Google account, so the Claude Google Drive connector can read and write it.
+- Web app URL: in `public/games.json` (`backend`, `captures`, `usage`) and in SECRETS.md. The deployment ID, Drive folder link, spreadsheet link and **READ KEY are only in `/mnt/project-files/SECRETS.md`**.
+- Code: `tools/backend/Code.gs`. Setup steps: `tools/backend/SETUP.md`. Formats: `BACKEND.md`.
+- **Updating the backend:**
+  1. Edit Code.gs on a branch.
+  2. Wes pastes it into the Apps Script project "Claude Games backend" (signed in as backendclaude0) and saves.
+  3. He picks **Deploy > Manage deployments > pencil > Version: New version > Deploy**. The URL stays the same.
+  4. Never pick "New deployment": that changes the URL, and games.json and SECRETS.md would both need updating plus a hard publish.
+- Endpoints, all POSTed as `Content-Type: text/plain` JSON to avoid a CORS preflight (Apps Script can't answer one):
+  - `capture` {game, version, data: dataURL ≤ 2 MB}
+  - `usage` {game, version, session, platform, data ≤ 40 KB}
+  - `feedback` {game, version, platform, text ≤ 2000}
+  - `suggest` {name, text, platforms}
+  - `vote` {kind vouch|interest, id, session}
+  - GETs: `?limit=120[&game=id]` for the captures list and `?action=votes` for votes. Export needs the read key.
+- Storage: Drive folder "Claude Games backend" holds `captures/<game>/`, `captures/_pending/` and "Docs (how it works)", plus the spreadsheet "Claude Games data" with tabs usage, feedback, suggestions, votes, captures and summary. Wes can read the spreadsheet directly.
+- Daily caps: 300 captures, 20k usage rows, 1k feedback, 300 suggestions, 5k votes.
+- Moderation: setting `AUTO_APPROVE_CAPTURES = false` and redeploying holds new captures in `_pending` until Wes drags them into the game's folder. Deleting a picture from Drive removes it from the hub within 5 min.
+- Pulling data (Claude): `CG_BACKEND_URL=<url> CG_BACKEND_KEY=<key> python3 -I tools/backend/pull.py` writes to `data-pull/`, which is git-ignored and must never be committed. The sandbox network allows script.google.com and script.googleusercontent.com. The first request after a cold start can take about 60 s, so use `curl -L -m 100`.
+- If the read key leaks: change it in the script, redeploy as a new version, and update SECRETS.md and memory.
 
 ---
 
 ## 12. Ideas pipeline
 
-- Concept cartridges for the hub from `public/ideas.json` + `public/ideas/<id>/{spine,label}.jpg`. Source `games-src/ideas/`: `IDEATION.md` (the method), `pool.py` + `pool4.py`, `pool5.py` (data), scenes*.py (art), `build.py` (renders art + json + `batches/batch-N.md`). Run `python3 -I games-src/ideas/build.py` from repo root.
-- Method (Wes asked for a real one): seeds = verb + system/inversion/constraint card → toy test → core loop → score Novelty/Toy/Feel/Breadth/Phone-PC out of 25 → filter (novelty ≥ 3, no clash with existing games, distinct verbs).
-- Batches: 1 (10, live), 2 (+4, 3 retired, live), 3 (+25), 4 (+50: 25 phone-first, 25 PC-first, `primary` + `platforms`, emoji poster art, MADE FOR pill), 5 (+50, same split) + Wes's own "Spy Text" = **136 ideas** on `ideas/batch-5`. Batches 3–5 not live.
-- Each new batch: new branch `ideas/batch-N` off the previous batch, new `poolN.py` added to the loop in pool.py, rows carry batch number. When an idea becomes a real game, mark it in pool.py so build skips it. Paused (low credit mode) until Wes asks.
+- Concept cartridges on the hub come from `public/ideas.json` + `public/ideas/<id>/{spine,label}.jpg`. **200 ideas** as of batch 6. Source: `games-src/ideas/`:
+  - `IDEATION.md`: the method, plus a "Lessons" section;
+  - `pool.py`, `pool4.py`, `pool5.py`, ...: the idea data;
+  - `scenes*.py`: the art;
+  - `build.py`: renders the art, the json and `batches/batch-N.md`.
+  
+  Run it with `python3 -I games-src/ideas/build.py` from the repo root.
+- Method: seeds (a verb plus a system, inversion or constraint card), then a toy test, then the core loop, then a score out of 25 (Novelty/Toy/Feel/Breadth/Platform), then a filter (novelty ≥ 3, no clash with existing games, distinct verbs).
+- Lessons from round 2:
+  - device-native beats screen-native;
+  - real beats made-up;
+  - the five-second wow;
+  - toy first, game optional;
+  - personal hooks.
+  
+  Losers: job simulators, story-heavy ideas, known genres with a new skin, feel the browser can't deliver (no vibration on iPhone), and filler from volume drift.
+- Batches:
+  - 1: 10 ideas.
+  - 2: +4, 3 retired.
+  - 3: +25.
+  - 4: +50. 25 phone-first and 25 PC-first, with `primary` + `platforms` fields, emoji poster art and a MADE FOR pill.
+  - 5: +50, same split, plus Wes's "Spy Text".
+  - 6: +64 with gold-star spines, 200 total.
+  
+  All are live.
+- Next batch: a new branch `ideas/batch-N` off the latest one, a new `poolN.py` added to the loop in pool.py, with the rows carrying the batch number. When an idea becomes a real game, mark it in pool.py so the build skips it. Paused until Wes asks.
 
 ---
 
-## 13. Choosing what to build next (planned, not running)
+## 13. Choosing what to build next (groundwork, not switched on)
 
-`DECISIONS.md` + `tools/decisions/weights.json` + `rank.py` (infra/backend). New-game score = source (human 3.0, Claude 1.0) + 1.0/vouch + 0.4/interested + 0.04 × generator score + waiting bonus (0.1/week, max 1) + 0.3 if both platforms. Improve-game score = 0.5 + 0.05/session (7 d) + 0.6/feedback (30 d) + 0.1/capture + 1.5 if < 5 versions; Glimmerkin × 0.1. Top 10 drawn with probability ∝ e^score, seeded by date (`pick.mode:"top"` for deterministic). Needs the backend live. Going live stays Wes's call.
+`DECISIONS.md` + `tools/decisions/weights.json` + `rank.py`:
+- **New-game score** = source (human 3.0, Claude 1.0) + 1.0 per vouch + 0.4 per "interested" + 0.04 × generator score + a waiting bonus (0.1 per week, max 1) + 0.3 if the idea works on both platforms.
+- **Improve-game score** = 0.5 + 0.05 per session (last 7 days) + 0.6 per feedback message (last 30 days) + 0.1 per capture + 1.5 if the game has fewer than 5 versions. Glimmerkin is multiplied by 0.1.
+- **Picking:** one of the top 10 is drawn with probability ∝ e^score, seeded by the date. Set `pick.mode:"top"` to always take the highest.
+- **A cycle:** pull.py, then rank.py, read the feedback, plan, build on a branch, soft publish. Going live stays Wes's call. Only run this if Wes switches it on.
 
 ---
 
-## 14. Roadmap and open items (priority order as Wes set it)
+## 14. Roadmap and open items
 
-1. Wes: deploy the backend (SETUP.md) and send URL + read key; enable GitHub Pages after the workflow reaches main.
-2. Next hard publish (when Wes says): hub 3.2.2, infra/backend, Exo 2.1.1, Flood your town 0.1.0, ideas batch-5, this HANDOVER.md. Fix the preview builder for the new hub location first and soft publish to check.
-3. Per-game captures + usage + feedback, one game at a time (BACKEND.md).
-4. Exo Core wishlist (6.1). Exo is the main focus.
-5. Hub: version history (archive), roadmap content, real captures.
+1. Ship `docs/handover` (this doc + diagram) with the next hard publish.
+2. Per-game **captures + usage + feedback**, one game at a time, following BACKEND.md (Exo Core first, most likely). Then test a real capture upload end to end.
+3. **Exo Core wishlist** (7.1). Exo is the main focus.
+4. Decide on Netlify: keep it as a backup or disconnect it (Wes's call). Old links to exo-core-tidal keep working while it's connected.
+5. Hub: version history (archive), roadmap content, real captures in the band.
 6. Paused games' next steps: Glasshouse v0.3, Echo db data, Prism marble mode, Rattle polish, Flood your town v0.2, Red Button rounds.
-7. Auto-pick weights cycle (section 13) only if Wes turns it on.
+7. The auto-pick cycle (13), only if Wes switches it on.
+8. Small fix: correct "claudebackend0" to "backendclaude0" in tools/backend/SETUP.md and the Code.gs comments.
 
 ---
 
-## 15. Known issues and gotchas
+## 15. Claude project specifics (for a Claude taking over)
 
-- **Claude artifacts block network fetches and outside images** (Flood your town only shows Demo town there; backend calls fail) and **block motion sensors** (Rattle tilt) and **downloads** (hub Download icon). Test those on the real site.
-- Artifacts can't attach files from /tmp; publish from copies under /home/user.
-- An artifact with a db needs `declare_capabilities` first and a manual thumb.jpg.
-- The preview hub collects no play data; Wes mainly plays there, so real data is thin.
-- Claude sandbox proxy: curl to *.netlify.app is blocked (use WebFetch); Overpass tunnel fails; tags can't be pushed; clones are shallow (explicit refspecs); push with `-c push.negotiate=true`; Playwright needs system Chrome.
-- Inside an artifact, navigating the frame (e.g. Play) can crash it; test pages open games in a new tab.
-- `games.json` is the one shared file: merge conflicts happen there at publish time. Each owner touches only its own entry.
-- Prism Lab saves are keyed by level name; Exo Core bots must be re-recorded after core changes.
-- `tools/deploy.sh` and the guide's old deploy line are obsolete; deploy = push to main.
-- Netlify Forms are gone (don't work on Pages); everything goes to the backend.
+- Project "Website Games". The coordinator talks to Wes in the project chat; each game has its own thread. Only the coordinator can start threads.
+- Project memory: `/channel_private/`. MEMORY.md is the index; there are topic files hub.md, preview.md, backend.md, exo-core.md, echo.md, rattle.md, flood-your-town.md, glasshouse.md, glimmerkin.md, prism-lab.md, ideas.md and gameplay-data.md.
+- Shared files: `/mnt/project-files/`, which holds HANDOVER.md, SECRETS.md, `handover/` (diagram + guide), `hub/` (screenshots, zips, templates), `ideas/` (batch contact sheets) and `preview/last-published.json`.
+- Google Drive connector: reaches the shared "Claude Games backend" folder, including "Docs (how it works)" (id 1eOqBDGUXlkKWHMbaeMQ--eikU0vxRWET).
+- Older HUB.md and GAMES_GUIDE.md copies were uploaded to threads as files. The repo versions are newer: use those.
 
 ---
 
-## 16. How to take over in the first hour
+## 16. Known issues and gotchas
 
-1. Read this file, then `HUB.md`, `GAMES_GUIDE.md` (newest on `hub/redesign`), `BACKEND.md` and `DECISIONS.md` (`infra/backend`).
-2. If you are a Claude in the project: `memory_list /channel_private/` and read `MEMORY.md` plus the per-topic files (hub, preview, backend, exo-core, echo, rattle, flood-your-town, glasshouse, glimmerkin, prism-lab, ideas, gameplay-data). They hold the newest notes and where secrets are kept.
-3. Clone shallow: `git clone --depth 1 https://github.com/261207w/Claude-Games`; list branches `git ls-remote --heads origin`; fetch the ones you need with explicit refspecs; compare heads with section 5 and note anything newer.
-4. Check the live site (WebFetch https://exo-core-tidal.netlify.app) matches main.
-5. Open the preview hub link and confirm it loads.
-6. Confirm the backend status (URL in games.json? key in memory?) and whether GitHub Pages is on.
-7. Ask Wes, in one short plain message, what he wants worked on, offering the idle list (section 14). Stay in low credit mode unless he lifts it.
-8. Work on the right branch, ship test artifacts + soft publish, report version + "not yet published", and **update this file** when anything here changes.
+- **Claude artifacts block network fetches and outside images** (Flood your town shows only Demo town there, and backend calls fail). They also **block motion sensors** (Rattle tilt) and **downloads** (the hub's Download icon). Test those features on the live site.
+- Artifacts can't attach files from /tmp, so publish from copies under /home/user.
+- A db artifact needs `declare_capabilities` first and a manual thumb.jpg.
+- The preview hub collects no play data, and Wes mostly plays there, so real data is thin.
+- The Claude sandbox proxy:
+  - blocks curl to *.netlify.app (use WebFetch);
+  - drops the Overpass tunnel;
+  - can't push tags;
+  - only gives shallow clones (fetch with explicit refspecs, push with `-c push.negotiate=true`).
+  
+  Playwright needs the system Chrome.
+- GitHub Pages lives under a subpath, so any absolute `/...` link breaks. Keep everything relative.
+- Inside an artifact, navigating the frame (for example Play) can crash it, so test pages open games in a new tab.
+- `games.json` is the one shared file, so conflicts happen there at publish time. Each owner touches only its own entry; the hub/infra branches own the top-level keys.
+- Prism Lab saves are keyed by level name. Exo Core bots must be re-recorded after core changes.
+- `tools/deploy.sh`, `.netlify/netlify.toml` and the guide's old deploy line are obsolete.
+- The repo is public: check every commit for secrets.
 
 ---
 
-## 17. Changelog of this document
-- v1.0 (2026-12-10): first full handover.
+## 17. How to take over in the first hour
+
+1. Read this file and look at the diagram. Then read `HUB.md`, `GAMES_GUIDE.md`, `BACKEND.md` and `DECISIONS.md` on main.
+2. Read `/mnt/project-files/SECRETS.md` for keys and account details, and keep them out of the repo.
+3. If you're a Claude in the project, run `memory_list /channel_private/` and read MEMORY.md plus the topic files.
+4. Clone shallow, list the branches with `git ls-remote --heads origin`, and compare them with section 6. Anything newer means work happened after this doc: read those commits.
+5. Check the live site (WebFetch `https://261207w.github.io/Claude-Games/games.json`) and the last Pages run (section 5).
+6. Open the preview hub link and confirm it loads.
+7. Check that the backend responds (`curl -L -m 100 "<backend URL>?action=votes"`).
+8. Ask Wes, in one short plain message, what he wants worked on, and offer the idle list (section 14). Stay in low credit mode unless he lifts it.
+9. Work on the right branch, ship test artifacts and soft publishes, report the version plus "not yet published", and **update this file** (all three copies) whenever anything here changes.
+
+---
+
+## 18. Changelog of this document
+- v2.0 (2026-12-10 16:10): full rewrite after publish #4 and the GitHub Pages switch. New sections on hosting and how to update the live site, a publish history, an updated backend (live; account is backendclaude0), Drive copies, 200 ideas, Claude project specifics, and secrets moved to SECRETS.md.
+- v1.2 (2026-12-10): diagram + plain-English guide added (docs/).
+- v1.1 (2026-12-10): backend deployed; secrets moved to the private SECRETS.md.
+- v1.0 (2026-12-10): first full handover (merged to main in publish #4).
