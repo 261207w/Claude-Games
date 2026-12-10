@@ -19,6 +19,9 @@ What it does:
   5. Makes it work inside a Claude artifact: game links point at index.html,
      every game's "back to hub" returns to the preview hub (not the live site),
      and the hub shows a small "Private preview" note with what it was built from.
+  5b. Marks games whose folder changed since the last soft publish as NEW
+     (state in /mnt/project-files/preview/last-published.json). After a
+     successful publish run:  python3 -I tools/preview/build.py --published
   6. Prints the file list to hand to the publish_files tool.
 
 It never pushes anything and never changes any branch.
@@ -28,7 +31,15 @@ import json, os, re, shutil, subprocess, sys, datetime
 
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                       cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(REPO), "claude-games-preview")
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+OUT = os.path.abspath(ARGS[0]) if ARGS else os.path.join(os.path.dirname(REPO), "claude-games-preview")
+# What was in the last soft publish, so changed games get a NEW badge. Shared project folder, so it survives threads.
+STATE = os.environ.get("PREVIEW_STATE", "/mnt/project-files/preview/last-published.json")
+if "--published" in sys.argv:  # run right after publish_files succeeds
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    shutil.copyfile(os.path.join(OUT, "preview-state.json"), STATE)
+    print("Saved soft-publish state to " + STATE)
+    sys.exit(0)
 LIVE = "https://exo-core-tidal.netlify.app"
 
 
@@ -137,6 +148,23 @@ for b in sorted(x for x in branches if x.startswith("game/")):
             lst[idx] = entry
     used.append("%s %s" % (b, short(ref)))
 
+# --- NEW badge: games whose files changed since the last soft publish ---
+try:
+    prev = json.load(open(STATE)).get("games", {})
+except (OSError, ValueError):
+    prev = None
+cur = {}
+for g in data["games"]:
+    gid = g.get("id")
+    if g.get("status") != "live" or not gid:
+        continue
+    ref = src.get(gid, "origin/main")
+    cur[gid] = git("rev-parse", "%s:public/games/%s" % (ref, gid)).strip()
+    g["previewNew"] = prev is not None and prev.get(gid) != cur[gid]
+with open(os.path.join(OUT, "preview-state.json"), "w") as fh:
+    json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(), "games": cur}, fh, indent=1)
+new_ids = [k for k in cur if prev is not None and prev.get(k) != cur[k]]
+
 # --- fill version / updated (hub v2.3+) when a game's entry doesn't give them ---
 for g in data["games"]:
     gid = g.get("id")
@@ -187,6 +215,10 @@ h = open(hp, encoding="utf-8").read()
 h = h.replace("<title>Claude Games</title>",
               '<title>Claude Games</title>\n<meta name="claude:search" content="Private test copy of the Claude Games hub: '
               'a list of small browser games. Tap a game to expand its card and press Play; each game has a back button to the hub.">', 1)
+# hub shows NEW when fresh(g); in the preview, NEW means "changed since the last soft publish"
+h, n_fresh = re.subn(r"function fresh\(g\)\{[^\n]*?\}(?=\s*\n|\s*function)", "function fresh(g){return !!g.previewNew}", h, count=1)
+if not n_fresh:
+    print("WARNING: hub has no fresh(g) function; NEW badges not wired")
 h = re.sub(r"(</footer>)", lambda m: m.group(1) + "\n" + note, h, count=1)
 open(hp, "w", encoding="utf-8").write(h)
 
@@ -196,5 +228,6 @@ for dirpath, _, names in os.walk(OUT):
         fp = os.path.join(dirpath, n)
         files.append({"as": os.path.relpath(fp, OUT), "path": fp})
 print("Built from: " + ", ".join(used))
+print("NEW since last soft publish: " + (", ".join(new_ids) if new_ids else ("none" if prev is not None else "no saved state yet")))
 print("Output: " + OUT)
 print("PUBLISH_FILES=" + json.dumps(files))
