@@ -55,12 +55,12 @@
 <rect x="520" y="960" width="520" height="150" rx="16" fill="#fff" stroke="#a61e4d" stroke-width="4"/>
 <rect x="520" y="960" width="520" height="44" rx="16" fill="#a61e4d"/><rect x="520" y="988" width="520" height="16" fill="#a61e4d"/>
 <text x="780.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">BACKEND: Google Apps Script</text>
-<text x="780.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">on account claudebackend0</text>
+<text x="780.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">on account backendclaude0</text>
 <text x="780.0" y="1064" text-anchor="middle" font-size="19" fill="#22222e">one web app URL (in games.json)</text>
 <text x="780.0" y="1092" text-anchor="middle" font-size="19" fill="#22222e">free, runs with no Claude needed</text>
 <rect x="1120" y="960" width="420" height="150" rx="16" fill="#fff" stroke="#495057" stroke-width="4"/>
 <rect x="1120" y="960" width="420" height="44" rx="16" fill="#495057"/><rect x="1120" y="988" width="420" height="16" fill="#495057"/>
-<text x="1330.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">GOOGLE DRIVE (claudebackend0)</text>
+<text x="1330.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">GOOGLE DRIVE (backendclaude0)</text>
 <text x="1330.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">captures/&lt;game&gt;/ picture folders</text>
 <text x="1330.0" y="1064" text-anchor="middle" font-size="19" fill="#22222e">&quot;Claude Games data&quot; spreadsheet</text>
 <text x="1330.0" y="1092" text-anchor="middle" font-size="19" fill="#22222e">usage · feedback · suggestions · votes</text>
