@@ -192,8 +192,8 @@
       "tag": "Physics · make wave patterns",
       "status": "live",
       "path": "games/interference/",
-      "version": "0.1.0",
-      "updated": "2026-12-10T16:16:39Z",
+      "version": "0.1.1",
+      "updated": "2026-12-10T16:18:35Z",
       "spine": "games/interference/spine.jpg",
       "label": "games/interference/label.jpg",
       "back": "games/interference/back.jpg",
@@ -206,7 +206,7 @@
         "pc",
         "mobile"
       ],
-      "iterations": 1,
+      "iterations": 2,
       "demo": true
     },
     {
@@ -215,8 +215,8 @@
       "tag": "Illusion · your eyes paint it",
       "status": "live",
       "path": "games/afterimage/",
-      "version": "0.1.0",
-      "updated": "2026-12-10T16:16:39Z",
+      "version": "0.1.1",
+      "updated": "2026-12-10T16:18:35Z",
       "spine": "games/afterimage/spine.jpg",
       "label": "games/afterimage/label.jpg",
       "back": "games/afterimage/back.jpg",
@@ -229,7 +229,7 @@
         "pc",
         "mobile"
       ],
-      "iterations": 1,
+      "iterations": 2,
       "demo": true
     },
     {
@@ -238,8 +238,8 @@
       "tag": "Physics · sound makes patterns",
       "status": "live",
       "path": "games/chladni/",
-      "version": "0.1.0",
-      "updated": "2026-12-10T16:16:39Z",
+      "version": "0.1.1",
+      "updated": "2026-12-10T16:18:36Z",
       "spine": "games/chladni/spine.jpg",
       "label": "games/chladni/label.jpg",
       "back": "games/chladni/back.jpg",
@@ -252,7 +252,7 @@
         "pc",
         "mobile"
       ],
-      "iterations": 1,
+      "iterations": 2,
       "demo": true
     }
   ]

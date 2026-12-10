@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="{{COLOR}}">
+<script src="cg-kit.js" data-game="{{ID}}" data-version="{{VERSION}}" data-dy="56"></script>
 <title>{{NAME}} · Claude Games</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -69,11 +70,12 @@ var SHELL=(function(){
   var ac=null,master=null;
   function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=st.sound?1:0;master.connect(ac.destination)}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();return ac}
   function setSound(on){st.sound=on;try{localStorage.setItem(ID+":sound",on?"1":"0")}catch(e){}var b=$("#sndBtn");b.textContent=on?"On":"Off";b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);if(master)master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05)}
-  /* play stats: kept locally; sent to the Claude Games backend only if the player opted in on the hub (cg:shareData) */
+  /* play stats: kept locally and handed to cg-kit.js (which sends them only if the player opted in, cg:shareData); direct send is a fallback if the kit is missing */
   var stats={},sid=Math.random().toString(36).slice(2,10),t0=Date.now(),usage=null,sent=false;
   fetch("../../games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){usage=d.usage||d.backend||null}).catch(function(){});
   function flush(){if(sent)return;sent=true;stats.secs=Math.round((Date.now()-t0)/1000);
     try{var all=JSON.parse(localStorage.getItem(ID+":plays")||"[]");all.push({v:VERSION,t:new Date().toISOString(),s:stats});localStorage.setItem(ID+":plays",JSON.stringify(all.slice(-50)))}catch(e){}
+    if(window.cgKit&&cgKit.usage){cgKit.usage(stats);return}
     try{if(usage&&localStorage.getItem("cg:shareData")==="1"&&stats.secs>2){var body=JSON.stringify({action:"usage",game:ID,version:VERSION,session:sid,platform:matchMedia("(pointer:coarse)").matches?"phone":"pc",data:stats});if(navigator.sendBeacon)navigator.sendBeacon(usage,new Blob([body],{type:"text/plain"}));else fetch(usage,{method:"POST",body:body,keepalive:true,headers:{"Content-Type":"text/plain"}})}}catch(e){}}
   addEventListener("pagehide",flush);document.addEventListener("visibilitychange",function(){if(document.hidden)flush();else sent=false});
   function show(id,on){$(id).classList.toggle("show",on)}

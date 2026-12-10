@@ -154,7 +154,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 2 | 2026-12-10 02:52 | 0723dff | hub 2.6, Exo 1.9.0, RB 0.7.0, Prism 0.9.0, Echo 0.7.1, Glimmerkin 0.1.0, ideas 9 |
 | 3 | 2026-12-10 10:47 | b761104 | hub 2.6.1, Exo 2.1.0, RB 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
 | 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
-| 5 | 2026-12-10 ~17:00 | (release merge; see git log) | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.0), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
+| 5 | 2026-12-10 ~17:00 | (release merge; see git log) | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -172,7 +172,7 @@ Claude sessions clone the repo **shallow**: fetch other branches with explicit r
 | `hub/redesign` | 79e74bf | Stale (3.2.2). Hub work now continues from main; 3.3.0 came from `hub/demos`. |
 | `hub/demos` | | Hub 3.3.0, merged in publish #5. |
 | `ideas/batch-6b` | | Retired Interference, Afterimage, Chladni from the idea shelf (197 left). Merged. |
-| `game/interference`, `game/afterimage`, `game/chladni` | | 0.1.0 demos, merged in publish #5. |
+| `game/interference`, `game/afterimage`, `game/chladni` | | 0.1.1 demos, merged in publish #5 (branches reset to main afterwards). |
 | `infra/backend` | 3101014 | Backend, Pages workflow, build_site.py, decision weights. On main. |
 | `tools/preview` | b797001 | Preview builder (supports public/hub/, file manifest, lean publishes, `--live`). Merged to main in publish #5. |
 | `ideas/batch-1..6` | batch-6 114be28 | Idea shelf; batch-6 holds all 200 ideas (each batch branched off the one before). On main. |
@@ -208,9 +208,9 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 | Glasshouse | 0.2.0 | 3 | https://claude.ai/artifact/Mdw8qo7j9b8pcdoxfP1aHb |
 | Rattle | 0.1.0 | 1 | https://claude.ai/artifact/FGAJJ3wLYhqnPY1SVCUXMd |
 | Flood your town | 0.1.0 | 1 | slug aa7ba10e-9ad2-4358-813c-538e70c45f37 |
-| Interference (demo) | 0.1.0 | 1 | none yet (test on the live site) |
-| Afterimage (demo) | 0.1.0 | 1 | none yet |
-| Chladni (demo) | 0.1.0 | 1 | none yet |
+| Interference (demo) | 0.1.1 | 2 | none yet (test on the live site) |
+| Afterimage (demo) | 0.1.1 | 2 | none yet |
+| Chladni (demo) | 0.1.1 | 2 | none yet |
 
 ### 7.1 Exo Core (`exo-core`), the main focus game
 - One-button arcade survival: spin a shield round the core, block everything that comes in, build combos and cash out. Multiplayer exists and is good, so leave it alone.
@@ -285,7 +285,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 - Test artifact slug `7d790621-c5ae-4be7-ade7-453f27d93249`. Data: db `plays`, summarised by `tools/analyse.js`.
 
 ### 7.9 Demo trio: Interference, Afterimage, Chladni (made 2026-12-10 by the demos thread)
-- All three share `games-src/_demo-shell/`: `shell.html` (title with DEMO tape, version button + changelog, settings with sound, back to hub `../../`, Esc handling, iOS no-select, safe areas, anonymous play stats kept in localStorage `<id>:plays` and sent as `usage` only when the hub opt-in `cg:shareData` is on), `build.py <id>` (writes public/games/<id>/index.html from games-src/<id>/{meta.json, game.js, game.css, game.html, settings.html, CHANGELOG.md}; version = top CHANGELOG entry) and `make_art.py <id> <screenshot> <crop>` (spine/label/cover/banner/back from one clean screenshot).
+- All three share `games-src/_demo-shell/`: `shell.html` (title with DEMO tape, version button + changelog, settings with sound, back to hub `../../`, Esc handling, iOS no-select, safe areas, anonymous play stats kept in localStorage `<id>:plays` and sent as `usage` only when the hub opt-in `cg:shareData` is on), `build.py <id>` (writes public/games/<id>/index.html from games-src/<id>/{meta.json, game.js, game.css, game.html, settings.html, CHANGELOG.md}; version = top CHANGELOG entry) and `make_art.py <id> <screenshot> <crop>` (spine/label/cover/banner/back from one clean screenshot). The shell loads `cg-kit.js` (copied into each game folder, data-dy=56 under the gear) and hands its stats to `cgKit.usage`.
 - **Interference** (`interference`): ripple tank; every pointer drops a wave source, waves summed on a low-res grid. Presets: two slits, ring, beam (steerable phased array), random. Views: ripples, heat, quiet lines. Keyboard cursor.
 - **Afterimage** (`afterimage`): stare at a dot on a chroma-flipped picture (luma kept), then it turns grey (or white) and your eyes paint the colours back. 4 drawn pictures + Your photo (file picker, no camera permission). Asks "Did you see colour?" (stats yes/no).
 - **Chladni** (`chladni`): sand on a square plate; modes cos(n pi x)cos(m pi y) - cos(m pi x)cos(n pi y); grains random-walk with step ~ |shape| x resonance so they gather on nodal lines. 12 resonances spread across 110-1760 Hz, pattern book (localStorage `chladni:found`), hum follows the slider.

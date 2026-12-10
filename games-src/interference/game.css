@@ -1,4 +1,4 @@
 #bar{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 120px)}
 #bar button{font-size:14px;padding:0 12px}
 #cur{position:fixed;z-index:14;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;box-shadow:0 0 0 2px #5fe3ff,0 0 12px #5fe3ff;pointer-events:none;display:none}
-@media (max-height:500px){#bar{left:auto;right:calc(env(safe-area-inset-right) + 10px);transform:none;flex-direction:column;bottom:auto;top:calc(env(safe-area-inset-top) + 64px);max-width:none}}
+@media (max-height:500px){#bar{left:auto;right:calc(env(safe-area-inset-right) + 10px);transform:none;flex-direction:column;bottom:auto;top:calc(env(safe-area-inset-top) + 118px);max-width:none}}

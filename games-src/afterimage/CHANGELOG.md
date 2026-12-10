@@ -1,3 +1,6 @@
+## v0.1.1 (2026-12-10) Capture & feedback
+- Camera button (top right, under Settings): save a picture, opt-in auto-share, opt-in play data and a feedback box, the same on every Claude Games game.
+
 ## v0.1.0 (2026-12-10) First demo
 - Stare at the dot on a colour-flipped picture, then it turns black and white and your eyes paint the real colours back in.
 - Four pictures (Sunset, Fruit bowl, Colour bars, Parrot) plus Your photo: pick any picture from your device and it makes the illusion for you.
