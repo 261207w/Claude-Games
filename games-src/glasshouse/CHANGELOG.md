@@ -1,0 +1,24 @@
+# Glasshouse changelog (newest first)
+
+## 0.2.0 (10 Dec 2026)
+- Bus routes of 4-5 stops; ticket grows from 3 to 5 things. N1 unlocks N2 (Seafront), then N3 (First Snow).
+- Four streets: high street, night market (stalls, string lights), theatre row (marquee bulbs, posters), seafront (sea, moon, pier).
+- Weather: drizzle, rain, downpour, snow (snow on ledges, flakes on the glass).
+- New things to spot: fox, busker, phone, couple under one umbrella, taxi with light on, cyclist, seagull, snowman, newspaper reader. Some move.
+- Rare sightings (never on the ticket): owl, ghost, dancer, runaway balloon, dolphin, robin.
+- Sketchbook of everything spotted.
+- Smooth wipe edges; fog quicker at later stops; first-time hints; no text highlighting on iPhone taps (SVG icons for buttons).
+- Anonymous play data: one record per ride (stops, what was found, time, taps, wrong taps, wipe distance, input type, screen size) saved to the test artifact's database. Nothing is collected on the website.
+
+## 0.1.1 (10 Dec 2026)
+- Drips now look like clear water instead of black specks, and there are fewer of them.
+- Things you need to find never sit right at the edge of the window or behind your ticket.
+- Softer reflections on the wet road.
+
+## 0.1.0 (10 Dec 2026)
+- First ride: top deck of a night bus, fogged window. Wipe with finger, mouse or keyboard.
+- Fog creeps back from the cold edges; your breath clouds the glass every few seconds.
+- Wiped water piles up at the edge of each wipe and runs down as drips that clear tracks.
+- Rain beads on the outside of the glass, hidden by the fog too.
+- One stop: find the 3 things on your ticket before the bus pulls away. Tap each once you can see it.
+- Sound: rain, engine, finger squeak on glass, ding-ding as the bus leaves.
