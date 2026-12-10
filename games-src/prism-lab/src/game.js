@@ -145,10 +145,52 @@
   window.addEventListener("touchend", audio, { capture: true });
   document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("button, a.btn")) sfx.ui(); }, true);
 
+  // ---------- Anonymous play data ----------
+  // One small record per level attempt (time, actions, outcome, stars). No names or ids: just a random attempt id.
+  // Saved to the Claude artifact database when the game runs as a Claude artifact (collection "plays", "plays-dev" in dev mode),
+  // and the last 200 are kept on this device (localStorage "prismlab.plays"). Nothing is sent anywhere else.
+  const TEL = (() => {
+    let cur = null, dbp = null;
+    const db = () => {
+      if (!dbp) dbp = (window.claude && window.claude.use) ? window.claude.use("db").catch(() => null) : Promise.resolve(null);
+      return dbp;
+    };
+    const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    function begin(i, resumed) {
+      end("restart");
+      const lv = PL_LEVELS[i];
+      cur = { id: rid(), v: VERSION, level: lv.name, n: i + 1, chapter: lv.chapter, par: lv.par || 1, t0: performance.now(),
+        acts: 0, moves: 0, turns: 0, places: 0, returns: 0, undos: 0, info: 0, peakLit: 0, input: { touch: 0, mouse: 0, pen: 0, key: 0 } };
+      if (resumed) cur.resumed = true;
+    }
+    function bump(k) { if (cur) cur[k]++; }
+    function act(key) { if (!cur) return; cur.acts++; if (/^rot/.test(key || "")) cur.turns++; else if (/^mv/.test(key || "")) cur.moves++; }
+    function input(t) { if (cur && cur.input[t] !== undefined) cur.input[t]++; }
+    function lit(frac) { if (cur && frac > cur.peakLit) cur.peakLit = Math.round(frac * 100) / 100; }
+    function end(outcome, extra) {
+      if (!cur) return;
+      const r = cur; cur = null;
+      r.secs = Math.round((performance.now() - r.t0) / 100) / 10; delete r.t0;
+      if (outcome !== "win" && r.secs < 2 && !r.acts) return;
+      Object.assign(r, { outcome, used: pieces.filter(q => q.tray && !q.off).length, stars: 0, gfx: save.gfx === "auto" ? "auto-" + autoQ : save.gfx,
+        w: innerWidth, h: innerHeight, coarse: matchMedia("(pointer: coarse)").matches, at: new Date().toISOString().slice(0, 16) }, extra || {});
+      try { const L = JSON.parse(localStorage.getItem("prismlab.plays") || "[]"); L.push(r); localStorage.setItem("prismlab.plays", JSON.stringify(L.slice(-200))); } catch (e) {}
+      db().then(d => d && d.collection(save.dev ? "plays-dev" : "plays").doc(r.id).set(r)).catch(() => {});
+    }
+    return { begin, bump, act, input, lit, end, open: () => !!cur };
+  })();
+  window.addEventListener("pointerdown", ev => TEL.input(ev.pointerType || "mouse"), { capture: true });
+  window.addEventListener("keydown", () => TEL.input("key"), { capture: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) TEL.end("closed");
+    else if (screen === "game" && !sandbox && !won && L && !TEL.open()) TEL.begin(lvIdx, true);
+  });
+
   // ---------- Screens ----------
   function show(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
     screen = id;
+    if (id !== "game") TEL.end("quit");
     if (id === "game") layout();
     $("menuBg").style.display = id === "game" ? "none" : "";
     if (id === "title" || id === "levels") menuResize();
@@ -177,6 +219,7 @@
     $("noteTitle").textContent = `${lvIdx + 1}. ${raw.name}`;
     $("noteText").textContent = raw.note;
     tutor("start");
+    TEL.begin(lvIdx);
     updSel(); renderTray();
     show("game");
     overlay("ovNote", true);
@@ -242,7 +285,7 @@
       if (!st.carry) {
         if (Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 10) return;
         st.carry = true; b.dataset.carried = "1"; b.classList.add("carry");
-        snap(); const p = pieces[i]; p.off = false; [p.x, p.y] = findSpot(i); p.a = 0; sel = i; dirty = true; sfx.pick(); updSel(); tutor("placed");
+        snap(); TEL.bump("places"); const p = pieces[i]; p.off = false; [p.x, p.y] = findSpot(i); p.a = 0; sel = i; dirty = true; sfx.pick(); updSel(); tutor("placed");
         st.lift = ev.pointerType === "touch" ? 60 : 0;
       }
       const r = cv.getBoundingClientRect();
@@ -277,16 +320,16 @@
   }
   function placeFromTray(i) {
     const p = pieces[i]; if (!p || !p.off || won) return;
-    snap(); p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
+    snap(); TEL.bump("places"); p.off = false; [p.x, p.y] = findSpot(i); p.a = 0;
     sel = i; dirty = true; sfx.pick(); updSel(); renderTray(); tutor("placed");
   }
   function returnSel() {
     const p = pieces[sel]; if (!p || !p.tray || p.off || won) return;
-    snap(); p.off = true; dirty = true; sfx.drop();
+    snap(); TEL.bump("returns"); p.off = true; dirty = true; sfx.drop();
     const m = movable(); sel = m.length ? m[0] : -1; updSel(); renderTray();
   }
   function loadSandbox() {
-    sandbox = true; setModeUI();
+    TEL.end("quit"); sandbox = true; setModeUI();
     L = { name: "Sandbox", sources: [], walls: [], targets: [] };
     pieces = Array.isArray(save.sandbox) && save.sandbox.length ? save.sandbox.map(p => ({ ...p })) : [
       { type: "source", color: "W", x: 90, y: 350, a: 0 },
@@ -382,12 +425,14 @@
     const now = performance.now();
     if (key && key === lastSnap.k && now - lastSnap.t < 700) { lastSnap.t = now; return; }
     lastSnap = { t: now, k: key || "" };
+    TEL.act(key);
     const st = state();
     if (hist[hist.length - 1] !== st) { hist.push(st); if (hist.length > 100) hist.shift(); }
     updUndo();
   }
   function undo() {
     if (!hist.length || won) return;
+    TEL.bump("undos");
     const st = JSON.parse(hist.pop());
     if (st.length !== pieces.length) { hist = []; updUndo(); return; }
     st.forEach(([x, y, a, off], i) => Object.assign(pieces[i], { x, y, a, off }));
@@ -585,7 +630,7 @@
   $("bSettings").onclick = () => openSettings();
   $("lvBack").onclick = () => show("title");
   $("gMenu").onclick = openLevels;
-  $("gInfo").onclick = () => overlay("ovNote", true);
+  $("gInfo").onclick = () => { TEL.bump("info"); overlay("ovNote", true); };
   $("gReset").onclick = () => { const keep = lvIdx; loadLevel(keep); overlay("ovNote", false); };
   $("gSet").onclick = () => openSettings();
   $("noteGo").onclick = () => { overlay("ovNote", false); cv.focus && cv.focus(); };
@@ -1046,12 +1091,14 @@
         wasOk[i] = full;
         if (!full) all = false;
       });
+      if (!sandbox && L.targets.length) TEL.lit(wasOk.filter(Boolean).length / L.targets.length);
       if (all && !won && !sandbox && !anyOverlay()) {
         won = true; drag = null;
         if (!isDone(lvIdx)) save.done.push(LID(lvIdx));
         const par = PL_LEVELS[lvIdx].par || 1, used = pieces.filter(q => q.tray && !q.off).length;
         const stars = used <= par ? 3 : used <= par + 1 ? 2 : 1;
         save.stars[LID(lvIdx)] = Math.max(save.stars[LID(lvIdx)] || 0, stars);
+        TEL.lit(1); TEL.end("win", { stars });
         store();
         sfx.win();
         setTimeout(() => {

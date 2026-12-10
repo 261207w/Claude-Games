@@ -9,6 +9,7 @@ Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 - New levels: Periscope (Mirrors), and a new Master chapter: Upside down, Zigzag, Sunset and Secondary (make yellow, cyan and magenta from one beam). 20 levels in total.
 - Your progress and stars carry over from older versions.
 - Fixed: "Reset progress" now clears stars too.
+- Anonymous play data: each level attempt saves a small record (time, number of moves and turns, undos, how close you got, outcome, stars, screen size). No names or accounts. In the Claude test version it goes to the artifact's private database so the next review can use it; on the website it only stays on your device. Summary tool: tools/analyse.js.
 
 ## v0.7.0 (2026-12-10) — changelog in the game
 - The version number is now a glass button (title screen and Settings) with "View changelog" under it. It opens this changelog inside the game, newest first, in a scrollable panel.
