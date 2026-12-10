@@ -31,11 +31,11 @@ Only edit your own game's folder and your own entry in `games.json`. Always star
 
 ## Captures and sharing (every game, from hub v3.1)
 1. **Save a picture.** Every game has a way to save what's on screen: a "Save image" button (PNG/JPEG from the game canvas, `canvas.toBlob`) and, where motion matters, "Make GIF" (a short clip, at most about 4 s and 480 px wide, made in the browser, for example with gif.js or a small built-in encoder). Saving downloads to the player's device. On iPhone use the share sheet (`navigator.share({files})`) with a download link as the fallback.
-2. **Share section.** Put these in the game's share/settings area with an opt-in toggle, off by default: **"Share captures with Claude Games"**, and a line saying shared pictures appear publicly on the hub. Remember the choice in localStorage (`<game-id>:shareCaps`).
-3. **Upload when the toggle is on.** After a save, also send it to the hub's capture store. Read the URL from games.json (`fetch("../../games.json")` -> `captures`). Skip quietly if it's missing.
+2. **Share section.** Put these in the game's share/settings area with an opt-in toggle, off by default: **"Share captures with Claude Games"**, and a line saying shared pictures appear publicly on the hub. Remember the choice in localStorage (`<game-id>:shareCaps`). Anonymous play data is a separate, hub-wide opt-in: send it only when localStorage `cg:shareData` is `"1"`.
+3. **Upload when the toggle is on.** After a save, also send it to the Claude Games backend. Read the URL from games.json (`fetch("../../games.json")` -> `captures`, else `backend`). If there isn't one, skip quietly. Full formats are in BACKEND.md (branch infra/backend).
    ```js
-   fetch(capturesUrl, {method: "POST", headers: {"Content-Type": "text/plain"},
-     body: JSON.stringify({game: "<game-id>", version: "<x.y.z>", data: dataUrl})})  // data:image/png|jpeg|gif|webp;base64,...
+   fetch(url, {method: "POST", headers: {"Content-Type": "text/plain"},
+     body: JSON.stringify({action: "capture", game: "<game-id>", version: "<x.y.z>", data: dataUrl})})  // data:image/png|jpeg|gif|webp;base64,...
    ```
-   Keep it under 2 MB: downscale to at most 1280 px wide and use JPEG for stills. Show a small "Shared ✓" or "Couldn't share" message. Never block play on it.
+   Keep each file under 2 MB: downscale stills to 1280 px wide and save them as JPEG. Show a small "Shared ✓" or "Couldn't share" message, and never block play on it.
 4. Only send the game's own canvas: no camera, no player-typed text, nothing personal.

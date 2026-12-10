@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.2.2 (2026-12-10)
+- Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json "backend"); Netlify Forms removed. The play data switch is now "Help improve the games". Opt-in key is localStorage cg:shareData. Formats: BACKEND.md (infra/backend).
+
 ## Hub v3.2.1 (2026-12-10)
 - Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work. Hub page is public/hub/index.html (uses <base href="../"> so data paths stay root-relative); icons in public/hub/. games.json, ideas.json and ideas/ stay at public/ root.
 

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="hub/favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v3.2.1 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.2.2 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -354,7 +354,7 @@ body.dragging{cursor:grabbing}
   <h2 id="roadTitle" style="margin:0 0 6px">Roadmap</h2><p class="fine" style="margin:0 0 10px;color:var(--dim)">What's coming to Claude Games.</p>
   <ol class="road">
     <li><b>Player captures.</b> Save a screenshot or GIF in any game, and opt in to share it to the scrolling strip on this page.</li>
-    <li><b>Share usage data (opt-in).</b> Anonymous play data helps tune each game. It's off unless you switch it on in Settings.</li>
+    <li><b>Help improve the games (opt-in).</b> Anonymous play data helps tune each game. It's off unless you switch it on in Settings.</li>
     <li><b>Feedback.</b> Tell us what you think from inside each game.</li>
     <li><b>Picking the next game.</b> New games are chosen from the idea shelf, and ideas suggested by players count for more than Claude's own.</li>
     <li><b>New hosting.</b> The site moves to new hosting so updates can go out more often.</li>
@@ -363,7 +363,6 @@ body.dragging{cursor:grabbing}
   <div class="sugform"><div class="row"><button type="button" class="go" id="roadClose">Close</button></div></div>
 </div></div>
 <div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="dtop"></span><span class="led"></span><span class="pw"></span><span class="vent l"></span><span class="vent r"></span><span class="dlogo">CLAUDE<b>GAMES</b></span><span class="dbase"></span></div></div>
-<form name="suggest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><textarea name="description"></textarea><input name="bot-field"></form>
 <div class="scrim" id="sugScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sugTitle"><form class="sugform" id="sugForm">
   <h2 id="sugTitle" style="margin:0">Suggest a game</h2>
   <label for="sugName">Game title</label><input id="sugName" maxlength="40" required autocomplete="off">
@@ -371,8 +370,7 @@ body.dragging{cursor:grabbing}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<form name="interest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="idea"><input name="when"><input name="bot-field"></form>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.2.1</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.2.2</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -388,9 +386,10 @@ body.dragging{cursor:grabbing}
     <label class="chk"><input type="checkbox" id="tProto"> Show ALL ideas <span id="protoNote">Off: random ideas fill the shelf</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
-    <label class="chk"><input type="checkbox" id="tUsage"> Share usage data <span>Anonymous, helps improve games</span></label>
+    <label class="chk"><input type="checkbox" id="tUsage"> Help improve the games <span>Send anonymous play data</span></label>
     <a class="resetord" id="dlAll" aria-disabled="true">Download all games (zip): coming soon</a>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.2.2</h3><ul><li>Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json &quot;backend&quot;); Netlify Forms removed. The play data switch is now &quot;Help improve the games&quot;.</li></ul>
       <h3>v3.2.1</h3><ul><li>Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work.</li></ul>
       <h3>v3.2.0</h3><ul><li>Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.</li><li>Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.</li><li>Ideas now fill shelves completely: the rest of the last games shelf, plus a whole new shelf if fewer than 3 fit.</li><li>Roadmap button under the shelves.</li><li>Settings: Share usage data switch (off by default) and a Download all games button (live once the download is set up).</li></ul>
       <h3>v3.1.0</h3><ul><li>Player captures band under the title: a slow-scrolling strip of screenshots and GIFs shared from the games. It shows sample art from each game until real captures arrive.</li><li>Open a game and the strip glides down under its shelf and shows only that game's pictures.</li><li>Removed the Tilted games option.</li><li>Idea spine pictures load only as they scroll into view, so 135+ ideas don't slow the page.</li></ul>
@@ -408,7 +407,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.2.1</p>
+    <p class="setver">Hub v3.2.2</p>
   </div>
 </div>
 <script>
@@ -703,12 +702,14 @@ body.dragging{cursor:grabbing}
 
   /* "I'm interested": remembered on this device, and sent to Netlify Forms (form "interest") on the live site.
      The test page sets window.hubInterest to save into its own database instead. */
+  var backendUrl="",SID=Math.random().toString(36).slice(2,10);
+  function post(o){return backendUrl?fetch(backendUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json().catch(function(){return{}})}):Promise.resolve({ok:true,local:true})}
   function sendInterest(g){
     var rec={idea:g.name||g.id,id:g.id||"",when:new Date().toISOString()};
     if(typeof window.hubInterest==="function")return Promise.resolve(window.hubInterest(rec));
-    var body="form-name=interest&idea="+encodeURIComponent(rec.idea)+"&when="+encodeURIComponent(rec.when);
-    return fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(function(r){if(!r.ok)throw new Error(r.status)});
+    return post({action:"vote",kind:"vouch",id:rec.id,session:SID});
   }
+
   var L=document.getElementById("loader"),dock=document.getElementById("dock");
   function resetLoader(){L.className="";dock.className="";[].slice.call(L.querySelectorAll(".lcw,.blk,.cf,.ok")).forEach(function(x){x.remove()})}
   /* the docked console: lags behind scrolling with a little spring, and can be dragged up (with resistance) to look at; it snaps back */
@@ -769,7 +770,7 @@ body.dragging{cursor:grabbing}
     e.preventDefault();var n=document.getElementById("sugName").value.trim(),d=document.getElementById("sugDesc").value.trim();if(!n||!d)return;
     var rec={id:"s-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,40),description:d.slice(0,300),created:new Date().toISOString()};
     localSugs.push(rec);try{localStorage.setItem("hubSug",JSON.stringify(localSugs))}catch(_){}
-    var send=window.hubSuggest&&hubSuggest.add?Promise.resolve(hubSuggest.add(rec)):fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"form-name=suggest&name="+encodeURIComponent(rec.name)+"&description="+encodeURIComponent(rec.description)});
+    var send=window.hubSuggest&&hubSuggest.add?Promise.resolve(hubSuggest.add(rec)):post({action:"suggest",name:rec.name,text:rec.description,platforms:["pc","phone"]});
     send.catch(function(){});sugForm.reset();sugOpen(false);
     if(!showProto){showProto=true;var t=document.getElementById("tProto");if(t)t.checked=true;try{localStorage.setItem("hubProto","1")}catch(_){}}
     pendingKey="idea:"+rec.id;setTimeout(function(){pendingKey=null},5000);loadIdeas();sel=-1;safeBuild();
@@ -809,16 +810,16 @@ body.dragging{cursor:grabbing}
   function roadOpen(on){roadScrim.classList.toggle("on",on);play(on?"open":"close");if(on)setTimeout(function(){document.getElementById("roadClose").focus()},60);else roadBtn.focus()}
   roadBtn.addEventListener("click",function(){roadOpen(true)});document.getElementById("roadClose").addEventListener("click",function(){roadOpen(false)});
   roadScrim.addEventListener("click",function(e){if(e.target===roadScrim)roadOpen(false)});roadScrim.addEventListener("keydown",function(e){if(e.key==="Escape")roadOpen(false)});
-  /* opt-in usage data: one switch for the hub and every game (games read localStorage "claudeGamesShareData" === "1").
+  /* opt-in usage data: one switch for the hub and every game (games read localStorage "cg:shareData" === "1").
      Sends small anonymous events to games.json "usage" when that URL exists. */
-  var usageOn=false;try{usageOn=localStorage.getItem("claudeGamesShareData")==="1"}catch(e){}
+  var usageOn=false;try{usageOn=localStorage.getItem("cg:shareData")==="1"}catch(e){}
   var usageUrl="",sid=Math.random().toString(36).slice(2,10);
-  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({src:"hub",ev:ev,game:game||"",sid:sid,t:new Date().toISOString(),w:innerWidth})}).catch(function(){})}catch(e){}}
+  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"usage",game:"hub",version:"3.2.2",session:sid,platform:matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"phone"):"pc",data:{ev:ev,target:game||""}})}).catch(function(){})}catch(e){}}
   function wireBackend(d){
-    usageUrl=d.usage||"";if(d.download){var dl=document.getElementById("dlAll");dl.href=d.download;dl.removeAttribute("aria-disabled");dl.textContent="Download all games (zip)"}
+    backendUrl=d.backend||"";usageUrl=d.usage||d.backend||"";if(d.download){var dl=document.getElementById("dlAll");dl.href=d.download;dl.removeAttribute("aria-disabled");dl.textContent="Download all games (zip)"}
     track("visit");
   }
-  var tu=document.getElementById("tUsage");tu.checked=usageOn;tu.addEventListener("change",function(){usageOn=tu.checked;try{localStorage.setItem("claudeGamesShareData",usageOn?"1":"0")}catch(e){}play("tick");track("optin")});
+  var tu=document.getElementById("tUsage");tu.checked=usageOn;tu.addEventListener("change",function(){usageOn=tu.checked;try{localStorage.setItem("cg:shareData",usageOn?"1":"0")}catch(e){}play("tick");track("optin")});
   document.getElementById("dlAll").addEventListener("click",function(e){if(this.getAttribute("aria-disabled")==="true")e.preventDefault();else track("download")});
   /* ---------- settings ---------- */
   var scrim=document.getElementById("scrim"),gear=document.getElementById("gear"),setClose=document.getElementById("setClose"),bg=[document.querySelector("header"),shelves,document.querySelector("footer"),gear,document.getElementById("snd")];
@@ -843,7 +844,7 @@ body.dragging{cursor:grabbing}
   fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
     games=d.games||[];if(d.title)document.getElementById("title").textContent=d.title;
     if(d.footer)document.getElementById("footText").textContent=d.footer;
-    safeBuild();loadCaps(d.captures);wireBackend(d);
+    safeBuild();wireBackend(d);loadCaps(d.captures||d.backend);
   }).catch(function(){shelves.innerHTML='<p class="err">Could not load the game list.</p>'});
 })();
 </script>
