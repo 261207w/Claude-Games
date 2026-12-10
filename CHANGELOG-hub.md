@@ -3,6 +3,7 @@
 ## Hub v2.9.0 (2026-12-10)
 - Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now "Show ALL ideas".
 - Cartridges line up exactly with the console slot and slide into the opening.
+- The console at the bottom has a new look, wobbles a little as you scroll, and you can drag it up to look at it; it pulls back down when you let go.
 - A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.
 
 ## Hub v2.8.0 (2026-12-10)

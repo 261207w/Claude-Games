@@ -186,11 +186,21 @@ footer b{color:var(--fg);font-weight:600}
 #loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.6);opacity:0;transition:opacity .35s;z-index:1}
 #loader.on .dim{opacity:1}
 /* the console: always peeking up from the bottom of the screen, rises when a cartridge goes in */
-#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -6px 24px rgba(0,0,0,.55);transform:translateY(calc(var(--hd) - 30px - env(safe-area-inset-bottom,0px)));transition:transform .42s cubic-bezier(.2,.8,.3,1)}
+#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:26px 26px 0 0;pointer-events:auto;touch-action:none;cursor:grab;
+  background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.12),transparent 60%),linear-gradient(180deg,#666b7a,#40434e 38%,#2b2d35 70%,#1e1f25);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.4),inset 3px 0 0 rgba(255,255,255,.06),inset -3px 0 0 rgba(0,0,0,.25),0 -8px 28px rgba(0,0,0,.6);
+  transform:translateY(calc(var(--hd) - 34px - env(safe-area-inset-bottom,0px)));transition:transform .42s cubic-bezier(.2,.8,.3,1)}
+#dock.free{transition:none}
 #dock.up{transform:translateY(0)}
-#dock::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:#0c0c0f;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
-#dock::after{content:"CLAUDE GAMES";position:absolute;left:0;right:0;bottom:22%;text-align:center;font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.3)}
-#dock .led{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;transition:background .2s,box-shadow .2s}
+#dock .dtop{position:absolute;left:8%;right:8%;top:6px;height:30px;border-radius:16px;background:linear-gradient(180deg,#2c2e36,#3b3e48);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+#dock::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:linear-gradient(180deg,#000,#121216);box-shadow:inset 0 3px 6px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.14)}
+#dock .grab{position:absolute;left:50%;top:-12px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.28);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#dock .dlogo{position:absolute;left:0;right:0;top:58%;text-align:center;font:italic 900 12px/1 system-ui,sans-serif;letter-spacing:.24em;color:rgba(255,255,255,.32);text-shadow:0 -1px 0 rgba(0,0,0,.6)}
+#dock .dlogo b{display:block;margin-top:4px;font-size:19px;letter-spacing:.18em;background:linear-gradient(90deg,#f0be5a,#ff6b8b,#5de0ff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.75}
+#dock .vent{position:absolute;top:52%;width:34px;height:38px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.06) 3px 4px,transparent 4px 8px);border-radius:4px}
+#dock .vent.l{left:16px}#dock .vent.r{right:16px}
+#dock .pw{position:absolute;left:20px;top:44px;width:22px;height:10px;border-radius:5px;background:linear-gradient(180deg,#c94b4b,#8a2a2a);box-shadow:0 2px 0 #4d1515,inset 0 1px 0 rgba(255,255,255,.3)}
+#dock .led{position:absolute;right:20px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background .2s,box-shadow .2s}
 #dock.lit .led{background:#5dff7a;box-shadow:0 0 12px #5dff7a}
 /* the cartridge is clipped at the slot line, so it really goes INTO the slot */
 #loader .lcw{position:absolute;left:50%;top:0;bottom:calc(var(--hd) - 27px);width:calc(var(--dw) * .76 - 14px);margin-left:calc((var(--dw) * .76 - 14px) / -2);overflow:hidden;z-index:3}
@@ -266,7 +276,7 @@ body.dragging{cursor:grabbing}
 <div class="dropmark" id="dropmark"></div>
 <main id="shelves" aria-label="Game shelf"></main>
 <div class="sugrow"><button class="sugbtn" id="sugBtn">+ Suggest a game</button></div>
-<div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="led"></span></div></div>
+<div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="dtop"></span><span class="led"></span><span class="pw"></span><span class="vent l"></span><span class="vent r"></span><span class="dlogo">CLAUDE<b>GAMES</b></span><span class="grab"></span></div></div>
 <form name="suggest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><textarea name="description"></textarea><input name="bot-field"></form>
 <div class="scrim" id="sugScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sugTitle"><form class="sugform" id="sugForm">
   <h2 id="sugTitle" style="margin:0">Suggest a game</h2>
@@ -291,7 +301,7 @@ body.dragging{cursor:grabbing}
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
-      <h3>v2.9.0</h3><ul><li>Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now &quot;Show ALL ideas&quot;.</li><li>Cartridges line up exactly with the console slot and slide into the opening.</li><li>A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.</li></ul>
+      <h3>v2.9.0</h3><ul><li>Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now &quot;Show ALL ideas&quot;.</li><li>Cartridges line up exactly with the console slot and slide into the opening.</li><li>The console at the bottom has a new look, wobbles a little as you scroll, and you can drag it up to look at it; it pulls back down when you let go.</li><li>A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.</li></ul>
       <h3>v2.8.0</h3><ul><li>Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).</li><li>Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.</li><li>Version number printed on the cartridge.</li><li>Cartridges tilt depending on where you hold them while turning, and tilt more on mouse hover.</li><li>The console now always peeks up from the bottom of the screen and rises when used. Cartridges go into the slot itself, not behind the console.</li><li>Real games go in halfway, then fade to black. Idea cartridges have a Vouch for this game button: the cartridge gets sucked all the way in, confetti pops out and you get a Vouched! message.</li><li>New + Suggest a game button: write a title and description and it appears on the shelf as an idea cartridge anyone can vouch for.</li></ul>
       <h3>v2.7.0</h3><ul><li>PC and mobile badges on each cartridge (from a new games.json &quot;platforms&quot; field).</li><li>Shelf now starts with the most worked-on games first. Dragging still sets your own order.</li><li>Game ideas get an &quot;I'm interested&quot; button, so Claude can see which ideas people want built.</li><li>3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.</li><li>Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.</li><li>Removed the flip instruction text; the little gold flip symbol is the button now.</li></ul>
       <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>No more text highlighting when tapping buttons and cartridges on iPhone.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
@@ -584,12 +594,27 @@ body.dragging{cursor:grabbing}
   }
   var L=document.getElementById("loader"),dock=document.getElementById("dock");
   function resetLoader(){L.className="";dock.className="";[].slice.call(L.querySelectorAll(".lcw,.blk,.cf,.ok")).forEach(function(x){x.remove()})}
+  /* the docked console: lags behind scrolling with a little spring, and can be dragged up (with resistance) to look at; it snaps back */
+  var dk={y:0,v:0,lift:0,drag:null,raf:0,lastY:scrollY};
+  function dkStep(){
+    dk.raf=0;if(dock.classList.contains("up")){dk.y=dk.v=dk.lift=0;dock.classList.remove("free");dock.style.transform="";return}
+    if(!dk.drag){dk.v+=(-dk.y)*.12;dk.v*=.78;dk.y+=dk.v}
+    var y=Math.max(-200,Math.min(24,dk.y));
+    if(Math.abs(dk.y)<.3&&Math.abs(dk.v)<.3&&!dk.drag){dk.y=dk.v=0;dock.classList.remove("free");dock.style.transform="";return}
+    dock.classList.add("free");dock.style.transform="translateY(calc(var(--hd) - 34px - env(safe-area-inset-bottom,0px) + "+y.toFixed(1)+"px))";dk.raf=requestAnimationFrame(dkStep);
+  }
+  function dkKick(){if(!dk.raf&&!reduced)dk.raf=requestAnimationFrame(dkStep)}
+  addEventListener("scroll",function(){var d=scrollY-dk.lastY;dk.lastY=scrollY;if(dk.drag||dock.classList.contains("up"))return;dk.v+=Math.max(-6,Math.min(6,d*.25));dkKick()},{passive:true});
+  dock.addEventListener("pointerdown",function(e){if(dock.classList.contains("up")||L.classList.contains("on"))return;dk.drag={id:e.pointerId,y0:e.clientY};try{dock.setPointerCapture(e.pointerId)}catch(_){}dkKick()});
+  dock.addEventListener("pointermove",function(e){if(!dk.drag||e.pointerId!==dk.drag.id)return;var d=dk.drag.y0-e.clientY,max=dock.offsetHeight-34;dk.y=d>0?-max*(1-Math.exp(-d/(max*1.6))):-d*.25;dkKick()});
+  function dkUp(e){if(!dk.drag||e.pointerId!==dk.drag.id)return;dk.drag=null;dk.v=0;play("close");dkKick()}
+  dock.addEventListener("pointerup",dkUp);dock.addEventListener("pointercancel",dkUp);
   function go(h){if(typeof window.hubGo==="function"){window.hubGo(h);setTimeout(resetLoader,700)}else location.href=h}
   /* the cartridge drops into the console: real games go in halfway then fade to black, ideas get sucked all the way in with confetti */
   function insert(g,mode,after){
     resetLoader();var art=g.label||g.banner||g.cover;
     L.insertAdjacentHTML("beforeend",'<div class="lcw"><div class="lc" style="--grad:'+grad(g)+';--art:'+(art?url(art):"none")+'"><i></i></div></div><div class="blk"></div>');
-    L.offsetWidth;L.className="on "+mode;dock.className="up";play("pull");
+    L.offsetWidth;L.className="on "+mode;dk.drag=null;dock.style.transform="";dock.className="up";play("pull");
     setTimeout(function(){dock.classList.add("lit");play("start")},mode==="half"?1350:1500);
     setTimeout(after,mode==="half"?2000:1550);
   }
