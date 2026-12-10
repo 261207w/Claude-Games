@@ -159,6 +159,27 @@
         "mobile"
       ],
       "iterations": 1
+    },
+    {
+      "id": "flood-your-town",
+      "name": "Flood your town",
+      "tag": "Sandbox · real-map flood",
+      "status": "live",
+      "path": "games/flood-your-town/",
+      "cover": "games/flood-your-town/cover.jpg",
+      "banner": "games/flood-your-town/banner.jpg",
+      "spine": "games/flood-your-town/spine.jpg",
+      "label": "games/flood-your-town/label.jpg",
+      "back": "games/flood-your-town/back.jpg",
+      "color": "#3fd0ff",
+      "color2": "#1a4f8a",
+      "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Then turn on the tap and watch the water run down the streets. Rain, drain, lava and lots of settings. PC only.",
+      "version": "0.1.0",
+      "updated": "2026-12-10T11:39:43Z",
+      "platforms": [
+        "pc"
+      ],
+      "iterations": 1
     }
   ]
 }
