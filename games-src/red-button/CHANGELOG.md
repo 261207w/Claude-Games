@@ -2,6 +2,17 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.3.0 "Feel" (2026-12-10)
+- The button squashes, springs back and recoils on every press; the base flexes with it.
+- Press sound has 4 heat tiers: thump + click when cool, then a tick, a sparkle and a sizzle layer as it heats up.
+- Screen shake above 75% heat, big shake + orange flash + shockwave when it melts.
+- Every press sends a shockwave ring and a soft flash (visual "haptics", since iPhone web can't vibrate). Press numbers pop in and grow with heat.
+- Mega press: every 100th press is worth x10, with a gold flash, big burst and fanfare.
+- Original music loop (A minor, 112 BPM): bass and kick to start, hats join at 5/s, arpeggio at 200/s, pad at 20K/s, claps while the button is hot. New Music on/off setting.
+- Pacing: Button Factory, Order of the Press and Moon Piston are cheaper, so the mid-game arrives sooner (factory ~27 min, monks ~48 min).
+- New cartridge art for the hub shelf: spine.jpg and label.jpg.
+- Self-review. Fun: pressing now has real weight, and the heat tiers make you hear yourself getting hotter. Flat: around 40–55 min the best purchase is still a 3–4 minute save (there's always something cheap to buy, but nothing exciting), and heat is still just "tap fast". Next: v0.4 makes heat a real choice (vent it for a burst) and adds helper pairs.
+
 ## v0.2.1 (2026-12-10)
 - Away earnings now run at full speed (was half), for up to 24 hours (was 8).
 
