@@ -1,11 +1,11 @@
 // Echo: see by sound. Single-page three.js game for the Claude Games hub.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, Points, ShaderMaterial,
-  AdditiveBlending, Vector3, Vector4, Color, CanvasTexture, LinearFilter,
+  AdditiveBlending, Vector3, Vector4, Color, CanvasTexture, LinearFilter, DynamicDrawUsage,
 } from 'three';
 import { SKINS, buildAtlas, drawPreview, COLS } from './skins.js';
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -249,11 +249,12 @@ function buildPoints(R) {
   const hitC = new BufferAttribute(new Float32Array(n * 4), 4);
   const hitD = new BufferAttribute(new Float32Array(n * 4), 4);
   const mem = new BufferAttribute(new Float32Array(n), 1);
+  for (const a of [hitA, hitB, hitC, hitD]) a.setUsage(DynamicDrawUsage);
   geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aHitC', hitC); geo.setAttribute('aHitD', hitD); geo.setAttribute('aMem', mem);
   geo.computeBoundingSphere();
   const pts = new Points(geo, worldMat);
   pts.frustumCulled = false;
-  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, hitC, hitD, mem, tileStart, tileEnd, n };
+  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, hitC, hitD, mem, tileStart, tileEnd, n, slotRange: new Array(NP).fill(null) };
 }
 
 // ---------- tones ----------
@@ -283,8 +284,11 @@ function emitPulse(x, z, opts) {
   sharedU.uC.value[slot].set(col[0], col[1], col[2]);
   // occlusion: which points this pulse can reach
   const hitAttr = [world.hitA, world.hitB, world.hitC, world.hitD][slot >> 2], arr = hitAttr.array, off = slot & 3;
-  for (let i = off; i < arr.length; i += 4) arr[i] = 0;
+  // only clear and re-upload the slice of points this slot touched (points are stored tile by tile)
+  const prev = world.slotRange[slot];
+  if (prev) { for (let i = prev[0] * 4 + off; i <= prev[1] * 4 + off; i += 4) arr[i] = 0; hitAttr.addUpdateRange(prev[0] * 4, (prev[1] - prev[0] + 1) * 4); }
   const tr = Math.ceil(r / TS) + 1, cx = Math.floor(x / TS), cz = Math.floor(z / TS);
+  let lo = Infinity, hi = -1;
   const memArr = world.mem.array, setMem = M.memory && kind !== 'listener';
   for (let ty = Math.max(0, cz - tr); ty <= Math.min(H - 1, cz + tr); ty++)
     for (let tx = Math.max(0, cx - tr); tx <= Math.min(W - 1, cx + tr); tx++) {
@@ -294,9 +298,11 @@ function emitPulse(x, z, opts) {
         const kx = world.chk[p * 2], kz = world.chk[p * 2 + 1];
         const ddx = kx - x, ddz = kz - z;
         if (ddx * ddx + ddz * ddz > r * r) continue;
-        if (los(x, z, kx, kz)) { arr[p * 4 + off] = 1; if (setMem) memArr[p] = 1; }
+        if (los(x, z, kx, kz)) { arr[p * 4 + off] = 1; if (p < lo) lo = p; if (p > hi) hi = p; if (setMem) memArr[p] = 1; }
       }
     }
+  world.slotRange[slot] = hi >= 0 ? [lo, hi] : null;
+  if (hi >= 0) hitAttr.addUpdateRange(lo * 4, (hi - lo + 1) * 4);
   hitAttr.needsUpdate = true;
   if (setMem) world.mem.needsUpdate = true;
   const pu = { x, y, z, t0, r, speed, str, decay, col, kind, slot, tone: tn };
@@ -640,6 +646,7 @@ function startLevel(n) {
   heardThisDepth = false;
   say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : n === 2 && M.env && !store.get('seenHints', {}).stones ? stoneHint() : mod ? mod.name + ': ' + mod.desc : featureHint() || need + ' crystals hum somewhere in the dark', 4.5);
   if (M.music) musicLayer(0);
+  startAmbient();
 }
 let seedSalt = 0;
 
@@ -1089,6 +1096,72 @@ function sndFall() {
   o.type = 'sine'; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(60, t + 1.2); env(g, t, 0.01, 0.3, 1.2); o.connect(g); out(g, 1); o.start(t); o.stop(t + 1.4);
 }
 
+// ---------- atmosphere ----------
+let amb = null;
+function startAmbient() {
+  stopAmbient(); if (!AC || MODE !== 'echo') return;
+  const t = AC.currentTime, bus = AC.createGain(); bus.gain.value = 0; bus.connect(master);
+  const wet = AC.createGain(); wet.gain.value = 0.4; bus.connect(wet); wet.connect(verbIn);
+  const nodes = [];
+  const src = (o) => { nodes.push(o); return o; };
+  // the cave itself: a low rumble of air and a deep tone that slowly breathes
+  const n = src(noise(9999)), lp = AC.createBiquadFilter(), ng = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 170; ng.gain.value = 0.09; n.connect(lp); lp.connect(ng); ng.connect(bus); n.start();
+  const o = src(AC.createOscillator()), og = AC.createGain(); o.frequency.value = 55; og.gain.value = 0.025; o.connect(og); og.connect(bus); o.start();
+  const lfo = src(AC.createOscillator()), lg = AC.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(og.gain); lfo.start();
+  const id = mod ? mod.id : '';
+  if (id === 'hungry') { const s2 = src(AC.createOscillator()), f = AC.createBiquadFilter(), g = AC.createGain(), tr = src(AC.createOscillator()), tg = AC.createGain(); s2.type = 'sawtooth'; s2.frequency.value = 41; f.type = 'lowpass'; f.frequency.value = 130; g.gain.value = 0.03; tr.frequency.value = 0.9; tg.gain.value = 0.025; tr.connect(tg); tg.connect(g.gain); s2.connect(f); f.connect(g); g.connect(bus); s2.start(); tr.start(); }
+  if (id === 'flooded') { const w = src(noise(9999)), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.7; g.gain.value = 0.03; w.connect(f); f.connect(g); g.connect(bus); w.start(); }
+  if (id === 'still') for (const fr of [220, 329.6]) { const p = src(AC.createOscillator()), g = AC.createGain(); p.frequency.value = fr; g.gain.value = 0.006; p.connect(g); g.connect(bus); p.start(); }
+  if (id === 'storm') for (const fr of [1760, 2637]) { const p = src(AC.createOscillator()), g = AC.createGain(), l2 = src(AC.createOscillator()), l2g = AC.createGain(); p.frequency.value = fr; g.gain.value = 0.003; l2.frequency.value = 0.2 + Math.random() * 0.3; l2g.gain.value = 0.003; l2.connect(l2g); l2g.connect(g.gain); p.connect(g); g.connect(bus); p.start(); l2.start(); }
+  bus.gain.setTargetAtTime(1, t, 1.5);
+  amb = { bus, nodes, id, next: 3 + Math.random() * 4, heart: 0, breath: new Map() };
+}
+function stopAmbient() {
+  if (!amb || !AC) { amb = null; return; }
+  const a = amb; amb = null; a.bus.gain.setTargetAtTime(0, AC.currentTime, 0.3);
+  for (const b of a.breath.values()) b.g.gain.setTargetAtTime(0, AC.currentTime, 0.2);
+  setTimeout(() => { for (const nd of a.nodes) { try { nd.stop(); } catch {} } for (const b of a.breath.values()) { try { b.src.stop(); } catch {} } }, 1500);
+}
+function updateAmbient(dt) {
+  if (!amb || !AC) return;
+  // one-off sounds for some twists
+  amb.next -= dt;
+  if (amb.next <= 0) {
+    amb.next = 4 + Math.random() * 6;
+    const a = Math.random() * 6.283, fx = player.x + Math.cos(a) * 18, fz = player.z + Math.sin(a) * 18;
+    if (amb.id === 'restless') sndClick(fx, fz, false);
+    else if (amb.id === 'bells') { const t = AC.currentTime, p = panner(fx, fz); for (const m of [1, 2.4, 3.01]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 174.6 * m; env(g, t, 0.003, 0.05 / m, 3); o.connect(g); g.connect(p); o.start(t); o.stop(t + 3.2); } out(p, 1.2); }
+    else if (amb.id === 'crumbling') { const t = AC.currentTime, nz = noise(1.4), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'lowpass'; f.frequency.value = 110; env(g, t, 0.05, 0.35, 1.2); nz.connect(f); f.connect(g); out(g, 0.6); nz.start(t); shake = 0.6; }
+  }
+  // Listener breathing: always there, louder and faster when it is closer or hunting you
+  let near = 99;
+  for (const l of listeners) {
+    let b = amb.breath.get(l);
+    if (!b) {
+      const src = noise(99999), f = AC.createBiquadFilter(), g = AC.createGain(), p = panner(l.x, l.z);
+      f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1.4; g.gain.value = 0; src.connect(f); f.connect(g); g.connect(p); out(p, 0.5); src.start();
+      b = { src, f, g, p, ph: Math.random() * 6 }; amb.breath.set(l, b);
+    }
+    setPos(b.p, l.x, l.z, 1.8);
+    const rate = l.stun > 0 ? 0.2 : l.mode === 'alert' ? 2.6 : l.mode === 'hunt' ? 1.7 : l.mode === 'seek' ? 0.9 : 0.35;
+    const amp = l.stun > 0 ? 0.02 : l.mode === 'hunt' || l.mode === 'alert' ? 0.22 : l.mode === 'seek' ? 0.14 : 0.08;
+    b.ph += dt * rate * 6.283;
+    b.g.gain.setTargetAtTime(amp * Math.pow(Math.max(0, Math.sin(b.ph)), 2), AC.currentTime, 0.05);
+    b.f.frequency.setTargetAtTime(l.mode === 'hunt' ? 760 : 520, AC.currentTime, 0.3);
+    near = Math.min(near, Math.hypot(l.x - player.x, l.z - player.z));
+  }
+  // your heartbeat when one is close
+  if (near < 7.5) {
+    amb.heart -= dt;
+    if (amb.heart <= 0) {
+      const bpm = 70 + (1 - near / 7.5) * 90; amb.heart = 60 / bpm;
+      const t = AC.currentTime;
+      for (const [d, v] of [[0, 1], [0.16, 0.6]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(70, t + d); o.frequency.exponentialRampToValueAtTime(40, t + d + 0.12); env(g, t + d, 0.005, 0.22 * v * (1.2 - near / 7.5), 0.14); o.connect(g); g.connect(master); o.start(t + d); o.stop(t + d + 0.25); }
+    }
+  }
+}
+let shake = 0;
+
 // ---------- decoy stones ----------
 let stones = 0, flying = [];
 function stoneHint() { const seen = store.get('seenHints', {}); seen.stones = 1; store.set('seenHints', seen); return 'You carry stones. Throw one (' + (showTouchUI() ? 'the STONE button' : 'F') + ') to light a far spot and pull Listeners to it.'; }
@@ -1332,7 +1405,7 @@ function win() {
   }
   setTimeout(() => show('over'), 400);
 }
-function stopHums() { for (const c of crystals) if (c.hum) { c.hum.stop(); c.hum = null; } if (door && door.hum) { door.hum.stop(); door.hum = null; } stopMusic(); }
+function stopHums() { stopAmbient(); for (const c of crystals) if (c.hum) { c.hum.stop(); c.hum = null; } if (door && door.hum) { door.hum.stop(); door.hum = null; } stopMusic(); }
 let nextLevel = 1;
 function setFlash(o) { const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = S.calm ? o * 0.4 : o; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = 0; }); }
 
@@ -1470,6 +1543,7 @@ if (PROTO) {
 updateBest();
 
 // ---------- loop ----------
+let slowTold = false;
 let last = performance.now(), slowFrames = 0, fpsT = 0, frames = 0;
 function frame(t) {
   requestAnimationFrame(frame);
@@ -1478,10 +1552,12 @@ function frame(t) {
   last = t; dt = Math.min(dt, 0.05);
   // adaptive quality
   frames++; fpsT += dt;
-  if (fpsT > 2) { const fps = frames / fpsT; if (fps < 42 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); renderer.setPixelRatio(pixelRatio); resize(); } frames = 0; fpsT = 0; void slowFrames; }
+  if (fpsT > 2) { const fps = frames / fpsT; if (fps < 42 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); renderer.setPixelRatio(pixelRatio); resize(); }
+    else if (fps < 38 && state === 'play' && !slowTold && S.dens > 1) { slowTold = true; say('Running slowly. A lower particle amount in Settings will help.', 4); } frames = 0; fpsT = 0; void slowFrames; }
   if (state === 'play') {
     now += dt; levelT += dt;
-    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateStones(dt); updateListeners(dt); } updateListenerAudio();
+    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateStones(dt); updateListeners(dt); updateAmbient(dt); } updateListenerAudio();
+    if (shake > 0) { shake = Math.max(0, shake - dt); if (!S.calm) { camera.position.x += (Math.random() - 0.5) * shake * 0.05; camera.position.y += (Math.random() - 0.5) * shake * 0.05; } }
     if (charging) {
       const f = clamp(((performance.now() - chargeStart) / 1000 - 0.28) / 0.5, 0, 1); setRing(M.ping ? f : 1);
     }

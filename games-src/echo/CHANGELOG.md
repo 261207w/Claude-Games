@@ -1,5 +1,13 @@
 # Echo changelog
 
+## v0.7.0 (2026-12-10) — sound and atmosphere
+- The cave has a sound now: a low rumble of air and a deep, slowly breathing tone under everything.
+- Each twist sounds different: Hungry dark throbs, Flooded rushes with water, Still air hums softly, Shard storm shimmers, Restless has far-off clicks, Bell tower has distant bells, and Crumbling has rock falls that shake the view.
+- Listeners breathe. You can hear where each one is, and the breathing gets louder and faster when it's searching, noticing or chasing you.
+- Your heartbeat kicks in when a Listener is close, and speeds up the closer it gets.
+- Smoother on phones with lots of particles: each pulse now only re-sends the part of the world it touched to the graphics chip, instead of the whole thing.
+- If the game runs slowly at a high particle amount, it suggests lowering it.
+
 ## v0.6.0 (2026-12-10) — twists and stones
 - **Decoy stones:** you carry two per depth. Throw one (STONE button or F) and it clatters where it lands, lighting that spot and pulling Listeners towards it.
 - **Depth twists:** from depth 3 every depth rolls one: Hungry dark, Still air, Flooded, Bell tower, Shard storm, Restless or Crumbling. Riskier twists make shards worth double.
