@@ -4,7 +4,7 @@
 
 | Idea | Seed | N | T | F | B | P | Total | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| Glasshouse | wipe + system: condensation | 4 | 5 | 4 | 5 | 5 | 23 | **Shelf** |
+| Glasshouse | wipe + system: condensation | 4 | 5 | 4 | 5 | 5 | 23 | Out: became a real game (2026-12-10) |
 | Counterweight | balance + system: hanging mobile sculptures | 4 | 5 | 5 | 4 | 5 | 23 | **Shelf** |
 | Murmuration | steer + system: starling flocking | 4 | 5 | 5 | 4 | 5 | 23 | **Shelf** |
 | Rootbound | grow + system: roots seeking water | 4 | 4 | 5 | 4 | 5 | 22 | **Shelf** |

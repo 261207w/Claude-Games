@@ -4,7 +4,7 @@ BATCH = 1
 
 POOL = [
  # id, name, seed, scores N T F B P, note (why kept/rejected)
- ("glasshouse","Glasshouse","wipe + system: condensation",(4,5,4,5,5),""),
+ ("glasshouse","Glasshouse","wipe + system: condensation",(4,5,4,5,5),"became a real game (2026-12-10)"),
  ("counterweight","Counterweight","balance + system: hanging mobile sculptures",(4,5,5,4,5),""),
  ("murmuration","Murmuration","steer + system: starling flocking",(4,5,5,4,5),""),
  ("rootbound","Rootbound","grow + system: roots seeking water",(4,4,5,4,5),""),

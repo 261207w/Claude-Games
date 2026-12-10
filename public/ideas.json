@@ -1,24 +1,9 @@
 {
   "batch": 1,
-  "updated": "2026-12-10T02:25:49Z",
+  "updated": "2026-12-10T02:50:25Z",
   "method": "games-src/ideas/IDEATION.md",
   "note": "Concepts only. These are not real games yet.",
   "ideas": [
-    {
-      "id": "glasshouse",
-      "name": "Glasshouse",
-      "status": "idea",
-      "tag": "Seek · wipe the fog",
-      "seed": "wipe + system: condensation",
-      "score": 23,
-      "description": "You're on the top deck of a night bus, staring through a fogged-up window. Wipe the glass with your finger to spot the people and things on your list in the street below before your breath fogs it over again. Rain runs down and smears it. Each stop is a new street.",
-      "loop": "Seconds: wipe and look. Minutes: find the list before the bus moves on. Visits: new routes and a sketchbook of everything you spotted.",
-      "color": "#7fb3c8",
-      "color2": "#28465a",
-      "spine": "ideas/glasshouse/spine.jpg",
-      "label": "ideas/glasshouse/label.jpg",
-      "created": "2026-12-10T02:25:24Z"
-    },
     {
       "id": "counterweight",
       "name": "Counterweight",
