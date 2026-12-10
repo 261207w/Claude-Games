@@ -4,8 +4,8 @@
   const DT = 1 / 60, LW = 440, LH = 440, CX = 220, CY = 220, TAU = Math.PI * 2;
   const P = {
     CORE: 20, RMIN: 46, RMAX: 150, REEL_IN: 170, PAYOUT: 120, W0: 2.1, RREF: 105, SPINEXP: 1, ARC: 110, LIVES: 3, SPAWN_R: 214,
-    V0: 52, VW: 2.8, VW2: 4.4, VMAX: 250, FAR: 128, SPLIT_R: 128, MINE_R: 98, MINE_FUSE: 100, REST: 150,
-    N0: 3, NW: 1.1, NW2: 1.7, NMAX: 36, D0: 12, DW: 0.5, DMAX: 22, GATE: 8, BLADE_R: 168, BLADE_W: 11, SENT_R: 92, SENT_ARC: 26, SAT_R: 124, SAT_ARC: 17, ORB_R: 96, ORB_T: 150,
+    V0: 52, VW: 2.8, VW2: 3.2, VMAX: 250, FAR: 128, SPLIT_R: 128, MINE_R: 98, MINE_FUSE: 100, REST: 150,
+    N0: 3, NW: 1.1, NW2: 0.8, NMAX: 36, D0: 12, DW: 0.5, DMAX: 22, GATE: 8, BLADE_R: 168, BLADE_W: 11, SENT_R: 92, SENT_ARC: 26, SAT_R: 124, SAT_ARC: 17, ORB_R: 96, ORB_T: 150, FATIGUE: 90, ELNEAR: 95, RATE: 1.1,
   };
   // ---- the skill tree: four lanes, each a path ending in a permanent capstone. Bought with SHARDS (separate from cosmetic coins).
   const UPG = {
@@ -111,7 +111,7 @@
 
   // ---------------- wave director ----------------
   // new enemy types arrive on a slow, fixed schedule (one every ~2 waves) so the player only ever has to learn one new thing at a time
-  const INTRO = { swift: 3, star: 4, drifter: 5, splitter: 6, mine: 8, bouncer: 10, zigzag: 12, phantom: 14, orbiter: 16, charger: 18, brute: 20, juggernaut: 23 };
+  const INTRO = { swift: 3, star: 4, drifter: 5, splitter: 6, mine: 8, bouncer: 10, zigzag: 12, phantom: 14, orbiter: 15, charger: 16, brute: 17, juggernaut: 19 };
   function mix(w) {
     const m = { dart: w > 10 ? Math.max(4, 10 - (w - 10) * 0.6) : 10 };
     for (const k in INTRO) if (w >= INTRO[k]) m[k] = k === "star" ? 1.1 : k === "juggernaut" || k === "brute" ? 0.9 + 0.25 * (w - INTRO[k]) : 1.6 + 0.3 * (w - INTRO[k]);
@@ -172,7 +172,8 @@
     s.wave++; s.waveHits = 0; s.waveStart = s.t;
     if (s.mod.arsenal && s.wave % 3 === 0) { s.pw.sword = 360; s.pw.wide = 360; fx(s, { k: "power", p: "sword", a: 0, r: 0 }); }
     const w = s.wave, m = mix(w), q = s.mod.quick && w <= 8 ? 0.75 : 1, total = s.dens ? Math.max(2, Math.round(Math.min(P.NMAX, P.N0 + P.NW * w + P.NW2 * Math.max(0, w - P.GATE)) * s.dens)) : Math.min(P.NMAX, Math.round(P.N0 + P.NW * w + P.NW2 * Math.max(0, w - P.GATE)));
-    const dur = Math.min(P.DMAX, P.D0 + P.DW * w), pats = patterns(w);
+    // arrivals are capped at about RATE per second: later waves get longer instead of denser (waves 14-16 used to be a wall even for a perfect bot)
+    const dur = Math.max(Math.min(P.DMAX, P.D0 + P.DW * w), total / P.RATE), pats = patterns(w);
     let left = total, cursor = 0; const list = [];
     while (left > 0) {
       const name = pats[Math.floor(rnd(s) * pats.length)];
@@ -208,7 +209,7 @@
     if (s.inv > 0) { s.ev.absorbed++; fx(s, { k: "fizzle", a: sh.a }); return; }
     s.inv = INV;
     if (s.armour > 0) { s.armour--; s.ev.armourHits++; fx(s, { k: "armour", left: s.armour, a: sh.a }); return; }
-    s.lives -= sh.el === "fire" ? 2 : 1; if (s.zen && s.lives < 1) s.lives = 1; s.combo = 0; s.waveHits++; s.ev.hits++; s.ev.hBy[sh.type] = (s.ev.hBy[sh.type] || 0) + 1; const pk = sh.pat || 'split'; s.ev.pBy[pk] = (s.ev.pBy[pk] || 0) + 1;
+    s.lives -= 1; if (s.zen && s.lives < 1) s.lives = 1; s.combo = 0; s.waveHits++; s.ev.hits++; s.ev.hBy[sh.type] = (s.ev.hBy[sh.type] || 0) + 1; const pk = sh.pat || 'split'; s.ev.pBy[pk] = (s.ev.pBy[pk] || 0) + 1;
     fx(s, { k: "hit", a: sh.a, type: sh.type, el: sh.el });
     if (s.lives <= 0) {
       if (s.mod.lastChance && !s.lc) { s.lc = true; s.lives = 1; s.inv = 150; blastAll(s, 999); fx(s, { k: "lastchance" }); return; }
@@ -219,7 +220,7 @@
   // Shields the player does not steer: the sentinel powerup (deploys under pressure, hunts the nearest threat) and the orbiting satellites (skill tree).
   function sideCatch(s, sh) {
     if (s.sent.out && s.pw.sentinel > 0 && Math.abs(sh.r - P.SENT_R) <= sh.size + 3 && angDiff(sh.a, s.sent.a) <= (P.SENT_ARC / 2 + sh.size) / P.SENT_R) return true;
-    const n = s.mod.sats; for (let i = 0; i < n; i++) if (Math.abs(sh.r - P.SAT_R) <= sh.size + 3 && angDiff(sh.a, s.sa + (i * TAU) / n) <= (P.SAT_ARC / 2 + sh.size) / P.SAT_R) return true;
+    const n = (s.holdRun || 0) > P.FATIGUE ? 0 : s.mod.sats; for (let i = 0; i < n; i++) if (Math.abs(sh.r - P.SAT_R) <= sh.size + 3 && angDiff(sh.a, s.sa + (i * TAU) / n) <= (P.SAT_ARC / 2 + sh.size) / P.SAT_R) return true;
     return false;
   }
   function kill(s, sh, far) {
@@ -244,6 +245,8 @@
     if (held && !s.prev) s.ev.presses++;
     if (held) s.ev.holdTicks++;
     s.prev = held;
+    // fatigue: holding the button for more than FATIGUE ticks switches off the satellites and the Aegis ghost shield until you let go (stops hold-forever beating real play)
+    s.holdRun = held ? (s.holdRun || 0) + 1 : 0;
     if (s.volt > 0) s.volt--; else s.r = Math.max(P.RMIN, Math.min(P.RMAX, s.r + (held ? -P.REEL_IN : P.PAYOUT) * DT));
     if (s.acid > 0) s.acid--; if (s.frost > 0) s.frost--;
     s.arcK = (s.pw.wide > 0 ? 1.6 : 1) * s.mod.arc * (s.acid > 0 ? 0.7 : 1) * (s.coop ? 0.72 : 1);
@@ -272,7 +275,7 @@
     if ((s.mod.regen || s.zen) && !s.rest && s.lives < s.maxLives) { if (++s.regenT >= (s.zen ? 600 : s.mod.regen)) { s.regenT = 0; s.lives++; s.ev.heals++; fx(s, { k: "heal" }); } }
     if (!s.nospawn) {
       if (s.wave === 0 || (s.sched.length === 0 && s.rest && s.t >= s.rest)) { if (s.wave === 0 ? s.t >= s.rest : true) { s.rest = 0; startWave(s); } }
-      if (s.fxOn) for (let i = 0; i < s.sched.length && i < 10; i++) { const e = s.sched[i]; if (!e.w && e.type === 'swift' && s.t >= e.at - 36) { e.w = 1; fx(s, { k: 'warn', a: e.a }); } }
+      if (s.fxOn) for (let i = 0; i < s.sched.length && i < 10; i++) { const e = s.sched[i]; if (!e.w && e.type === 'swift' && s.t >= e.at - Math.min(66, 36 + 3 * Math.max(0, s.wave - 6))) { e.w = 1; fx(s, { k: 'warn', a: e.a }); } }
       while (s.sched.length && s.t >= s.sched[0].at) spawnShot(s, s.sched.shift());
       if (s.wave > 0 && !s.rest && s.sched.length === 0 && (s.shots.length === 0 || s.t > s.lastAt + 480)) {
         // wave cleared: flawless waves heal one life; breather before the next
@@ -324,14 +327,14 @@
         if (blade) { d = angDiff(sh.a, s.th); half = Math.asin(Math.min(1, (P.BLADE_W * s.arcK + sh.size) / Math.max(sh.r, 20))); if (Math.abs(sh.r - s.r) <= sh.size + 3 + s.mod.tol) half = Math.max(half, (P.ARC * s.arcK * 0.4 / 2 + sh.size) / Math.max(s.r, 1)); /* small guard shield on the blade */ ok = d <= half; }
         else { half = (P.ARC * s.arcK * (s.pw.magnet > 0 ? 1.55 : 1) / 2 + sh.size) / Math.max(s.r, 1); d = angDiff(sh.a, s.th); ok = d <= half; }
         if (!ok && s.pw.twin > 0) { const d1 = angDiff(sh.a, s.th + Math.PI); if (d1 <= half) { ok = true; d = d1; } }
-        if (!ok && s.mod.aegis && angDiff(sh.a, s.th + Math.PI) <= (P.ARC * s.arcK * 0.25 + sh.size) / s.r) ok = true;
+        if (!ok && s.mod.aegis && (s.holdRun || 0) <= P.FATIGUE && angDiff(sh.a, s.th + Math.PI) <= (P.ARC * s.arcK * 0.25 + sh.size) / s.r) ok = true;
       }
       if (!ok && s.coop && !(sh.cool > 0) && solid && Math.abs(sh.r - s.r2) <= sh.size + 3 + s.mod.tol + (s.pw.reach > 0 ? 12 : 0) + (s.pw.magnet > 0 ? 12 : 0)) { const h2 = (P.ARC * s.arcK * (s.pw.magnet > 0 ? 1.55 : 1) / 2 + sh.size) / Math.max(s.r2, 1), d2 = angDiff(sh.a, s.th2); if (d2 <= h2) { ok = true; half = h2; d = d2; } }
       if (!ok && !T.harmless && !(sh.cool > 0) && solid) { ok = sideCatch(s, sh); if (ok) { half = 1; d = 0; } }
       {
         if (ok) {
           if (T.power) { s.shots.splice(i, 1); collect(s, sh); continue; }
-          if (sh.el === "acid") { s.acid = Math.round(240 * s.mod.resist); fx(s, { k: "status", el: "acid" }); } else if (sh.el === "frost") { s.frost = Math.round(150 * s.mod.resist); fx(s, { k: "status", el: "frost" }); } else if (sh.el === "volt") { s.volt = Math.round(50 * s.mod.resist); fx(s, { k: "status", el: "volt" }); }
+          if (sh.el && s.r > P.ELNEAR) { /* caught far out: no penalty */ } else if (sh.el === "acid") { s.acid = Math.round(240 * s.mod.resist); fx(s, { k: "status", el: "acid" }); } else if (sh.el === "frost") { s.frost = Math.round(150 * s.mod.resist); fx(s, { k: "status", el: "frost" }); } else if (sh.el === "volt") { s.volt = Math.round(50 * s.mod.resist); fx(s, { k: "status", el: "volt" }); }
           if (sh.hp > 1) { sh.hp--; sh.cool = 16; sh.kb = T.kb; s.combo++; s.score += 1; s.ev.bounces++; fx(s, { k: "bounce", a: sh.a, r: sh.r, type: sh.type }); continue; }
           s.shots.splice(i, 1); if (half - d < 0.12) s.ev.near++; kill(s, sh, sh.r >= P.FAR);
           if (s.pw.chain > 0) { const x0 = Math.cos(sh.a) * sh.r, y0 = Math.sin(sh.a) * sh.r; for (const o of s.shots) { if (o.dead || TYPES[o.type].harmless) continue; const x1 = Math.cos(o.a) * o.r, y1 = Math.sin(o.a) * o.r; if (Math.hypot(x1 - x0, y1 - y0) < 46) { o.dead = true; fx(s, { k: "bolt", x0, y0, x1, y1 }); } } }
@@ -354,7 +357,7 @@
     for (let i = 0; i < m.q.length;) { const e = m.q[i]; if (m.t >= e.at) { send(m[e.to], e.type, e.el, e.ang); m.q.splice(i, 1); } else i++; }
     m.score = m.a.score; if (m.a.over || m.b.over) { m.over = true; m.winner = m.a.over && m.b.over ? 0 : m.a.over ? 2 : 1; }
   }
-  const clone = (s) => ({ ...s, outbox: s.outbox ? [] : s.outbox, shots: s.shots.map((x) => ({ ...x })), sched: s.sched.map((x) => ({ ...x })), fx: [], pw: { ...s.pw }, bag: s.bag.slice(), ev: { ...s.ev, kBy: { ...s.ev.kBy }, hBy: { ...s.ev.hBy }, pBy: { ...s.ev.pBy } } });
+  const clone = (s) => ({ ...s, outbox: s.outbox ? [] : s.outbox, shots: s.shots.map((x) => ({ ...x })), sched: s.sched.map((x) => ({ ...x })), fx: [], pw: { ...s.pw }, sent: { ...s.sent }, bag: s.bag.slice(), ev: { ...s.ev, kBy: { ...s.ev.kBy }, hBy: { ...s.ev.hBy }, pBy: { ...s.ev.pBy } } });
   const api = { CV: 4, INTRO, UPG, mods, ELEMENTS, POWERS, PDUR, COINV, INV, LW, LH, CX, CY, P, TYPES, DT, TAU, init, step, clone, send, vsInit, vsStep, angDiff, isOver: (s) => s.over, score: (s) => s.score };
   if (typeof module !== "undefined") module.exports = api; else root.GyreCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

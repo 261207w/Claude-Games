@@ -1,6 +1,7 @@
 // Audio (WebAudio synth, no assets), haptics and particles for Gyre.
 (function (root) {
   const A = { vol: 1, mvol: 0.5, track: "off", timbre: null, tmul: 1, off: false, ctx: null, master: null, drone: null, dgain: null, ui: null };
+  const MLVL = 0.6; // music level relative to the slider
   const GAIN = 1.5, BOOST = 1.7; // master level and per-voice boost (sound effects were too quiet)
   const PENT = [261.6, 293.7, 329.6, 392.0, 440.0];
   A.init = function (ui) {
@@ -9,15 +10,15 @@
     try {
       const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
       A.ctx = new AC(); A.master = A.ctx.createGain(); A.master.gain.value = ui.muted ? 0 : GAIN * A.vol; A.comp = A.ctx.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.ratio.value = 6; A.master.connect(A.comp); A.comp.connect(A.ctx.destination);
-      A.drone = A.ctx.createOscillator(); A.drone.type = "sine"; A.dgain = A.ctx.createGain(); A.dgain.gain.value = 0;
-      const lp = A.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600;
+      A.drone = A.ctx.createOscillator(); A.drone.type = "triangle"; A.dgain = A.ctx.createGain(); A.dgain.gain.value = 0;
+      const lp = A.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
       A.drone.connect(lp); lp.connect(A.dgain); A.dgain.connect(A.master); A.drone.start();
     } catch (_) { A.ctx = null; }
   };
   A.mute = function (m) { if (A.master) A.master.gain.setTargetAtTime(m ? 0 : GAIN * A.vol, A.ctx.currentTime, 0.02); };
   A.setVol = function (v) { A.vol = v; if (A.master && !(A.ui && A.ui.muted)) A.master.gain.setTargetAtTime(GAIN * v, A.ctx.currentTime, 0.02); };
-  A.droneOn = function (on) { if (A.dgain) A.dgain.gain.setTargetAtTime(on ? 0.09 : 0, A.ctx.currentTime, 0.1); };
-  A.stance = function (r) { if (A.drone) A.drone.frequency.setTargetAtTime(62 + (150 - r) * 0.9, A.ctx.currentTime, 0.05); };
+  A.droneOn = function (on) { if (A.dgain) A.dgain.gain.setTargetAtTime(on ? 0.022 : 0, A.ctx.currentTime, 0.1); };
+  A.stance = function (r) { if (A.drone) A.drone.frequency.setTargetAtTime(170 + (150 - r) * 2.4, A.ctx.currentTime, 0.05); };
   function tone(f, d, type, v, to, delay) {
     if (!A.ctx || A.ui.muted || A.off) return; const t = A.ctx.currentTime + (delay || 0), o = A.ctx.createOscillator(), g = A.ctx.createGain();
     o.type = A.timbre && (type === "triangle" || type === "sine") ? A.timbre : (type || "triangle"); o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
@@ -30,7 +31,7 @@
     const s = A.ctx.createBufferSource(); s.buffer = b; const g = A.ctx.createGain(); g.gain.value = v * BOOST; const fl = A.ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = f || 1200;
     s.connect(fl); fl.connect(g); g.connect(A.master); s.start();
   }
-  A.kill = (combo, type) => { const i = Math.max(0, combo - 1), f = PENT[i % 5] * (1 + Math.min(2, Math.floor(i / 5))); tone(f, 0.16, "triangle", 0.2); if (type === "swift") tone(f * 2, 0.08, "square", 0.05); };
+  A.kill = (combo, type) => { const i = Math.max(0, combo - 1), f = PENT[i % 5] * (1 + Math.min(2, Math.floor(i / 5))); noise(0.035, 0.12 + Math.min(0.1, i * 0.008), 5200); tone(f, 0.16, "triangle", 0.4 + Math.min(0.12, i * 0.01)); if (type === "swift") tone(f * 2, 0.08, "square", 0.05); };
   A.star = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "sine", 0.18, 0, i * 0.05)); };
   A.hit = () => { tone(110, 0.4, "sawtooth", 0.3, 40); noise(0.3, 0.35, 700); };
   A.wave = () => { tone(392, 0.18, "sine", 0.16); tone(523, 0.28, "sine", 0.16, 0, 0.12); };
@@ -41,14 +42,14 @@
   // each visual style gets its own voice: the same notes, a different waveform
   const VOICES = { pixel: ["square", 0.55], tube: ["sawtooth", 0.5], fire: ["sawtooth", 0.5], blip: ["square", 0.5], bubble: ["sine", 1], glow: ["sine", 1], ice: ["sine", 1], paper: ["triangle", 1], chalk: ["triangle", 1] };
   A.setTheme = (mode) => { const v = VOICES[mode]; A.timbre = v ? v[0] : null; A.tmul = v ? v[1] : 1; };
-  A.coin = () => tone(1320, 0.07, "square", 0.04, 1760);
+  A.coin = () => tone(1320, 0.07, "square", 0.09, 1760);
   A.armour = () => { tone(180, 0.25, "square", 0.2, 90); noise(0.15, 0.2, 1500); };
   A.bolt = () => noise(0.1, 0.12, 4500);
   A.nav = () => tone(520, 0.05, "triangle", 0.1);
   A.nope = () => tone(160, 0.2, "square", 0.1, 110);
   A.buy = () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, "triangle", 0.16, 0, i * 0.06));
-  A.warn = () => tone(880, 0.06, "square", 0.05);
-  A.tick = () => tone(740, 0.04, "square", 0.06);
+  A.warn = () => tone(880, 0.07, "square", 0.2);
+  A.tick = () => tone(740, 0.05, "square", 0.2);
   A.armed = () => tone(300, 0.1, "square", 0.08);
   A.boom = () => { noise(0.5, 0.5, 500); tone(80, 0.5, "sawtooth", 0.3, 30); };
   A.split = () => { noise(0.12, 0.2, 3000); tone(600, 0.1, "square", 0.08, 300); };
@@ -87,10 +88,14 @@
   A.setTrack = function (id) {
     A.track = TRACKS[id] ? id : "off"; if (mtimer) { clearInterval(mtimer); mtimer = null; }
     if (!A.ctx) return; if (!A.mgain) { A.mgain = A.ctx.createGain(); A.mgain.connect(A.master); mvoices = voices(); }
-    A.mgain.gain.setTargetAtTime(A.track === "off" ? 0 : A.mvol, A.ctx.currentTime, 0.05); mst = 0; mnext = 0;
+    A.mgain.gain.setTargetAtTime(A.track === "off" ? 0 : A.mvol * MLVL * (A.ducked ? 0.2 : 1), A.ctx.currentTime, 0.05); mst = 0; mnext = 0;
     if (A.track !== "off") mtimer = setInterval(mtick, 90);
   };
-  A.setMVol = function (v) { A.mvol = v; if (A.mgain && A.track !== "off") A.mgain.gain.setTargetAtTime(v, A.ctx.currentTime, 0.05); };
+  A.setMVol = function (v) { A.mvol = v; if (A.mgain && A.track !== "off") A.mgain.gain.setTargetAtTime(v * MLVL * (A.ducked ? 0.2 : 1), A.ctx.currentTime, 0.05); };
+  // music sits under the effects; it drops right down while the death/payout plays
+  A.duck = function (on) { A.ducked = !!on; if (A.mgain && A.track !== "off") A.mgain.gain.setTargetAtTime(A.mvol * MLVL * (on ? 0.2 : 1), A.ctx.currentTime, on ? 0.08 : 0.4); };
+  // stop the audio clock in background tabs (saves battery, avoids stutter), resume when visible
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { try { if (!A.ctx) return; if (document.hidden) A.ctx.suspend(); else A.ctx.resume(); } catch (_) {} });
   // the music keeps its own level but follows the master mute
   const initOrig = A.init; A.init = function (ui) { initOrig(ui); if (A.ctx && !A.mgain && A.track !== "off") A.setTrack(A.track); };
   root.GyreFX = A;

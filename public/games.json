@@ -12,7 +12,11 @@
       "color": "#2f6bff",
       "color2": "#7a3cff",
       "description": "One-button arcade survival. Spin your shield round the core, block everything that comes in, build combos and cash out at the end of every run. Works on phone and laptop.",
-      "banner": "games/exo-core/banner.jpg"
+      "banner": "games/exo-core/banner.jpg",
+      "spine": "games/exo-core/spine.jpg",
+      "label": "games/exo-core/label.jpg",
+      "version": "1.9.0",
+      "updated": "2026-12-10T02:37:59Z"
     },
     {
       "id": "red-button",

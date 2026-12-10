@@ -26,7 +26,7 @@
   function applyExp(ui) { const i = ORDER.indexOf("solid"); if (ui.set.exp) { if (i < 0) ORDER.push("solid"); if (ui.owned && !ui.owned.includes("solid")) ui.owned.push("solid"); } else if (i >= 0) { ORDER.splice(i, 1); if (ui.theme === "solid") setTheme(ui, "classic"); } }
   function ensure(ui) {
     if (ui.coins !== undefined) return; loadUp();
-    ui.coins = +(store("gyre.coins") || 0); ui.credited = 0; ui.shards = +(store("gyre.shards") || 0); ui.shCred = 0; ui.bestwave = +(store("gyre.bestwave") || 0);
+    const num = (k) => { const v = +(store(k) || 0); return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; }; ui.coins = num("gyre.coins"); ui.credited = 0; ui.shards = num("gyre.shards"); ui.shCred = 0; ui.bestwave = +(store("gyre.bestwave") || 0);
     ui.owned = (store("gyre.owned") || "classic").split(",").filter((k) => THEMES[k]); if (DEV) ui.owned = ORDER.slice(); if (!ui.owned.includes("classic")) ui.owned.push("classic");
     const t = store("gyre.theme"); T = THEMES[t && ui.owned.includes(t) ? t : "classic"]; ui.theme = Object.keys(THEMES).find((k) => THEMES[k] === T);
     ui.set = Object.assign({ vol: 1, shake: 1, rspeed: 2, track: "drift", mvol: 0.5, sway: 1, bg: 1, bl: 1 }, (() => { try { return JSON.parse(store("gyre.set") || "{}"); } catch (_) { return {}; } })()); FX.setVol(ui.set.vol); FX.setMVol(ui.set.mvol); FX.track = ui.set.track; FX.setTheme(T.mode);
@@ -41,10 +41,10 @@
   const cwFilter = (id, k) => !k ? "" : THEMES[id].light ? (k === 1 ? "invert(1) hue-rotate(180deg)" : "hue-rotate(150deg) saturate(1.25)") : (k === 1 ? "hue-rotate(125deg)" : "hue-rotate(245deg)");
   const cwOpen = (id) => { if (DEV) return 3; const w = V.tw[id] || 0; return CW_NEED.filter((n) => w >= n).length; }; // how many colourways of this style are unlocked (1 = just the original)
   const ST0 = () => ({ runs: 0, secs: 0, kills: 0, byType: {}, hits: 0, shocks: 0, powers: 0, deaths: 0, waves: 0, zenRuns: 0, coinsEarned: 0, shardsEarned: 0, inp: { key: 0, touch: 0, mouse: 0 }, themeRuns: {}, bestCombo: 0 });
-  function loadMore() { const j = (k, d) => { try { return Object.assign(d, JSON.parse(store(k) || "{}")); } catch (_) { return d; } }; V.cw = j("gyre.cw", {}); V.tw = j("gyre.tw", {}); V.st = j("gyre.stats", ST0()); }
+  function loadMore() { const j = (k, d) => { try { const o = JSON.parse(store(k) || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) { for (const key in o) if (o[key] !== null && (d[key] === undefined || typeof o[key] === typeof d[key])) d[key] = o[key]; } return d; } catch (_) { return d; } }; V.cw = j("gyre.cw", {}); V.tw = j("gyre.tw", {}); V.st = j("gyre.stats", ST0()); }
   const saveMore = () => { store("gyre.cw", JSON.stringify(V.cw)); store("gyre.tw", JSON.stringify(V.tw)); store("gyre.stats", JSON.stringify(V.st)); };
   const saveSet = (ui) => store("gyre.set", JSON.stringify(ui.set));
-  function loadReplays() { try { V.rep.list = JSON.parse(store("gyre.replays") || "[]"); } catch (_) { V.rep.list = []; } }
+  function loadReplays() { try { const l = JSON.parse(store("gyre.replays") || "[]"); V.rep.list = Array.isArray(l) ? l.filter((r) => r && typeof r === "object" && Array.isArray(r.log)) : []; } catch (_) { V.rep.list = []; } }
   function storeReplays() { while (V.rep.list.length > 12) V.rep.list.pop(); try { store("gyre.replays", JSON.stringify(V.rep.list)); } catch (_) {} }
   const unrle = (str) => { const out = []; let cur = 0; for (const n of str.split(",")) { const k = +n; for (let i = 0; i < k; i++) out.push(cur); cur ^= 1; } return out; };
   // the replay button on the game-over screen: stores the whole run (seed + upgrades + input log) in the browser so it can be watched again later
@@ -56,12 +56,18 @@
   function setTheme(ui, id) { T = THEMES[id]; ui.theme = id; store("gyre.theme", id); FX.setTheme(T.mode); }
   function commit(s, ui) {
     const dw = s.wave - (ui.twCred || 0); if (dw > 0 && !s.zen) { ui.twCred = s.wave; V.tw[ui.theme] = (V.tw[ui.theme] || 0) + dw; V.st.waves += dw; }
-    const d = s.coins - ui.credited; if (d > 0) { V.st.coinsEarned += d; ui.coins += d; ui.credited = s.coins; store("gyre.coins", String(ui.coins)); }
+    const d = runCoins(s) - ui.credited; if (d > 0) { V.st.coinsEarned += d; ui.coins += d; ui.credited = runCoins(s); store("gyre.coins", String(ui.coins)); }
     if (!s.zen && s.wave > ui.bestwave) { ui.bestwave = s.wave; store("gyre.bestwave", String(s.wave)); }
   }
   const live = (ui) => ui.mode === "play" || ui.mode === "paused";
-  const liveCoins = (s, ui) => Math.max(0, ui.coins + (live(ui) ? s.coins - ui.credited : 0) - V.pending);
-  const liveShards = (s, ui) => ui.shards; // shards are only paid out by the end-of-run finale
+  // Zen never ends, so it pays half and at most ZEN_CAP coins per session (it was an idle coin farm)
+  const ZEN_CAP = 60, runCoins = (s) => s.zen ? Math.min(ZEN_CAP, Math.floor(s.coins * 0.5)) : s.coins;
+  const liveCoins = (s, ui) => Math.max(0, ui.coins + (live(ui) ? runCoins(s) - ui.credited : 0) - V.pending);
+  // shards a run has earned so far. Checkpoint runs pay half rate for the waves they skipped past (they used to pay nothing until you beat your best).
+  function runShards(s) { const mm = s.mmax || 1, from = s.shardFrom || 0, start = Math.max(1, s.startWave || 1), w = Math.max(0, s.wave - from) + (from > 0 ? Math.max(0, Math.min(s.wave, from) - start + 1) * 0.5 : 0); return Math.round(w * 1.1 * (0.7 + 0.15 * mm) * (s.mod ? s.mod.shardK : 1)); }
+  const liveShards = (s, ui) => ui.shards;
+  // shard blue disappears on the light styles: use a deep blue there (or the ink colour on the 4-shade Pocket style)
+  const shardCol = () => T.light ? (T.pal ? T.fg : "#1f63c4") : "#4aa8ff"; // shards are only paid out by the end-of-run finale
   const upStr = () => Object.keys(loadUp()).join(",");
 
   // ---------------------------------------------------------------- particles, rings, coins
@@ -83,6 +89,7 @@
       if (e.k === "kill") {
         burst(x, y, T.col[e.type] || "#fff", e.type === "splitter" || e.type === "mine" || e.type === "hive" ? 22 : 11, 150, 0.55);
         if (!quiet) { if (e.type === "star") FX.star(); else FX.kill(e.combo, e.type); if ((e.pts >= 3 || e.mult > 1) && V.texts.length < 6) text(x, y - 10, "+" + e.pts, e.type === "star" ? T.col.star : T.light ? T.fg : "#eaffff", e.mult > 1 ? 20 : 15, 0.8); }
+        if (!quiet) { ring(x, y, 2, 20, 0.2, T.light ? T.fg : "#ffffff", 3.5); ring(x, y, 6, 30, 0.32, T.col[e.type] || "#fff", 2); } // every block gets a crisp white pop where it landed
         if (!quiet && e.coins >= 4) { flyCoins(ui, x, y, e.coins); V.shake = Math.max(V.shake, 2); ring(x, y, 6, 34, 0.35, T.col[e.type] || "#fff", 3); }
       } else if (e.k === "hit" && !quiet) {
         FX.hit(); FX.buzz(45); if (!ui.reduced) { V.shake = 9; ui.freeze = 4; } V.hitFlash = 1; V.heartP = 1; burst(0, 0, "#ff5a5a", 26, 220, 0.7); ring(0, 0, 20, 90, 0.45, "#ff5a5a", 4);
@@ -133,7 +140,7 @@
   }
 
   // ---------------------------------------------------------------- menu + shop input. Pointer: tap selects/acts, hold on the selected item buys. Keys / single switch: tap = next, hold = select.
-  const HOLD_MS = 450, GAME_VERSION = "1.7.3 TIDAL";
+  const HOLD_MS = 450, GAME_VERSION = "1.9.0 TIDAL";
   // checkpoints: you can start a run from any wave that is a multiple of 5, plus 1, once you have reached it
   const cpList = (ui) => { const out = [1]; for (let w = 6; w <= ui.bestwave; w += 5) out.push(w); return out; };
   const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "bots", "back"] };
@@ -143,7 +150,7 @@
   const BACKSCR = new Set(["codex", "replays", "settings", "stats", "log"]);
   V.lg = { scroll: 0, max: 0, drag: null, cache: null };
   const hitSmall = (rects, p) => { let b = -1, ba = 1e12; rects.forEach((r, i) => { if (r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h && r.w * r.h < ba) { ba = r.w * r.h; b = i; } }); return b; };
-  function menuPage(ui, pg, dir) { const m = V.menu; m.prev = m.page; m.page = pg; m.dir = dir; m.tr = 0; m.sel = 0; m.t = 0; m.pulse = 1; V.hold.pending = false; V.hold.release = true; FX.glide(); }
+  function menuPage(ui, pg, dir) { const m = V.menu; V.navAt = performance.now(); m.prev = m.page; m.page = pg; m.dir = dir; m.tr = 0; m.sel = 0; m.t = 0; m.pulse = 1; V.hold.pending = false; V.hold.release = true; FX.glide(); }
   function menuBack(ui) { if (V.menu.page !== "main") menuPage(ui, "main", -1); else { V.title.t = 0; FX.glide(); ui.go("title"); } }
   const shopItems = () => ["tab:tree", "tab:styles", "exit"].concat(V.shop.tab === "styles" ? ORDER.concat(["cw"]) : NODES);
   const hit = (rects, p) => { for (let i = 0; i < rects.length; i++) { const r = rects[i]; if (r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return i; } return -1; };
@@ -165,13 +172,13 @@
     else if (id === "settings") { V.setm.sel = 0; ui.go("settings"); }
   }
   function pointerDown(ui) {
-    const h = V.hold; h.release = false;
-    if (BACKSCR.has(ui.mode) && V.back.rect && ui.lastPtr && hit([V.back.rect], ui.lastPtr) === 0) { h.release = true; FX.nav(); if (ui.mode === "stats" || ui.mode === "log") ui.go("settings"); else ui.toMenu(); return; }
+    const h = V.hold; if (performance.now() - (V.navAt || 0) < 280) { h.release = true; return; } h.release = false;
+    if (BACKSCR.has(ui.mode) && V.back.rect && ui.lastPtr && hit([V.back.rect], ui.lastPtr) === 0) { h.release = true; FX.nav(); if (ui.mode === "log") logBack(ui); else if (ui.mode === "stats") ui.go("settings"); else ui.toMenu(); return; }
     if (ui.mode === "log") { if (ui.lastPtr) V.lg.drag = { y0: ui.lastPtr.y, s0: V.lg.scroll }; h.release = true; return; }
     if (ui.mode === "stats") { h.release = true; ui.go("settings"); return; }
     if (ui.mode === "codex") { const i = hit(V.cx.rects, ui.lastPtr); h.release = true; if (i === CODEX.length) ui.toMenu(); else if (i >= 0) { V.cx.sel = i; FX.nav(); } return; }
     if (ui.mode === "bots") { botPointer(ui); return; }
-    if (ui.mode === "settings") { const i = hit(V.setm.rects, ui.lastPtr); if (i >= 0) { V.setm.sel = i; h.release = true; setCycle(ui, setRows()[i]); } return; }
+    if (ui.mode === "settings") { const sm = V.setm; if (sm.pageRect && hit([sm.pageRect], ui.lastPtr) === 0) { const pg = Math.floor(sm.sel / sm.per); sm.sel = ((pg + 1) % sm.pages) * sm.per; h.release = true; FX.nav(); return; } const i = hit(V.setm.rects, ui.lastPtr); if (i >= 0) { V.setm.sel = i; h.release = true; setCycle(ui, setRows()[i]); } return; }
     if (ui.mode === "replays") { const r = V.rep, p = ui.lastPtr, inR = (q) => q && p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h; h.release = true;
       if (inR(r.ctl.back)) { ui.toMenu(); return; } if (inR(r.ctl.prev)) { r.sel = Math.max(0, (r.page - 1) * repPage(ui)); FX.nav(); return; } if (inR(r.ctl.next)) { r.sel = Math.min(r.list.length - 1, (r.page + 1) * repPage(ui)); FX.nav(); return; }
       for (const i in r.del) if (inR(r.del[i])) { if (r.confirm === +i) { r.list.splice(+i, 1); storeReplays(); r.confirm = -1; r.sel = Math.min(r.sel, r.list.length - 1); FX.nope(); } else { r.confirm = +i; r.sel = +i; FX.nav(); } return; }
@@ -188,8 +195,12 @@
     h.pressAt = performance.now(); h.pending = true; h.ptr = true;
   }
   function keyDown() { const h = V.hold; h.release = false; h.pressAt = performance.now(); h.pending = true; h.ptr = false; }
+  const KEYNAV = new Set(["menu", "settings", "shop", "codex", "replays", "bots", "stats", "log", "watch"]);
   function holdFrame(ui, n, next, act) {
     const h = V.hold;
+    // keyboard conventions on top of the one-button scheme: Enter selects, arrows step forwards/backwards
+    if (V.keyIntent) { const ki = V.keyIntent; V.keyIntent = null; h.pending = false; h.p = 0; h.release = false;
+      if (ki === "act") act(); else if (ki === "next") next(); else if (ki === "prev") { const was = FX.off; FX.off = true; for (let i = 0; i < Math.max(0, n - 1); i++) next(); FX.off = was; FX.nav(); } return; }
     if (h.pending) {
       const el = performance.now() - h.pressAt;
       if (ui.held) { h.p = Math.min(1, el / HOLD_MS); if (el >= HOLD_MS) { act(); h.pending = false; h.p = 0; h.release = true; } }
@@ -227,6 +238,10 @@
     }
     sh.msgT = 1.8;
   }
+  // first skill the player can buy right now (index into NODES), or -1
+  function affordNode(ui) { const up = loadUp(); for (let i = 0; i < NODES.length; i++) { const n = NODES[i]; if (!up[n.id] && !lockWhy(n, ui)) return i; } return -1; }
+  // touch player? (last input was a touch, or nothing yet on a touch-first device). Keyboard presses set lastPtr to null.
+  const isTouch = (ui) => ui.lastPtr ? ui.lastPtr.type === "touch" : ui.lastPtr === undefined && typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
   function lockWhy(n, ui) {
     const up = loadUp(); if (n.i > 0 && !up[C.UPG[n.lane][n.i - 1].id]) return "BUY " + C.UPG[n.lane][n.i - 1].name.toUpperCase() + " FIRST";
     if (n.best && ui.bestwave < n.best) return "REACH WAVE " + n.best + " FIRST (BEST " + ui.bestwave + ")";
@@ -250,30 +265,31 @@
   const G = {
     key: DEV ? "gyre.dev" : "gyre", LW, LH, bg: "#080b17", init: (seed, o) => C.init(seed, { up: effUp(), zen: !!(o && o.zen), start: o && o.start, shardFrom: o && o.start > 1 ? V.bestwave || 0 : 0 }), step: C.step, isOver: C.isOver, score: C.score,
     onAnyPress(s, ui) { FX.init(ui); ensure(ui); const m = ui.mode;
-      if (m === "title") { const th = ui.lastPtr ? hit(V.title.rects, ui.lastPtr) : -1; if (th === 0) { titleStyle(ui, 1); return true; } if (th === 1) { goHub(); return true; } ui.go("menu"); V.menu.t = 0; V.menu.pulse = 1; FX.glide(); return true; }
-      if (m === "over") { if (ui.lastPtr) { const i = hit(V.over.rects, ui.lastPtr); if (i >= 0) { overAct(ui, i); return true; } } return false; }
+      if (m === "title") { const th = ui.lastPtr ? hit(V.title.rects, ui.lastPtr) : -1; if (th === 0) { titleStyle(ui, 1); return true; } if (th === 1) { goHub(); return true; } if (th === 2) { FX.nav(); V.lg.scroll = 0; V.logFrom = "title"; ui.go("log"); return true; } ui.go("menu"); V.menu.t = 0; V.menu.pulse = 1; FX.glide(); return true; }
+      if (m === "over") { if (V.fin && ui.time - V.fin.t0 < 3.4) { if (ui.time - V.fin.t0 > 0.8) { V.fin.t0 = ui.time - 3.4; ui.overAt = performance.now() + 250; } return true; } if (ui.lastPtr) { const i = hit(V.over.rects, ui.lastPtr); if (i >= 0) { overAct(ui, i); return true; } } return false; }
       if (m === "menu" || m === "shop" || m === "replays" || m === "settings" || m === "stats" || m === "codex" || m === "bots" || m === "watch" || m === "log") { if (ui.lastPtr) pointerDown(ui); else keyDown(); } return false; },
-    onKey(code, ui) { if (ui.mode === "title" && code === "Escape") { goHub(); return true; } if (BACKSCR.has(ui.mode) && ui.mode !== "log" && (code === "Escape" || code === "Backspace")) { if (ui.mode === "stats") ui.go("settings"); else ui.toMenu(); return true; }
-      if (ui.mode === "log") { const pg = ui.h * 0.7; if (code === "ArrowDown" || code === "PageDown" || code === "Space") V.lg.scroll = Math.min(V.lg.max, V.lg.scroll + (code === "ArrowDown" ? 60 : pg)); else if (code === "ArrowUp" || code === "PageUp") V.lg.scroll = Math.max(0, V.lg.scroll - (code === "ArrowUp" ? 60 : pg)); else if (code === "Escape" || code === "Backspace" || code === "KeyQ") ui.go("settings"); return true; }
+    onKey(code, ui) { if (ui.mode === "title" && code === "Escape") { goHub(); return true; }
+      if (KEYNAV.has(ui.mode)) { const ki = code === "Enter" || code === "NumpadEnter" ? "act" : code === "ArrowDown" || code === "ArrowRight" ? "next" : code === "ArrowUp" || code === "ArrowLeft" ? "prev" : null; if (ki) { V.keyIntent = ki; return true; } } if (BACKSCR.has(ui.mode) && ui.mode !== "log" && (code === "Escape" || code === "Backspace")) { if (ui.mode === "stats") ui.go("settings"); else ui.toMenu(); return true; }
+      if (ui.mode === "log") { const pg = ui.h * 0.7; if (code === "ArrowDown" || code === "PageDown" || code === "Space") V.lg.scroll = Math.min(V.lg.max, V.lg.scroll + (code === "ArrowDown" ? 60 : pg)); else if (code === "ArrowUp" || code === "PageUp") V.lg.scroll = Math.max(0, V.lg.scroll - (code === "ArrowUp" ? 60 : pg)); else if (code === "Escape" || code === "Backspace" || code === "KeyQ") logBack(ui); return true; }
       if (ui.mode === "menu" && (code === "Escape" || code === "Backspace" || code === "KeyQ")) { menuBack(ui); return true; } if (code === "KeyR" && ui.mode === "over") { saveReplay(root.__lab.state, ui); return true; } if (code === "KeyR" && ui.mode === "play" && root.__lab.state && root.__lab.state.zen) { saveReplay(root.__lab.state, ui); V.toast = { t: V.over.msg, sub: "", c: "#7ad0ff", l: 2, m: 2 }; return true; } return false; },
-    onScreen(ui, m) { V.hold.pending = false; V.hold.release = true; if (m === "menu") { V.menu.t = 0; V.menu.tr = 1; if (V.menu.page !== "main") V.menu.page = "main"; if (!V.gh.cells.length) ghInit(); } if (m === "settings") V.setm.sel = 0; if (m === "title") { V.title.t = 0; V.tbg = null; } if (m === "replays") V.rep.confirm = -1; },
+    onScreen(ui, m) { V.navAt = performance.now(); V.hold.pending = false; V.hold.release = true; if (m === "menu") { V.menu.t = 0; V.menu.tr = 1; if (V.menu.page !== "main") V.menu.page = "main"; if (!V.gh.cells.length) ghInit(); } if (m === "settings") V.setm.sel = 0; if (m === "title") { V.title.t = 0; V.tbg = null; } if (m === "replays") V.rep.confirm = -1; },
     onGesture(ui) { FX.init(ui); },
     onPointerMove(ui) { onBotMove(ui); const d = V.lg.drag; if (d && ui.mode === "log") { if (ui.held && ui.lastPtr) V.lg.scroll = Math.max(0, Math.min(V.lg.max, d.s0 + d.y0 - ui.lastPtr.y)); else V.lg.drag = null; } },
     onWheel(dy, ui) { if (ui.mode === "log") V.lg.scroll = Math.max(0, Math.min(V.lg.max, V.lg.scroll + dy)); },
-    onStart(s, ui) { ensure(ui); V.parts.length = V.texts.length = V.warns.length = V.trail.length = V.bolts.length = V.coins.length = V.rings.length = 0; V.banner = null; V.toast = null; V.hitFlash = 0; V.pending = 0; V.rp = null; ui.credited = 0; ui.shCred = 0; ui.twCred = 0; ui.menuSaved = 0; V.st.runs++; if (s.zen) V.st.zenRuns++; V.st.themeRuns[ui.theme] = (V.st.themeRuns[ui.theme] || 0) + 1; FX.init(ui); FX.setTrack(ui.set.track); FX.droneOn(true); V.sfx = ui.reduced ? 0.35 : 0.9; FX.start(); ghInit(); },
-    onOver(s, ui) { FX.droneOn(false); V.pending = 0; V.coins.length = 0; commit(s, ui); V.fin = null;
-      if (!s.zen) { const mm = s.mmax || 1, w = Math.max(0, s.wave - (s.shardFrom || 0)), sh = Math.round(w * 1.1 * (0.7 + 0.15 * mm) * (s.mod ? s.mod.shardK : 1)), cn = Math.round(s.score / 40 * (0.6 + 0.2 * mm) + s.wave * 3); ui.shards += sh; ui.coins += cn; store("gyre.shards", String(ui.shards)); store("gyre.coins", String(ui.coins)); V.st.shardsEarned += sh; V.st.coinsEarned += cn; V.fin = { t0: ui.time, sh, cn, mm, boom: 0 }; ui.overAt = performance.now() + 3500; } if (!s.zen) V.st.deaths++; if (ui.inp) for (const k in ui.inp) V.st.inp[k] += ui.inp[k] ? 1 : 0; saveMore(); save(s, ui, true); rpBuild(s, ui); },
+    onStart(s, ui) { ensure(ui); FX.duck(false); V.parts.length = V.texts.length = V.warns.length = V.trail.length = V.bolts.length = V.coins.length = V.rings.length = 0; V.banner = null; V.toast = null; V.hitFlash = 0; V.pending = 0; V.rp = null; ui.credited = 0; ui.shCred = 0; ui.twCred = 0; ui.menuSaved = 0; V.st.runs++; if (s.zen) V.st.zenRuns++; V.st.themeRuns[ui.theme] = (V.st.themeRuns[ui.theme] || 0) + 1; FX.init(ui); FX.setTrack(ui.set.track); FX.droneOn(true); V.sfx = ui.reduced ? 0.35 : 0.9; FX.start(); ghInit(); },
+    onOver(s, ui) { FX.droneOn(false); FX.duck(true); V.pending = 0; V.coins.length = 0; commit(s, ui); V.fin = null;
+      if (!s.zen) { const mm = s.mmax || 1, sh = runShards(s), cn = Math.round(s.score / 40 * (0.6 + 0.2 * mm) + s.wave * 3); ui.shards += sh; ui.coins += cn; store("gyre.shards", String(ui.shards)); store("gyre.coins", String(ui.coins)); V.st.shardsEarned += sh; V.st.coinsEarned += cn; V.fin = { t0: ui.time, sh, cn, mm, boom: 0 }; ui.overAt = performance.now() + 3500; } if (!s.zen) V.st.deaths++; if (ui.inp) for (const k in ui.inp) V.st.inp[k] += ui.inp[k] ? 1 : 0; saveMore(); save(s, ui, true); rpBuild(s, ui); },
     onPause(ui) { FX.droneOn(false); const st = root.__lab && root.__lab.state; if (st && ui.log) { commit(st, ui); saveMore(); save(st, ui, false); } }, onResume() { FX.droneOn(true); },
     onMute(ui) { FX.mute(ui.muted); },
-    onMenu(ui) { FX.droneOn(false); V.watch = null; V.hold.pending = false; V.hold.release = true; V.rp = null; const st = root.__lab && root.__lab.state; if (st && st.zen && !st.mp && ui.log && ui.log.length >= 600 && ui.replaySaved !== ui.runId) saveReplay(st, ui); /* zen has no game over, so leaving the run saves it as a replay */ ui.mp = null; if (st && !st.mp && !st.coop && ui.log && ui.runId && ui.menuSaved !== ui.runId) { ui.menuSaved = ui.runId; V.pending = 0; V.coins.length = 0; commit(st, ui); save(st, ui, false); } },
-    onShop(ui, open) { ensure(ui); const sh = V.shop; if (open) { sh.tab = ui.shopTab || "tree"; ui.shopTab = null; sh.t = 0; sh.msgT = 0; sh.hint = 0; V.hold.pending = false; V.hold.release = true; sh.themeSel = Math.max(0, ORDER.indexOf(ui.theme)); sh.scroll = sh.themeSel; sh.sel = sh.tab === "styles" ? 3 + sh.themeSel : 3; FX.init(ui); } },
+    onMenu(ui) { FX.duck(false); FX.droneOn(false); V.watch = null; V.hold.pending = false; V.hold.release = true; V.rp = null; const st = root.__lab && root.__lab.state; if (st && st.zen && !st.mp && ui.log && ui.log.length >= 600 && ui.replaySaved !== ui.runId) saveReplay(st, ui); /* zen has no game over, so leaving the run saves it as a replay */ ui.mp = null; if (st && !st.mp && !st.coop && ui.log && ui.runId && ui.menuSaved !== ui.runId) { ui.menuSaved = ui.runId; V.pending = 0; V.coins.length = 0; commit(st, ui); if (!st.zen && !st.over) { const sh = runShards(st); if (sh > 0) { ui.shards += sh; V.st.shardsEarned += sh; store("gyre.shards", String(ui.shards)); V.menu.soon = { t: 2.4, txt: "+" + sh + " SHARDS FROM THAT RUN" }; } saveMore(); } save(st, ui, false); } },
+    onShop(ui, open) { ensure(ui); const sh = V.shop; if (open) { sh.tab = ui.shopTab || "tree"; ui.shopTab = null; sh.t = 0; sh.msgT = 0; sh.hint = 0; V.hold.pending = false; V.hold.release = true; sh.themeSel = Math.max(0, ORDER.indexOf(ui.theme)); sh.scroll = sh.themeSel; sh.sel = sh.tab === "styles" ? 3 + sh.themeSel : 3; if (sh.tab === "tree") { const ai = sh.pick >= 0 ? sh.pick : affordNode(ui); if (ai >= 0) sh.sel = 3 + ai; } sh.pick = -1; FX.init(ui); } },
     attract(s, ui) {
       s.nospawn = true; s.fxOn = true; s.lives = P.LIVES; s.over = false;
       C.step(s, s.t % 220 < 70);
       if (s.t % 110 === 20) { const ts = ["dart", "swift", "drifter", "bouncer", "zigzag"], ty = ts[(s.t / 110 | 0) % ts.length]; s.shots.push({ type: ty, a: ((s.t * 0.37) % 6.28), r: P.SPAWN_R, v: 70, t0: s.t, size: TYPES[ty].size, hp: TYPES[ty].hp || 1 }); }
     },
     onFrame(s, ui, dt) {
-      ensure(ui); if (V.sfx > 0) V.sfx = Math.max(0, V.sfx - dt); if (ui.mode === "play" && ui.set.bg && !ui.mp) ghStep(dt);
+      ensure(ui); if (V.sfx > 0) V.sfx = Math.max(0, V.sfx - dt); 
       if (s.fxOn) consume(s, ui); else s.fx.length = 0;
       fxTick(dt);
       const [tx, ty] = coinTarget(ui);
@@ -291,7 +307,7 @@
       else if (ui.mode === "codex") holdFrame(ui, CODEX.length + 1, () => { V.cx.sel = (V.cx.sel + 1) % (CODEX.length + 1); FX.nav(); }, () => ui.toMenu());
       else if (ui.mode === "bots") { botFrame(ui, dt); holdFrame(ui, BOT_KEYS.length, () => { V.bots.ksel = (V.bots.ksel + 1) % BOT_KEYS.length; FX.nav(); }, () => botAct(ui, BOT_KEYS[V.bots.ksel])); }
       else if (ui.mode === "stats") holdFrame(ui, 1, () => ui.go("settings"), () => ui.go("settings"));
-      else if (ui.mode === "log") holdFrame(ui, 1, () => { V.lg.scroll = Math.min(V.lg.max, V.lg.scroll + ui.h * 0.7); if (V.lg.scroll >= V.lg.max - 1) V.lg.scroll = 0; }, () => ui.go("settings"));
+      else if (ui.mode === "log") holdFrame(ui, 1, () => { V.lg.scroll = Math.min(V.lg.max, V.lg.scroll + ui.h * 0.7); if (V.lg.scroll >= V.lg.max - 1) V.lg.scroll = 0; }, () => logBack(ui));
       else if (ui.mode === "settings") holdFrame(ui, setRows().length, () => { V.setm.sel = (V.setm.sel + 1) % setRows().length; FX.nav(); }, () => setCycle(ui, setRows()[V.setm.sel]));
       else if (ui.mode === "replays") { const r = V.rep, n = r.list.length + 1; holdFrame(ui, n, () => { r.sel = (r.sel + 1) % n; FX.nav(); }, () => { if (r.sel >= r.list.length) ui.toMenu(); else startWatch(ui, r.sel); }); }
       else if (ui.mode === "watch") { watchFrame(ui, dt); holdFrame(ui, 2, () => { const w = V.watch; if (w) { w.speed = RSPEEDS[(RSPEEDS.indexOf(w.speed) + 1) % RSPEEDS.length]; FX.nav(); } }, () => ui.go("replays")); }
@@ -310,7 +326,7 @@
       if (inShop && V.shop.tab === "styles" && ORDER[V.shop.themeSel]) T = THEMES[ORDER[V.shop.themeSel]];
       if ((ui.mode === "title" || (ui.mode === "menu" && V.tbg)) && THEMES[titleTheme(ui)]) T = THEMES[titleTheme(ui)]; if (ui.mode === "watch" && V.watch && THEMES[V.watch.theme]) T = THEMES[V.watch.theme]; // saved replays can be viewed in any style you own
       if (ui.cv) { const tid = Object.keys(THEMES).find((q) => THEMES[q] === T) || "classic", f = cwFilter(tid, Math.min(V.cw[tid] || 0, cwOpen(tid) - 1)); if (V.curF !== f) { ui.cv.style.filter = f; V.curF = f; } }
-      if (ui.cv) { const bl = ui.mode === "play" && V.sfx > 0 && !ui.reduced ? 8 * Math.pow(V.sfx / 0.9, 2) : 0, base = V.curF && V.curF !== "none" ? V.curF : ""; if (bl > 0.4) { ui.cv.style.filter = (base + " blur(" + bl.toFixed(1) + "px)").trim(); V.blurOn = 1; } else if (V.blurOn) { ui.cv.style.filter = base; V.blurOn = 0; } }
+      if (ui.cv) { const bl = ui.mode === "play" && V.sfx > 0 && !ui.reduced && !isTouch(ui) ? 8 * Math.pow(V.sfx / 0.9, 2) : 0, base = V.curF && V.curF !== "none" ? V.curF : ""; if (bl > 0.4) { ui.cv.style.filter = (base + " blur(" + bl.toFixed(1) + "px)").trim(); V.blurOn = 1; } else if (V.blurOn) { ui.cv.style.filter = base; V.blurOn = 0; } }
       const fin = ui.mode === "over" && V.fin && ui.time - V.fin.t0 < 3.4, over = ui.mode === "over", watching = ui.mode === "watch" && V.watch, ov = over ? overLayout(ui) : null;
       const s = inShop ? pvState() : over && V.rp && !fin ? V.rp.s : watching ? V.watch.s : (ui.mode === "title" || ui.mode === "menu") && V.tbg ? V.tbg.s : s0;
       const R = Math.hypot(ui.w, ui.h) / ui.scale / 2 + 40, w = s.wave || 0, tc = T.col, [g0, g1] = T.bg(w), t = ui.time;
@@ -354,7 +370,7 @@
       ctx.lineWidth = T.tubeRings ? 2 : 1.2; if (T.dotRing) ctx.setLineDash([2, 5]); const ra = T.light ? 0.3 : 1;
       // the rings are alive: each breathes and drifts a little on its own, so the backdrop moves while the core stays still
       { let ri = 0; for (let r = 55; r < R; r += 55, ri++) { const rr = r + 4 * Math.sin(t * 0.45 + ri * 0.9), ox2 = Math.sin(t * 0.17 + ri * 1.3) * (3 + ri * 1.4), oy2 = Math.cos(t * 0.14 + ri * 1.1) * (3 + ri * 1.2); ctx.strokeStyle = `rgba(${T.ring},${(r < 230 ? 0.13 : 0.06) * ra * (T.tubeRings ? 1.6 : 1)})`; if (T.tubeRings) { ctx.shadowColor = `rgba(${T.ring},1)`; ctx.shadowBlur = 8; } ctx.beginPath(); ctx.arc(ox2, oy2, rr, 0, 7); ctx.stroke(); } } ctx.shadowBlur = 0; ctx.setLineDash([]);
-      if (ui.set && ui.set.bg && !ui.mp && (ui.mode === "play" || ui.mode === "paused" || ui.mode === "menu") && V.gh.cells.length) drawGhosts(ctx, ui, t);
+      if (ui.set && ui.set.bg && !ui.mp && (ui.mode === "menu") && V.gh.cells.length) drawGhosts(ctx, ui, t);
       ctx.strokeStyle = T.light ? "rgba(0,0,0,.2)" : "rgba(255,255,255,.12)"; ctx.setLineDash([3, 7]); ctx.beginPath(); ctx.arc(0, 0, P.SPAWN_R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
       for (const wn of V.warns) { const [x, y] = pos(wn.a, P.SPAWN_R - 8); ctx.save(); ctx.translate(x, y); ctx.rotate(wn.a + Math.PI); ctx.globalAlpha = Math.min(1, wn.l * 3) * (0.5 + 0.5 * Math.sin(wn.l * 40)); ctx.fillStyle = tc.swift; ctx.beginPath(); ctx.moveTo(-9, -7); ctx.lineTo(9, 0); ctx.lineTo(-9, 7); ctx.closePath(); ctx.fill(); ctx.restore(); }
       const pw = s.pw || {}, ak = s.arcK || 1, blade = pw.sword > 0, half = (P.ARC * ak / 2) / s.r, tw = pw.twin > 0, mod = s.mod || {};
@@ -386,7 +402,7 @@
       }
       function sword(th) { const len = P.BLADE_R, c = Math.cos(th), sn = Math.sin(th), nx = -sn, ny = c, wd = 7; ctx.save(); ctx.shadowColor = PCOL.sword; ctx.shadowBlur = 18; ctx.fillStyle = "#fff4e6"; ctx.beginPath(); ctx.moveTo(c * (P.CORE + 10) + nx * wd, sn * (P.CORE + 10) + ny * wd); ctx.lineTo(c * (len - 12) + nx * 2.5, sn * (len - 12) + ny * 2.5); ctx.lineTo(c * (len + 6), sn * (len + 6)); ctx.lineTo(c * (len - 12) - nx * 2.5, sn * (len - 12) - ny * 2.5); ctx.lineTo(c * (P.CORE + 10) - nx * wd, sn * (P.CORE + 10) - ny * wd); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = PCOL.sword; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = "#ffcf9a"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(c * (P.CORE + 12) + nx * 13, sn * (P.CORE + 12) + ny * 13); ctx.lineTo(c * (P.CORE + 12) - nx * 13, sn * (P.CORE + 12) - ny * 13); ctx.stroke(); ctx.restore(); }
       if (tw) arc(s.th + Math.PI, true, false);
-      if (mod.aegis) arc(s.th + Math.PI, true, true);
+      if (mod.aegis && (s.holdRun || 0) <= P.FATIGUE) arc(s.th + Math.PI, true, true);
       if (blade) sword(s.th); else arc(s.th, false, false);
       if (s.coop) { const h2 = (P.ARC * s.arcK * (pw.magnet > 0 ? 1.55 : 1) / 2) / Math.max(s.r2, 1); ctx.save(); ctx.lineCap = "round"; ctx.shadowColor = "#ff7ad9"; ctx.shadowBlur = 16; ctx.strokeStyle = "#ff7ad9"; ctx.lineWidth = 9; ctx.setLineDash([16, 6]); ctx.beginPath(); ctx.arc(0, 0, s.r2, s.th2 - h2, s.th2 + h2); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, s.r2, s.th2 - h2 + 0.03, s.th2 + h2 - 0.03); ctx.stroke(); ctx.restore(); }
       // score multiplier: a quarter of the ring just outside the spawn radius, hugging it. It fills as the combo builds; a new tier sends a shockwave out from the number that spreads round the whole circle.
@@ -394,13 +410,12 @@
         const RR = P.SPAWN_R + 7, hh = ui.h / ui.scale / 2, a0 = -Math.PI / 2 - 0.62, a1 = -Math.PI / 2 + 0.62, fr = mu >= 5 ? 1 : ((s.combo || 0) % 6) / 6, col = mu > 1 ? tc.shield : "rgba(255,255,255,.4)", ty = -Math.min(RR, hh - 10) + 24;
         ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, RR, a0, a1); ctx.stroke();
         if (fr > 0) { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, RR, a0, a0 + (a1 - a0) * fr); ctx.stroke(); }
-        ctx.textAlign = "center"; ctx.fillStyle = mu > 1 ? "#fff" : "rgba(255,255,255,.5)"; ctx.font = `900 15px ${T.font}`; ctx.fillText("×" + mu, 0, ty);
-        const age = t - MR.t; if (age >= 0 && age < 1.2) { const sp = Math.min(1, age / 0.7), al = Math.max(0, 1 - age / 1.2), ex = 0.62 + (Math.PI - 0.62) * (1 - Math.pow(1 - sp, 2));
+                const age = t - MR.t; if (age >= 0 && age < 1.2) { const sp = Math.min(1, age / 0.7), al = Math.max(0, 1 - age / 1.2), ex = 0.62 + (Math.PI - 0.62) * (1 - Math.pow(1 - sp, 2));
           ctx.strokeStyle = "#ffe066"; ctx.shadowColor = "#ffb800"; ctx.shadowBlur = 14; ctx.globalAlpha = al; ctx.lineWidth = 7 * (1 - sp * 0.6) + 1; ctx.beginPath(); ctx.arc(0, 0, RR, -Math.PI / 2 - ex, -Math.PI / 2 + ex); ctx.stroke();
           const pk = 1 + 1.4 * Math.exp(-age * 7); ctx.fillStyle = "#ffe066"; ctx.font = `900 ${Math.round(22 * pk)}px ${T.font}`; ctx.fillText("×" + mu, 0, ty + 8 + age * 10); ctx.shadowBlur = 0; }
         ctx.restore(); }
       // satellites (skill tree) and the sentinel (powerup): shields the player does not steer
-      if (mod.sats) for (let i = 0; i < mod.sats; i++) { const a = (s.sa || 0) + (i * TAU) / mod.sats, hh = P.SAT_ARC / 2 / P.SAT_R, A = () => { ctx.beginPath(); ctx.arc(0, 0, P.SAT_R, a - hh, a + hh); }; ctx.save(); ctx.lineCap = "round"; if (style === "tube") tube(ctx, tc.shield, 3, A, 1); else { ctx.shadowColor = tc.shield; ctx.shadowBlur = 10; ctx.strokeStyle = tc.shield; ctx.lineWidth = 4.5; A(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; A(); ctx.stroke(); } ctx.restore(); }
+      if (mod.sats && (s.holdRun || 0) > P.FATIGUE) { ctx.save(); ctx.globalAlpha = 0.18; } if (mod.sats) for (let i = 0; i < mod.sats; i++) { const a = (s.sa || 0) + (i * TAU) / mod.sats, hh = P.SAT_ARC / 2 / P.SAT_R, A = () => { ctx.beginPath(); ctx.arc(0, 0, P.SAT_R, a - hh, a + hh); }; ctx.save(); ctx.lineCap = "round"; if (style === "tube") tube(ctx, tc.shield, 3, A, 1); else { ctx.shadowColor = tc.shield; ctx.shadowBlur = 10; ctx.strokeStyle = tc.shield; ctx.lineWidth = 4.5; A(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; A(); ctx.stroke(); } ctx.restore(); } if (mod.sats && (s.holdRun || 0) > P.FATIGUE) ctx.restore();
       if (pw.sentinel > 0 && s.sent) { if (s.sent.out) { const a = s.sent.a, hh = P.SENT_ARC / 2 / P.SENT_R; ctx.save(); ctx.lineCap = "round"; for (let q = 1; q <= 4; q++) { ctx.globalAlpha = 0.12 * (5 - q); ctx.strokeStyle = PCOL.sentinel; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, 0, P.SENT_R, a - hh - q * 0.07, a + hh + q * 0.07); ctx.stroke(); } ctx.globalAlpha = 1; ctx.shadowColor = PCOL.sentinel; ctx.shadowBlur = 16; ctx.strokeStyle = PCOL.sentinel; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, P.SENT_R, a - hh, a + hh); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, P.SENT_R, a - hh, a + hh); ctx.stroke(); ctx.restore(); }
         else { const a = t * 2.2; ctx.save(); ctx.fillStyle = PCOL.sentinel; ctx.shadowColor = PCOL.sentinel; ctx.shadowBlur = 8; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 6); circ(ctx, Math.cos(a) * 30, Math.sin(a) * 30, 3.5); ctx.fill(); ctx.restore(); } }
       if (s.aim) { const [ax, ay] = pos(s.aim.a, s.aim.r), k = s.aim.k; ctx.save(); ctx.translate(ax, ay); ctx.rotate(t * 2); ctx.strokeStyle = PCOL.aim; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { ctx.rotate(1.5708); ctx.beginPath(); ctx.moveTo(13, -4); ctx.lineTo(13, 4); ctx.lineTo(18, 0); ctx.closePath(); ctx.stroke(); } ctx.restore(); ctx.fillStyle = PCOL.aim; ctx.font = "800 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(k > 1.04 ? "FASTER" : k < 0.96 ? "SLOWER" : "", ax, ay - 22); }
@@ -513,7 +528,7 @@
   G.onAnyPress = (s, ui) => { if (ui.mode === "over" && s.mp === "vs") { if (ui.lastPtr) { const i = hit(V.mpo.rects, ui.lastPtr); if (i >= 0) { FX.nav(); if (i === 0) { if (performance.now() > ui.overAt) ui.startGame(ui.gameMode); } else if (i === 1) { saveReplay(s, ui); V.mpo.msg = V.over.msg; V.mpo.until = ui.time + 2.4; } else ui.toMenu(); return true; } } return false; } return _any(s, ui); };
 
   // ---------------------------------------------------------------- layout helpers
-  function geom(ui) { const W = ui.w, H = ui.h, m = Math.min(W, H), u = Math.max(13, Math.min(30, m * 0.045)), pad = Math.max(14, m * 0.035); return { W, H, u, pad, L: pad + ui.inset.l, Rr: W - pad - ui.inset.r, Tp: pad + ui.inset.t + u * 0.9 + (BACKSCR.has(ui.mode) ? u * 2.5 : 0), B: H - pad - ui.inset.b - (ui.badge || 0), land: W > H * 1.25 }; }
+  function geom(ui) { const W = ui.w, H = ui.h, m = Math.min(W, H), u = Math.max(13, Math.min(30, m * 0.045)), pad = Math.max(14, m * 0.035); return { W, H, u, pad, L: pad + ui.inset.l, Rr: (ui.mode !== "play" && ui.bar && W > H * 1.25) ? Math.min(W - pad - ui.inset.r, ui.bar.x - 6) : W - pad - ui.inset.r, Tp: pad + ui.inset.t + u * 0.9 + (BACKSCR.has(ui.mode) ? u * 2.5 : 0), B: (ui.mode !== "play" && ui.bar && !(W > H * 1.25)) ? Math.min(H - pad - ui.inset.b - (ui.badge || 0), ui.bar.y - 6) : H - pad - ui.inset.b - (ui.badge || 0), land: W > H * 1.25 }; }
   function shopGeom(ui) {
     const g = geom(ui), cw = clamp(g.u * 5.6, 84, 124), ch = g.u * 5.4;
     if (g.land) { const cy = (g.Tp + g.u * 3.2 + g.B) / 2 - ch / 2 + g.u * 1.2, availTop = g.Tp + g.u * 2.4; return { ...g, cw, ch, cy, cx: g.W * 0.74, pvx: g.W * 0.26, availTop, availPx: Math.min(g.W * 0.46, g.B - availTop - g.u * 1.2) }; }
@@ -538,7 +553,7 @@
     if (ui.mode === "menu") return drawMenu(ui, ctxs);
     if (ui.mode === "settings") { drawSettings(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
     if (ui.mode === "stats") { drawStats(ui, ctxs); return drawBackBtn(ui, ctxs, "SETTINGS"); }
-    if (ui.mode === "log") { drawLog(ui, ctxs); return drawBackBtn(ui, ctxs, "SETTINGS"); }
+    if (ui.mode === "log") { drawLog(ui, ctxs); return drawBackBtn(ui, ctxs, V.logFrom === "title" ? "TITLE" : "SETTINGS"); }
     if (ui.mode === "codex") { drawCodex(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
     if (ui.mode === "bots") return drawBots(ui, ctxs);
     if (ui.mode === "replays") { drawReplays(ui, ctxs); return drawBackBtn(ui, ctxs, "MENU"); }
@@ -552,7 +567,7 @@
       ctx.fillStyle = FG; ctx.font = F(800, u * 1.6); ctx.fillText(String(s.score), L, Tp + u * 0.55);
       if (!s.zen) { ctx.fillStyle = DIM; ctx.font = F(600, u * 0.6); ctx.fillText("BEST " + Math.max(ui.best, s.score), L, Tp + u * 1.35); }
       if (ui.mode !== "watch") { const bump = 1 + V.bump * 0.35; ctx.textAlign = "left"; coinIcon(L + u * 0.5, Tp + u * 2.35, u * 0.42 * bump); ctx.fillStyle = FG; ctx.font = F(800, u * 0.8 * bump); ctx.fillText(String(Math.floor(liveCoins(s, ui))), L + u * 1.2, Tp + u * 2.63);
-        if (!s.zen) { shardIcon(L + u * 0.5, Tp + u * 3.65, u * 0.36); ctx.fillStyle = "#4aa8ff"; ctx.font = F(800, u * 0.7); ctx.fillText(String(liveShards(s, ui)), L + u * 1.2, Tp + u * 3.88); } }
+        if (!s.zen) { shardIcon(L + u * 0.5, Tp + u * 3.65, u * 0.36); ctx.fillStyle = shardCol(); ctx.font = F(800, u * 0.7); ctx.fillText(String(liveShards(s, ui)), L + u * 1.2, Tp + u * 3.88); } }
       ctx.textAlign = "center"; ctx.fillStyle = DIM; ctx.font = F(800, u * 0.8); ctx.fillText("WAVE " + Math.max(1, s.wave), W / 2, Tp);
       const hp = 1 + V.heartP * 0.35;
       for (let i = 0; i < maxL; i++) { const x = Rr - u * 0.6 - i * u * 1.5, y = Tp - u * 0.25, k = i === Math.max(0, s.lives - 1) ? hp : 1; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = i < s.lives ? "#ff6b7d" : light ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.moveTo(0, u * 0.55); ctx.bezierCurveTo(-u, -u * 0.1, -u * 0.45, -u * 0.7, 0, -u * 0.15); ctx.bezierCurveTo(u * 0.45, -u * 0.7, u, -u * 0.1, 0, u * 0.55); ctx.fill(); ctx.restore(); }
@@ -567,8 +582,14 @@
     }
     for (const c of V.coins) { if (c.t < 0) continue; ctx.save(); ctx.translate(c.x, c.y); ctx.scale(Math.abs(Math.cos(c.t * 11 + c.ph)) * 0.8 + 0.2, 1); ctx.shadowColor = tc.coin; ctx.shadowBlur = 10; ctx.fillStyle = tc.coin; circ(ctx, 0, 0, u * 0.36); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5; circ(ctx, 0, 0, u * 0.22); ctx.stroke(); ctx.restore(); }
     if (V.banner && ui.mode === "play") { const b = V.banner, a = Math.min(1, b.l * 2, (b.m - b.l) * 3), k = 1 + 0.5 * Math.pow(Math.max(0, 1 - (b.m - b.l) * 4), 2); ctx.save(); ctx.translate(W / 2, H * 0.2); ctx.scale(k, k); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = FG; ctx.shadowColor = tc.shield; ctx.shadowBlur = 14; ctx.font = F(800, u * 2.4); ctx.fillText(b.t, 0, 0); ctx.restore(); }
-    if (V.toast && ui.mode === "play") { const b = V.toast, a = Math.min(1, b.l * 2.5, (b.m - b.l) * 4), slide = (1 - Math.min(1, (b.m - b.l) * 4)) * u * 2; ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "center"; const y = H * 0.2 + u * 2.4 - slide; ctx.fillStyle = b.c; ctx.shadowColor = b.c; ctx.shadowBlur = 12; ctx.font = F(900, u * 1.15); ctx.fillText(b.t, W / 2, y); ctx.shadowBlur = 0; ctx.fillStyle = FG; ctx.font = F(600, u * 0.75); ctx.fillText(b.sub, W / 2, y + u * 1.15); ctx.restore(); }
-    if (ui.first && ui.mode === "play" && s.wave <= 2) { ctx.textAlign = "center"; ctx.font = F(700, u * 0.85); ctx.fillStyle = FG; ctx.globalAlpha = 0.85; ctx.fillText(ui.held ? "HOLD  →  tight orbit · fast spin · big shield" : "RELEASE  →  wide orbit · slow spin · long reach", W / 2, H - pad - ui.inset.b - u * 2.6 - (s.combo >= 2 ? u * 1.6 : 0)); ctx.globalAlpha = 1; }
+    if (V.toast && ui.mode === "play") { const b = V.toast, a = Math.min(1, b.l * 2.5, (b.m - b.l) * 4), slide = (1 - Math.min(1, (b.m - b.l) * 4)) * u * 2; ctx.save(); ctx.globalAlpha = a; // NEW-enemy toast sits off the arena so it never covers incoming enemies: the side column in landscape, the band under WAVE in portrait
+      const side = Math.max(0, ui.ox - L - 10), useSide = side >= u * 8, tx = useSide ? L : W / 2, y = (useSide ? H * 0.42 : Tp + u * 2.3) - slide; ctx.textAlign = useSide ? "left" : "center"; ctx.fillStyle = T.light ? T.fg : b.c; ctx.shadowColor = b.c; ctx.shadowBlur = T.light ? 4 : 12; ctx.font = F(900, fitSz(ctx, F, 900, b.t, u * 1.15, useSide ? side : Math.max(u * 9, W - pad * 2 - u * 10))); ctx.fillText(b.t, tx, y); ctx.shadowBlur = 0; ctx.fillStyle = FG; ctx.font = F(600, u * 0.75); let yy = y + u * 1.15; for (const ln of wrap(ctx, b.sub || "", useSide ? side : Math.max(u * 9, W - pad * 2 - u * 10))) { ctx.fillText(ln, tx, yy); yy += u * 0.95; } ctx.restore(); }
+    // first three runs: say the goal, then keep the hold/release hint up for waves 1-2 (top area in portrait, clear of the corner buttons)
+    if (ui.mode === "play" && !s.mp && (V.st.runs || 0) <= 3 && s.wave <= 2) { const port = H > W * 1.1, ab = ui.oy + LH * ui.scale, side = Math.max(0, ui.ox - L - 10);
+      // portrait: everything goes in the empty band under the arena; landscape: the card uses the side column when there is room
+      const hy = port ? Math.min(ab + u * 5.6, B - u * 4.2) : H - pad - ui.inset.b - u * 2.6 - (s.combo >= 2 ? u * 1.6 : 0); ctx.textAlign = "center";
+      if (s.wave <= 1 && ui.t < 300) { const a = Math.min(1, ui.t / 20, (300 - ui.t) / 40), useSide = !port && side >= u * 7, bw = useSide ? side : Math.min(W - pad * 2, u * 17), bh = u * 3.6, bx = useSide ? L : W / 2 - bw / 2, by = port ? hy - u * 5.0 : useSide ? H * 0.42 : H * 0.62, cxm = bx + bw / 2; ctx.globalAlpha = a; ctx.fillStyle = "rgba(8,10,24,.78)"; rrect(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(900, fitSz(ctx, F, 900, "BLOCK THE ARROWS", u * 1.25, bw - u)); ctx.fillText("BLOCK THE ARROWS", cxm, by + bh * 0.45); ctx.fillStyle = "#ffd24d"; ctx.font = F(800, fitSz(ctx, F, 800, "protect the core", u * 0.85, bw - u)); ctx.fillText("protect the core", cxm, by + bh * 0.8); ctx.globalAlpha = 1; }
+      ctx.font = F(700, Math.min(u * 0.85, (W - pad * 2) / 30)); ctx.fillStyle = FG; ctx.globalAlpha = 0.85; ctx.fillText(ui.held ? "HOLD  →  tight orbit · fast spin · big shield" : "RELEASE  →  wide orbit · slow spin · long reach", W / 2, hy); ctx.globalAlpha = 1; }
     for (const p of V.sp) { ctx.globalAlpha = Math.max(0, p.l / p.m); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } ctx.globalAlpha = 1;
     if (ui.mode === "paused") {
       veil(0.55); ctx.textAlign = "center"; ctx.fillStyle = FG; ctx.font = F(900, u * 2.4); ctx.fillText("PAUSED", W / 2, H / 2 - u * 0.5); ctx.font = F(600, u * 0.9); ctx.fillStyle = DIM; ctx.fillText("tap or press any key to resume", W / 2, H / 2 + u * 1.2); ctx.font = F(600, u * 0.7); ctx.fillText("menu: the ☰ button, or Q", W / 2, H / 2 + u * 2.6);
@@ -633,7 +654,9 @@
     g.cells.forEach((c) => { const x = Math.sin(t * c.wx + c.px) * hw * c.ax * 1.1, y = Math.sin(t * c.wy + c.py) * hh * c.ay * 1.1; ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot + t * c.rw); ctx.scale(1, c.tl + 0.1 * Math.sin(t * c.tw + c.px)); drawCell(kk, c, 0, 0, c.r, 0.05 + 0.05 * ((c.r - 44) / 52), 0, ui, true); ctx.restore(); });
   }
   // back to the Claude Games hub (site root). Works from /games/exo-core/ or /games/exo-core/index.html.
-  function goHub() { let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
+  // the changelog returns to wherever it was opened from (the title screen version button, or Settings)
+  function logBack(ui) { if (V.logFrom === "title") ui.go("title"); else ui.go("settings"); }
+  function goHub() { const h = location.hostname; if (!/netlify\.app$|^localhost$|^127\./.test(h)) { const a = document.createElement("a"); a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; } let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
   function drawHubBtn(ctx, r, u, F) {
     rrect(ctx, r.x, r.y, r.w, r.h, r.h / 2); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.font = F(900, r.h * 0.62); ctx.fillText("\u2039", r.x + r.h * 0.42, r.y + r.h * 0.68); ctx.font = F(800, Math.min(u * 0.8, r.h * 0.38)); ctx.fillText("ALL GAMES", r.x + r.h * 0.95, r.y + r.h * 0.63);
@@ -648,10 +671,12 @@
     if (swy) { ctx.translate(CX, CY); ctx.rotate(0.006 * Math.sin(tt * 0.31)); ctx.translate(-CX + Math.sin(tt * 0.23) * 3.5, -CY + Math.cos(tt * 0.19) * 3); }
     camApply(ctx, ui, 1); ctx.translate(CX, CY);
     const rr = Rw * (0.92 + 0.08 * pop), span = arcText(ctx, "EXO CORE", 0, 0, rr, mid, F(900, sw), FG, tc.shield);
-    const sh = (t * 0.35) % 2.2; if (sh < 1) { ctx.save(); ctx.globalAlpha = 0.5 * Math.sin(sh * Math.PI); arcText(ctx, "EXO CORE", 0, 0, rr, mid - span / 2 + sh * span, F(900, sw), "#fff", null); ctx.restore(); }
+    // (the old shine pass drew a second, offset copy of the title, which read as ghost letters: removed)
     ctx.restore();
-    ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = F(800, u * 1.05); ctx.fillText("CLICK TO PLAY", pad, pad + u * 1.2); ctx.fillStyle = DIM; ctx.font = F(800, u * 0.8); ctx.fillText("v" + GAME_VERSION, pad, pad + u * 2.4);
-    const bw = Math.min(u * 8.2, W * 0.45), bh = u * 1.9, bx = W - pad - bw, by = pad * 0.8; V.title.rects = [{ x: bx, y: by, w: bw, h: bh }]; const hr = { x: pad, y: pad + u * 3.2, w: Math.max(u * 7.4, 120), h: Math.max(u * 2.1, 44) }; V.title.rects.push(hr); drawHubBtn(ctx, hr, u, F);
+    ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = F(800, u * 1.05); ctx.fillText(isTouch(ui) ? "TAP TO PLAY" : "CLICK TO PLAY", pad, pad + u * 1.2); 
+    const bw = Math.min(u * 8.2, W * 0.45), bh = u * 1.9, bx = W - pad - bw, by = pad * 0.8; V.title.rects = [{ x: bx, y: by, w: bw, h: bh }]; const vr = { x: pad, y: pad + u * 1.9, w: Math.max(u * 7.4, 130), h: Math.max(u * 2.5, 48) }, hr = { x: pad, y: vr.y + vr.h + u * 0.5, w: vr.w, h: Math.max(u * 2.1, 44) }; V.title.rects.push(hr, vr); drawHubBtn(ctx, hr, u, F);
+    // version number as a button (house standard): opens the in-game changelog
+    rrect(ctx, vr.x, vr.y, vr.w, vr.h, 12); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, fitSz(ctx, F, 800, "v" + GAME_VERSION, Math.min(u * 0.85, vr.h * 0.36), vr.w - u)); ctx.fillText("v" + GAME_VERSION, vr.x + vr.w / 2, vr.y + vr.h * 0.47); ctx.fillStyle = DIM; ctx.font = F(600, Math.min(u * 0.55, vr.h * 0.24)); ctx.fillText("View changelog", vr.x + vr.w / 2, vr.y + vr.h * 0.8);
     rrect(ctx, bx, by, bw, bh, 10); ctx.fillStyle = "rgba(8,12,28,.6)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, u * 0.8); ctx.fillText("NEXT STYLE ›", bx + bw / 2, by + bh * 0.46); ctx.font = F(600, u * 0.5); ctx.fillStyle = DIM; ctx.fillText(THEMES[titleTheme(ui)].name, bx + bw / 2, by + bh * 0.8);
   }
   const MENU_COL = { play: "#7dff9c", skills: "#d49aff", styles: "#ffd24d", codex: "#8fe4ff", settings: "#b8c4e8", replays: "#ff9a5a", single: "#7dff9c", coop: "#4ac8ff", vs: "#ff6a8a", bots: "#ff7ad0", back: "#b0b8d0" };
@@ -701,7 +726,7 @@
   function drawPanel(ui, k, r, col, hz, sel, id, vert) {
     const { ctx, u, F } = k, cx = r.x + r.w / 2, cy = r.y + r.h / 2, sc = 1 + 0.025 * hz; ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
     rrect(ctx, r.x, r.y, r.w, r.h, Math.min(24, r.h * 0.1)); const g = ctx.createLinearGradient(r.x, r.y, vert ? r.x : r.x + r.w, vert ? r.y + r.h : r.y); g.addColorStop(0, col + "55"); g.addColorStop(1, "rgba(8,12,28,.9)"); if (hz > 0.02) { ctx.shadowColor = col; ctx.shadowBlur = 26 * hz; } ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0; holdFill(ctx, sel, 0.22); ctx.lineWidth = sel ? 4 : 2; ctx.strokeStyle = sel ? "#fff" : col; ctx.stroke();
-    const ctlH = r.ctl ? r.ctl.h + u * 0.9 : 0, zoneH = r.h - ctlH - u * 0.4, ir = Math.min(vert ? Math.min(r.w * 0.2, (zoneH - u * 4.4) / 2) : zoneH * 0.32, u * 3); let ix, iy, tx, ta;
+    const ctlH = r.ctl ? r.ctl.h + u * 0.9 : 0, zoneH = r.h - ctlH - u * 0.4, ir = Math.max(4, Math.min(vert ? Math.min(r.w * 0.2, (zoneH - u * 4.4) / 2) : zoneH * 0.32, u * 3)); let ix, iy, tx, ta;
     if (vert) { ix = cx; iy = r.y + u * 0.9 + ir; tx = cx; ta = "center"; } else { ix = r.x + u * 0.9 + ir; iy = r.y + zoneH / 2 + u * 0.3; tx = ix + ir + u * 1.0; ta = "left"; }
     ctx.fillStyle = col; circ(ctx, ix, iy, ir); ctx.fill(); icon(ctx, MENU_ICON[id], ix, iy, ir * 0.62, "#0a0e1c"); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.globalAlpha = 0.5; circ(ctx, ix, iy, ir * 1.22); ctx.stroke(); ctx.globalAlpha = 1;
     const ty = vert ? iy + ir + u * 1.5 : iy - u * 0.1, mw = vert ? r.w - u * 1.4 : r.x + r.w - tx - u * 0.9, ls = fitSz(ctx, F, 900, MENU_LABEL[id], u * (vert ? 1.3 : 1.7), mw); ctx.textAlign = ta; ctx.fillStyle = "#fff"; ctx.font = F(900, ls); ctx.fillText(MENU_LABEL[id], tx, ty);
@@ -740,7 +765,7 @@
     const { ctx, W, u, F, FG, coinIcon, shardIcon, tc } = k, men = V.menu, ids = PAGE_IDS[pg], top = k.top, lay = menuLayout(ui, k, pg, top), lp = ui.lastPtr, mouse = live && men.tr >= 1 && lp && lp.type === "mouse" && ui.mode === "menu";
     ctx.save(); ctx.translate(xoff, 0);
     const hy = k.hy; ctx.textAlign = "center"; ctx.fillStyle = FG; ctx.shadowColor = tc.shield; ctx.shadowBlur = 16; ctx.font = F(900, Math.min(W * 0.075, u * 2.1)); { const ttl = pg === "main" ? "EXO CORE" : "PLAY", brr = backRect(ui, k); ctx.fillText(ttl, Math.max(W / 2, brr.x + brr.w + 10 + ctx.measureText(ttl).width / 2), hy); } ctx.shadowBlur = 0;
-    const row = hy + u * 1.7; coinIcon(W / 2 - u * 3.4, row, u * 0.4); ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = F(800, u * 0.8); ctx.fillText(String(ui.coins), W / 2 - u * 2.8, row + u * 0.28); shardIcon(W / 2 + u * 0.8, row, u * 0.34); ctx.fillStyle = "#4aa8ff"; ctx.fillText(String(ui.shards), W / 2 + u * 1.4, row + u * 0.28);
+    const row = hy + u * 1.7; coinIcon(W / 2 - u * 3.4, row, u * 0.4); ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = F(800, u * 0.8); ctx.fillText(String(ui.coins), W / 2 - u * 2.8, row + u * 0.28); shardIcon(W / 2 + u * 0.8, row, u * 0.34); ctx.fillStyle = shardCol(); ctx.fillText(String(ui.shards), W / 2 + u * 1.4, row + u * 0.28);
     const rects = ids.map((id) => lay[id] || null), hv = mouse ? hitSmall(rects.map((r, i) => r && ids[i] !== "back" ? r : null), lp) : -1, kk = 1 - Math.exp(-dtm * 14);
     if (live) { ids.forEach((id, i) => { const tg = i === hv ? 1 : hv < 0 && i === men.sel ? 0.5 : 0; men.hz[i] = (men.hz[i] || 0) + (tg - (men.hz[i] || 0)) * kk; }); men.rects.length = 0; }
     const ctr = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
@@ -791,20 +816,22 @@
     else if (id === "mpc") { st.mpc = st.mpc ? 0 : 1; FX.nav(); }
     else if (id === "rspeed") { st.rspeed = RSPEEDS[(RSPEEDS.indexOf(st.rspeed) + 1) % RSPEEDS.length]; FX.nav(); }
     else if (id === "stats") { FX.nav(); ui.go("stats"); return; }
-    else if (id === "log") { FX.nav(); V.lg.scroll = 0; ui.go("log"); return; }
+    else if (id === "log") { FX.nav(); V.lg.scroll = 0; V.logFrom = "settings"; ui.go("log"); return; }
     else if (id === "resetdev" || id === "resetmain") { const c = V.setm.conf; if (c && c.id === id && performance.now() < c.until) { resetSave(id === "resetdev" ? "dev" : "main"); return; } V.setm.conf = { id, until: performance.now() + 4000 }; FX.nope(); return; }
-    else if (id === "dev") { rawStore("gyre.devflag", DEV ? "0" : "1"); FX.nav(); try { location.reload(); } catch (_) {} return; }
+    else if (id === "dev") { const c = V.setm.conf; if (!(c && c.id === id && performance.now() < c.until)) { V.setm.conf = { id, until: performance.now() + 4000 }; FX.nope(); return; } rawStore("gyre.devflag", DEV ? "0" : "1"); FX.nav(); try { location.reload(); } catch (_) {} return; }
     else if (id === "back") { ui.toMenu(); return; }
     saveSet(ui);
   }
   function drawSettings(ui, k) {
     const { ctx, W, H, u, L, Rr, Tp, FG, DIM, F, veil } = k, sm = V.setm; veil(0.62); sm.rects.length = 0;
     ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.5); ctx.fillText("SETTINGS", L, Tp + u * 0.5);
-    const n = setRows().length, gap = u * 0.45, top = Tp + u * 1.9, cols2 = k.land ? 2 : 1, rowsN = Math.ceil(n / cols2), bh = Math.min(u * 2.6, (k.B - u * 4.4 - top - gap * (rowsN - 1)) / rowsN), bw = cols2 === 2 ? (W - L * 2 - gap) / 2 : Math.min(W - L * 2, u * 22), x = W / 2 - bw / 2; let y = top;
-    const val = (id) => id === "vol" ? (ui.set.vol ? Math.round(ui.set.vol * 100) + "%" : "OFF") : id === "music" ? (FX.TRACKS[ui.set.track] ? FX.TRACKS[ui.set.track].name : "OFF") : id === "mvol" ? Math.round(ui.set.mvol * 100) + "%" : id === "shake" || id === "sway" || id === "bg" ? (ui.set[id] ? "ON" : "OFF") : id === "bl" ? ["NOVICE", "MEDIUM", "PRO"][ui.set.bl || 0] : id === "mpc" ? (ui.set.mpc ? "KEYS + MOUSE" : "SPLIT KEYS") : id === "exp" ? (ui.set.exp ? "ON" : "OFF") : id === "rspeed" ? ui.set.rspeed + "×" : id === "dev" ? (DEV ? "ON" : "OFF") : (id === "resetdev" || id === "resetmain") ? (V.setm.conf && V.setm.conf.id === id && performance.now() < V.setm.conf.until ? "TAP AGAIN" : "RESET") : "";
+    const n = setRows().length, gap = u * 0.45, top = Tp + u * 1.9, cols2 = k.land ? 2 : 1, avail = k.B - u * 1.4 - top, perCol = Math.max(1, Math.min(Math.ceil(n / cols2), Math.floor((avail + gap) / (44 + gap)))), per = perCol * cols2, pages = Math.ceil(n / per), page = Math.min(pages - 1, Math.floor(sm.sel / per)), rowsN = perCol, bh = Math.min(u * 2.6, (avail - gap * (rowsN - 1)) / rowsN), bw = cols2 === 2 ? (Math.min(Rr, W - L) - L - gap) / 2 : Math.min(W - L * 2, u * 22), x = W / 2 - bw / 2; let y = top; sm.per = per; sm.pages = pages; sm.pageRect = null;
+    // too many rows to fit at a comfortable size: show them a page at a time with a PAGE button (keyboard cycling flips pages by itself)
+    if (pages > 1) { const pr = { x: Math.min(Rr, W - L) - u * 7, y: Tp - u * 0.9, w: u * 7, h: Math.max(44, u * 2.1) }; sm.pageRect = pr; btn(k, pr, "PAGE " + (page + 1) + "/" + pages + " ›", { col: "#7ad0ff", size: Math.min(u * 0.8, pr.h * 0.4) }); }
+    const val = (id) => id === "vol" ? (ui.set.vol ? Math.round(ui.set.vol * 100) + "%" : "OFF") : id === "music" ? (FX.TRACKS[ui.set.track] ? FX.TRACKS[ui.set.track].name : "OFF") : id === "mvol" ? Math.round(ui.set.mvol * 100) + "%" : id === "shake" || id === "sway" || id === "bg" ? (ui.set[id] ? "ON" : "OFF") : id === "bl" ? ["NOVICE", "MEDIUM", "PRO"][ui.set.bl || 0] : id === "mpc" ? (ui.set.mpc ? "KEYS + MOUSE" : "SPLIT KEYS") : id === "exp" ? (ui.set.exp ? "ON" : "OFF") : id === "rspeed" ? ui.set.rspeed + "×" : id === "dev" ? (V.setm.conf && V.setm.conf.id === id && performance.now() < V.setm.conf.until ? "TAP AGAIN" : DEV ? "ON" : "OFF") : (id === "resetdev" || id === "resetmain") ? (V.setm.conf && V.setm.conf.id === id && performance.now() < V.setm.conf.until ? "TAP AGAIN" : "RESET") : "";
     const label = { vol: "SOUND VOLUME", music: "MUSIC", mvol: "MUSIC VOLUME", shake: "SCREEN SHAKE", sway: "CAMERA SWAY", bg: "BACKGROUND BOTS", bl: "BOT STRENGTH", mpc: "2 PLAYER KEYS (PC)", rspeed: "REPLAY SPEED", stats: "STATS", log: "CHANGELOG", exp: "EXPERIMENTAL FEATURES", dev: "DEV MODE", resetdev: "RESET DEV SAVE", resetmain: "RESET REAL SAVE", back: "BACK" },
-      hint = { vol: "sound effects", music: "tap to change song  ·  OFF to mute", mvol: "background music level", shake: "hits, big kills, shockwaves", sway: "slow camera drift and tilt", bg: "faint bots playing behind your run", bl: "AI opponent in co-op and versus", mpc: "split keyboard, or keyboard vs mouse", rspeed: "death replay and saved replays", stats: "lifetime numbers", log: "what changed in each version", exp: "unlocks the beta 3D style in Styles", dev: "unlocks everything · separate save · restarts the game", resetdev: "wipes the dev save only", resetmain: "wipes your REAL progress, replays and stats" };
-    setRows().forEach((id, i) => { const cI = cols2 === 2 ? Math.floor(i / rowsN) : 0, xx = cols2 === 2 ? L + cI * (bw + gap) : x; y = top + (i - cI * rowsN) * (bh + gap); const r = { x: xx, y, w: bw, h: bh }, sel = i === sm.sel; sm.rects[i] = r;
+      hint = { vol: "sound effects", music: "tap to change song  ·  OFF to mute", mvol: "background music level", shake: "hits, big kills, shockwaves", sway: "slow camera drift and tilt", bg: "faint bots playing behind the menu", bl: "AI opponent in co-op and versus", mpc: "split keyboard, or keyboard vs mouse", rspeed: "death replay and saved replays", stats: "lifetime numbers", log: "what changed in each version", exp: "unlocks the beta 3D style in Styles", dev: "unlocks everything · separate save · restarts the game", resetdev: "wipes the dev save only", resetmain: "wipes your REAL progress, replays and stats" };
+    setRows().forEach((id, i) => { if (Math.floor(i / per) !== page) { sm.rects[i] = null; return; } const j = i - page * per, cI = cols2 === 2 ? Math.floor(j / rowsN) : 0, xx = cols2 === 2 ? L + cI * (bw + gap) : x; y = top + (j - cI * rowsN) * (bh + gap); const r = { x: xx, y, w: bw, h: bh }, sel = i === sm.sel; sm.rects[i] = r;
       btn(k, r, label[id], { sel, hold: true, left: id !== "back", sub: hint[id], col: "#7ad0ff", size: Math.min(u * 1.1, bh * 0.4) });
       if (id !== "back") { ctx.textAlign = "right"; ctx.fillStyle = "#7ad0ff"; ctx.font = F(900, Math.min(u * 1.2, bh * 0.45)); ctx.fillText(id === "stats" || id === "log" ? "›" : val(id), xx + bw - u * 0.8, y + bh * 0.64); } });
     ctx.textAlign = "center"; ctx.fillStyle = DIM; ctx.font = F(700, u * 0.62); ctx.fillText("EXO CORE  v" + GAME_VERSION, W / 2, k.B - u * 0.3);
@@ -1102,7 +1129,7 @@
   }
   function overAct(ui, i) {
     const st = root.__lab && root.__lab.state; FX.nav();
-    if (i === 0) { if (performance.now() > ui.overAt) ui.startGame(ui.gameMode); } else if (i === 1) saveReplay(st, ui); else if (i === 2) ui.toMenu(); else if (i === 3) ui.openShop("styles");
+    if (i === 0) { if (performance.now() > ui.overAt) ui.startGame(ui.gameMode); } else if (i === 1) saveReplay(st, ui); else if (i === 2) ui.toMenu(); else if (i === 3) { const ai = affordNode(ui); V.shop.pick = ai; ui.openShop(ai >= 0 ? "tree" : "styles"); }
   }
   // ---------------------------------------------------------------- beta 3D look ("Solid"): the normal enemy drawing, stacked a few times in a darker shade for depth, then a soft highlight from one fixed light
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = (v) => Math.max(0, Math.round(v * k)); return "#" + [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join(""); };
@@ -1130,7 +1157,7 @@
       ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const q = (t * 1.8 + i / 3) % 1; ctx.globalAlpha = (1 - q) * 0.8; ctx.beginPath(); ctx.arc(0, 0, R * (1 + q * 1.1), 0, TAU); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
     else { const q = t - 1.5; if (q < 0.35) { ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - q / 0.35)})`; ctx.fillRect(0, 0, W, H); }
       ctx.strokeStyle = "rgba(255,230,150,.8)"; ctx.lineWidth = 6 * Math.max(0, 1 - q); ctx.beginPath(); ctx.arc(cx, cy, q * Math.hypot(W, H) * 0.9, 0, TAU); ctx.stroke();
-      const a = Math.max(0, Math.min(1, (q - 0.25) * 2.5, (1.2 - q) * 3)); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 10; ctx.fillStyle = "#4aa8ff"; ctx.font = F(900, u * 2.2); ctx.fillText("+" + f.sh + " SHARDS", W / 2, H / 2 - u * 0.4); ctx.fillStyle = "#ffd24d"; ctx.fillText("+" + f.cn + " COINS", W / 2, H / 2 + u * 2.4); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+      const a = Math.max(0, Math.min(1, (q - 0.25) * 2.5, (1.2 - q) * 3)); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.shadowColor = "#000"; ctx.shadowBlur = 10; ctx.fillStyle = "#4aa8ff"; ctx.font = F(900, fitSz(ctx, F, 900, "+" + f.cn + " BONUS COINS", u * 2.2, W * 0.88)); ctx.fillText("+" + f.sh + " SHARDS", W / 2, H / 2 - u * 0.4); ctx.fillStyle = "#ffd24d"; ctx.fillText("+" + f.cn + " BONUS COINS", W / 2, H / 2 + u * 2.4); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
   }
 
   function drawOver(ui, k, s) {
@@ -1143,10 +1170,10 @@
     ctx.fillStyle = FG; ctx.font = F(900, u * (cen ? 3 : 3.8)); ctx.fillText(String(s.score), cx, y); y += u * 1.5;
     if (ui.newBest) { ctx.fillStyle = tc.core; ctx.font = F(800, u * 0.95); ctx.fillText("★ NEW BEST ★", cx, y); } else { ctx.fillStyle = DIM; ctx.font = F(700, u * 0.85); ctx.fillText("best " + ui.best, cx, y); } y += u * 1.3;
     ctx.fillStyle = DIM; ctx.font = F(600, u * 0.78); ctx.fillText(`wave ${s.wave}  ·  ${s.ev.kills} destroyed  ·  ${Math.round(s.t / 60)} s`, cx, y); y += u * 1.5;
-    const w1 = u * 5.5; let x0 = cen ? cx - w1 : cx; coinIcon(x0 + u * 0.4, y - u * 0.25, u * 0.38); ctx.textAlign = "left"; ctx.fillStyle = tc.coin; ctx.font = F(800, u * 0.85); ctx.fillText("+" + (s.coins + (V.fin ? V.fin.cn : 0)), x0 + u * 1, y); shardIcon(x0 + w1 * 0.55, y - u * 0.25, u * 0.32); ctx.fillStyle = "#4aa8ff"; ctx.fillText("+" + (V.fin ? V.fin.sh : 0), x0 + w1 * 0.55 + u * 0.6, y); y += u * 1.2;
+    const w1 = u * 5.5; let x0 = cen ? cx - w1 : cx; coinIcon(x0 + u * 0.4, y - u * 0.25, u * 0.38); ctx.textAlign = "left"; ctx.fillStyle = tc.coin; ctx.font = F(800, u * 0.85); const ctxt = "+" + (s.coins + (V.fin ? V.fin.cn : 0)), sx = Math.max(x0 + w1 * 0.55, x0 + u * 1 + ctx.measureText(ctxt).width + u * 0.9); ctx.fillText(ctxt, x0 + u * 1, y); shardIcon(sx, y - u * 0.25, u * 0.32); ctx.fillStyle = shardCol(); ctx.fillText("+" + (V.fin ? V.fin.sh : 0), sx + u * 0.6, y); y += u * 1.2; if ((V.st.runs || 0) <= 3) { ctx.fillStyle = "rgba(220,228,255,.75)"; ctx.font = F(700, u * 0.62); ctx.fillText("◆ shards buy skills · coins buy styles", x0, y - u * 0.15); y += u * 0.8; }
     // buttons: retry, save replay, menu, shop
     const bh = u * 2.3, gap = u * 0.5, bw = (Math.min(pn.w, u * 26) - gap) / 2, bx = pn.x; V.over.rects.length = 0;
-    const defs = [["RETRY", "tap anywhere", tc.shield], [ui.replaySaved === ui.runId ? "SAVED ✓" : "SAVE REPLAY", "or press R", "#ff9a5a"], ["MENU", "or press Q", "#b0b8d0"], ["SHOP", "or press S", "#ffd24d"]];
+    const tch = isTouch(ui), canUp = affordNode(ui) >= 0, defs = [["RETRY", tch ? "tap anywhere" : "or press space", tc.shield], [ui.replaySaved === ui.runId ? "SAVED ✓" : "SAVE REPLAY", tch ? "" : "or press R", "#ff9a5a"], ["MENU", tch ? "" : "or press Q", "#b0b8d0"], [canUp ? "UPGRADE ◆" : "STYLES", canUp ? "you can buy a skill" : tch ? "" : "or press S", "#ffd24d"]];
     defs.forEach((d, i) => { const r = { x: bx + (i % 2) * (bw + gap), y: y + ((i / 2) | 0) * (bh + gap), w: bw, h: bh }; V.over.rects[i] = r;
       btn(k, r, d[0], { sel: i === 0 && performance.now() > ui.overAt, col: d[2], sub: d[1], size: u * 0.95 }); });
     if (V.over.msgT > 0) { ctx.globalAlpha = Math.min(1, V.over.msgT * 2); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 10; ctx.font = F(800, u * 0.85); ctx.fillText(V.over.msg, fr.x + fr.w / 2, fr.y + fr.h - u * 0.8); ctx.shadowBlur = 0; }
@@ -1158,7 +1185,7 @@
     const { ctx, W, H, u, L, Rr, Tp, FG, DIM, F, coinIcon, shardIcon, tc } = k, sh = V.shop, g = shopGeom(ui), items = shopItems(), styles = sh.tab === "styles", ptr = !!ui.lastPtr; sh.rects = [];
     const slide = 1 - Math.pow(1 - Math.min(1, sh.t * 3), 3);
     ctx.fillStyle = styles ? "rgba(5,7,16,.12)" : "rgba(5,7,16,.72)"; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.5); ctx.fillText(styles ? "SHOP" : "SKILL TREE", L, Tp + u * 0.5);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.5); ctx.fillText(styles ? "STYLES" : "SKILLS", L, Tp + u * 0.5);
     ctx.textAlign = "right"; ctx.globalAlpha = styles ? 1 : 0.5; coinIcon(Rr - u * 0.4, Tp - u * 0.25, u * 0.42); ctx.fillStyle = "#fff"; ctx.font = F(800, u * 0.95); ctx.fillText(String(ui.coins), Rr - u * 1.1, Tp + u * 0.05);
     ctx.globalAlpha = styles ? 0.5 : 1; shardIcon(Rr - u * 4.4, Tp - u * 0.25, u * 0.34); ctx.fillStyle = "#7ad0ff"; ctx.fillText(String(ui.shards), Rr - u * 5.0, Tp + u * 0.05); ctx.globalAlpha = 1;
     const btn = (i, x, y, w, h, label, active, col) => { const sel = i === sh.sel; sh.rects[i] = { x, y, w, h }; rrect(ctx, x, y, w, h, 10); ctx.fillStyle = active ? "rgba(30,40,80,.95)" : "rgba(10,14,30,.7)"; ctx.fill(); ctx.lineWidth = sel ? 3 : 1.2; ctx.strokeStyle = sel ? "#fff" : active ? col : "rgba(255,255,255,.22)"; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = active || sel ? "#fff" : "rgba(220,230,255,.7)"; ctx.font = F(800, u * 0.78); ctx.fillText(label, x + w / 2, y + h / 2 + u * 0.28); };
@@ -1189,7 +1216,7 @@
       const sel = items[sh.sel] === id; if (sel && !owned) { ctx.fillStyle = ui.coins >= th0.price ? "#ffd24d" : "rgba(220,230,255,.5)"; ctx.font = F(800, u * 0.8); ctx.fillText(ptr ? "HOLD TO BUY  ·  " + th0.price : "HOLD TO BUY  ·  " + th0.price, g.cx, ay + u * 0.7); } else if (sel && !eq) { ctx.fillStyle = "#7dff9c"; ctx.font = F(800, u * 0.8); ctx.fillText("HOLD TO EQUIP", g.cx, ay + u * 0.7); }
     } else {
       // skill tree
-      const land = k.land, gx1 = land ? W * 0.64 : Rr, y0 = Tp + u * 3.6, y1 = land ? k.B - u * 1.6 : H - k.pad - ui.inset.b - u * 6.6, cw = (gx1 - L) / LANES.length, rh = (y1 - y0 - u * 1.3) / NROWS, nr = Math.min(cw * 0.34, rh * 0.4), up = loadUp(), lane = (id) => NODE[id];
+      const land = k.land, gx1 = land ? W * 0.64 : Rr, y0 = Tp + u * 3.6, y1 = land ? k.B - u * 1.6 : H - k.pad - ui.inset.b - u * 6.6, cw = (gx1 - L) / LANES.length, rh = (y1 - y0 - u * 1.3) / NROWS, nr = Math.max(6, Math.min(cw * 0.34, rh * 0.4, (rh - u * 1.0) / 2)), up = loadUp(), lane = (id) => NODE[id];
       LANES.forEach((ln, c) => {
         const cx = L + cw * (c + 0.5), col = LANECOL[ln];
         if (ln === "drops") { ctx.save(); rrect(ctx, cx - cw / 2 + 2, y0 - u * 0.5, cw - 4, y1 - y0 + u * 0.4, 14); ctx.fillStyle = "rgba(255,225,77,.07)"; ctx.fill(); ctx.setLineDash([5, 6]); ctx.strokeStyle = "rgba(255,225,77,.5)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
