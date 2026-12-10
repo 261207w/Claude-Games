@@ -1,5 +1,11 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.2.0 (2026-12-10)
+- New "Cartridge shelf" look: every game is a game cartridge with a sticker label, grip ridges and a READY/SOON tab.
+- Animated background (slow warm light beams). Cartridges lift on hover and shine their label; on touch they press in and shine when opened.
+- Settings now has a "What's new in the hub" changelog. Version shown in the footer and Settings.
+- Animations switch off when the device asks for reduced motion.
+
 ## Hub v2.1.0 (2026-12-10)
 - New Claude Games app icon (claude-games-icon.png 1024px, apple-touch-icon.png 180px, favicon.png).
 - Settings button (top-right, clear of the Netlify badge) opens a panel with a Download icon button, plain steps for Add to Home Screen, and the hub version.
