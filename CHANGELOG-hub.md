@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.6.1 (2026-12-10)
+- Cartridges are solid 3D blocks when they spin and flip: 24px thick, plastic side and top edges with grip ridges show mid-turn, deeper perspective, a slight tilt in the spin, faces darken as they turn away, and the floor shadow narrows edge-on.
+- Safety net: if the shelf fails to draw on some browser, the games show as a plain list of Play buttons instead of vanishing.
+
 ## Hub v2.6.0 (2026-12-10)
 - Descriptions moved to the back of each cartridge. Flip: hover on a computer, tap the cartridge on a phone, or the Flip button (keyboard too). A gold flip badge and the button text show it can turn. Cartridges spin once when first pulled out (not with reduced motion).
 - Optional per-game back.jpg (1000x800) behind the description, with a cream wash for readability; plain cream when missing. Ideas can have one too.
