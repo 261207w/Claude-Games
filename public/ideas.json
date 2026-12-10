@@ -5,27 +5,6 @@
   "note": "Concepts only. These are not real games yet.",
   "ideas": [
     {
-      "id": "afterimage",
-      "name": "Afterimage",
-      "status": "idea",
-      "tag": "Illusion · your eyes paint it",
-      "seed": "stare + perception: colour your eyes make up",
-      "score": 28,
-      "description": "Stare at a strange negative picture for 20 seconds, then look at the white screen and see a full-colour photo that isn't there. Make your own from any photo and fool your friends.",
-      "loop": "",
-      "color": "#ff80ab",
-      "color2": "#004d40",
-      "primary": "mobile",
-      "platforms": [
-        "mobile",
-        "pc"
-      ],
-      "round": 2,
-      "spine": "ideas/afterimage/spine.jpg",
-      "label": "ideas/afterimage/label.jpg",
-      "created": "2026-12-10T15:27:38Z"
-    },
-    {
       "id": "coin-spin",
       "name": "Coin Spin",
       "status": "idea",
@@ -65,48 +44,6 @@
       "round": 2,
       "spine": "ideas/illusion-lab/spine.jpg",
       "label": "ideas/illusion-lab/label.jpg",
-      "created": "2026-12-10T15:27:38Z"
-    },
-    {
-      "id": "interference",
-      "name": "Interference",
-      "status": "idea",
-      "tag": "Physics · make wave patterns",
-      "seed": "touch + physics: waves crossing",
-      "score": 28,
-      "description": "Each finger on the screen is a wave source in a ripple tank. Put down two, three, ten fingers and watch real interference patterns bloom between them. Match target patterns.",
-      "loop": "",
-      "color": "#00e5ff",
-      "color2": "#001a33",
-      "primary": "mobile",
-      "platforms": [
-        "mobile",
-        "pc"
-      ],
-      "round": 2,
-      "spine": "ideas/interference/spine.jpg",
-      "label": "ideas/interference/label.jpg",
-      "created": "2026-12-10T15:27:38Z"
-    },
-    {
-      "id": "chladni",
-      "name": "Chladni",
-      "status": "idea",
-      "tag": "Physics · sound makes patterns",
-      "seed": "tune + physics: sand on a vibrating plate",
-      "score": 28,
-      "description": "Sand sits on a metal plate. Play a note and the plate vibrates, and the sand jumps into beautiful patterns, exactly as it does in real science labs. Find the frequencies that draw stars, flowers and faces.",
-      "loop": "",
-      "color": "#ffe082",
-      "color2": "#212121",
-      "primary": "pc",
-      "platforms": [
-        "pc",
-        "mobile"
-      ],
-      "round": 2,
-      "spine": "ideas/chladni/spine.jpg",
-      "label": "ideas/chladni/label.jpg",
       "created": "2026-12-10T15:27:38Z"
     },
     {

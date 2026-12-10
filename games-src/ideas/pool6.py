@@ -152,3 +152,7 @@ B6 = [
  X("air-drum","Air Drum","hit + webcam: drums in the air",(2,4,3,3,4,3),"exists already; laggy",P),
  X("torch-morse","Torch Morse","flash + real light: Morse with your torch",(4,3,1,3,4,5),"browsers can't control the phone torch",P),
 ]
+
+# became real (demo) games 2026-12-10; the build skips rows with a "became a real game" note
+_BUILT = {"interference", "afterimage", "chladni"}
+B6 = [r[:4] + ("became a real game (2026-12-10)",) + r[5:] if r[0] in _BUILT else r for r in B6]
