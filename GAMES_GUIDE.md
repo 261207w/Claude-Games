@@ -12,12 +12,18 @@ Rules of thumb: use pointer events (not mouse-only or touch-only), `viewport-fit
 
 ## Files each game provides
 - `public/games/<id>/index.html` (relative paths only)
-- `cover.jpg`: 900x900 square, used as the home-screen icon. Clean art, no small text.
-- `banner.jpg`: 1200x630 landscape, used on the expanded card. Fit for size: nothing important near the edges, because it is cropped to fit phone and laptop cards.
-- A `games.json` entry (see HUB.md), including `banner`.
+- `spine.jpg`: **160x800** portrait, the cartridge spine people see on the shelf. Template: `games-src/_templates/spine-template.png`.
+  - Put the game's name in its own lettering, running bottom to top (rotate the text 90° anticlockwise), big and bold: on a phone the spine is only about 38px wide.
+  - Keep everything important inside the white box (12px in from the sides, 80px in from top and bottom); the ends may be cropped on some screens.
+  - Optional small square of cover art near the top. Don't put the version on the art: the hub prints it from `games.json`.
+- `label.jpg`: **1000x800** (5:4), the art on the front of the cartridge, shown when the spine is tapped. Template: `games-src/_templates/label-template.png`.
+  - Like a real game label: key art plus the game's logo/name. Shown uncropped, but keep it 60px in from every edge (rounded corners and the label border cover the edge).
+- `cover.jpg`: 900x900 square. Used for the auto-made spine when there is no `spine.jpg`. Clean art, no small text.
+- `banner.jpg`: 1200x630 landscape. Used as the label when there is no `label.jpg`.
+- A `games.json` entry (see HUB.md), including `version` and `updated`, which you change on every version.
 
-## Keep the banner honest
-Each chat makes the banner for its own game. Update it infrequently, only when it has drifted noticeably from how the game looks or plays now (new art style, new name, major feature). Not on every update.
+## Keep the art honest
+Each chat makes the spine, label and banner for its own game. Update it infrequently, only when it has drifted noticeably from how the game looks or plays now (new art style, new name, major feature). Not on every update.
 
 ## Working together
-Only edit your own game's folder and your own entry in `games.json`. Always start from the current `public/`, never a stale copy, because a deploy uploads the whole folder. Deploy with `sh /home/claude/hub/tools/deploy.sh`. After every deploy, tell the user the game's version number at the end of the message.
+Only edit your own game's folder and your own entry in `games.json`. Always start from the current `public/`, never a stale copy, because a deploy uploads the whole folder. Publishing is limited: work on your own branch and push to main only when Wes says so. On every version, update `version` and `updated` in your `games.json` entry. Tell the user the game's version number at the end of every update message.

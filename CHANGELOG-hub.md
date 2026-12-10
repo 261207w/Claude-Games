@@ -1,5 +1,13 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.3.0 (2026-12-10)
+- The hub is a game shelf: each game is a cartridge standing on a wooden shelf, spine out. Tapping a spine lifts it and pulls the cartridge out below with its label art, and the description and Play button under it.
+- Each spine shows the game's version; the cartridge shows version and "Updated 5m ago / 3h ago / Yesterday / date". NEW tab on games updated in the last 48 hours.
+- New games.json fields: version, updated, spine, label (see HUB.md). Templates in games-src/_templates/. Games without art get an automatic spine and label.
+- Original synthesised music and sound effects (start after the first tap or key). Mute button top-left, Music and Sound effects toggles in Settings, remembered.
+- New cartridge-shaped app icon.
+- Keyboard: the shelf is one Tab stop, arrow keys move along it, Tab goes straight to Play, Esc closes.
+
 ## Hub v2.2.0 (2026-12-10)
 - New "Cartridge shelf" look: every game is a game cartridge with a sticker label, grip ridges and a READY/SOON tab.
 - Animated background (slow warm light beams). Cartridges lift on hover and shine their label; on touch they press in and shine when opened.
