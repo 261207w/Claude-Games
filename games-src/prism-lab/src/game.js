@@ -11,13 +11,9 @@
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
   // ---------- Hub link (falls back to the live site when opened outside it) ----------
-  document.querySelectorAll("[data-hub]").forEach(a => a.addEventListener("click", ev => {
-    const h = location.hostname;
-    if (!/netlify\.app$|^localhost$|^127\./.test(h)) {
-      ev.preventDefault();
-      window.open("https://exo-core-tidal.netlify.app/", "_blank", "noopener");
-    }
-  }));
+  if (!/netlify\.app$|^localhost$|^127\./.test(location.hostname)) {
+    document.querySelectorAll("[data-hub]").forEach(a => { a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; });
+  }
 
   // ---------- Sound ----------
   let ac = null;
