@@ -1,10 +1,11 @@
 // Echo: see by sound. Single-page three.js game for the Claude Games hub.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, Points, ShaderMaterial,
-  AdditiveBlending, Vector3, Vector4, Color,
+  AdditiveBlending, Vector3, Vector4, Color, CanvasTexture, LinearFilter,
 } from 'three';
+import { SKINS, buildAtlas, drawPreview, COLS } from './skins.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -15,7 +16,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const MODES = {
   hunt: { listeners: true, hum: false, memory: false, ping: false, steps: false, xray: false, music: false },
   calm: { listeners: false, hum: true, memory: true, ping: false, steps: false, xray: true, music: true },
-  echo: { listeners: true, hum: true, memory: false, ping: false, steps: true, walkSight: true, xray: true, music: true, tones: true },
+  echo: { listeners: true, hum: true, memory: false, ping: false, steps: true, walkSight: true, xray: true, music: true, tones: false, env: true },
 };
 let MODE = 'echo';
 let M = MODES.echo;
@@ -25,7 +26,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('echo.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('echo.' + k, JSON.stringify(v)); } catch {} },
 };
-const S = { vol: store.get('vol', 0.8), sens: store.get('sens', 1), calm: store.get('calm', false), touchUI: store.get('touchUI', false), dens: store.get('dens', 1), psize: store.get('psize', 1) };
+const S = { vol: store.get('vol', 0.8), sens: store.get('sens', 1), calm: store.get('calm', false), touchUI: store.get('touchUI', false), dev: store.get('dev', false), dens: store.get('dens', 1), psize: store.get('psize', 1) };
 
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
@@ -64,9 +65,10 @@ const mats = [];
 // ---------- world ----------
 const TS = 2;      // tile size (m)
 const WH = 2.6;    // wall height
-const NP = 12;     // pulse slots: 0-3 footsteps, 4-11 calls, echoes, listeners
+const NP = 16;     // pulse slots: 0-3 footsteps, 4-15 calls, bells, drips, echoes, listeners
 let W = 0, H = 0, grid = null;
 const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || grid[y * W + x] === 1;
+const walkable = (x, y) => !solid(x, y) && grid[y * W + x] !== 2; // 2 = chasm, 3 = water
 
 function makeMaze(cw, ch, R, braid, rooms) {
   W = cw * 2 + 1; H = ch * 2 + 1;
@@ -114,7 +116,7 @@ function los(ax, az, bx, bz) {
 
 // ---------- point cloud ----------
 const VERT = `
-attribute vec3 color; attribute vec4 aHitA; attribute vec4 aHitB; attribute vec4 aHitC; attribute float aSeed; attribute float aMem;
+attribute vec3 color; attribute vec4 aHitA; attribute vec4 aHitB; attribute vec4 aHitC; attribute vec4 aHitD; attribute float aSeed; attribute float aMem;
 uniform float uTime; uniform float uScale; uniform float uMem; uniform float uFlash;
 uniform vec4 uP[${NP}]; uniform vec4 uQ[${NP}]; uniform vec3 uC[${NP}];
 varying vec3 vCol; varying float vB;
@@ -122,7 +124,7 @@ void main(){
   vec4 mv = modelViewMatrix*vec4(position,1.);
   vec3 col = vec3(0.); float tot = 0.; float fr = 0.;
   for(int i=0;i<${NP};i++){
-    float h = i<4 ? aHitA[i] : (i<8 ? aHitB[i-4] : aHitC[i-8]);
+    float h = i<4 ? aHitA[i] : (i<8 ? aHitB[i-4] : (i<12 ? aHitC[i-8] : aHitD[i-12]));
     if(h<.5) continue;
     float d = distance(position, uP[i].xyz);
     if(d > uQ[i].x) continue;
@@ -142,23 +144,27 @@ void main(){
   gl_Position = projectionMatrix*mv;
 }`;
 const FRAG = `
+uniform sampler2D uAtlas; uniform vec2 uCell;
 varying vec3 vCol; varying float vB;
 void main(){
   if(vB < .004) discard;
-  vec2 c = gl_PointCoord-.5; float r = dot(c,c);
-  if(r > .25) discard;
-  float a = smoothstep(.25, .02, r);
+  vec2 pc = gl_PointCoord;
+  vec2 uv = (vec2(uCell.x, 3.0 - uCell.y) + vec2(pc.x, 1.0 - pc.y)) / vec2(8.0, 4.0);
+  float a = texture2D(uAtlas, uv).a;
+  if(a < .04) discard;
   gl_FragColor = vec4(vCol*a, a);
 }`;
 
 function pulseUniforms() {
   return {
-    uTime: { value: 0 }, uScale: { value: pointScale }, uMem: { value: 0 }, uFlash: { value: 1 },
+    uTime: { value: 0 }, uScale: { value: pointScale }, uMem: { value: 0 }, uFlash: { value: 1 }, uAtlas: atlasU, uCell: cellU,
     uP: { value: Array.from({ length: NP }, () => new Vector4(0, -99, 0, -99)) },
     uQ: { value: Array.from({ length: NP }, () => new Vector4(0.001, 0, 10, 1)) },
     uC: { value: Array.from({ length: NP }, () => new Vector3(1, 1, 1)) },
   };
 }
+const atlasTex = new CanvasTexture(buildAtlas()); atlasTex.minFilter = LinearFilter; atlasTex.generateMipmaps = false;
+const atlasU = { value: atlasTex }, cellU = { value: { x: 0, y: 0 } };
 const sharedU = pulseUniforms();
 function makeMat() {
   const m = new ShaderMaterial({
@@ -185,10 +191,25 @@ function buildPoints(R) {
     const i = ty * W + tx; tileStart[i] = P.length / 3;
     if (!solid(tx, ty)) {
       const x0 = tx * TS, z0 = ty * TS, cx = x0 + TS / 2, cz = z0 + TS / 2;
-      // floor: jittered grid
-      for (let a = 0; a < FG; a++) for (let b = 0; b < FG; b++) {
-        const x = x0 + (a + 0.2 + R() * 0.6) * TS / FG, z = z0 + (b + 0.2 + R() * 0.6) * TS / FG;
-        add(x, 0, z, floorC, x, z);
+      const kind = grid[i];
+      if (kind === 2) {
+        // chasm: no floor. A bright rim where it meets solid ground, and a few dots falling away below
+        for (const [dx, dz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          if (!walkable(tx + dx, ty + dz)) continue;
+          for (let a = 0; a < ED; a++) {
+            const u = (a + 0.5) / ED; let x, z;
+            if (dz !== 0) { x = x0 + u * TS; z = dz < 0 ? z0 : z0 + TS; } else { z = z0 + u * TS; x = dx < 0 ? x0 : x0 + TS; }
+            add(x, 0, z, [1, 0.95, 0.85], x, z, 0.02);
+            add(x, -0.5 - R() * 2.5, z, [0.25, 0.25, 0.32], x, z, 0.2);
+          }
+        }
+      } else {
+        // floor: jittered grid (water is bluer and denser)
+        const fg = kind === 3 ? FG + 1 : FG, fc = kind === 3 ? [0.28, 0.5, 1] : floorC;
+        for (let a = 0; a < fg; a++) for (let b = 0; b < fg; b++) {
+          const x = x0 + (a + 0.2 + R() * 0.6) * TS / fg, z = z0 + (b + 0.2 + R() * 0.6) * TS / fg;
+          add(x, kind === 3 ? 0.04 : 0, z, fc, x, z);
+        }
       }
       for (let k = 0; k < CEIL; k++) { const x = x0 + R() * TS, z = z0 + R() * TS; add(x, WH, z, ceilC, x, z); }
       // walls facing this tile
@@ -226,12 +247,13 @@ function buildPoints(R) {
   const hitA = new BufferAttribute(new Float32Array(n * 4), 4);
   const hitB = new BufferAttribute(new Float32Array(n * 4), 4);
   const hitC = new BufferAttribute(new Float32Array(n * 4), 4);
+  const hitD = new BufferAttribute(new Float32Array(n * 4), 4);
   const mem = new BufferAttribute(new Float32Array(n), 1);
-  geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aHitC', hitC); geo.setAttribute('aMem', mem);
+  geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aHitC', hitC); geo.setAttribute('aHitD', hitD); geo.setAttribute('aMem', mem);
   geo.computeBoundingSphere();
   const pts = new Points(geo, worldMat);
   pts.frustumCulled = false;
-  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, hitC, mem, tileStart, tileEnd, n };
+  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, hitC, hitD, mem, tileStart, tileEnd, n };
 }
 
 // ---------- tones ----------
@@ -260,7 +282,7 @@ function emitPulse(x, z, opts) {
   sharedU.uQ.value[slot].set(r, str, speed, decay);
   sharedU.uC.value[slot].set(col[0], col[1], col[2]);
   // occlusion: which points this pulse can reach
-  const hitAttr = [world.hitA, world.hitB, world.hitC][slot >> 2], arr = hitAttr.array, off = slot & 3;
+  const hitAttr = [world.hitA, world.hitB, world.hitC, world.hitD][slot >> 2], arr = hitAttr.array, off = slot & 3;
   for (let i = off; i < arr.length; i += 4) arr[i] = 0;
   const tr = Math.ceil(r / TS) + 1, cx = Math.floor(x / TS), cz = Math.floor(z / TS);
   const memArr = world.mem.array, setMem = M.memory && kind !== 'listener';
@@ -330,7 +352,7 @@ function entity(points, col, wob = 0.02) {
   geo.setAttribute('aSeed', new BufferAttribute(new Float32Array(points.length / 3).map(Math.random), 1));
   const m = new ShaderMaterial({
     vertexShader: ENT_VERT, fragmentShader: FRAG,
-    uniforms: { uTime: sharedU.uTime, uScale: { value: pointScale }, uB: { value: 0 }, uCol: { value: new Color(...col) }, uWob: { value: wob } },
+    uniforms: { uTime: sharedU.uTime, uAtlas: atlasU, uCell: cellU, uScale: { value: pointScale }, uB: { value: 0 }, uCol: { value: new Color(...col) }, uWob: { value: wob } },
     transparent: true, depthWrite: false, blending: AdditiveBlending,
   });
   mats.push(m);
@@ -504,13 +526,14 @@ function levelCfg(n) {
   if (MODE === 'hunt') return { cw: 7, ch: 7, gems: 3, lis: 1, spd: 1 };
   if (MODE === 'calm') return { cw: 7, ch: 7, gems: 5, lis: 0, spd: 1 };
   const t = [
-    { cw: 5, ch: 5, gems: 3, lis: 0, spd: 1, gates: 0 },
-    { cw: 6, ch: 6, gems: 3, lis: 0, spd: 0.85, gates: 2 },
-    { cw: 7, ch: 7, gems: 3, lis: 1, spd: 0.9, gates: 2 },
-    { cw: 8, ch: 8, gems: 4, lis: 1, spd: 1, gates: 3 },
-    { cw: 9, ch: 9, gems: 4, lis: 2, spd: 1, gates: 3 },
+    { cw: 5, ch: 5, gems: 2, lis: 0, spd: 1, rooms: 1, water: 0, pits: 0, bells: 0, drips: 3, motes: 8 },
+    { cw: 6, ch: 6, gems: 3, lis: 1, spd: 0.6, rooms: 2, water: 1, pits: 0, bells: 1, drips: 4, motes: 10 },
+    { cw: 7, ch: 7, gems: 3, lis: 1, spd: 0.9, rooms: 3, water: 1, pits: 2, bells: 1, drips: 4, motes: 12 },
+    { cw: 8, ch: 8, gems: 3, lis: 1, spd: 1, rooms: 3, water: 1, pits: 3, bells: 2, drips: 5, motes: 14 },
+    { cw: 8, ch: 8, gems: 4, lis: 2, spd: 1, rooms: 4, water: 2, pits: 3, bells: 2, drips: 5, motes: 14 },
   ];
-  return t[n - 1] || { cw: Math.min(9 + Math.floor((n - 5) / 2), 12), ch: Math.min(9 + Math.floor((n - 5) / 2), 12), gems: 5, lis: Math.min(2 + Math.floor((n - 4) / 3), 4), spd: Math.min(1.04 + (n - 5) * 0.03, 1.3), gates: 4 };
+  const k = Math.max(0, n - 6);
+  return t[n - 1] || { cw: Math.min(9 + Math.floor(k / 2), 12), ch: Math.min(9 + Math.floor(k / 2), 12), gems: 4 + (n > 8 ? 1 : 0), lis: Math.min(2 + Math.floor(k / 3), 4), spd: Math.min(1.03 + k * 0.03, 1.3), rooms: 4 + Math.floor(k / 2), water: 2, pits: 3 + Math.floor(k / 2), bells: 3, drips: 6, motes: 16 };
 }
 
 function tileCenter(tx, ty) { return [tx * TS + TS / 2, ty * TS + TS / 2]; }
@@ -518,7 +541,7 @@ function bfs(sx, sy) {
   const dist = new Int16Array(W * H).fill(-1); const q = [sy * W + sx]; dist[q[0]] = 0;
   for (let h = 0; h < q.length; h++) {
     const c = q[h], x = c % W, y = (c / W) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (!solid(a, b) && dist[b * W + a] < 0) { dist[b * W + a] = dist[c] + 1; q.push(b * W + a); } }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (walkable(a, b) && dist[b * W + a] < 0) { dist[b * W + a] = dist[c] + 1; q.push(b * W + a); } }
   }
   return dist;
 }
@@ -530,7 +553,7 @@ function clearLevel() {
   if (door) scene.remove(door.obj);
   for (const g of gates) scene.remove(g.obj);
   for (const l of listeners) l.core && scene.remove(l.core);
-  gates = []; gateMap = null;
+  gates = []; gateMap = null; clearFeatures();
   crystals = []; listeners = []; door = null; pulses.length = 0;
   for (let i = 0; i < NP; i++) { sharedU.uP.value[i].set(0, -99, 0, -99); sharedU.uQ.value[i].set(0.001, 0, 10, 1); }
   stopMusic();
@@ -541,6 +564,7 @@ function startLevel(n) {
   level = n; const cfg = levelCfg(n);
   const R = rng(n * 7919 + (MODE === 'echo' ? 0 : MODE === 'hunt' ? 101 : 202) + seedSalt);
   makeMaze(cfg.cw, cfg.ch, R, Math.floor(cfg.cw * cfg.ch * 0.18), cfg.cw >= 6 ? 2 : 1);
+  if (M.env) decorate(cfg, R);
   world = buildPoints(R); scene.add(world.pts);
   sharedU.uMem.value = M.memory ? 0.07 : 0;
   // start top-left, door at the farthest tile
@@ -588,10 +612,12 @@ function startLevel(n) {
     }
   }
   placeGates(0, R, fi);
+  if (M.env) placeFeatures(cfg, R, dist, fi);
   renderGems();
-  $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
+  $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n + ' · ' + depthName(rng(n * 131 + 17)) : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
   levelT = 0; lastPing = lastBig = -9;
-  say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : need + ' crystals hum somewhere in the dark', 3.5);
+  heardThisDepth = false;
+  say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : featureHint() || need + ' crystals hum somewhere in the dark', 4);
   if (M.music) musicLayer(0);
 }
 let seedSalt = 0;
@@ -723,7 +749,7 @@ function pathTo(l, x, z) {
   const path = []; let cx = sx, cy = sy, guard = 400;
   while ((cx !== tx || cy !== ty) && guard--) {
     let best = null;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = cx + dx, b = cy + dy; if (!solid(a, b) && dist[b * W + a] === dist[cy * W + cx] - 1) { best = [a, b]; break; } }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = cx + dx, b = cy + dy; if (walkable(a, b) && dist[b * W + a] === dist[cy * W + cx] - 1) { best = [a, b]; break; } }
     if (!best) break; cx = best[0]; cy = best[1]; path.push(tileCenter(cx, cy));
   }
   if (path.length) path[path.length - 1] = [x, z];
@@ -779,19 +805,20 @@ function updateListeners(dt) {
     if (l.nextClick <= 0 && levelT > 2) {
       const hunting = l.mode === 'hunt';
       l.nextClick = hunting ? 0.75 : l.mode === 'seek' ? 1.2 : 2.6 + Math.random() * 1.8;
-      const cr = 6.5;
+      const cr = M.env ? 4.8 + Math.min(level, 7) * 0.25 : 6.5;
       const lc = l.tone >= 0 ? TONES[l.tone].col : [1, 0.2, 0.28];
       emitPulse(l.x, l.z, { r: cr, str: S.calm ? 0.45 : 0.7, speed: 12, decay: 1.6, col: [1 * 0.65 + lc[0] * 0.35, 0.2 * 0.65 + lc[1] * 0.35, 0.28 * 0.65 + lc[2] * 0.35], kind: 'listener' });
       sndClick(l.x, l.z, hunting, l.tone); l.glow = 1;
       const pd = Math.hypot(player.x - l.x, player.z - l.z);
       if (pd < cr && los(l.x, l.z, player.x, player.z)) {
         if (l.mode !== 'hunt') say('It heard you. Break its line of sight!', 2);
+        heardThisDepth = true;
         l.mode = 'hunt'; l.huntT = 3.5; l.path = pathTo(l, player.x, player.z);
       }
     }
     if (l.mode === 'hunt') {
       l.huntT -= dt;
-      if (l.huntT <= 0) { l.mode = 'seek'; }
+      if (l.huntT <= 0) { l.mode = 'seek'; stats.escapes++; saveStats(); checkUnlocks(); }
       else if (Math.random() < dt * 3) l.path = pathTo(l, player.x, player.z);
     }
     l.glow = Math.max(0, l.glow - dt * 1.5);
@@ -818,7 +845,7 @@ function placeGates(count, R, doorIdx) {
   const dist = bfs(doorIdx % W, (doorIdx / W) | 0);
   const route = []; let cx = 1, cy = 1, guard = 999;
   while (dist[cy * W + cx] > 0 && guard--) {
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = cx + dx, b = cy + dy; if (!solid(a, b) && dist[b * W + a] === dist[cy * W + cx] - 1) { cx = a; cy = b; break; } }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = cx + dx, b = cy + dy; if (walkable(a, b) && dist[b * W + a] === dist[cy * W + cx] - 1) { cx = a; cy = b; break; } }
     route.push([cx, cy]);
   }
   const cand = route.filter(([x, y], i) => i > 3 && i < route.length - 2 && ((solid(x - 1, y) && solid(x + 1, y) && !solid(x, y - 1) && !solid(x, y + 1)) || (solid(x, y - 1) && solid(x, y + 1) && !solid(x - 1, y) && !solid(x + 1, y))));
@@ -863,6 +890,185 @@ function sndShatter(x, z, tn) {
   out(p, 0.9);
 }
 
+// ---------- environment ----------
+let bells = [], drips = [], motes = [], features = { water: 0, pits: 0, bells: 0 }, lastDrip = 0, heardThisDepth = false, motesGot = 0, motesAll = 0;
+function floorCount() { let c = 0; for (let i = 0; i < grid.length; i++) if (grid[i] === 0 || grid[i] === 3) c++; return c; }
+function connected() { const d = bfs(1, 1); let c = 0; for (let i = 0; i < grid.length; i++) if ((grid[i] === 0 || grid[i] === 3) && d[i] >= 0) c++; return c === floorCount(); }
+function decorate(cfg, R) {
+  features = { water: 0, pits: 0, bells: 0 };
+  // big 5x5 caverns, some with pillars
+  for (let i = 0; i < Math.floor(cfg.rooms / 2); i++) {
+    const rx = 1 + 2 * Math.floor(R() * Math.max(1, (W - 7) / 2)), ry = 1 + 2 * Math.floor(R() * Math.max(1, (H - 7) / 2));
+    for (let y = ry; y < Math.min(H - 1, ry + 5); y++) for (let x = rx; x < Math.min(W - 1, rx + 5); x++) grid[y * W + x] = 0;
+    if (R() < 0.5) { grid[(ry + 1) * W + rx + 1] = 1; grid[(ry + 3) * W + rx + 3] = 1; }
+  }
+  const nearStart = (x, y) => x + y < 6;
+  const roomy = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !solid(x + dx, y + dy)).length >= 3;
+  // chasms: grow small clusters in open areas, but never cut the level in two
+  for (let k = 0; k < cfg.pits; k++) {
+    for (let tries = 0; tries < 30; tries++) {
+      const x = 1 + Math.floor(R() * (W - 2)), y = 1 + Math.floor(R() * (H - 2));
+      if (grid[y * W + x] !== 0 || nearStart(x, y) || !roomy(x, y)) continue;
+      const cl = [[x, y]]; grid[y * W + x] = 2;
+      if (!connected()) { grid[y * W + x] = 0; continue; }
+      const want = 1 + Math.floor(R() * 4);
+      for (let g = 0; g < want * 4 && cl.length < want; g++) {
+        const [cx, cy] = cl[Math.floor(R() * cl.length)]; const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(R() * 4)];
+        const nx = cx + dx, ny = cy + dy;
+        if (grid[ny * W + nx] !== 0 || nearStart(nx, ny)) continue;
+        grid[ny * W + nx] = 2; if (connected()) cl.push([nx, ny]); else grid[ny * W + nx] = 0;
+      }
+      features.pits++; break;
+    }
+  }
+  // shallow water: loud to walk through
+  for (let k = 0; k < cfg.water; k++) {
+    for (let tries = 0; tries < 20; tries++) {
+      const x = 1 + Math.floor(R() * (W - 2)), y = 1 + Math.floor(R() * (H - 2));
+      if (grid[y * W + x] !== 0 || nearStart(x, y)) continue;
+      const q = [[x, y]], want = 6 + Math.floor(R() * 8); let c = 0;
+      while (q.length && c < want) { const [cx, cy] = q.splice(Math.floor(R() * q.length), 1)[0]; if (grid[cy * W + cx] !== 0 || nearStart(cx, cy)) continue; grid[cy * W + cx] = 3; c++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) q.push([cx + dx, cy + dy]); }
+      features.water++; break;
+    }
+  }
+}
+function bellShape() {
+  const p = [];
+  for (let i = 0; i < 110; i++) { const t = Math.random(), a = Math.random() * 6.283, r = 0.08 + 0.28 * t * t; p.push(Math.cos(a) * r, 2.25 - t * 0.6, Math.sin(a) * r); }
+  for (let i = 0; i < 14; i++) p.push(0, 2.6 - i * 0.025, 0);
+  for (let i = 0; i < 10; i++) { const a = Math.random() * 6.283; p.push(Math.cos(a) * 0.05, 1.6, Math.sin(a) * 0.05); }
+  return p;
+}
+function moteShape() { const p = []; for (let i = 0; i < 7; i++) { const a = Math.random() * 6.283, r = Math.random() * 0.07; p.push(Math.cos(a) * r, (Math.random() - 0.5) * 0.1, Math.sin(a) * r); } return p; }
+function placeFeatures(cfg, R, dist, fi) {
+  const free = []; for (let i = 0; i < grid.length; i++) if ((grid[i] === 0 || grid[i] === 3) && dist[i] > 3 && i !== fi) free.push(i);
+  const taken = new Set(crystals.map((c) => Math.floor(c.z / TS) * W + Math.floor(c.x / TS)));
+  const pick = () => { for (let t = 0; t < 40; t++) { const i = free[Math.floor(R() * free.length)]; if (!taken.has(i)) { taken.add(i); return i; } } return null; };
+  // bells prefer dead ends: pulses make them ring, and a ring lights everything and lures Listeners
+  const ends = free.filter((i) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => walkable(i % W + dx, ((i / W) | 0) + dy)).length === 1 && !taken.has(i));
+  for (let k = 0; k < cfg.bells; k++) {
+    const i = ends.length ? ends.splice(Math.floor(R() * ends.length), 1)[0] : pick(); if (i == null) break; taken.add(i);
+    const [x, z] = tileCenter(i % W, (i / W) | 0); const obj = entity(bellShape(), [1, 0.86, 0.55], 0.004); obj.position.set(x, 0, z); scene.add(obj);
+    bells.push({ x, z, obj, last: -9, lastP: -9, glow: 0 }); features.bells++;
+  }
+  for (let k = 0; k < cfg.drips; k++) { const i = pick(); if (i == null) break; const [x, z] = tileCenter(i % W, (i / W) | 0); drips.push({ x: x + (R() - 0.5), z: z + (R() - 0.5), next: 1 + R() * 4, every: 2.5 + R() * 3 }); }
+  motesGot = 0; motesAll = 0;
+  for (let k = 0; k < cfg.motes; k++) {
+    const i = pick(); if (i == null) break; const [x, z] = tileCenter(i % W, (i / W) | 0);
+    const obj = entity(moteShape(), [1, 0.95, 0.7], 0.02); const y = 0.6 + R() * 0.8; obj.position.set(x + (R() - 0.5) * 0.8, y, z + (R() - 0.5) * 0.8); scene.add(obj);
+    motes.push({ x: obj.position.x, z: obj.position.z, y, obj, got: false, ph: R() * 6 }); motesAll++;
+  }
+}
+function clearFeatures() {
+  for (const b of bells) scene.remove(b.obj); for (const m of motes) scene.remove(m.obj);
+  bells = []; drips = []; motes = [];
+}
+const NAMES_A = ['Quiet', 'Hollow', 'Drowned', 'Ringing', 'Deep', 'Forgotten', 'Weeping', 'Broken'];
+const NAMES_B = ['Halls', 'Wells', 'Vaults', 'Tunnels', 'Galleries', 'Hollows', 'Cisterns', 'Steps'];
+function depthName(R) {
+  const a = features.water ? (R() < 0.5 ? 'Drowned' : 'Weeping') : features.pits > 1 ? (R() < 0.5 ? 'Hollow' : 'Broken') : features.bells > 1 ? 'Ringing' : NAMES_A[Math.floor(R() * NAMES_A.length)];
+  return 'The ' + a + ' ' + NAMES_B[Math.floor(R() * NAMES_B.length)];
+}
+function featureHint() {
+  const seen = store.get('seenHints', {});
+  const tell = (k, t) => { if (seen[k]) return null; seen[k] = 1; store.set('seenHints', seen); return t; };
+  if (features.pits) { const h = tell('pits', 'Chasms ahead. Where the floor dots stop, the floor stops.'); if (h) return h; }
+  if (features.water) { const h = tell('water', 'Water here. It lights up wide, but every splash is loud.'); if (h) return h; }
+  if (features.bells) { const h = tell('bells', 'Bells hang in dead ends. Ring one with your call to light the area and lure Listeners to it.'); if (h) return h; }
+  return null;
+}
+function updateFeatures(dt) {
+  // bells
+  for (const b of bells) {
+    const lit = litBy(b.x, b.z, false, 0.6);
+    b.glow = Math.max(0, b.glow - dt * 0.8);
+    b.obj.material.uniforms.uB.value = 0.06 + lit * 1.2 + b.glow;
+    b.obj.rotation.z = Math.sin(now * 6) * 0.08 * b.glow;
+    if (now - b.last < 5) continue;
+    for (const p of pulses) {
+      if (p.t0 <= b.lastP || (p.kind !== 'big' && p.kind !== 'step')) continue;
+      const d = Math.hypot(b.x - p.x, b.z - p.z);
+      if (d > (p.kind === 'step' ? Math.min(p.r, 2.4) : p.r) || now - p.t0 < d / p.speed) continue;
+      b.lastP = p.t0;
+      if (!los(p.x, p.z, b.x, b.z)) continue;
+      b.last = now; b.glow = 1; ringBell(b); break;
+    }
+  }
+  // drips: little ambient lights near you
+  for (const d of drips) {
+    d.next -= dt;
+    if (d.next <= 0) {
+      d.next = d.every;
+      if (now - lastDrip < 0.8 || Math.hypot(d.x - player.x, d.z - player.z) > 15) continue;
+      lastDrip = now;
+      emitPulse(d.x, d.z, { r: 3, str: 0.75, speed: 6, decay: 1.1, col: [0.5, 0.72, 1], kind: 'drip', y: 0.05 });
+      sndDrip(d.x, d.z);
+    }
+  }
+  // light shards
+  for (const m of motes) {
+    if (m.got) continue;
+    const lit = litBy(m.x, m.z, false, 0.5);
+    m.obj.material.uniforms.uB.value = 0.07 + 0.05 * Math.sin(now * 3 + m.ph) + lit * 1.5;
+    m.obj.position.y = m.y + Math.sin(now * 1.5 + m.ph) * 0.08;
+    if (Math.hypot(player.x - m.x, player.z - m.z) < 0.75) {
+      m.got = true; scene.remove(m.obj); motesGot++; runLight++;
+      stats.light++; saveStats(); sndMote();
+      $('#light').textContent = runLight + ' light';
+      if (motesGot === motesAll) { stats.allMotes++; saveStats(); say('Every shard on this depth!', 1.8); }
+      checkUnlocks();
+    }
+  }
+}
+function ringBell(b) {
+  emitPulse(b.x, b.z, { r: 12, str: 1.15, speed: 10, decay: 0.45, col: [1, 0.85, 0.55], kind: 'bell', y: 2 });
+  sndBell(b.x, b.z); stats.bells++; saveStats(); checkUnlocks();
+  alertAt(b.x, b.z, 18);
+}
+function alertAt(x, z, range) {
+  for (const l of listeners) { if (Math.hypot(l.x - x, l.z - z) > range || l.mode === 'hunt') continue; l.mode = 'seek'; l.target = [x, z]; l.path = pathTo(l, x, z); }
+}
+function sndBell(x, z) {
+  if (!AC) return; const t = AC.currentTime, p = panner(x, z);
+  for (const [m, v] of [[1, 1], [2.4, 0.5], [3.01, 0.3], [4.2, 0.2], [5.4, 0.12]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 196 * m; env(g, t, 0.003, 0.25 * v, 3.5 / m + 0.6); o.connect(g); g.connect(p); o.start(t); o.stop(t + 4.5); }
+  out(p, 1.1);
+}
+function sndDrip(x, z) {
+  if (!AC) return; const t = AC.currentTime, p = panner(x, z), o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(1400 + Math.random() * 500, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.08); env(g, t, 0.002, 0.12, 0.1);
+  o.connect(g); g.connect(p); out(p, 1); o.start(t); o.stop(t + 0.2);
+}
+function sndMote() { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 1320 + (runLight % 5) * 110; env(g, t, 0.003, 0.08, 0.25); o.connect(g); out(g, 0.6); o.start(t); o.stop(t + 0.3); }
+function sndSplash() {
+  if (!AC) return; const t = AC.currentTime, n = noise(0.3), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'bandpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.25); f.Q.value = 1.2; env(g, t, 0.005, 0.22, 0.25);
+  n.connect(f); f.connect(g); out(g, 0.9); n.start(t);
+}
+function sndFall() {
+  if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(600, t); o.frequency.exponentialRampToValueAtTime(60, t + 1.2); env(g, t, 0.01, 0.3, 1.2); o.connect(g); out(g, 1); o.start(t); o.stop(t + 1.4);
+}
+
+// ---------- progress, stats and unlocks ----------
+const stats = Object.assign({ best: 0, light: 0, bells: 0, falls: 0, escapes: 0, splashes: 0, silent: 0, allMotes: 0, runs: 0 }, store.get('stats', {}));
+stats.best = Math.max(stats.best, store.get('best', 0));
+function saveStats() { store.set('stats', stats); }
+let runLight = 0, runStart = 0, newUnlocks = [];
+const devMode = () => !!S.dev;
+function isUnlocked(i) { return devMode() || SKINS[i].cond(stats); }
+const knownUnlocks = new Set(store.get('unlocked', ['dot']));
+function checkUnlocks() {
+  SKINS.forEach((sk, i) => {
+    if (!knownUnlocks.has(sk.id) && sk.cond(stats)) { knownUnlocks.add(sk.id); newUnlocks.push(sk.name); say('New dots unlocked: ' + sk.name, 2.5); }
+  });
+  store.set('unlocked', [...knownUnlocks]);
+}
+let skin = Math.max(0, SKINS.findIndex((k) => k.id === store.get('skin', 'dot')));
+function applySkin() {
+  if (!isUnlocked(skin)) skin = 0;
+  cellU.value = { x: skin % COLS, y: Math.floor(skin / COLS) };
+}
+
 // ---------- player ----------
 function collide() {
   const r = 0.3, tx = Math.floor(player.x / TS), tz = Math.floor(player.z / TS);
@@ -891,14 +1097,20 @@ function updatePlayer(dt) {
   const steps = 3;
   for (let i = 0; i < steps; i++) { player.x += vx * dt / steps; player.z += vz * dt / steps; collide(); }
   const moved = Math.hypot(player.x - ox, player.z - oz);
+  if (M.env && checkFall()) return;
+  const onWater = M.env && grid[Math.floor(player.z / TS) * W + Math.floor(player.x / TS)] === 3;
   player.bob += moved * 3.2;
   player.stepAcc += moved;
   if (player.stepAcc > (sneak ? 0.85 : 1.15)) {
     player.stepAcc = 0; sndStep(sneak);
-    if (M.walkSight) {
+    if (onWater) {
+      // water: a wide, bright ripple, and loud
+      emitPulse(player.x, player.z, { r: sneak ? 5 : 8.5, str: 1.3, speed: 10, decay: 0.6, col: [0.42, 0.72, 1], kind: 'step', y: 0.1 });
+      sndSplash(); alert(player.x, player.z, sneak ? 5 : 9.5, 'step'); stats.splashes++; if (stats.splashes % 10 === 0) { saveStats(); checkUnlocks(); }
+    } else if (M.walkSight) {
       // every footstep is a small pulse in your current note: walking is how you see
       emitPulse(player.x, player.z, { r: sneak ? 2.8 : 5.5, str: sneak ? 0.85 : 1.2, speed: 11, decay: sneak ? 0.9 : 0.7, col: TONES[tone].col, kind: 'step', y: 0.5, tn: tone });
-      alert(player.x, player.z, sneak ? 1.6 : 5.5, 'step');
+      alert(player.x, player.z, sneak ? 1.5 : 4.5, 'step');
     } else {
       if (M.steps) emitPulse(player.x, player.z, { r: 2.6, str: 0.55, speed: 9, decay: 1.4, col: [0.8, 0.9, 1], kind: 'step', y: 0.2 });
       alert(player.x, player.z, 2.6, 'step');
@@ -908,6 +1120,19 @@ function updatePlayer(dt) {
   camera.rotation.set(player.pitch, player.yaw, 0);
 }
 
+function checkFall() {
+  const tx = Math.floor(player.x / TS), tz = Math.floor(player.z / TS);
+  if (grid[tz * W + tx] !== 2) return false;
+  const fx = player.x - tx * TS, fz = player.z - tz * TS, m = 0.28;
+  if ((walkable(tx - 1, tz) && fx < m) || (walkable(tx + 1, tz) && fx > TS - m) || (walkable(tx, tz - 1) && fz < m) || (walkable(tx, tz + 1) && fz > TS - m)) return false;
+  fell(); return true;
+}
+let falling = 0;
+function fell() {
+  if (state !== 'play') return;
+  state = 'over'; falling = 1; sndFall(); stats.falls++; saveStats(); checkUnlocks(); stopHums();
+  setTimeout(() => runOver('You fell', 'The floor ended where the dots did.'), 1100);
+}
 function updateCrystals(dt) {
   for (const c of crystals) {
     if (c.got) continue;
@@ -916,7 +1141,7 @@ function updateCrystals(dt) {
     // ring when a pulse front reaches it
     for (const p of pulses) {
       if (p.kind === 'listener' || p.kind === 'echo' || p.t0 <= c.lastRing) continue;
-      if (p.kind === 'step' && (!M.tones || p.tone !== c.tone)) continue;
+      if (p.kind === 'step' && M.tones && p.tone !== c.tone) continue;
       const d = Math.hypot(c.x - p.x, c.z - p.z); if (d > p.r) continue;
       if (now - p.t0 >= d / p.speed) {
         c.lastRing = p.t0;
@@ -929,7 +1154,11 @@ function updateCrystals(dt) {
             if ((p.kind === 'big' || clear) && now - (c.lastEcho || -9) > 3) { c.lastEcho = now; emitPulse(c.x, c.z, { r: 6, str: 0.9, speed: 8, decay: 0.55, col: TONES[c.tone].col, kind: 'echo', y: 1.1, tn: c.tone }); }
           }
         }
-        else if (M.hum || M.xray) { const clear = los(p.x, p.z, c.x, c.z); if (clear || p.kind === 'big') sndChime(c.freq * 2, c.x, c.z, clear ? 0.16 : 0.07); }
+        else if (M.hum || M.xray) {
+          if (p.kind === 'step' || p.kind === 'drip' || p.kind === 'bell') continue;
+          const clear = los(p.x, p.z, c.x, c.z); if (clear || p.kind === 'big') sndChime(c.freq * 2, c.x, c.z, clear ? 0.16 : 0.07);
+          if (M.env && p.kind === 'big' && now - (c.lastEcho || -9) > 3) { c.lastEcho = now; emitPulse(c.x, c.z, { r: 6, str: 0.9, speed: 8, decay: 0.55, col: [c.hue.r, c.hue.g, c.hue.b], kind: 'echo', y: 1.1 }); }
+        }
       }
     }
     const tw = M.hum ? 0.04 + 0.03 * Math.sin(now * 2 + c.freq) : 0;
@@ -957,11 +1186,20 @@ function collect(c) {
 function caught() {
   if (state !== 'play') return;
   state = 'over'; sndCaught(); setFlash(0.7);
+  stopHums();
+  if (MODE === 'echo') { setTimeout(() => runOver('Caught', 'A Listener found you.'), 700); return; }
   $('#overTitle').textContent = 'Caught';
-  $('#overText').textContent = MODE === 'echo' ? 'The Listener found you at depth ' + level + '.' : 'It found you.';
+  $('#overText').textContent = 'It found you.';
   $('#retryBtn').textContent = 'Try again';
   setTimeout(() => show('over'), 700);
-  stopHums();
+}
+function runOver(title, why) {
+  stats.runs++; saveStats();
+  $('#overTitle').textContent = title;
+  const nu = newUnlocks.length ? ' New dots: ' + newUnlocks.join(', ') + '.' : '';
+  $('#overText').textContent = why + ' You reached depth ' + level + ' and gathered ' + runLight + ' light (' + stats.light + ' total).' + nu;
+  $('#retryBtn').textContent = 'New run'; nextLevel = 1; newUnlocks = [];
+  show('over');
 }
 function win() {
   if (state !== 'play') return;
@@ -969,8 +1207,13 @@ function win() {
   for (let i = 0; i < 6; i++) setTimeout(() => sndChime(note(i * 2, 262), null, null, 0.12), i * 110);
   if (MODE === 'echo') {
     const best = Math.max(store.get('best', 0), level); store.set('best', best);
+    const rec = level > stats.best; stats.best = Math.max(stats.best, level);
+    if (!heardThisDepth && listeners.length) stats.silent++;
+    saveStats(); checkUnlocks();
     $('#overTitle').textContent = 'Depth ' + level + ' cleared';
-    $('#overText').textContent = 'Deeper is bigger, with more Listeners.';
+    const nu = newUnlocks.length ? ' New dots: ' + newUnlocks.join(', ') + '.' : '';
+    $('#overText').textContent = (rec ? 'New deepest! ' : '') + runLight + ' light this run. ' + (!heardThisDepth && listeners.length ? 'Nothing heard you. ' : '') + 'Deeper is bigger and stranger.' + nu;
+    newUnlocks = [];
     $('#retryBtn').textContent = 'Go deeper';
     nextLevel = level + 1;
   } else {
@@ -1000,9 +1243,11 @@ function begin(n) {
   $('#joyRest').classList.toggle('on', showTouchUI());
   tb.classList.toggle('on', !!MODES[MODE].tones); tb.classList.toggle('desk', !showTouchUI());
   stunTold = false; gateTold = false; toneTold = false;
-  $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call · NOTE: change colour' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call · 1 2 3 or R: change note';
+  $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call';
   $('#hint').style.opacity = 1; setTimeout(() => ($('#hint').style.opacity = 0), 7000);
-  M = MODES[MODE]; setTone(1);
+  M = MODES[MODE]; setTone(1); falling = 0;
+  if (n === 1) { runLight = 0; newUnlocks = []; }
+  applySkin(); $('#light').textContent = MODE === 'echo' ? runLight + ' light' : '';
   startLevel(n);
   canvas.focus({ preventScroll: true });
 }
@@ -1012,25 +1257,60 @@ function pause() {
 }
 function resume() { state = 'play'; hideScreens(); $('#hud').classList.add('on'); if (AC) AC.resume(); canvas.focus({ preventScroll: true }); last = performance.now(); }
 function toTitle() { demoBuilt = false; clearLevel(); stopHums(); state = 'title'; $('#hud').classList.remove('on'); $('#vign').style.boxShadow = 'none'; show('title'); updateBest(); if (AC) AC.resume(); }
-function updateBest() { const b = store.get('best', 0); $('#best').textContent = !PROTO && b ? 'Deepest reached: ' + b : ''; }
+function updateBest() { const b = stats.best; $('#best').textContent = !PROTO && b ? 'Deepest: ' + b + ' · Light gathered: ' + stats.light : ''; }
 
 // hub link: relative on the site, absolute elsewhere (e.g. the Claude test artifact)
 const onSite = /netlify\.app$/.test(location.hostname) || location.hostname === 'localhost' || location.protocol === 'file:';
 const hubHref = onSite ? '../../' : 'https://exo-core-tidal.netlify.app/';
 document.querySelectorAll('.hubLink').forEach((a) => (a.href = hubHref));
 document.querySelectorAll('.verNum').forEach((s) => (s.textContent = 'v' + VERSION));
+// in-game changelog (CHANGELOG.md is embedded at build time)
+function renderChangelog() {
+  const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let html = '', inList = false;
+  for (const line of (window.ECHO_CHANGELOG || '').split('\n')) {
+    if (line.startsWith('## ')) { if (inList) { html += '</ul>'; inList = false; } html += '<h3>' + fmt(line.slice(3)) + '</h3>'; }
+    else if (line.startsWith('- ')) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + fmt(line.slice(2)) + '</li>'; }
+  }
+  if (inList) html += '</ul>';
+  $('#clBody').innerHTML = html;
+}
+renderChangelog();
+document.querySelectorAll('[data-cl]').forEach((b) => (b.onclick = () => { prevScreen = $('#pause').classList.contains('on') ? 'pause' : $('#settings').classList.contains('on') ? 'settings' : 'title'; if (prevScreen === 'settings') prevSettings = settingsFrom; show('changelog'); }));
+let prevSettings = 'title', settingsFrom = 'title';
+// dots collection
+function renderDots() {
+  const g = $('#dotsGrid'); g.innerHTML = '';
+  const n = SKINS.filter((_, i) => isUnlocked(i)).length;
+  $('#dotsInfo').textContent = n + ' of ' + SKINS.length + ' unlocked' + (devMode() ? ' (dev mode is on)' : '') + '. Tap one to use it.';
+  SKINS.forEach((sk, i) => {
+    const b = document.createElement('button'); b.className = 'dotBtn' + (i === skin ? ' on' : '') + (isUnlocked(i) ? '' : ' locked');
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; drawPreview(cv, i, isUnlocked(i) ? '#7fe6ff' : '#55707c');
+    const nm = document.createElement('span'); nm.textContent = sk.name;
+    const rq = document.createElement('small'); rq.textContent = isUnlocked(i) ? (i === skin ? 'In use' : 'Unlocked') : sk.req;
+    b.append(cv, nm, rq);
+    b.setAttribute('aria-label', sk.name + (isUnlocked(i) ? '' : ', locked: ' + sk.req));
+    b.onclick = () => { if (!isUnlocked(i)) return; skin = i; store.set('skin', sk.id); applySkin(); renderDots(); };
+    g.appendChild(b);
+  });
+}
+$('#dotsBtn').onclick = () => { prevScreen = 'title'; renderDots(); show('dots'); };
+const sDev = $('#sDev'); sDev.checked = !!S.dev;
+sDev.onchange = () => { S.dev = sDev.checked; store.set('dev', S.dev); applySkin(); };
+applySkin();
 
 $('#playBtn').onclick = () => begin(1);
 $('#howBtn').onclick = () => { prevScreen = 'title'; show('how'); };
-$('#setBtn').onclick = () => { prevScreen = 'title'; show('settings'); };
+$('#setBtn').onclick = () => { prevScreen = 'title'; settingsFrom = 'title'; show('settings'); };
 $('#pHowBtn').onclick = () => { prevScreen = 'pause'; show('how'); };
-$('#pSetBtn').onclick = () => { prevScreen = 'pause'; show('settings'); };
-document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => show(prevScreen)));
+$('#pSetBtn').onclick = () => { prevScreen = 'pause'; settingsFrom = 'pause'; show('settings'); };
+document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => { if ($('#changelog').classList.contains('on') && prevScreen === 'settings') { show('settings'); prevScreen = prevSettings; return; } show(prevScreen); }));
 $('#pauseBtn').onclick = (e) => { e.stopPropagation(); pause(); };
 $('#resumeBtn').onclick = resume;
 $('#restartBtn').onclick = () => begin(level);
 $('#quitBtn').onclick = toTitle;
-$('#retryBtn').onclick = () => begin($('#retryBtn').textContent === 'Go deeper' ? nextLevel : (MODE === 'echo' ? level : 1));
+$('#retryBtn').onclick = () => begin($('#retryBtn').textContent === 'Go deeper' ? nextLevel : 1);
 $('#overQuit').onclick = toTitle;
 const sDens = $('#sDens'), sSize = $('#sSize');
 sDens.value = S.dens; sSize.value = S.psize;
@@ -1073,12 +1353,14 @@ function frame(t) {
   if (fpsT > 2) { const fps = frames / fpsT; if (fps < 42 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.5); renderer.setPixelRatio(pixelRatio); resize(); } frames = 0; fpsT = 0; void slowFrames; }
   if (state === 'play') {
     now += dt; levelT += dt;
-    updatePlayer(dt); updateCrystals(dt); updateGates(); updateListeners(dt); updateListenerAudio();
+    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateListeners(dt); } updateListenerAudio();
     if (charging) {
       const f = clamp(((performance.now() - chargeStart) / 1000 - 0.28) / 0.5, 0, 1); setRing(M.ping ? f : 1);
     }
     if (M.tones && level === 1 && !toneTold && levelT > 6) { toneTold = true; say('Match a crystal\'s colour and it sings back. Change note with ' + (showTouchUI() ? 'the NOTE button.' : '1, 2, 3 or R.'), 4.5); }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#msg').classList.remove('on'); }
+  } else if (state === 'over' && falling > 0) {
+    now += dt; falling += dt; camera.position.y -= dt * falling * 6; camera.rotation.x -= dt * 0.6;
   } else if (state === 'title' || state === 'over') {
     now += dt; idleDemo(dt);
   }
@@ -1106,9 +1388,9 @@ requestAnimationFrame(frame);
 if (DEBUG) {
   window.EchoDebug = {
     get state() { return state; }, player, get listeners() { return listeners; }, get crystals() { return crystals; },
-    get door() { return door; }, get gates() { return gates; }, get pulses() { return pulses; }, get world() { return world; }, emit: (o) => emitPulse(player.x, player.z, o), get U() { return sharedU; }, get grid() { return { W, H, grid }; },
+    get door() { return door; }, get gates() { return gates; }, get pulses() { return pulses; }, get stats() { return stats; }, get falling() { return falling; }, get world() { return world; }, emit: (o) => emitPulse(player.x, player.z, o), get U() { return sharedU; }, get grid() { return { W, H, grid }; },
     ping: () => doPing(), big: (c = 1) => doBig(c), begin: (n, m) => { if (m) { MODE = m; M = MODES[m]; } begin(n); },
-    step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); updateCrystals(1 / 60); updateGates(); updateListeners(1 / 60); } },
+    step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); if (state === 'play') { updateCrystals(1 / 60); updateFeatures(1 / 60); updateListeners(1 / 60); } } },
     points: () => world && world.n,
     autoplay(maxT = 240, pulseEvery = 2.5, big = false, smart = false) {
       let t = 0, nextP = 1;
@@ -1121,8 +1403,9 @@ if (DEBUG) {
         if (best) {
           const dist = bfs(Math.floor(best[0] / TS), Math.floor(best[1] / TS));
           let nx = best[0], nz = best[1];
-          if (bd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b = ptz + dy; if (!solid(a, b) && dist[b * W + a] === bd - 1) { [nx, nz] = tileCenter(a, b); break; } }
-          player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mz = 1; input.mx = 0;
+          if (bd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b = ptz + dy; if (walkable(a, b) && dist[b * W + a] === bd - 1) { [nx, nz] = tileCenter(a, b); break; } }
+          player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mx = 0;
+          input.mz = smart && listeners.some((l) => Math.hypot(l.x - player.x, l.z - player.z) < 9) ? 0.5 : 1;
         }
         if (smart && M.tones) {
           let nl = null, nd = 1e9; for (const l of listeners) { const d = Math.hypot(l.x - player.x, l.z - player.z); if (l.stun <= 0 && d < nd) { nd = d; nl = l; } }
@@ -1130,7 +1413,7 @@ if (DEBUG) {
           else { const tc = crystals.find((c) => !c.got && best && c.x === best[0] && c.z === best[1]); if (tc) setTone(tc.tone); }
         } else if (t > nextP) { nextP = t + pulseEvery; if (M.tones) setTone(tone + 1); if (big) { lastBig = -9; doBig(1); } else doPing(); }
         now += 1 / 30; levelT += 1 / 30; t += 1 / 30;
-        updatePlayer(1 / 30); updateCrystals(1 / 30); updateGates(); updateListeners(1 / 30);
+        updatePlayer(1 / 30); if (state === 'play') { updateCrystals(1 / 30); updateFeatures(1 / 30); updateListeners(1 / 30); }
       }
       input.mz = 0;
       return { state, got, need, t: Math.round(t), won: $('#overTitle').textContent };

@@ -21,6 +21,12 @@
 - Footsteps are the main sight; the call is the deliberate big moment.
 - Your note is a stance: tune to a Listener to be silent to it and able to stun it, or tune to a crystal to find it through walls and make it light the way. Several Listeners of different colours make the choice tense.
 
+## v0.4.0 rethink (Wes: notes too much to learn, loop dull, levels should use the echo more)
+- Notes removed. Core is walk-to-see + one call.
+- Environment carries the variety: chasms (absence of dots), water (loud, wide light), bells (call-triggered light + lure), drips (ambient light), caverns.
+- Loop: runs (die = back to depth 1), light shards = lifetime currency, 21 dot styles unlocked by milestones (see src/skins.js), dev mode unlocks all.
+- Note for tests: the map-aware bot walks straight into Listeners (it can't dodge), so it dies early from depth 2; humans can see them in step light.
+
 ## Ideas backlog
 - Decoy stones to throw (make noise somewhere else).
 - Hiding alcoves; Listeners that patrol set routes.

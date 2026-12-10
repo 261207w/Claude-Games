@@ -5,7 +5,9 @@ const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const tpl = readFileSync('src/template.html', 'utf8');
 mkdirSync('dist', { recursive: true });
-const page = (pre) => tpl.replace('<!--SCRIPT-->', () => `<script>${pre}</script>\n<script>${js}</script>`);
+const cl = readFileSync('CHANGELOG.md', 'utf8').replace(/^# .*\n/, '');
+const clJs = 'window.ECHO_CHANGELOG=' + JSON.stringify(cl).replace(/</g, '\\u003c') + ';';
+const page = (pre) => tpl.replace('<!--SCRIPT-->', () => `<script>${pre}${clJs}</script>\n<script>${js}</script>`);
 writeFileSync('dist/index.html', page(''));
 writeFileSync('dist/proto.html', page('window.ECHO_PROTO=true;').replace('<title>Echo</title>', '<title>Echo prototypes</title>'));
 console.log('built', (js.length / 1024).toFixed(0) + ' KB js');

@@ -1,6 +1,16 @@
 # Echo changelog
 
-## v0.3.0 (2026-12-10) — walk to see, not yet published
+## v0.4.0 (2026-12-10) — deeper, stranger, collectable
+- Simpler: the colour/note system is gone. It's just you, your footsteps and your call.
+- Levels now use the echo: **chasms** you can only spot because the floor dots stop (fall in and the run ends), **water** that lights up wide but splashes loudly, **bells** in dead ends that ring when your call hits them (lighting the whole area and luring Listeners away from you), **dripping water** that lights little spots on its own, and big **caverns** with pillars.
+- Runs: each run goes as deep as you can survive. Every depth gets a name.
+- **Light shards** float around each depth. They count towards unlocks and your lifetime total.
+- **Dots**: 21 dot styles (stars, smileys, hearts, cats, ghosts...) unlocked by playing: going deeper, gathering light, ringing bells, escaping Listeners, clearing a depth unheard. Dev mode in Settings unlocks them all while it's on.
+- Your call now makes crystals light up the area around them.
+- Version button with an in-game changelog (title, pause and settings).
+- Run summary when a run ends: depth reached, light gathered, new unlocks.
+
+## v0.3.0 (2026-12-10) — walk to see
 - Footsteps now light the world: every step sends a small pulse in your current note colour. No more tapping all the time.
 - Sneak: push the stick gently (or hold Shift) for slower, smaller, quieter steps.
 - The Pulse button is now a single deliberate call: one big pulse with a short cooldown (no tap/hold).
@@ -9,7 +19,7 @@
 - Particle amount slider now goes up to 6x; particles are about 45% bigger by default and the size slider goes up to 3x.
 - Bot test: a bot that switches notes deliberately clears depths 5, 6 and 8 that a note-ignoring bot dies on.
 
-## v0.2.0 (2026-12-10) — tuning, not yet published
+## v0.2.0 (2026-12-10) — tuning
 - New core idea: your pulse has a note. Low (purple), Mid (blue), High (green). Change it with the note button, 1/2/3, R or the mouse wheel.
 - Crystals have a colour: a pulse in their note makes them sing and shows them through walls; other notes barely touch them.
 - Tuned walls block some corridors (from depth 2). Hit one with a pulse in its colour to shatter it.
@@ -18,7 +28,7 @@
 - Settings: particle amount (0.5x to 3x, default 1x is the old amount) and particle size sliders.
 - Phones: a faint resting joystick shows bottom-left so it's obvious where your thumb goes.
 
-## v0.1.0 (2026-12-10) — first playable, not yet published
+## v0.1.0 (2026-12-10) — first playable
 - First-person 3D maze in total darkness, drawn only as glowing dots when sound hits it (three.js point cloud, real line-of-sight so walls block pulses).
 - Quiet ping (tap) and loud big pulse (hold and release): the big one shows far more and shows crystals through walls, but Listeners hear it from much further away.
 - Footsteps give a tiny ripple at your feet.
