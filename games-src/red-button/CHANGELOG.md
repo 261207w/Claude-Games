@@ -2,6 +2,14 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.8.0 "Ready for humans" (2026-12-10)
+- The game has an ending. Once your button is Gold, a new section in the Stats tab shows the machine downstairs filling up with presses. Reach 100 B presses in one run and you can "Wake the machine": a 150-press finale where the button glows, the screen shakes and the sound climbs, then an ending screen with the story's conclusion, your lifetime stats and a short song. You can keep playing afterwards, and your button keeps a soft starlight glow.
+- 3 new maintenance log entries lead to the ending (15 in total), plus a new achievement: The last press.
+- The goal chip shows how close the machine is once you reach Gold.
+- iPhone: tapping fast no longer highlights text, emoji or buttons, and long-presses no longer open the copy menu.
+- Smoother on phones: the screen only updates text when it changes, and effects run at the same speed on 60Hz and 120Hz screens (they used to run double speed on newer iPhones).
+- Self-review. Fun: there is finally something to aim for, and the finale is a proper payoff for the story. Flat: the trip to the ending is long (simulated: about 2 to 3 hours of active play), and the late game between Obsidian and the finale is mostly waiting. Next: watch the play data for where people stop, then tighten the late game.
+
 ## v0.7.0 "Rebuild loop" (2026-12-10)
 - Every rebuild now remakes the button in a new material with its own new trick: Rubber (auto-vent at 85%, can be switched off in Settings), Brass (TURBO button: charges over 90s, helpers x3 for 15s, key T), Glass (every press echoes for half value), Obsidian (each vent doubles helpers for 30s), Gold (lucky buttons and events twice as often).
 - Rebuilds are worth more and get faster: rubber now counts only this run's presses, every rubber is +10% (was +3%), and each rebuild makes everything 5% cheaper (up to 30%). Simulated runs: about 41, 36, 25, 20 and 18 minutes for rebuilds 1 to 5.
