@@ -1,5 +1,12 @@
 # Echo changelog
 
+## v0.5.0 (2026-12-10) — fairer Listeners, play data
+- Listeners now give a warning: when one notices you it freezes and chitters for a moment before it comes for you, so you have time to move.
+- After you shake one off, it loses interest for a few seconds instead of locking straight back on.
+- Depth 2 is gentler (longer warning, shorter chase), so the step up from depth 1 isn't a wall.
+- New **Play data** screen in Settings: an anonymous record of your runs kept on this device only (depth reached, how each run ended, time per depth), with Copy and Clear. Nothing is sent anywhere.
+- Review round with a smarter test bot that dodges Listeners it can see or hear: deaths at depth 2 dropped from 8 in 12 runs to 3 in 12, and average depth reached went from 2.3 to 4.
+
 ## v0.4.0 (2026-12-10) — deeper, stranger, collectable
 - Simpler: the colour/note system is gone. It's just you, your footsteps and your call.
 - Levels now use the echo: **chasms** you can only spot because the floor dots stop (fall in and the run ends), **water** that lights up wide but splashes loudly, **bells** in dead ends that ring when your call hits them (lighting the whole area and luring Listeners away from you), **dripping water** that lights little spots on its own, and big **caverns** with pillars.

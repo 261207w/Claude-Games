@@ -80,6 +80,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
 .cl{max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:6px}
 .cl h3{margin:16px 0 4px;font-weight:500;font-size:17px;color:#fff}.cl h3:first-child{margin-top:0}
 .cl li{font-size:15px}
+.dt{width:100%;border-collapse:collapse;font-size:14px}.dt th,.dt td{padding:5px 6px;border-bottom:1px solid rgba(127,230,255,.15);text-align:right}.dt th:first-child,.dt td:first-child{text-align:left}
 .dotsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;max-height:min(58vh,520px);overflow-y:auto;touch-action:pan-y;padding:4px}
 .dotBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:44px;border-radius:14px;border:1px solid rgba(127,230,255,.22);background:rgba(10,24,32,.6);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .dotBtn canvas{width:48px;height:48px}
@@ -162,6 +163,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
     <label>Gentle flashes <input type="checkbox" id="sCalm"></label>
     <label>Show touch controls on laptop <input type="checkbox" id="sTouch"></label>
     <label>Dev mode (all dots unlocked while on) <input type="checkbox" id="sDev"></label>
+    <div class="row" style="justify-content:flex-start;margin:4px 0"><button class="btn small" id="dataBtn">Play data</button></div>
     <div class="row" style="margin-top:6px"><button class="btn verBtn" data-cl><b class="verNum"></b><small>View changelog</small></button></div>
     <div class="row" style="margin-top:10px" id="setBtns">
       <button class="btn" data-back>Back</button>
@@ -189,6 +191,20 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
     <h2>Changelog</h2>
     <div class="cl" id="clBody" tabindex="0"></div>
     <div class="row" style="margin-top:14px"><button class="btn" data-back>Back</button></div>
+  </div>
+</section>
+
+<section class="screen" id="pdata">
+  <div class="panel">
+    <h2>Play data</h2>
+    <p style="margin-top:0">Echo keeps an anonymous record of your runs on this device only (depth reached, how each run ended, time per depth). Nothing is sent anywhere. Copy it to share it for a review.</p>
+    <div class="cl" id="dataBody" tabindex="0"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="dataCopy">Copy data</button>
+      <button class="btn" id="dataClear">Clear</button>
+      <button class="btn" data-back>Back</button>
+    </div>
+    <p class="ver" id="dataMsg" aria-live="polite"></p>
   </div>
 </section>
 

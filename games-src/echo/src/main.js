@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { SKINS, buildAtlas, drawPreview, COLS } from './skins.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -651,7 +651,7 @@ function doPing() {
 }
 function doBig(charge) {
   if (now - lastBig < (M.ping ? 1.6 : M.walkSight ? 1.8 : 1.2)) { if (M.ping) doPing(); return; }
-  lastBig = now;
+  lastBig = now; if (depthRec) depthRec.calls++;
   const r = M.ping ? 12 + charge * 12 : M.walkSight ? 22 : 20;
   emitPulse(player.x, player.z, { r, str: 1.25, speed: 13, decay: M.memory ? 0.3 : 0.42, col: TONES[tone].col, kind: 'big', tn: tone });
   sndPulse(true, charge); alert(player.x, player.z, r + 4, 'big');
@@ -789,7 +789,7 @@ function updateListeners(dt) {
       }
       continue;
     }
-    const base = l.mode === 'wander' ? 1.05 : l.mode === 'seek' ? 2.2 : 2.55;
+    const base = l.mode === 'alert' ? 0 : l.mode === 'wander' ? 1.05 : l.mode === 'seek' ? 2.2 : 2.55;
     const spd = base * l.spd * (levelT < 3 ? 0 : 1);
     if (!l.path.length) {
       if (l.mode !== 'wander' && l.mode !== 'hunt') l.mode = 'wander';
@@ -810,15 +810,27 @@ function updateListeners(dt) {
       emitPulse(l.x, l.z, { r: cr, str: S.calm ? 0.45 : 0.7, speed: 12, decay: 1.6, col: [1 * 0.65 + lc[0] * 0.35, 0.2 * 0.65 + lc[1] * 0.35, 0.28 * 0.65 + lc[2] * 0.35], kind: 'listener' });
       sndClick(l.x, l.z, hunting, l.tone); l.glow = 1;
       const pd = Math.hypot(player.x - l.x, player.z - l.z);
-      if (pd < cr && los(l.x, l.z, player.x, player.z)) {
-        if (l.mode !== 'hunt') say('It heard you. Break its line of sight!', 2);
-        heardThisDepth = true;
-        l.mode = 'hunt'; l.huntT = 3.5; l.path = pathTo(l, player.x, player.z);
+      if (pd < cr && (l.calmUntil || 0) < now && los(l.x, l.z, player.x, player.z)) {
+        heardThisDepth = true; if (depthRec) depthRec.heard++;
+        if (l.mode === 'hunt') { l.huntT = 3.5; l.path = pathTo(l, player.x, player.z); }
+        else if (M.env && l.mode !== 'alert') {
+          // telegraph: it freezes and chitters before it comes for you
+          l.mode = 'alert'; l.alertT = level <= 2 ? 1.5 : level <= 4 ? 1.1 : 0.8; l.path = []; l.glow = 1;
+          say('It noticed you. Move!', 1.6); sndChitter(l.x, l.z);
+        } else if (!M.env) { say('It heard you. Break its line of sight!', 2); l.mode = 'hunt'; l.huntT = 3.5; l.path = pathTo(l, player.x, player.z); }
+      }
+    }
+    if (l.mode === 'alert') {
+      l.alertT -= dt; l.glow = Math.max(l.glow, 0.6);
+      if (l.alertT <= 0) {
+        const pd2 = Math.hypot(player.x - l.x, player.z - l.z);
+        if (pd2 < 8 && los(l.x, l.z, player.x, player.z)) { l.mode = 'hunt'; l.huntT = level <= 2 ? 2.5 : 3.5; l.path = pathTo(l, player.x, player.z); }
+        else { l.mode = 'seek'; l.path = pathTo(l, player.x, player.z); }
       }
     }
     if (l.mode === 'hunt') {
       l.huntT -= dt;
-      if (l.huntT <= 0) { l.mode = 'seek'; stats.escapes++; saveStats(); checkUnlocks(); }
+      if (l.huntT <= 0) { l.mode = 'seek'; l.calmUntil = now + 4; stats.escapes++; saveStats(); checkUnlocks(); }
       else if (Math.random() < dt * 3) l.path = pathTo(l, player.x, player.z);
     }
     l.glow = Math.max(0, l.glow - dt * 1.5);
@@ -1028,6 +1040,11 @@ function ringBell(b) {
 function alertAt(x, z, range) {
   for (const l of listeners) { if (Math.hypot(l.x - x, l.z - z) > range || l.mode === 'hunt') continue; l.mode = 'seek'; l.target = [x, z]; l.path = pathTo(l, x, z); }
 }
+function sndChitter(x, z) {
+  if (!AC) return; const t = AC.currentTime, p = panner(x, z);
+  for (let k = 0; k < 7; k++) { const n = noise(0.03), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 2200 + k * 350; f.Q.value = 8; env(g, t + k * 0.09, 0.002, 0.5, 0.03); n.connect(f); f.connect(g); g.connect(p); n.start(t + k * 0.09); }
+  out(p, 0.8);
+}
 function sndBell(x, z) {
   if (!AC) return; const t = AC.currentTime, p = panner(x, z);
   for (const [m, v] of [[1, 1], [2.4, 0.5], [3.01, 0.3], [4.2, 0.2], [5.4, 0.12]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 196 * m; env(g, t, 0.003, 0.25 * v, 3.5 / m + 0.6); o.connect(g); g.connect(p); o.start(t); o.stop(t + 4.5); }
@@ -1069,6 +1086,39 @@ function applySkin() {
   cellU.value = { x: skin % COLS, y: Math.floor(skin / COLS) };
 }
 
+// ---------- anonymous gameplay data (kept on this device only) ----------
+// One record per run: version, depths reached with time per depth, how the run ended. No names, no network.
+let run = null, depthRec = null, botMode = false;
+const DATA_KEY = 'data';
+function dataLoad() { const d = store.get(DATA_KEY, []); return Array.isArray(d) ? d : []; }
+function dataStartRun() { run = { v: VERSION, at: new Date().toISOString().slice(0, 10), depths: [], end: null, light: 0 }; }
+function dataStartDepth(n) { depthRec = { d: n, t: 0, heard: 0, calls: 0, sneak: 0, walk: 0, shards: 0, shardsAll: 0 }; }
+function dataEndDepth(cause) {
+  if (!run || !depthRec) return;
+  depthRec.t = Math.round(levelT * 10) / 10; depthRec.shards = motesGot; depthRec.shardsAll = motesAll;
+  depthRec.sneak = Math.round(depthRec.sneak); depthRec.walk = Math.round(depthRec.walk);
+  depthRec.end = cause; run.depths.push(depthRec); depthRec = null;
+}
+function dataEndRun(cause) {
+  if (!run) return;
+  if (depthRec) dataEndDepth(cause);
+  run.end = cause; run.light = runLight;
+  if (!botMode) { const d = dataLoad(); d.push(run); while (d.length > 150) d.shift(); store.set(DATA_KEY, d); }
+  lastRun = run; run = null;
+}
+let lastRun = null;
+function dataSummary(list) {
+  const runs = list.length; if (!runs) return null;
+  const causes = {}; const perDepth = {};
+  let deep = 0, sum = 0;
+  for (const r of list) {
+    causes[r.end] = (causes[r.end] || 0) + 1;
+    const last = r.depths.length ? r.depths[r.depths.length - 1].d : 1; deep = Math.max(deep, last); sum += last;
+    for (const d of r.depths) { const k = d.d; (perDepth[k] = perDepth[k] || { n: 0, t: 0, died: 0, heard: 0 }); perDepth[k].n++; perDepth[k].t += d.t; if (d.end !== 'cleared') perDepth[k].died++; perDepth[k].heard += d.heard ? 1 : 0; }
+  }
+  return { runs, deep, avg: sum / runs, causes, perDepth };
+}
+
 // ---------- player ----------
 function collide() {
   const r = 0.3, tx = Math.floor(player.x / TS), tz = Math.floor(player.z / TS);
@@ -1100,6 +1150,7 @@ function updatePlayer(dt) {
   if (M.env && checkFall()) return;
   const onWater = M.env && grid[Math.floor(player.z / TS) * W + Math.floor(player.x / TS)] === 3;
   player.bob += moved * 3.2;
+  if (depthRec) { if (sneak) depthRec.sneak += moved; else depthRec.walk += moved; }
   player.stepAcc += moved;
   if (player.stepAcc > (sneak ? 0.85 : 1.15)) {
     player.stepAcc = 0; sndStep(sneak);
@@ -1130,7 +1181,7 @@ function checkFall() {
 let falling = 0;
 function fell() {
   if (state !== 'play') return;
-  state = 'over'; falling = 1; sndFall(); stats.falls++; saveStats(); checkUnlocks(); stopHums();
+  state = 'over'; falling = 1; dataEndRun('fell'); sndFall(); stats.falls++; saveStats(); checkUnlocks(); stopHums();
   setTimeout(() => runOver('You fell', 'The floor ended where the dots did.'), 1100);
 }
 function updateCrystals(dt) {
@@ -1187,7 +1238,7 @@ function caught() {
   if (state !== 'play') return;
   state = 'over'; sndCaught(); setFlash(0.7);
   stopHums();
-  if (MODE === 'echo') { setTimeout(() => runOver('Caught', 'A Listener found you.'), 700); return; }
+  if (MODE === 'echo') { dataEndRun('caught'); setTimeout(() => runOver('Caught', 'A Listener found you.'), 700); return; }
   $('#overTitle').textContent = 'Caught';
   $('#overText').textContent = 'It found you.';
   $('#retryBtn').textContent = 'Try again';
@@ -1209,6 +1260,7 @@ function win() {
     const best = Math.max(store.get('best', 0), level); store.set('best', best);
     const rec = level > stats.best; stats.best = Math.max(stats.best, level);
     if (!heardThisDepth && listeners.length) stats.silent++;
+    dataEndDepth('cleared');
     saveStats(); checkUnlocks();
     $('#overTitle').textContent = 'Depth ' + level + ' cleared';
     const nu = newUnlocks.length ? ' New dots: ' + newUnlocks.join(', ') + '.' : '';
@@ -1246,9 +1298,11 @@ function begin(n) {
   $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call';
   $('#hint').style.opacity = 1; setTimeout(() => ($('#hint').style.opacity = 0), 7000);
   M = MODES[MODE]; setTone(1); falling = 0;
-  if (n === 1) { runLight = 0; newUnlocks = []; }
+  if (n === 1) { runLight = 0; newUnlocks = []; if (run) dataEndRun('quit'); dataStartRun(); }
+  else if (!run) dataStartRun();
   applySkin(); $('#light').textContent = MODE === 'echo' ? runLight + ' light' : '';
   startLevel(n);
+  dataStartDepth(n);
   canvas.focus({ preventScroll: true });
 }
 function pause() {
@@ -1256,7 +1310,7 @@ function pause() {
   if (AC) AC.suspend(); show('pause');
 }
 function resume() { state = 'play'; hideScreens(); $('#hud').classList.add('on'); if (AC) AC.resume(); canvas.focus({ preventScroll: true }); last = performance.now(); }
-function toTitle() { demoBuilt = false; clearLevel(); stopHums(); state = 'title'; $('#hud').classList.remove('on'); $('#vign').style.boxShadow = 'none'; show('title'); updateBest(); if (AC) AC.resume(); }
+function toTitle() { if (run && MODE === 'echo') dataEndRun('quit'); demoBuilt = false; clearLevel(); stopHums(); state = 'title'; $('#hud').classList.remove('on'); $('#vign').style.boxShadow = 'none'; show('title'); updateBest(); if (AC) AC.resume(); }
 function updateBest() { const b = stats.best; $('#best').textContent = !PROTO && b ? 'Deepest: ' + b + ' · Light gathered: ' + stats.light : ''; }
 
 // hub link: relative on the site, absolute elsewhere (e.g. the Claude test artifact)
@@ -1299,13 +1353,30 @@ $('#dotsBtn').onclick = () => { prevScreen = 'title'; renderDots(); show('dots')
 const sDev = $('#sDev'); sDev.checked = !!S.dev;
 sDev.onchange = () => { S.dev = sDev.checked; store.set('dev', S.dev); applySkin(); };
 applySkin();
+function renderData() {
+  const list = dataLoad(), sm = dataSummary(list), body = $('#dataBody');
+  if (!sm) { body.innerHTML = '<p>No runs recorded yet. Play a run and come back.</p>'; return; }
+  const c = Object.entries(sm.causes).map(([k, v]) => v + ' ' + k).join(', ');
+  let h = '<p><b>' + sm.runs + '</b> runs · deepest <b>' + sm.deep + '</b> · average depth reached <b>' + sm.avg.toFixed(1) + '</b><br>Run endings: ' + c + '</p>';
+  h += '<table class="dt"><thead><tr><th>Depth</th><th>Plays</th><th>Avg time</th><th>Lost here</th><th>Heard</th></tr></thead><tbody>';
+  for (const [d, v] of Object.entries(sm.perDepth)) h += '<tr><td>' + (+d) + '</td><td>' + v.n + '</td><td>' + Math.round(v.t / v.n) + 's</td><td>' + Math.round((v.died / v.n) * 100) + '%</td><td>' + Math.round((v.heard / v.n) * 100) + '%</td></tr>';
+  body.innerHTML = h + '</tbody></table>';
+}
+$('#dataBtn').onclick = () => { renderData(); $('#dataMsg').textContent = ''; dataFrom = prevScreen; prevScreen = 'settings'; show('pdata'); };
+let dataFrom = 'title';
+$('#dataCopy').onclick = async () => {
+  const txt = JSON.stringify({ game: 'echo', version: VERSION, runs: dataLoad() });
+  try { await navigator.clipboard.writeText(txt); $('#dataMsg').textContent = 'Copied ' + dataLoad().length + ' runs.'; }
+  catch { $('#dataMsg').textContent = 'Copy was blocked here. Try again on the website.'; }
+};
+$('#dataClear').onclick = () => { if ($('#dataClear').dataset.sure) { store.set(DATA_KEY, []); renderData(); $('#dataClear').textContent = 'Clear'; delete $('#dataClear').dataset.sure; $('#dataMsg').textContent = 'Cleared.'; } else { $('#dataClear').dataset.sure = '1'; $('#dataClear').textContent = 'Tap again to clear'; } };
 
 $('#playBtn').onclick = () => begin(1);
 $('#howBtn').onclick = () => { prevScreen = 'title'; show('how'); };
 $('#setBtn').onclick = () => { prevScreen = 'title'; settingsFrom = 'title'; show('settings'); };
 $('#pHowBtn').onclick = () => { prevScreen = 'pause'; show('how'); };
 $('#pSetBtn').onclick = () => { prevScreen = 'pause'; settingsFrom = 'pause'; show('settings'); };
-document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => { if ($('#changelog').classList.contains('on') && prevScreen === 'settings') { show('settings'); prevScreen = prevSettings; return; } show(prevScreen); }));
+document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => { if ($('#pdata').classList.contains('on')) { show('settings'); prevScreen = dataFrom; return; } if ($('#changelog').classList.contains('on') && prevScreen === 'settings') { show('settings'); prevScreen = prevSettings; return; } show(prevScreen); }));
 $('#pauseBtn').onclick = (e) => { e.stopPropagation(); pause(); };
 $('#resumeBtn').onclick = resume;
 $('#restartBtn').onclick = () => begin(level);
@@ -1385,6 +1456,53 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 requestAnimationFrame(frame);
 
+// Test bot. It knows the map (crystals, exit), but only knows where a Listener is when it can see it
+// (lit by light), hear it (a click), or it is very close. With dodge on it sneaks near them, routes around
+// them and backs away when hunted.
+function botPlay(maxT, { callEvery = 99, dodge = false } = {}) {
+  let t = 0, nextCall = 2;
+  const mem = new Map(); // listener -> {x,z,t}
+  const dt = 1 / 30;
+  while (state === 'play' && t < maxT) {
+    for (const l of listeners) {
+      const d = Math.hypot(l.x - player.x, l.z - player.z);
+      if (l.obj.material.uniforms.uB.value > 0.12 || l.glow > 0.3 || d < 3) mem.set(l, { x: l.x, z: l.z, t: now, hunt: l.mode === 'hunt' });
+    }
+    const known = [...mem.values()].filter((k) => now - k.t < 3);
+    const ptx = Math.floor(player.x / TS), ptz = Math.floor(player.z / TS);
+    const targets = crystals.filter((c) => !c.got).map((c) => [c.x, c.z]); if (doorOpen) targets.push([door.x, door.z]);
+    const danger = new Set();
+    if (dodge) for (const k of known) { const kx = Math.floor(k.x / TS), kz = Math.floor(k.z / TS); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) danger.add((kz + dy) * W + kx + dx); }
+    danger.delete(ptz * W + ptx);
+    const bfsAvoid = (sx, sy) => {
+      const dist = new Int16Array(W * H).fill(-1); const q = [sy * W + sx]; dist[q[0]] = 0;
+      for (let h = 0; h < q.length; h++) { const c = q[h], x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b2 = y + dy, i = b2 * W + a; if (walkable(a, b2) && dist[i] < 0 && !danger.has(i)) { dist[i] = dist[c] + 1; q.push(i); } } }
+      return dist;
+    };
+    let goal = null, gd = 1e9, gdist = null;
+    for (const [x, z] of targets) { const dist = bfsAvoid(Math.floor(x / TS), Math.floor(z / TS)); const d = dist[ptz * W + ptx]; if (d >= 0 && d < gd) { gd = d; goal = [x, z]; gdist = dist; } }
+    const nearest = known.reduce((m, k) => Math.min(m, Math.hypot(k.x - player.x, k.z - player.z)), 99);
+    const hunted = known.some((k) => k.hunt && Math.hypot(k.x - player.x, k.z - player.z) < 8);
+    let nx = null, nz = null;
+    if (dodge && (hunted || (!goal && nearest < 6))) {
+      // back away: step to the neighbour farthest (by path) from the closest known Listener
+      const k = known.reduce((m, q) => (Math.hypot(q.x - player.x, q.z - player.z) < Math.hypot(m.x - player.x, m.z - player.z) ? q : m));
+      const ld = bfs(Math.floor(k.x / TS), Math.floor(k.z / TS)); let bestv = ld[ptz * W + ptx];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b2 = ptz + dy; if (walkable(a, b2) && ld[b2 * W + a] > bestv) { bestv = ld[b2 * W + a]; [nx, nz] = tileCenter(a, b2); } }
+    } else if (goal) {
+      nx = goal[0]; nz = goal[1];
+      if (gd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b2 = ptz + dy; if (walkable(a, b2) && gdist[b2 * W + a] === gd - 1) { [nx, nz] = tileCenter(a, b2); break; } }
+    }
+    if (nx != null) { player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mx = 0; input.mz = dodge && nearest < 9 && !hunted ? 0.5 : 1; }
+    else { input.mz = 0; }
+    if (t > nextCall && (!dodge || nearest > 12)) { nextCall = t + callEvery; lastBig = -9; doBig(1); }
+    now += dt; levelT += dt; t += dt;
+    updatePlayer(dt); if (state === 'play') { updateCrystals(dt); updateFeatures(dt); updateListeners(dt); }
+  }
+  input.mz = 0;
+  return { state, got, need, t: Math.round(t), won: $('#overTitle').textContent };
+}
+
 if (DEBUG) {
   window.EchoDebug = {
     get state() { return state; }, player, get listeners() { return listeners; }, get crystals() { return crystals; },
@@ -1392,31 +1510,23 @@ if (DEBUG) {
     ping: () => doPing(), big: (c = 1) => doBig(c), begin: (n, m) => { if (m) { MODE = m; M = MODES[m]; } begin(n); },
     step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); if (state === 'play') { updateCrystals(1 / 60); updateFeatures(1 / 60); updateListeners(1 / 60); } } },
     points: () => world && world.n,
-    autoplay(maxT = 240, pulseEvery = 2.5, big = false, smart = false) {
-      let t = 0, nextP = 1;
-      while (state === 'play' && t < maxT) {
-        const targets = crystals.filter((c) => !c.got).map((c) => [c.x, c.z]);
-        if (doorOpen) targets.push([door.x, door.z]);
-        const ptx = Math.floor(player.x / TS), ptz = Math.floor(player.z / TS);
-        let best = null, bd = 1e9;
-        for (const [x, z] of targets) { const d = bfs(Math.floor(x / TS), Math.floor(z / TS))[ptz * W + ptx]; if (d >= 0 && d < bd) { bd = d; best = [x, z]; } }
-        if (best) {
-          const dist = bfs(Math.floor(best[0] / TS), Math.floor(best[1] / TS));
-          let nx = best[0], nz = best[1];
-          if (bd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b = ptz + dy; if (walkable(a, b) && dist[b * W + a] === bd - 1) { [nx, nz] = tileCenter(a, b); break; } }
-          player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mx = 0;
-          input.mz = smart && listeners.some((l) => Math.hypot(l.x - player.x, l.z - player.z) < 9) ? 0.5 : 1;
+    autoplay(maxT = 240, callEvery = 99, big = true, dodge = false) { return botPlay(maxT, { callEvery, dodge }); },
+    // play whole runs with the bot; returns one summary per run (bot runs are not saved as player data)
+    runs(n = 10, dodge = true, maxDepth = 12) {
+      const out = []; botMode = true;
+      for (let r = 0; r < n; r++) {
+        seedSalt = 1000 + r; begin(1);
+        for (let guard = 0; guard < maxDepth; guard++) {
+          botPlay(400, { dodge, callEvery: 8 });
+          if (state === 'play') { dataEndRun('timeout'); break; }
+          if (!lastRun || lastRun.end) { if (run === null) break; }
+          if (run && level < maxDepth) begin(level + 1); else { if (run) dataEndRun('maxdepth'); break; }
         }
-        if (smart && M.tones) {
-          let nl = null, nd = 1e9; for (const l of listeners) { const d = Math.hypot(l.x - player.x, l.z - player.z); if (l.stun <= 0 && d < nd) { nd = d; nl = l; } }
-          if (nl && nd < 12) { setTone(nl.tone); if (nd < 9 && now - lastBig > 1.8 && nl.immune <= 0 && los(player.x, player.z, nl.x, nl.z)) { doBig(1); } }
-          else { const tc = crystals.find((c) => !c.got && best && c.x === best[0] && c.z === best[1]); if (tc) setTone(tc.tone); }
-        } else if (t > nextP) { nextP = t + pulseEvery; if (M.tones) setTone(tone + 1); if (big) { lastBig = -9; doBig(1); } else doPing(); }
-        now += 1 / 30; levelT += 1 / 30; t += 1 / 30;
-        updatePlayer(1 / 30); if (state === 'play') { updateCrystals(1 / 30); updateFeatures(1 / 30); updateListeners(1 / 30); }
+        out.push(lastRun);
       }
-      input.mz = 0;
-      return { state, got, need, t: Math.round(t), won: $('#overTitle').textContent };
+      botMode = false; seedSalt = 0;
+      return out;
     },
+    summary: (list) => dataSummary(list || dataLoad()),
   };
 }
