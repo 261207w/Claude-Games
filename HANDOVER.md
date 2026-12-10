@@ -1,6 +1,6 @@
 # Claude Games: full handover
 
-Last updated: 2026-12-10 16:10 UTC (handover doc v2.0, after publish #4 and the GitHub Pages switch)
+Last updated: 2026-12-10 17:00 UTC (handover doc v2.1, after publish #5: demos, hub 3.3.0, Netlify retired)
 
 This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then follow the "First hour" checklist (section 17). Where this document and the repo disagree, the repo (newest branch) is the truth: fix this document.
 
@@ -23,7 +23,7 @@ The source is `docs/how-it-works.svg`, drawn by a small Python script; edit the 
 
 ## 1. What this is, in one paragraph
 
-Wes (GitHub `261207w`, not a coder) makes small browser games with Claude and puts them on one hub website that looks like a shelf of game cartridges. Every game is a single self-contained `index.html` in `public/games/<id>/`, listed in `public/games.json`. The repo is **https://github.com/261207w/Claude-Games** (public). A push to `main` publishes `public/` to **GitHub Pages, https://261207w.github.io/Claude-Games/** (main host, free, unlimited), and also still to **Netlify, https://exo-core-tidal.netlify.app** (old host, now a backup, about 20 deploys a month). Work happens on per-game branches, and going live waits for Wes's say-so. A private Claude artifact (the "preview hub") mirrors the newest work on every branch so Wes can play test builds for free. One free Google Apps Script on Wes's dedicated Google account (**backendclaude0@gmail.com**; older notes call it "claudebackend0", which was a typo) collects opt-in play data, captures, feedback, suggestions and votes into Google Drive.
+Wes (GitHub `261207w`, not a coder) makes small browser games with Claude and puts them on one hub website that looks like a shelf of game cartridges. Every game is a single self-contained `index.html` in `public/games/<id>/`, listed in `public/games.json`. The repo is **https://github.com/261207w/Claude-Games** (public). A push to `main` publishes `public/` to **GitHub Pages, https://261207w.github.io/Claude-Games/** (main host, free, unlimited). The old Netlify site (https://exo-core-tidal.netlify.app) is **retired**: a root `netlify.toml` with `ignore = "exit 0"` makes Netlify skip every build, so it stays frozen at publish #4 until Wes deletes it. Work happens on per-game branches, and going live waits for Wes's say-so. A private Claude artifact (the "preview hub") mirrors the newest work on every branch so Wes can play test builds for free. One free Google Apps Script on Wes's dedicated Google account (**backendclaude0@gmail.com**; older notes call it "claudebackend0", which was a typo) collects opt-in play data, captures, feedback, suggestions and votes into Google Drive.
 
 ---
 
@@ -43,7 +43,7 @@ Wes (GitHub `261207w`, not a coder) makes small browser games with Claude and pu
 | Wes says | Means |
 |---|---|
 | **Soft publish** (old name "Claude publish") | Refresh the private preview hub artifact. Free. |
-| **Hard publish** (old name "Full publish") | Push to `main`, which makes it live on GitHub Pages (and Netlify while it's still connected). |
+| **Hard publish** (old name "Full publish") | Push to `main`, which makes it live on GitHub Pages . |
 | **Release** | Soft publish, unless he explicitly says hard publish. |
 | **Test artifact** | The private Claude artifact for one game. |
 
@@ -61,13 +61,14 @@ When something is publishable, show Wes a card with two buttons, **"Soft publish
 6. **Devices.** Games must work in iPhone Safari (portrait, landscape and safe areas/notch) and on a laptop, with touch only, keyboard only, and mouse plus keyboard. Use pointer events, `viewport-fit=cover` + `env(safe-area-inset-*)`, no hover-only features, tap targets of at least 44 px, `touch-action:none` on canvases, sound only after the first input, and nothing clipped. Test at **390x844, 844x390, 768x1024 and 1280x720**.
 7. **iOS no-select rule.** No HTML text, emoji or buttons that a tap can select: put `user-select:none` and `-webkit-user-select:none` on everything except real text inputs. Prefer SVG icons to emoji for small buttons.
 8. **Back to games hub** button in every game, with the relative link `../../`. That works on GitHub Pages under `/Claude-Games/`, on Netlify and in the offline zip. It must be reachable by touch, mouse and keyboard. Esc on the title screen going to the hub is a nice extra. **Never use absolute `/` paths**: they break on Pages.
-9. **Netlify badge.** Keep corner buttons clear of the bottom-right corner, where Netlify shows its "Powered by Netlify" badge.
+9. **Netlify badge.** No longer needed (Netlify retired), but keeping the bottom-right corner clear is still good practice.
 10. **Art.** Each game provides `spine.jpg` 160x800, `label.jpg` 1000x800, `back.jpg` 1000x800 (plain or a subtle pattern, readable under text, no text on it), `cover.jpg` 900x900 and `banner.jpg` 1200x630. Templates are in `games-src/_templates/`. Refresh the art only when the game has drifted noticeably from it.
-11. **Platform tags.** Each games.json entry carries `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
-12. **Gameplay data.** Every game collects relevant, anonymous play data, and its thread reviews that data before the next version (section 10).
-13. **Captures, usage and feedback** (BACKEND.md, GAMES_GUIDE.md): each game gets Save image (plus Make GIF where motion matters), an opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage data via the hub-wide `cg:shareData`, and a Feedback box. **No game has these yet.** Plan: add them one game at a time.
-14. **Originality.** Original games only. No recreations of existing games, characters or IP. Glimmerkin must never use Pokémon, Nintendo or Game Boy names or looks.
-15. **Shareable links.** Game links must be public so Wes can share them. The preview hub artifact is public; per-game test artifacts start private.
+11. **Demos.** Every new game is a demo until Wes says it's polished: its games.json entry carries `"demo": true`, and the hub shows it as an amber DEMO cartridge in the DEMOS section (shelf order: games, demos, ideas). Polished (no flag): Exo Core, Red Button, Prism Lab. Claude may suggest promotions; Wes decides.
+12. **Platform tags.** The hub blocks Play when the device isn't in `platforms` (Settings > Ignore platform limits overrides). Each games.json entry carries `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
+13. **Gameplay data.** Every game collects relevant, anonymous play data, and its thread reviews that data before the next version (section 10).
+14. **Captures, usage and feedback** (BACKEND.md, GAMES_GUIDE.md): each game gets Save image (plus Make GIF where motion matters), an opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage data via the hub-wide `cg:shareData`, and a Feedback box. **No game has these yet.** Plan: add them one game at a time.
+15. **Originality.** Original games only. No recreations of existing games, characters or IP. Glimmerkin must never use Pokémon, Nintendo or Game Boy names or looks.
+16. **Shareable links.** Game links must be public so Wes can share them. The preview hub artifact is public; per-game test artifacts start private.
 
 ---
 
@@ -131,7 +132,7 @@ The hub hides `status:"soon"` placeholders. `iterations` sets the default shelf 
 | Host | URL | How it updates | Limits |
 |---|---|---|---|
 | **GitHub Pages** (main) | https://261207w.github.io/Claude-Games/ (hub at `/hub/`, zip at `/claude-games.zip`) | GitHub Actions workflow `.github/workflows/pages.yml` runs on every push to `main` (and by hand via workflow_dispatch). It runs `python3 tools/build_site.py public _site` and deploys `_site`. | Free, unlimited. Pages Source is set to "GitHub Actions" (Wes did this 2026-12-10). |
-| **Netlify** (backup) | https://exo-core-tidal.netlify.app (site `exo-core-tidal`, ID 7eebf7ea-29e6-44ab-ab96-3e8b0846f24e) | Auto-deploys `public/` from `main`. | About 20 deploys a month on the free tier. 4 used in Dec 2026, so roughly 16 left. Stays connected until Wes disconnects it (Netlify > Site settings > Build & deploy > unlink the repo, or delete the site). |
+| **Netlify** (RETIRED 2026-12-10) | https://exo-core-tidal.netlify.app (site `exo-core-tidal`) | Frozen at publish #4. `netlify.toml` (repo root, copy in public/) has `[build] ignore = "exit 0"`, so every Netlify build is skipped. | Wes can delete the site in the Netlify dashboard whenever (Site configuration > Delete site). Don't remove netlify.toml until then. |
 
 Pages is served from a **subpath** (`/Claude-Games/`), so every link must be relative. Netlify Forms are gone; everything goes to the backend.
 
@@ -153,6 +154,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 2 | 2026-12-10 02:52 | 0723dff | hub 2.6, Exo 1.9.0, RB 0.7.0, Prism 0.9.0, Echo 0.7.1, Glimmerkin 0.1.0, ideas 9 |
 | 3 | 2026-12-10 10:47 | b761104 | hub 2.6.1, Exo 2.1.0, RB 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
 | 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
+| 5 | 2026-12-10 ~17:00 | (release merge; see git log) | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.0), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -165,11 +167,14 @@ Claude sessions clone the repo **shallow**: fetch other branches with explicit r
 
 | Branch | Head | State |
 |---|---|---|
-| `main` | 722c798 | LIVE = publish #4. Every branch below is merged into it, except where noted. |
-| `docs/handover` | (this doc v2.0) | Ahead of main: handover v1.1–v2.0 + `docs/` diagram and guide. Ships with the next hard publish. |
-| `hub/redesign` | 79e74bf | Hub v3.2.2. 79e74bf only adds the games.json URLs that are already on main. |
+| `main` | publish #5 | LIVE = publish #5. Every branch below is merged into it, except where noted. |
+| `docs/handover` | 8ab08b2 | Merged in publish #5. Edit HANDOVER.md on a fresh `docs/*` branch off main next time. |
+| `hub/redesign` | 79e74bf | Stale (3.2.2). Hub work now continues from main; 3.3.0 came from `hub/demos`. |
+| `hub/demos` | | Hub 3.3.0, merged in publish #5. |
+| `ideas/batch-6b` | | Retired Interference, Afterimage, Chladni from the idea shelf (197 left). Merged. |
+| `game/interference`, `game/afterimage`, `game/chladni` | | 0.1.0 demos, merged in publish #5. |
 | `infra/backend` | 3101014 | Backend, Pages workflow, build_site.py, decision weights. On main. |
-| `tools/preview` | b797001 | Preview builder (supports public/hub/, file manifest, lean publishes, `--live`). The builder isn't on main; main's tools/preview/ is older. |
+| `tools/preview` | b797001 | Preview builder (supports public/hub/, file manifest, lean publishes, `--live`). Merged to main in publish #5. |
 | `ideas/batch-1..6` | batch-6 114be28 | Idea shelf; batch-6 holds all 200 ideas (each batch branched off the one before). On main. |
 | `game/exo-core` | 009b3ce | 2.1.1, on main |
 | `game/red-button` | 2a3b937 | 0.8.0, on main |
@@ -185,7 +190,7 @@ New work: branch off the current `main` (or keep using the game's branch after m
 
 ---
 
-## 7. The games (8 live)
+## 7. The games (11 live: 3 polished + 8 demos)
 
 General build pattern: edit the source in `games-src/<id>/`, run its build, and copy the built single file to `public/games/<id>/index.html`. Bump the version in the code, CHANGELOG.md and games.json. Commit to `game/<id>` and push the branch. Republish the test artifact from a copy **under /home/user** (publish_files refuses /tmp), then refresh the preview hub.
 
@@ -203,6 +208,9 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 | Glasshouse | 0.2.0 | 3 | https://claude.ai/artifact/Mdw8qo7j9b8pcdoxfP1aHb |
 | Rattle | 0.1.0 | 1 | https://claude.ai/artifact/FGAJJ3wLYhqnPY1SVCUXMd |
 | Flood your town | 0.1.0 | 1 | slug aa7ba10e-9ad2-4358-813c-538e70c45f37 |
+| Interference (demo) | 0.1.0 | 1 | none yet (test on the live site) |
+| Afterimage (demo) | 0.1.0 | 1 | none yet |
+| Chladni (demo) | 0.1.0 | 1 | none yet |
 
 ### 7.1 Exo Core (`exo-core`), the main focus game
 - One-button arcade survival: spin a shield round the core, block everything that comes in, build combos and cash out. Multiplayer exists and is good, so leave it alone.
@@ -276,6 +284,13 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 - Build: `python3 games-src/glimmerkin/build.py` (asserts that VERSION in engine.js equals the top changelog entry). Art: `tools/art.py`. Canvas 160x144 with a 5x7 bitmap font.
 - Test artifact slug `7d790621-c5ae-4be7-ade7-453f27d93249`. Data: db `plays`, summarised by `tools/analyse.js`.
 
+### 7.9 Demo trio: Interference, Afterimage, Chladni (made 2026-12-10 by the demos thread)
+- All three share `games-src/_demo-shell/`: `shell.html` (title with DEMO tape, version button + changelog, settings with sound, back to hub `../../`, Esc handling, iOS no-select, safe areas, anonymous play stats kept in localStorage `<id>:plays` and sent as `usage` only when the hub opt-in `cg:shareData` is on), `build.py <id>` (writes public/games/<id>/index.html from games-src/<id>/{meta.json, game.js, game.css, game.html, settings.html, CHANGELOG.md}; version = top CHANGELOG entry) and `make_art.py <id> <screenshot> <crop>` (spine/label/cover/banner/back from one clean screenshot).
+- **Interference** (`interference`): ripple tank; every pointer drops a wave source, waves summed on a low-res grid. Presets: two slits, ring, beam (steerable phased array), random. Views: ripples, heat, quiet lines. Keyboard cursor.
+- **Afterimage** (`afterimage`): stare at a dot on a chroma-flipped picture (luma kept), then it turns grey (or white) and your eyes paint the colours back. 4 drawn pictures + Your photo (file picker, no camera permission). Asks "Did you see colour?" (stats yes/no).
+- **Chladni** (`chladni`): sand on a square plate; modes cos(n pi x)cos(m pi y) - cos(m pi x)cos(n pi y); grains random-walk with step ~ |shape| x resonance so they gather on nodal lines. 12 resonances spread across 110-1760 Hz, pattern book (localStorage `chladni:found`), hum follows the slider.
+- Next ideas: Interference: drag-to-place slits/walls and a pitch drone per source. Afterimage: more illusions (lilac chaser), share result. Chladni: circular/guitar-shaped plates, mic input (play a real note).
+
 ### Adding a new game (checklist)
 1. Build it to the section 3 rules.
 2. Create `public/games/<id>/` with index.html and all the art.
@@ -291,7 +306,9 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 
 ## 8. The hub
 
-- **v3.2.2**, live (`public/hub/index.html`, with `public/index.html` forwarding to it).
+- **v3.3.0**, live since publish #5 (`public/hub/index.html`, with `public/index.html` forwarding to it).
+- **Demos (3.3.0):** games.json `demo:true` games get amber cartridges with hazard tape and a DEMO stamp (spine, 3D cart label tape, drawer tag), after a yellow DEMOS warning-sign divider. Order is always games, demos, ideas (`grp()` in build; drag order applies within groups).
+- **Platform limits (3.3.0):** Play is replaced by "PC only / Phone only" when this device (phone = coarse pointer and no fine pointer) isn't in `platforms`. Settings > Ignore platform limits (`hubAnyPlat`) allows it.
 - **Shelf:** games stand on wooden shelves as cartridge spines, showing the version and a NEW tab if `updated` is under 48 h old.
 - **Opening a game:** tap or click a spine and the cartridge pulls out (leaving a gap) and swings round as a solid 3D box showing `label.jpg`. Flip it (tap, click or drag; it snaps to 0° or 180°) to see `back.jpg` with the description. Play slides the cartridge into the console slot at the bottom and fades to black before the game opens.
 - **Sound:** synth music and sound effects made in WebAudio (no audio files), with mute top-left.
@@ -400,7 +417,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 1. Ship `docs/handover` (this doc + diagram) with the next hard publish.
 2. Per-game **captures + usage + feedback**, one game at a time, following BACKEND.md (Exo Core first, most likely). Then test a real capture upload end to end.
 3. **Exo Core wishlist** (7.1). Exo is the main focus.
-4. Decide on Netlify: keep it as a backup or disconnect it (Wes's call). Old links to exo-core-tidal keep working while it's connected.
+4. Netlify is retired (builds skipped). Wes can delete the site in its dashboard whenever; old exo-core-tidal links then stop working.
 5. Hub: version history (archive), roadmap content, real captures in the band.
 6. Paused games' next steps: Glasshouse v0.3, Echo db data, Prism marble mode, Rattle polish, Flood your town v0.2, Red Button rounds.
 7. The auto-pick cycle (13), only if Wes switches it on.
@@ -455,6 +472,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.1 (2026-12-10 17:00): publish #5. Demo category + rule, hub 3.3.0 (DEMOS section, platform limits), 3 demo games (7.9), Netlify retired, branches updated.
 - v2.0 (2026-12-10 16:10): full rewrite after publish #4 and the GitHub Pages switch. New sections on hosting and how to update the live site, a publish history, an updated backend (live; account is backendclaude0), Drive copies, 200 ideas, Claude project specifics, and secrets moved to SECRETS.md.
 - v1.2 (2026-12-10): diagram + plain-English guide added (docs/).
 - v1.1 (2026-12-10): backend deployed; secrets moved to the private SECRETS.md.
