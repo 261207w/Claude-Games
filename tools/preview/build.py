@@ -101,7 +101,8 @@ for b in sorted(x for x in branches if x.startswith("hub/")):
     used.append("%s %s" % (b, short(ref)))
 
 # ideas branch(es): public/ideas.json + public/ideas/ (unreleased-game placeholders)
-for b in sorted(x for x in branches if x.startswith("ideas/")):
+for b in sorted((x for x in branches if x.startswith("ideas/")),
+                key=lambda x: int(git("log", "-1", "--format=%ct", "origin/" + x).strip())):  # newest last, so it wins
     ref = "origin/" + b
     if ahead(b) == 0:
         continue
