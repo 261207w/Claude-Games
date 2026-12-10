@@ -1,5 +1,13 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.2.0 (2026-12-10)
+- Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.
+- Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.
+- Ideas now fill shelves completely: the rest of the last games shelf, plus a whole new shelf if fewer than 3 fit.
+- Roadmap button under the shelves.
+- Settings: Share usage data switch (off by default) and a Download all games button (live once the download is set up).
+- games.json top-level config the hub reads: "captures", "usage" (POST text/plain JSON events), "download" (zip URL). Opt-in flag shared with games: localStorage "claudeGamesShareData" = "1".
+
 ## Hub v3.1.0 (2026-12-10)
 - Player captures band under the title: a slow-scrolling strip of screenshots and GIFs shared from the games. It shows sample art from each game until real captures arrive.
 - Open a game and the strip glides down under its shelf and shows only that game's pictures.

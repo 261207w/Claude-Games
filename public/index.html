@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v3.1.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.2.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -58,7 +58,10 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto}
 .spine:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (hover:hover){.spine:hover{transform:translateY(-10px) rotate(-1.5deg)}}
 .spine:active{transform:translateY(3px)}
-.spine.on{transform:translateY(-24px)}
+.spine.on{transform:translateY(-10px);opacity:.18}
+.bx.l{overflow:hidden}
+.spcopy{position:absolute!important;left:0;bottom:0;transform-origin:0 100%;transform:scale(var(--ss,1))!important;opacity:1!important;filter:none!important;pointer-events:none;margin:0!important}
+.flyer{position:fixed;z-index:105;pointer-events:none}
 .tilted .spine{rotate:var(--tilt,0deg);transform-origin:50% 100%}
 .tilted .spine.on{rotate:0deg}
 .spines.picked .spine:not(.on){filter:brightness(.62) saturate(.8)}
@@ -133,7 +136,7 @@ footer b{color:var(--fg);font-weight:600}
 /* flip: front = label, back = description sticker. Hover flips on PC, tap flips on touch, Flip button for everyone */
 .flipwrap,.flipwrap *{-webkit-user-select:none!important;user-select:none!important}
 .pullwrap{position:relative;width:min(330px,88%);margin:0 auto}
-.flipwrap{--t:24px;width:100%;-webkit-perspective:900px;perspective:900px;perspective-origin:50% 40%;cursor:grab;position:relative;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.flipwrap{--t:24px;width:100%;-webkit-perspective:1500px;perspective:1500px;perspective-origin:50% 40%;cursor:grab;position:relative;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .flipwrap:active{cursor:grabbing}
 .flipwrap::after{content:"";position:absolute;left:8%;right:8%;bottom:-18px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(10px);z-index:-1;transform:scaleX(var(--shad,1))}
 .flipwrap .cart{width:100%}
@@ -157,7 +160,6 @@ footer b{color:var(--fg);font-weight:600}
 .bx.cl{transform:translate3d(calc(var(--W) / -2 + 9px),calc(var(--H) / -2 + 9px),0) rotateZ(-45deg) rotateX(90deg);filter:brightness(.85)}
 .cart.bp~.bx{background:linear-gradient(180deg,#2a9e98,#176a6d)}
 .cver{position:absolute;top:8px;left:26px;z-index:2;font:900 11px/1 system-ui,sans-serif;letter-spacing:.04em;color:var(--gold)}
-.drawer.open .pullwrap{animation:pull .55s var(--ease)}
 .drawer.open .cart{animation:none}
 .cart.back{padding:30px 16px 44px;display:flex}
 .bsticker{flex:1;min-height:0;overflow:auto;border-radius:6px;background:#f2efe8;color:#2a2620;text-align:left;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.4)}
@@ -282,6 +284,9 @@ body.dragging{cursor:grabbing}
 @keyframes capscroll{to{transform:translateX(-50%)}}
 @media (min-width:700px){.capband{--caph:120px}}
 @media (prefers-reduced-motion:reduce){.capband{overflow-x:auto}.captrack{animation:none}}
+.road{margin:0;padding-left:22px;line-height:1.45}.road li{margin:0 0 10px}.road b{color:var(--gold)}
+#dlAll{margin-top:10px;text-decoration:none;color:inherit}#dlAll[aria-disabled="true"]{opacity:.55;cursor:default}
+.sugrow{gap:10px;flex-wrap:wrap}
 /* ---------- themes (Settings > Theme), html[data-theme] ---------- */
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .th{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px;padding:6px 2px;border-radius:10px;background:rgba(0,0,0,.25);font-size:11.5px;font-weight:700;text-align:center;line-height:1.1}
@@ -343,7 +348,19 @@ body.dragging{cursor:grabbing}
 <div class="dropmark" id="dropmark"></div>
 <div id="capHome"><div class="capband" id="capband" aria-label="Player captures"><div class="captrack" id="captrack"></div><span class="caplabel" id="caplabel">Player captures</span></div></div>
 <main id="shelves" aria-label="Game shelf"></main>
-<div class="sugrow"><button class="sugbtn" id="sugBtn">+ Suggest a game</button></div>
+<div class="sugrow"><button class="sugbtn" id="sugBtn">+ Suggest a game</button><button class="sugbtn" id="roadBtn">Roadmap</button></div>
+<div class="scrim" id="roadScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roadTitle">
+  <h2 id="roadTitle" style="margin:0 0 6px">Roadmap</h2><p class="fine" style="margin:0 0 10px;color:var(--dim)">What's coming to Claude Games.</p>
+  <ol class="road">
+    <li><b>Player captures.</b> Save a screenshot or GIF in any game, and opt in to share it to the scrolling strip on this page.</li>
+    <li><b>Share usage data (opt-in).</b> Anonymous play data helps tune each game. It's off unless you switch it on in Settings.</li>
+    <li><b>Feedback.</b> Tell us what you think from inside each game.</li>
+    <li><b>Picking the next game.</b> New games are chosen from the idea shelf, and ideas suggested by players count for more than Claude's own.</li>
+    <li><b>New hosting.</b> The site moves to new hosting so updates can go out more often.</li>
+    <li><b>Download everything.</b> One zip with the hub and every game, to play offline.</li>
+  </ol>
+  <div class="sugform"><div class="row"><button type="button" class="go" id="roadClose">Close</button></div></div>
+</div></div>
 <div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="dtop"></span><span class="led"></span><span class="pw"></span><span class="vent l"></span><span class="vent r"></span><span class="dlogo">CLAUDE<b>GAMES</b></span><span class="dbase"></span></div></div>
 <form name="suggest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><textarea name="description"></textarea><input name="bot-field"></form>
 <div class="scrim" id="sugScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sugTitle"><form class="sugform" id="sugForm">
@@ -354,7 +371,7 @@ body.dragging{cursor:grabbing}
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
 <form name="interest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="idea"><input name="when"><input name="bot-field"></form>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.1.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.2.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -370,7 +387,10 @@ body.dragging{cursor:grabbing}
     <label class="chk"><input type="checkbox" id="tProto"> Show ALL ideas <span id="protoNote">Off: random ideas fill the shelf</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
+    <label class="chk"><input type="checkbox" id="tUsage"> Share usage data <span>Anonymous, helps improve games</span></label>
+    <a class="resetord" id="dlAll" href="#" aria-disabled="true">Download all games (zip): coming soon</a>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.2.0</h3><ul><li>Cartridges match: the 3D cartridge is as thick as the ones on the shelf, and its side is the same spine you see on the shelf.</li><li>Picking a game pulls its cartridge out of the shelf (leaving a gap) and swings it round into view.</li><li>Ideas now fill shelves completely: the rest of the last games shelf, plus a whole new shelf if fewer than 3 fit.</li><li>Roadmap button under the shelves.</li><li>Settings: Share usage data switch (off by default) and a Download all games button (live once the download is set up).</li></ul>
       <h3>v3.1.0</h3><ul><li>Player captures band under the title: a slow-scrolling strip of screenshots and GIFs shared from the games. It shows sample art from each game until real captures arrive.</li><li>Open a game and the strip glides down under its shelf and shows only that game's pictures.</li><li>Removed the Tilted games option.</li><li>Idea spine pictures load only as they scroll into view, so 135+ ideas don't slow the page.</li></ul>
       <h3>v3.0.0</h3><ul><li>8 themes in Settings to celebrate 3.0: Classic, 80s Neon, Retro 70s, Modern, Arcade, Deep Space, Toybox and Noir.</li><li>Ideas now fill the rest of the shelf to suit your screen (at least 3), re-picked each visit.</li><li>New &quot;Tilted games&quot; option in Settings (off by default): cartridges lean a bit at random.</li><li>New look for the IDEAS marker: a glowing lightbulb with a dashed line.</li><li>Ideas show PC / MOBILE labels like the real games.</li><li>Console: finished base with feet, no drag bar, and a gentler scroll wobble that moves the right way.</li></ul>
       <h3>v2.9.0</h3><ul><li>Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now &quot;Show ALL ideas&quot;.</li><li>Cartridges line up exactly with the console slot and slide into the opening.</li><li>The console at the bottom has a new look, wobbles a little as you scroll, and you can drag it up to look at it; it pulls back down when you let go.</li><li>A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.</li></ul>
@@ -386,7 +406,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.1.0</p>
+    <p class="setver">Hub v3.2.0</p>
   </div>
 </div>
 <script>
@@ -503,7 +523,8 @@ body.dragging{cursor:grabbing}
     var per=perShelf();lastPer=per;shelves.innerHTML="";
     var real=games.filter(function(g){return g.status!=="soon"});
     var pool=(ideas||[]).concat(allSugs());
-    var rem=real.length%per,fill=Math.max(3,rem?per-rem-1:0);
+    /* ideas: fill the rest of the last games shelf; if fewer than 3 fit there, also fill a whole new shelf. Never a half-empty shelf. */
+    var rem=real.length%per,free=rem?per-rem-1:0,fill=!rem||free<=0?per:free<3?free+per:free;
     list=applyOrder(real.concat(showProto?pool:pickN(pool,fill)));
     if(pendingKey){var pj=list.map(key).indexOf(pendingKey);if(pj>=0)sel=pj}
     /* rows: a wooden IDEAS divider separates real games from concepts (it takes one slot) */
@@ -571,10 +592,14 @@ body.dragging{cursor:grabbing}
   /* flip engine: the angle is driven by script, so it works the same on every browser.
      Tap/click the cartridge or the ↻ button to flip; drag sideways to turn it by hand; it snaps to front or back when let go.
      Mouse hover gives a small tilt toward the pointer to show it is a solid block. */
-  function wireFlip(d,spin){
+  function wireFlip(d,spin,sb){
     var w=d.querySelector(".flipwrap"),f=d.querySelector(".flip"),btn=d.querySelector(".fliphint"),fr=f.children[0],bk=f.children[1];
     var a=0,tx=0,ty=0,gx=0,gy=0,anim=null,loop=0,pd=null;
-    function size(){f.style.setProperty("--W",fr.offsetWidth+"px");f.style.setProperty("--H",fr.offsetHeight+"px")}size();addEventListener("resize",size);
+    function size(){var cs=getComputedStyle(document.documentElement),sw=parseFloat(cs.getPropertyValue("--sw"))||48,sh=parseFloat(cs.getPropertyValue("--sh"))||236,H=fr.offsetHeight,t=Math.round((H-18)*sw/sh);
+      f.style.setProperty("--W",fr.offsetWidth+"px");f.style.setProperty("--H",H+"px");f.style.setProperty("--t",t+"px");f.style.setProperty("--ss",(t/sw).toFixed(4))}
+    /* the cartridge's spine side is the same spine you see on the shelf */
+    if(sb){var side=f.querySelector(".bx.l"),sc=document.createElement("span");sc.className=sb.className.replace(/\b(on|holding|dragging)\b/g,"")+" spcopy";sc.style.cssText=sb.style.cssText;sc.innerHTML=sb.innerHTML;sc.removeAttribute("aria-label");side.appendChild(sc)}
+    size();addEventListener("resize",size);
     function render(){
       var n=((a%360)+360)%360,front=n<90||n>270,s=Math.abs(Math.sin(a*Math.PI/180));
       f.style.transform="rotateX("+tx.toFixed(2)+"deg) rotateY("+(a+ty).toFixed(2)+"deg)";
@@ -612,7 +637,16 @@ body.dragging{cursor:grabbing}
     w.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){gx=0;gy=0;kick()}});
     w.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")play("tick")});
     render();
-    if(spin&&!reduced){a=-360;render();setTimeout(function(){play("open");to(0,1300,function(k){return 1-Math.pow(1-k,3)},12)},420)}
+    if(spin&&!reduced&&sb&&document.body.animate){
+      var pw=d.querySelector(".pullwrap"),r1=w.getBoundingClientRect(),rs=sb.getBoundingClientRect(),H=fr.offsetHeight,W=fr.offsetWidth;
+      var fly=document.createElement("div");fly.className="flyer";fly.style.cssText="left:"+r1.left+"px;top:"+r1.top+"px;width:"+r1.width+"px;height:"+r1.height+"px";
+      var cl=w.cloneNode(true);fly.appendChild(cl);document.body.appendChild(fly);pw.style.opacity="0";
+      var cf=cl.querySelector(".flip"),k=1500/(1500-W/2),sc2=rs.height/((H-18)*k),dx=(rs.left+rs.width/2)-(r1.left+r1.width/2),dy=(rs.top+rs.height/2)-(r1.top+H/2+9);
+      cf.style.transform="rotateY(90deg)";
+      fly.animate([{transform:"translate("+dx+"px,"+dy+"px) scale("+sc2+")"},{transform:"translate("+dx*.15+"px,"+(dy*.15-20)+"px) scale(1.05)",offset:.6},{transform:"none"}],{duration:850,easing:"cubic-bezier(.3,.6,.2,1)"});
+      var an=cf.animate([{transform:"rotateY(90deg)"},{transform:"rotateY(90deg)",offset:.3},{transform:"rotateX(8deg) rotateY(20deg)",offset:.8},{transform:"rotateY(0deg)"}],{duration:850,easing:"ease-in-out"});
+      play("open");an.onfinish=function(){fly.remove();pw.style.opacity=""};setTimeout(function(){if(fly.parentNode){fly.remove();pw.style.opacity=""}},1200);
+    }
   }
   setInterval(function(){shelves.querySelectorAll("time[datetime]").forEach(function(t){t.textContent=ago(t.getAttribute("datetime"))})},30000);
   function closeAll(){
@@ -625,9 +659,9 @@ body.dragging{cursor:grabbing}
     if(was===i&&!quiet){sel=-1;moveBand(capHome,null);play("close");return}
     sel=i;var b=shelves.querySelector('.spine[data-i="'+i+'"]'),unit=b.closest(".unit"),d=unit.querySelector(".drawer");rove(b);
     b.classList.add("on");b.setAttribute("aria-expanded","true");unit.querySelector(".spines").classList.add("picked");
-    d.firstChild.innerHTML=drawerHTML(list[i]);if(list[i].status==="live"&&!list[i].proto)moveBand(d.firstChild.querySelector(".dpad"),list[i].id);else moveBand(capHome,null);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");wireFlip(d,!quiet);
+    d.firstChild.innerHTML=drawerHTML(list[i]);if(list[i].status==="live"&&!list[i].proto)moveBand(d.firstChild.querySelector(".dpad"),list[i].id);else moveBand(capHome,null);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");wireFlip(d,!quiet,b);
     if(!quiet){play("pick");setTimeout(function(){play("pull")},90);
-      setTimeout(function(){var r=d.getBoundingClientRect(),over=r.bottom-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},480)}
+      setTimeout(function(){var r=d.getBoundingClientRect(),over=r.bottom-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},reduced?480:900)}
   }
   /* drag to rearrange: mouse drags after moving 6px; touch drags after holding still for 0.35s (so normal scrolling still works) */
   var drag=null,dragJustEnded=false,mark=document.getElementById("dropmark");
@@ -716,7 +750,7 @@ body.dragging{cursor:grabbing}
     var p=e.target.closest(".play:not(.off)");
     if(!p||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
     e.preventDefault();var h=p.href;if(reduced){go(h);return}
-    insert(list[sel]||{},"half",function(){go(h)});
+    track("play",(list[sel]||{}).id);insert(list[sel]||{},"half",function(){go(h)});
   });
   addEventListener("pageshow",function(){resetLoader()});
   /* suggest a game: saved on this device, sent to Netlify Forms (form "suggest") on the live site, or to the test page's database */
@@ -768,6 +802,22 @@ body.dragging{cursor:grabbing}
     if(reduced||!band.animate)return;var r1=band.getBoundingClientRect();
     band.animate([{transform:"translate("+(r0.left-r1.left)+"px,"+(r0.top-r1.top)+"px)",opacity:.6},{transform:"none",opacity:1}],{duration:520,easing:"cubic-bezier(.2,.8,.2,1)"});
   }
+  /* roadmap sheet */
+  var roadScrim=document.getElementById("roadScrim"),roadBtn=document.getElementById("roadBtn");
+  function roadOpen(on){roadScrim.classList.toggle("on",on);play(on?"open":"close");if(on)setTimeout(function(){document.getElementById("roadClose").focus()},60);else roadBtn.focus()}
+  roadBtn.addEventListener("click",function(){roadOpen(true)});document.getElementById("roadClose").addEventListener("click",function(){roadOpen(false)});
+  roadScrim.addEventListener("click",function(e){if(e.target===roadScrim)roadOpen(false)});roadScrim.addEventListener("keydown",function(e){if(e.key==="Escape")roadOpen(false)});
+  /* opt-in usage data: one switch for the hub and every game (games read localStorage "claudeGamesShareData" === "1").
+     Sends small anonymous events to games.json "usage" when that URL exists. */
+  var usageOn=false;try{usageOn=localStorage.getItem("claudeGamesShareData")==="1"}catch(e){}
+  var usageUrl="",sid=Math.random().toString(36).slice(2,10);
+  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({src:"hub",ev:ev,game:game||"",sid:sid,t:new Date().toISOString(),w:innerWidth})}).catch(function(){})}catch(e){}}
+  function wireBackend(d){
+    usageUrl=d.usage||"";if(d.download){var dl=document.getElementById("dlAll");dl.href=d.download;dl.removeAttribute("aria-disabled");dl.textContent="Download all games (zip)"}
+    track("visit");
+  }
+  var tu=document.getElementById("tUsage");tu.checked=usageOn;tu.addEventListener("change",function(){usageOn=tu.checked;try{localStorage.setItem("claudeGamesShareData",usageOn?"1":"0")}catch(e){}play("tick");track("optin")});
+  document.getElementById("dlAll").addEventListener("click",function(e){if(this.getAttribute("aria-disabled")==="true")e.preventDefault();else track("download")});
   /* ---------- settings ---------- */
   var scrim=document.getElementById("scrim"),gear=document.getElementById("gear"),setClose=document.getElementById("setClose"),bg=[document.querySelector("header"),shelves,document.querySelector("footer"),gear,document.getElementById("snd")];
   function settings(on){scrim.classList.toggle("on",on);bg.forEach(function(el){if(on)el.setAttribute("inert","");else el.removeAttribute("inert")});if(on){play("open");setTimeout(function(){setClose.focus()},50)}else{play("close");gear.focus()}}
@@ -791,7 +841,7 @@ body.dragging{cursor:grabbing}
   fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
     games=d.games||[];if(d.title)document.getElementById("title").textContent=d.title;
     if(d.footer)document.getElementById("footText").textContent=d.footer;
-    safeBuild();loadCaps(d.captures);
+    safeBuild();loadCaps(d.captures);wireBackend(d);
   }).catch(function(){shelves.innerHTML='<p class="err">Could not load the game list.</p>'});
 })();
 </script>
