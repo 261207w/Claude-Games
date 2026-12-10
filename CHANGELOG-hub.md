@@ -1,5 +1,11 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.0 (2026-12-10)
+- The console is now 3D: you see its top with the slot, and cartridges go down into the slot.
+- Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.
+- Smoother start when a cartridge heads for the console (no jump).
+- Voted ideas are remembered per device (localStorage hubVoted).
+
 ## Hub v3.4.0 (2026-12-10)
 - Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.
 - The 3D cartridge itself now slides into the console when you press Play.

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Hub v3.4.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.5.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -204,14 +204,19 @@ footer b{color:var(--fg);font-weight:600}
 #loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.6);opacity:0;transition:opacity .35s;z-index:1}
 #loader.on .dim{opacity:1}
 /* the console: always peeking up from the bottom of the screen, rises when a cartridge goes in */
-#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:26px 26px 0 0;pointer-events:auto;touch-action:none;cursor:grab;
-  background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.12),transparent 60%),linear-gradient(180deg,#666b7a,#40434e 38%,#2b2d35 70%,#1e1f25);
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.4),inset 3px 0 0 rgba(255,255,255,.06),inset -3px 0 0 rgba(0,0,0,.25),0 -8px 28px rgba(0,0,0,.6);
-  transform:translateY(calc(var(--hd) - 34px - env(safe-area-inset-bottom,0px)));transition:transform .42s cubic-bezier(.2,.8,.3,1)}
+#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);pointer-events:auto;touch-action:none;cursor:grab;
+  
+  
+  transform:translateY(calc(var(--hd) - 40px - env(safe-area-inset-bottom,0px)));transition:transform .42s cubic-bezier(.2,.8,.3,1)}
 #dock.free{transition:none}
 #dock.up{transform:translateY(-12px)}
-#dock .dtop{position:absolute;left:8%;right:8%;top:6px;height:30px;border-radius:16px;background:linear-gradient(180deg,#2c2e36,#3b3e48);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
-#dock::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:linear-gradient(180deg,#000,#121216);box-shadow:inset 0 3px 6px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.14)}
+#dock{-webkit-perspective:650px;perspective:650px;perspective-origin:50% -40%}
+#dock .cfront{position:absolute;left:0;right:0;top:30px;bottom:0;border-radius:6px 6px 0 0;background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.1),transparent 60%),linear-gradient(180deg,#5d616f,#40434e 38%,#2b2d35 70%,#1e1f25);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 3px 0 0 rgba(255,255,255,.06),inset -3px 0 0 rgba(0,0,0,.25),0 -6px 24px rgba(0,0,0,.5)}
+#dock .ctop{position:absolute;left:0;right:0;top:-34px;height:64px;transform-origin:50% 100%;transform:rotateX(58deg);border-radius:20px 20px 3px 3px;background:linear-gradient(180deg,#555966,#767b8a);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.25)}
+#dock .slot{position:absolute;left:12%;right:12%;top:36%;height:34%;border-radius:8px;background:#040406;box-shadow:inset 0 8px 10px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.18)}
+.undo{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:101;transform:translateX(-50%);all:unset;position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:101;transform:translateX(-50%);box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:99px;background:#f2efe8;color:#1b1c22;font:900 15px/44px system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.undo[hidden]{display:none}
+.undo:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #dock .dbase{position:absolute;left:-5px;right:-5px;bottom:0;height:24px;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,#1c1d22,#2a2b31 40%,#141418);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 -1px 0 rgba(0,0,0,.6)}
 #dock .dbase::before,#dock .dbase::after{content:"";position:absolute;bottom:-9px;width:46px;height:10px;border-radius:0 0 6px 6px;background:#0e0e11}
 #dock .dbase::before{left:22px}#dock .dbase::after{right:22px}
@@ -219,8 +224,8 @@ footer b{color:var(--fg);font-weight:600}
 #dock .dlogo b{display:block;margin-top:4px;font-size:19px;letter-spacing:.18em;background:linear-gradient(90deg,#f0be5a,#ff6b8b,#5de0ff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.75}
 #dock .vent{position:absolute;top:52%;width:34px;height:38px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.06) 3px 4px,transparent 4px 8px);border-radius:4px}
 #dock .vent.l{left:16px}#dock .vent.r{right:16px}
-#dock .pw{position:absolute;left:20px;top:44px;width:22px;height:10px;border-radius:5px;background:linear-gradient(180deg,#c94b4b,#8a2a2a);box-shadow:0 2px 0 #4d1515,inset 0 1px 0 rgba(255,255,255,.3)}
-#dock .led{position:absolute;right:20px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background .2s,box-shadow .2s}
+#dock .pw{position:absolute;left:20px;top:14px;width:22px;height:10px;border-radius:5px;background:linear-gradient(180deg,#c94b4b,#8a2a2a);box-shadow:0 2px 0 #4d1515,inset 0 1px 0 rgba(255,255,255,.3)}
+#dock .led{position:absolute;right:20px;top:14px;width:10px;height:10px;border-radius:50%;background:#3a1512;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background .2s,box-shadow .2s}
 #dock.lit .led{background:#5dff7a;box-shadow:0 0 12px #5dff7a}
 /* the cartridge is clipped at the slot line, so it really goes INTO the slot */
 #loader .lcw{position:absolute;left:50%;top:0;bottom:calc(var(--hd) - 16px);width:calc(var(--dw) * .76 - 14px);margin-left:calc((var(--dw) * .76 - 14px) / -2);overflow:hidden;z-index:3}
@@ -407,7 +412,8 @@ html:not(.capon) .capband{display:none}
   </ol>
   <div class="sugform"><div class="row"><button type="button" class="go" id="roadClose">Close</button></div></div>
 </div></div>
-<div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><span class="dtop"></span><span class="led"></span><span class="pw"></span><span class="vent l"></span><span class="vent r"></span><span class="dlogo">CLAUDE<b>GAMES</b></span><span class="dbase"></span></div></div>
+<div id="loader" aria-hidden="true"><div class="dim"></div><div id="dock"><div class="ctop"><span class="slot"></span></div><div class="cfront"><span class="led"></span><span class="pw"></span><span class="vent l"></span><span class="vent r"></span><span class="dlogo">CLAUDE<b>GAMES</b></span><span class="dbase"></span></div></div></div>
+<button class="undo" id="undoVote" hidden>&#8630; Undo vote</button>
 <div class="scrim" id="sugScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sugTitle"><form class="sugform" id="sugForm">
   <h2 id="sugTitle" style="margin:0">Suggest a game</h2>
   <label for="sugName">Game title</label><input id="sugName" maxlength="40" required autocomplete="off">
@@ -415,7 +421,7 @@ html:not(.capon) .capband{display:none}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.4.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -438,6 +444,7 @@ html:not(.capon) .capband{display:none}
       <label class="chk"><input type="checkbox" id="tCaps"> Player captures banner <span>Still rough</span></label>
     </details>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.5.0</h3><ul><li>The console is now 3D: you see its top with the slot, and cartridges go down into the slot.</li><li>Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.</li><li>Smoother start when a cartridge heads for the console (no jump).</li></ul>
       <h3>v3.4.0</h3><ul><li>Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.</li><li>The 3D cartridge itself now slides into the console when you press Play.</li><li>Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.</li><li>NEW tags removed (they also left half a tag on the 3D cartridge's spine).</li><li>Demo cartridges are amber on every side of the 3D model.</li><li>The player captures banner moved to Settings > Experimental features (off by default).</li><li>Settings: the iPhone home-screen steps are folded away.</li><li>Smoother hand-off when a cartridge settles after sliding out of the shelf.</li><li>Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars.</li></ul>
       <h3>v3.3.1</h3><ul><li>Two new themes in Settings: Vaporwave and Forest.</li><li>Fixed: the DEMOS sign was missing on wide screens when the IDEAS sign was on the same shelf.</li><li>New sounds: a little chord when you change theme, a warning blip when you pick a DEMO cartridge, a buzz when a game can't run on this device, and a whoosh when you flip a cartridge.</li></ul>
       <h3>v3.3.0</h3><ul><li>Platform limits: PC-only games can't be started on a phone (and phone-only games on a PC); the Play button says why. Settings &gt; Ignore platform limits turns this off.</li><li>New DEMOS section: games that are still rough get amber cartridges with hazard tape and a DEMO stamp, after a yellow DEMOS sign. The shelf now goes games, then demos, then ideas.</li></ul>
@@ -459,7 +466,7 @@ html:not(.capon) .capband{display:none}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.4.0</p>
+    <p class="setver">Hub v3.5.0</p>
   </div>
 </div>
 <script>
@@ -581,7 +588,7 @@ html:not(.capon) .capband{display:none}
     if(band&&band.parentNode!==capHome){capHome.appendChild(band);capFor=null;if(caps)renderCaps()}
     var per=perShelf();lastPer=per;shelves.innerHTML="";
     var real=games.filter(function(g){return g.status!=="soon"});
-    var pool=(ideas||[]).concat(allSugs());
+    var pool=(ideas||[]).concat(allSugs()).filter(function(g){return voted.indexOf(key(g))<0});
     /* ideas: fill the rest of the last games shelf; if fewer than 3 fit there, also fill a whole new shelf. Never a half-empty shelf. */
     var nd=real.filter(function(g){return g.demo}).length,slots=real.length+(nd&&nd<real.length?1:0);
     var rem=slots%per,free=rem?per-rem-1:0,fill=!rem||free<=0?per:free<3?free+per:free;
@@ -639,6 +646,10 @@ html:not(.capon) .capband{display:none}
   var RATES=[[2,"Great",TH+TH],[1,"Good",TH],[-1,"Not good",'<i class="dn">'+TH+'</i>'],[-2,"Bad",'<i class="dn">'+TH+TH+'</i>']];
   function myRate(g){try{return +(localStorage.getItem("hubRate:"+key(g))||0)}catch(e){return 0}}
   function rateHTML(g){var m=myRate(g);return '<div class="rate"><p>'+(g.proto?"Is this idea good?":"Is this game good?")+'</p><div class="rbtns">'+RATES.map(function(r){return '<button class="rbtn" data-v="'+r[0]+'" aria-label="'+r[1]+'" aria-pressed="'+(m===r[0])+'">'+r[2]+'</button>'}).join("")+'</div><p class="rthanks" aria-live="polite">'+(m?"Thanks, you can change it any time":"")+'</p></div>'}
+  var voted=[];try{voted=JSON.parse(localStorage.getItem("hubVoted")||"[]")}catch(e){}
+  function saveVoted(){try{localStorage.setItem("hubVoted",JSON.stringify(voted))}catch(e){}}
+  var undoBtn=null,undoKey=null,undoT=0;
+  function showUndo(k){undoBtn=undoBtn||document.getElementById("undoVote");undoKey=k;undoBtn.hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){undoBtn.hidden=true},10000)}
   function drawerHTML(g){
     var front,back,info,live=g.status==="live";
     if(g.proto){
@@ -789,7 +800,7 @@ html:not(.capon) .capband{display:none}
     if(!dk.drag){dk.v+=(-dk.y)*.12;dk.v*=.78;dk.y+=dk.v}
     var y=Math.max(-200,Math.min(10,dk.drag?dk.y:Math.max(-10,dk.y)));
     if(Math.abs(dk.y)<.3&&Math.abs(dk.v)<.3&&!dk.drag){dk.y=dk.v=0;dock.classList.remove("free");dock.style.transform="";return}
-    dock.classList.add("free");dock.style.transform="translateY(calc(var(--hd) - 34px - env(safe-area-inset-bottom,0px) + "+y.toFixed(1)+"px))";dk.raf=requestAnimationFrame(dkStep);
+    dock.classList.add("free");dock.style.transform="translateY(calc(var(--hd) - 40px - env(safe-area-inset-bottom,0px) + "+y.toFixed(1)+"px))";dk.raf=requestAnimationFrame(dkStep);
   }
   function dkKick(){if(!dk.raf&&!reduced)dk.raf=requestAnimationFrame(dkStep)}
   addEventListener("scroll",function(){var d=scrollY-dk.lastY;dk.lastY=scrollY;if(dk.drag||dock.classList.contains("up"))return;dk.v-=Math.max(-1.6,Math.min(1.6,d*.05));dkKick()},{passive:true});
@@ -801,11 +812,15 @@ html:not(.capon) .capband{display:none}
   /* the cartridge drops into the console: real games go in halfway then fade to black, ideas get sucked all the way in with confetti */
   function insert(g,mode,after){
     resetLoader();var art=g.label||g.banner||g.cover,src=document.querySelector(".drawer.open .flipwrap");
+    /* where the slot will be once the console has risen */
+    dock.classList.add("free");dock.style.transform="translateY(-12px)";var slotR=dock.querySelector(".slot").getBoundingClientRect();dock.style.transform="";dock.offsetWidth;dock.classList.remove("free");
     L.insertAdjacentHTML("beforeend",'<div class="lcw"><div class="lc" style="--grad:'+grad(g)+';--art:'+(art?url(art):"none")+'">'+(src?'':'<i></i>')+'</div></div><div class="blk"></div>');
+    L.querySelector(".lcw").style.bottom=Math.round(innerHeight-(slotR.top+slotR.height*.55))+"px";
     if(src){/* clone the real 3D cartridge, scaled to the slot, starting where it sits on the page */
-      var lc=L.querySelector(".lc"),lcw=L.querySelector(".lcw"),sr=src.getBoundingClientRect();lc.classList.add("is3d");var sw0=lc.offsetWidth||200,sc=sw0/sr.width,cl=src.cloneNode(true),wrap=document.createElement("div");
+      var lc=L.querySelector(".lc"),lcw=L.querySelector(".lcw"),sr=src.getBoundingClientRect();lc.classList.add("is3d");
+      lc.style.width=Math.round(slotR.width*.9)+"px";lc.style.marginLeft=Math.round(slotR.width*-.45)+"px";var sw0=lc.offsetWidth||200,sc=sw0/sr.width,cl=src.cloneNode(true),wrap=document.createElement("div");
       wrap.className="lc3d";wrap.style.cssText="width:"+sr.width+"px;height:"+sr.height+"px;transform:scale("+sc+")";wrap.appendChild(cl);lc.appendChild(wrap);lc.style.height=(sr.height*sc)+"px";
-      var cf=cl.querySelector(".flip");if(cf){cf.style.transform="rotateX(-16deg) rotateY(0deg)";cf.children[0].style.visibility="visible";cf.children[1].style.visibility="hidden"}
+      var cf=cl.querySelector(".flip");if(cf&&cf.animate){var back=cf.children[1].style.visibility==="visible",cur=cf.style.transform||"none";cf.animate([{transform:cur},{transform:"rotateX(-18deg) rotateY("+(back?180:0)+"deg)"}],{duration:500,easing:"ease-out",fill:"forwards"})}
       var lr=lcw.getBoundingClientRect(),dx=(sr.left+sr.width/2)-(lr.left+lr.width/2),dy=sr.bottom-lr.bottom;
       lc.style.setProperty("--sx",dx+"px");lc.style.setProperty("--sy",dy+"px");lc.style.setProperty("--ss0",(1/sc).toFixed(3));
       var pw=src.closest(".pullwrap");if(pw)pw.style.opacity="0";
@@ -828,6 +843,9 @@ html:not(.capon) .capband{display:none}
       var rec={action:"vote",kind:"rate",value:v,id:g.id||g.name,target:g.proto?"idea":"game",session:SID};
       (typeof window.hubRate==="function"?Promise.resolve(window.hubRate(rec)):post(rec).then(function(r){if(r&&r.ok===false)return post({action:"feedback",game:g.proto?"hub":(g.id||"hub"),version:"3.4.0",platform:"",text:"[rating] "+(g.proto?"idea ":"game ")+(g.id||g.name)+" "+v})}))
         .then(function(){th.textContent="Thanks, you can change it any time"},function(){th.textContent="Saved here, couldn't send right now"});
+      if(g.proto){/* rated ideas sink all the way into the console and leave the shelf (Undo brings them back) */
+        var kk=key(g);if(reduced){voted.push(kk);saveVoted();closeAll();sel=-1;safeBuild();showUndo(kk)}
+        else setTimeout(function(){insert(g,"full",function(){voted.push(kk);saveVoted();L.classList.remove("on");dock.className="";setTimeout(resetLoader,500);closeAll();sel=-1;safeBuild();showUndo(kk)})},250)}
       return}
     var ib=e.target.closest(".interest:not(.done)");
     if(ib&&sel>=0){var g=list[sel],res=null;ib.disabled=true;ib.textContent="Vouching...";
@@ -842,6 +860,7 @@ html:not(.capon) .capband{display:none}
     track("play",(list[sel]||{}).id);insert(list[sel]||{},"half",function(){go(h)});
   });
   addEventListener("pageshow",function(){resetLoader()});
+  document.getElementById("undoVote").addEventListener("click",function(){if(!undoKey)return;voted=voted.filter(function(k){return k!==undoKey});saveVoted();try{localStorage.removeItem("hubRate:"+undoKey)}catch(_){}this.hidden=true;var k=undoKey;undoKey=null;play("pull");sel=-1;safeBuild();var i=list.map(key).indexOf(k);if(i>=0)choose(i)});
   /* suggest a game: saved on this device, sent to Netlify Forms (form "suggest") on the live site, or to the test page's database */
   var pendingKey=null,localSugs=[],remoteSugs=[];try{localSugs=JSON.parse(localStorage.getItem("hubSug")||"[]")}catch(e){}
   function allSugs(){var seen={},out=[];(remoteSugs||[]).concat(localSugs||[]).forEach(function(x){if(x&&x.id&&x.name&&!seen[x.id]){seen[x.id]=1;out.push({id:String(x.id),name:String(x.name).slice(0,40),description:String(x.description||"").slice(0,300),created:x.created,suggested:true,proto:true,status:"concept",color:"#2a3f6b"})}});return out}
