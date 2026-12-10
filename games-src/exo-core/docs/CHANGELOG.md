@@ -18,6 +18,61 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.7 | 12 (new link) | Tidal | 9 Dec |
 | 1.7.2 | Tidal link v6 | Finale fix, ring, bigger buttons | 10 Dec |
 | 1.7.3 | Netlify | Back to games hub button | 10 Dec |
+| 1.8.0 | Netlify | Review fixes, batch 1 | 10 Dec |
+| 1.9.0 | Netlify | Review fixes, batch 2: balance | 10 Dec |
+| 2.0.0 | Netlify | Reasons to come back | 10 Dec |
+| 2.1.0 | Netlify | Bombs, laser, death screen | 10 Dec |
+
+## 2.1.0 "Tidal": bombs, laser and a better death screen
+- Carrier enemies: some enemies carry something, shown by a ring. Bombs (orange ring with a fuse, from wave 2, about 1 in 20) blow up the enemies around them when you block them. Coin carriers (gold ring) pay 5 bonus coins. Ward carriers (blue ring, rare, from wave 4) give you a layer of armour.
+- New CARRIERS skill lane: Demolition I and II (bombs up to 1 in 10), Big Bang (bigger blasts), Gold Rush (twice the coin carriers, double pay) and Chain Reaction (bombs set each other off).
+- New powerup, LASER: a beam from the core sweeps around on its own for about 6 seconds and destroys anything it touches.
+- New powerup, BUDDY: a small ghost shield opposite yours with no timer. Your next hit shrinks it, the one after removes it.
+- Wide Shield and Twin Shield last 25% longer.
+- The magnet now really pulls: enemies near your shield get dragged along the ring toward it, and anything that slipped inside is pulled back out, so it can't sneak past to the core. The shield is also a little more forgiving just inside the ring while it swings out.
+- Death screen: a KILLED BY card shows what got you, with a tiny looping replay of it and its codex line.
+- When you can afford a skill, the UPGRADE button on the death screen glows and a NEW SKILL READY! tag bounces above it.
+- iPhone: tapping fast no longer highlights the pause and sound buttons or the emoji as text.
+- The codex has a new CARRIERS section.
+
+## 2.0.0 "Tidal": reasons to come back (review batch 3)
+- Daily challenge: one run a day on the same seed for everyone, no upgrades, from wave 1. Your first daily run each day pays 10 bonus shards.
+- Missions: three goals at a time (kills, waves, flawless waves, multiplier, powerups and more). Finishing one pays shards and a new one replaces it. Find them under PLAY > MISSIONS.
+- Mastery: on the Missions screen, spare shards buy Mastery ranks, so shards stay useful after the skill tree is full. Each rank adds 5% to the bonus coins at the end of a run.
+- Shards now reward clean play: flawless waves pay more than scrappy ones.
+- The end-of-run tally counts up, with the coins flying into it, on a dark plate so it's easy to read. Leftover messages no longer cover it.
+- Music builds as your multiplier climbs: a beat comes in at x3, a counter-line at x4 and a shimmer at x5. Every song now loops over 8 chords instead of 4.
+- New players who keep holding the button get a flashing LET GO card that explains why letting go helps.
+- Save backup: Settings > SAVE BACKUP gives you a code to copy somewhere safe and paste back on a new phone or a cleared browser.
+- Every screen's back button is now in the same place, top left.
+- Co-op: shields are wider, and the first few seconds show which half of the screen (or which keys) each player uses.
+- New cover, banner and cartridge back art.
+
+## 1.9.0 "Tidal": review fixes, batch 2 (balance and polish)
+- Version button: tap the version number on the title screen to read this changelog.
+- No more "hold forever": holding the button for over 1.5 seconds switches off your satellites and the Aegis ghost shield until you let go. With every upgrade, holding the whole time used to reach wave 40+; now it dies around wave 14 to 19.
+- The wave 14-16 wall is softer: enemies arrive at most about once a second (later waves last longer instead of getting denser) and speed climbs more gently after wave 8. Swift enemies give a longer warning in later waves.
+- Charger, Brute and Juggernaut now arrive at waves 16, 17 and 19 (were 18, 20 and 23), so more players get to meet them.
+- Elements are fairer: flaming enemies cost 1 life, not 2. Acid, frost and volt only hurt you if you catch them close to the core, so catching them far out is clean. Descriptions corrected (frost halves your spin, it doesn't freeze it).
+- Every block now shows a crisp white pop where it landed.
+- Light styles: shard numbers and NEW-enemy messages are readable, and the core stands out on Candy Shop and Permafrost.
+- Smoother on phones: drawing resolution capped at 2x (looks the same, much less work) and no full-screen blur on touch screens.
+- Saves: the game asks the browser to keep its data, and it can be added to the home screen as an app (home-screen apps keep their saves).
+- Background bots now only play behind the menu, not during your run.
+
+## 1.8.0 "Tidal": review fixes, batch 1
+- No more freezes: fixed the crash when opening PLAY on a sideways phone, the game now carries on after any drawing error, and damaged save data is cleaned up on load. Older iPhones (iOS 15) no longer freeze on the game-over screen.
+- Fixed a bug where the AI partner's planning moved your real Sentinel, which broke co-op/versus-with-bot games and their replays.
+- Pause/mute buttons: slightly smaller, clear of the phone's rounded corners, the gap between them no longer swallows taps, and menu screens lay out around them.
+- First three runs: a "BLOCK THE ARROWS / protect the core" card at the start, and the hold/release hint stays visible (no longer hidden behind the buttons).
+- Tap to skip the death payout after a moment (it used to lock you out for 3.5 seconds).
+- After a run, the button says UPGRADE and opens the skill tree on a skill you can afford (otherwise STYLES). The two shop screens are now called SKILLS and STYLES. First runs explain: shards buy skills, coins buy styles. The payout now says BONUS COINS so the two coin numbers make sense.
+- A quick double-tap on PLAY no longer starts co-op by accident.
+- TAP TO PLAY on touch screens; key hints are hidden for touch players.
+- Sound mix: kills are louder and punchier, the background hum is much quieter (and audible on phones), danger warnings are louder, music sits lower and dips when you die, and audio pauses in background tabs.
+- Text fixes: Settings now uses full-size rows (with pages on short screens), DEV MODE needs a second tap, skill prices no longer hide under the next skill, coin and shard totals no longer overlap, the duplicate multiplier label by WAVE is gone, NEW-enemy messages no longer cover incoming enemies, and the title logo no longer shows a ghost copy.
+- Keyboard: Enter selects and the arrow keys move both ways in every menu (Space tap/hold still works).
+- Rewards: Zen pays half coins, capped at 60 per session. Quitting a run from pause now pays the shards you earned. Checkpoint runs pay half-rate shards for the waves you skipped past (they used to pay nothing until you beat your best).
 
 ## 1.7.3 "Tidal" (Netlify hub)
 - New ALL GAMES button on the title screen (top-left, under the version number) takes you back to the Claude Games hub. Esc on the title screen does the same, so it works keyboard-only too.

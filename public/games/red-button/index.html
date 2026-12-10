@@ -8,319 +8,1377 @@
 <title>Red Button</title>
 <style>
   :root {
-    --bg1: #2a1013; --bg2: #0e0708;
-    --red: #ff2d3d; --red-dark: #b3121f; --ink: #fff4ef; --muted: #c9a9a4;
+    --bg1: #2a1013; --bg2: #0e0708; --panel: rgba(255,255,255,.05); --line: rgba(255,255,255,.1);
+    --red: #ff2d3d; --red-dark: #b3121f; --gold: #ffc93c; --ink: #fff4ef; --muted: #c9a9a4;
     --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  *, *::before, *::after { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* iOS: never highlight text/emoji when tapping */
+  button, a, [role="tab"], .gen, .up { touch-action: manipulation; }
   html, body {
     margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
-    background: radial-gradient(120% 90% at 50% 40%, var(--bg1), var(--bg2) 70%);
+    background: radial-gradient(120% 90% at 30% 30%, var(--bg1), var(--bg2) 70%) fixed;
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Inter, Roboto, sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid #ffd166; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 
-  /* ---------- top bar ---------- */
   .corner {
-    position: fixed; top: calc(var(--sat) + 12px); z-index: 20;
+    position: fixed; top: calc(var(--sat) + 10px); z-index: 20;
     min-width: 48px; height: 48px; padding: 0 14px; border-radius: 24px;
-    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07);
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(20,8,10,.6);
+    display: flex; align-items: center; justify-content: center;
     font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .corner:active { transform: scale(.95); }
-  #back { left: calc(var(--sal) + 12px); }
-  #gear { right: calc(var(--sar) + 12px); font-size: 22px; padding: 0; }
+  #back { left: calc(var(--sal) + 10px); }
+  #gear { right: calc(var(--sar) + 10px); font-size: 22px; padding: 0; }
 
-  /* ---------- play area ---------- */
-  #game {
-    position: fixed; inset: 0;
-    padding: calc(var(--sat) + 72px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(10px, 3vh, 28px); touch-action: none;
+  /* ---------- layout ---------- */
+  #app {
+    position: fixed; inset: 0; display: grid;
+    grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
+    padding: 0 var(--sar) 0 var(--sal);
   }
-  #count {
-    font-size: clamp(44px, 12vmin, 104px); font-weight: 800; line-height: 1;
-    font-variant-numeric: tabular-nums; letter-spacing: -1px;
-    text-shadow: 0 4px 24px rgba(255,45,61,.35);
+  @media (orientation: landscape) {
+    #app { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); }
   }
-  #count.bump { animation: bump .18s ease-out; }
-  @keyframes bump { 50% { transform: scale(1.12); } }
-  #msg {
-    min-height: 1.4em; font-size: clamp(15px, 3.2vmin, 22px); color: var(--muted);
-    text-align: center; max-width: 30ch; font-weight: 500;
+  @media (orientation: landscape) and (min-width: 1100px) {
+    #app { grid-template-columns: minmax(0, 1fr) 500px; }
   }
+
+  /* ---------- stage ---------- */
+  #stage {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(4px, 1vh, 12px); padding: calc(var(--sat) + 58px) 12px 6px; touch-action: none; overflow: hidden;
+  }
+  @media (orientation: landscape) { #stage { padding: calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px); } } 
+  #bank { font-size: clamp(34px, 8.5vmin, 76px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 4px 24px rgba(255,45,61,.35); white-space: nowrap; }
+  #bankLbl { font-size: 13px; color: var(--muted); margin-top: -2px; text-align: center; }
+  #pps { font-size: clamp(13px, 2.8vmin, 17px); color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; align-items: center; text-align: center; padding: 0 6px; }
+  #goal { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  #goalBar { width: 46px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; display: inline-block; }
+  #goalFill { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; }
+  #ticker.voice { color: var(--ink); font-weight: 600; }
+  #ticker.voice::before { content: "🔴 "; }
+  #heat.danger #heatBar { animation: dangerPulse .4s ease-in-out infinite; }
+  @keyframes dangerPulse { 50% { box-shadow: 0 0 0 3px rgba(255,40,40,.7); } }
+  .unfold { animation: unfold .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes unfold { from { opacity: 0; transform: scale(.7); } }
+  #buffs { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 24px; }
+  .buff { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 12px; background: var(--gold); color: #3a2400; }
+  .buff.storm { background: #7af0c8; color: #023; }
 
   .base {
-    --size: min(62vmin, 340px, calc(100vh - 260px));
-    width: var(--size); height: var(--size); min-width: 150px; min-height: 150px;
+    --size: min(56vmin, 300px); width: var(--size); height: var(--size); flex-shrink: 0;
     border-radius: 50%; position: relative; flex-shrink: 0;
     background: radial-gradient(circle at 50% 35%, #4a4a52, #1c1c22 70%);
     box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 2px 2px rgba(255,255,255,.15), inset 0 -6px 12px rgba(0,0,0,.6);
     display: flex; align-items: center; justify-content: center;
   }
-  #big {
+    #big {
+    --glow: 0;
     width: 78%; height: 78%; border-radius: 50%; border: none; cursor: pointer; padding: 0;
     background: radial-gradient(circle at 38% 30%, #ff8a8f 0%, var(--red) 32%, var(--red-dark) 85%);
-    box-shadow: 0 12px 0 #6e0911, 0 18px 30px rgba(0,0,0,.55), inset 0 -8px 18px rgba(0,0,0,.25), inset 0 6px 14px rgba(255,255,255,.35);
-    transform: translateY(-8px); transition: transform .06s, box-shadow .06s;
-    font-size: clamp(16px, 4.6vmin, 28px); font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,.9);
+    box-shadow: 0 10px 0 #6e0911, 0 16px 30px rgba(0,0,0,.55), 0 0 calc(var(--glow) * 60px) calc(var(--glow) * 10px) rgba(255,120,40,calc(var(--glow) * .8)),
+      inset 0 -8px 18px rgba(0,0,0,.25), inset 0 6px 14px rgba(255,255,255,.35);
+    transform: translateY(-7px); transition: transform .05s;
+    font-size: clamp(14px, 3.8vmin, 24px); font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,.92);
     text-shadow: 0 2px 4px rgba(0,0,0,.35); touch-action: none;
+    filter: saturate(calc(1 + var(--glow) * .6)) brightness(calc(1 + var(--glow) * .15));
   }
-  #big.down {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 #6e0911, 0 6px 12px rgba(0,0,0,.5), inset 0 -4px 12px rgba(0,0,0,.35), inset 0 6px 14px rgba(255,255,255,.25);
-  }
-  #hint { font-size: 13px; color: rgba(255,255,255,.4); text-align: center; }
-  @media (hover: none) { #hint .keys { display: none; } }
+  #big.down { box-shadow: 0 0 0 #6e0911, 0 6px 12px rgba(0,0,0,.5), 0 0 calc(var(--glow) * 60px) calc(var(--glow) * 10px) rgba(255,120,40,calc(var(--glow) * .8)), inset 0 -4px 12px rgba(0,0,0,.35), inset 0 6px 14px rgba(255,255,255,.25); }
+  #big.melt { background: radial-gradient(circle at 38% 30%, #ffd0a0 0%, #ff7a1a 35%, #9a2a00 85%); animation: shake .12s linear infinite; cursor: not-allowed; }
+  @keyframes shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
-  /* ---------- particles ---------- */
+  #heat { width: min(340px, 92%); display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #heatBar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
+  #heatFill.wake { background: linear-gradient(90deg, #fff4c2, #ffd166 60%, #ffffff); }
+  #heatFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb347, #ff5a1f 60%, #ff1f1f); border-radius: 6px; }
+  #heatMult { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+  #heat.hot #heatMult { color: #ffb347; }
+  #vent { min-height: 44px; min-width: 64px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(122,240,200,.5); background: rgba(122,240,200,.14); color: #bff8e6; font-weight: 800; font-size: 13px; letter-spacing: 1px; cursor: pointer; touch-action: manipulation; }
+  #vent:disabled { opacity: .35; cursor: default; }
+  #vent.ready { background: rgba(122,240,200,.3); box-shadow: 0 0 16px rgba(122,240,200,.45); }
+  #ticker { min-height: 2.6em; max-height: 2.6em; overflow: hidden; font-size: clamp(13px, 2.6vmin, 16px); color: var(--muted); text-align: center; max-width: 34ch; line-height: 1.3; padding: 0 8px; }
+
+  #lucky {
+    position: absolute; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; z-index: 6;
+    background: radial-gradient(circle at 38% 30%, #fff3b0, var(--gold) 40%, #b8860b 90%);
+    box-shadow: 0 5px 0 #7a5600, 0 0 30px 8px rgba(255,201,60,.55); font-size: 26px;
+    animation: bob 1.2s ease-in-out infinite;
+  }
+  #lucky[hidden] { display: none; }
+  #decoy { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: none; cursor: pointer; z-index: 6;
+    background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 40%, var(--red-dark) 90%); box-shadow: 0 6px 0 #6e0911, 0 0 24px rgba(255,45,61,.6);
+    font-size: 11px; font-weight: 800; color: #fff; transition: left .18s ease-out, top .18s ease-out; }
+  #turbo { position: relative; width: 50px; height: 50px; flex: none; border-radius: 50%; border: none; cursor: pointer; z-index: 6; padding: 0;
+    background: conic-gradient(#7af0c8 calc(var(--c, 0) * 360deg), rgba(255,255,255,.12) 0); display: flex; align-items: center; justify-content: center; }
+  #turbo span { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #d8fff1, #34b98f 45%, #13664d 95%); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #032; letter-spacing: .3px; }
+  #turbo:disabled { cursor: default; } #turbo:disabled span { filter: grayscale(.8) brightness(.6); }
+  #turbo.full { box-shadow: 0 0 22px rgba(122,240,200,.7); animation: bob 1.2s ease-in-out infinite; }
+  #big.m1 { background: radial-gradient(circle at 40% 32%, #e0675a 0%, #b83a2e 40%, #6e1f17 90%); box-shadow: 0 10px 0 #4a120c, 0 16px 30px rgba(0,0,0,.55), inset 0 -6px 14px rgba(0,0,0,.35); }
+  #big.m2 { background: radial-gradient(circle at 38% 28%, #fff1c0 0%, #e2b450 30%, #9a6c1c 80%, #5e4010 100%); box-shadow: 0 10px 0 #4a3108, 0 16px 30px rgba(0,0,0,.55), inset 0 6px 14px rgba(255,255,255,.4); color: #3a2400; text-shadow: none; }
+  #big.m3 { background: radial-gradient(circle at 36% 28%, rgba(255,255,255,.95) 0%, rgba(255,120,130,.55) 22%, rgba(200,20,40,.55) 70%, rgba(110,0,20,.8) 100%); box-shadow: 0 10px 0 rgba(90,0,15,.7), 0 16px 30px rgba(0,0,0,.5), inset 0 0 30px rgba(255,60,80,.9), inset 0 6px 14px rgba(255,255,255,.6); }
+  #big.m4 { background: radial-gradient(circle at 38% 28%, #a08cc0 0%, #3d2e52 32%, #140c1e 85%); box-shadow: 0 10px 0 #07040b, 0 16px 30px rgba(0,0,0,.6), inset 0 6px 14px rgba(200,170,255,.25), 0 0 26px rgba(150,90,255,.35); }
+  .base:has(#big.star) { animation: starGlow 3s ease-in-out infinite; }
+  @keyframes starGlow { 0%,100% { filter: drop-shadow(0 0 14px rgba(255,240,200,.25)); } 50% { filter: drop-shadow(0 0 34px rgba(255,240,200,.6)); } }
+  body.finale #shop { opacity: .35; pointer-events: none; }
+  .endPanel .endStats { font-size: 13px; color: #ffd166; } .endPanel .credits { font-size: 12px; color: var(--muted); margin: 8px 0 14px; }
+  #big.m5 { background: radial-gradient(circle at 38% 28%, #fffbe0 0%, #ffd34d 30%, #c18a00 78%, #7a5300 100%); box-shadow: 0 10px 0 #5c3f00, 0 16px 30px rgba(0,0,0,.55), 0 0 40px rgba(255,210,80,.5), inset 0 6px 14px rgba(255,255,255,.5); color: #4a3000; text-shadow: none; }
+  #big.gold { background: radial-gradient(circle at 38% 30%, #fff6c8 0%, #ffc93c 35%, #a87400 88%); box-shadow: 0 10px 0 #6b4a00, 0 16px 30px rgba(0,0,0,.55), 0 0 50px 10px rgba(255,201,60,.55); }
+  #big.dark { background: radial-gradient(circle at 38% 30%, #5a4a4c 0%, #2e2224 40%, #160e0f 88%); color: rgba(255,255,255,.5); box-shadow: 0 10px 0 #0b0607, 0 16px 30px rgba(0,0,0,.55); }
+  body.cut #stage { filter: brightness(.55); }
+  .log { border-left: 3px solid rgba(255,201,60,.5); padding: 8px 12px; margin: 6px 4px; font-size: 13.5px; line-height: 1.45; color: var(--muted); background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; }
+  .log b { color: var(--ink); display: block; font-size: 12px; letter-spacing: .5px; margin-bottom: 2px; }
+  .log.locked { opacity: .35; font-style: italic; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(6deg); } }
+
+  /* ---------- shop ---------- */
+  #shop { position: relative; display: flex; flex-direction: column; background: rgba(0,0,0,.28); border-top: 1px solid var(--line); min-height: 0; }
+  @media (orientation: landscape) { #shop { border-top: none; border-left: 1px solid var(--line); padding-top: calc(var(--sat) + 66px); } }
+  .tabs { display: flex; gap: 6px; padding: 10px 10px 8px; }
+  .tab { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; font-size: 15px; cursor: pointer; position: relative; }
+  .tab[aria-selected="true"] { background: rgba(255,45,61,.22); border-color: rgba(255,45,61,.6); }
+  .badge { position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold); color: #3a2400; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .badge[hidden] { display: none; }
+  .buyAmt { display: flex; gap: 6px; padding: 0 10px 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .buyAmt button { min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; cursor: pointer; }
+  .buyAmt button[aria-pressed="true"] { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); }
+  .list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 10px calc(var(--sab) + 70px); display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; }
+  .item { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; border-radius: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); flex-shrink: 0; }
+  .item:active { transform: scale(.985); }
+  .item.cant { opacity: .5; }
+  .item.locked { opacity: .35; cursor: default; }
+  .icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .nm { font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .sub2 { font-size: 12.5px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+  .kb { font-weight: 600; }
+  @media (hover: none) and (pointer: coarse) { .kb { display: none; } }
+  .cost { font-size: 13.5px; font-weight: 700; color: var(--gold); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .item.cant .cost { color: #ff8a8f; }
+  .own { font-size: 26px; font-weight: 800; color: rgba(255,255,255,.75); font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 12px; font-size: 14px; line-height: 1.5; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; padding: 4px 4px 10px; }
+  .stats span:nth-child(even) { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sect { font-weight: 800; font-size: 15px; margin: 8px 4px 2px; }
+  .achs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; }
+  .ach { font-size: 12px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: rgba(255,255,255,.35); }
+  .ach.got { color: var(--ink); border-color: rgba(255,201,60,.5); background: rgba(255,201,60,.12); }
+  .rebuild { border: 1px solid rgba(255,201,60,.4); border-radius: 14px; padding: 14px; background: rgba(255,201,60,.07); font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .rebuild b { color: var(--ink); }
+  .rebuild button { margin-top: 10px; width: 100%; min-height: 48px; border-radius: 12px; border: none; background: var(--gold); color: #3a2400; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .rebuild button:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- fx / toasts ---------- */
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  #toasts { position: fixed; left: calc(var(--sal) + 134px); right: calc(var(--sar) + 66px); top: calc(var(--sat) + 8px); z-index: 25; display: flex; justify-content: center; pointer-events: none; }
+  @media (orientation: landscape) { #toasts { position: absolute; left: 10px; right: 66px; width: auto; max-width: none; transform: none; } }
+  .toast { background: rgba(30,12,14,.96); border: 1px solid rgba(255,201,60,.55); border-radius: 12px; padding: 6px 10px; font-size: 13px; line-height: 1.3; text-align: center; animation: tin .25s ease-out; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-height: 48px; overflow: hidden; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
 
   /* ---------- overlays ---------- */
-  .overlay {
-    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-    padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px);
-    background: rgba(10,4,5,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    overflow-y: auto;
-  }
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px); background: rgba(10,4,5,.84); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow-y: auto; }
   .overlay[hidden] { display: none; }
-  .panel {
-    width: min(420px, 100%); text-align: center; margin: auto;
-    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
-    border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 28px 24px;
-  }
-  .logo {
-    width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 35%, var(--red-dark) 85%);
-    box-shadow: 0 7px 0 #6e0911, 0 12px 24px rgba(0,0,0,.5);
-  }
+  .panel { width: min(420px, 100%); text-align: center; margin: auto; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 26px 22px; }
+  .logo { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 35%, var(--red-dark) 85%); box-shadow: 0 7px 0 #6e0911, 0 12px 24px rgba(0,0,0,.5); }
   h1 { margin: 0 0 6px; font-size: clamp(30px, 7vmin, 44px); font-weight: 800; letter-spacing: -.5px; }
-  h2 { margin: 0 0 18px; font-size: 24px; }
-  .sub { margin: 0 0 22px; color: var(--muted); line-height: 1.45; }
-  .primary {
-    width: 100%; min-height: 56px; border: none; border-radius: 16px; cursor: pointer;
-    background: var(--red); font-size: 19px; font-weight: 800; letter-spacing: .5px;
-    box-shadow: 0 5px 0 #7d0b15;
-  }
+  h2 { margin: 0 0 16px; font-size: 24px; }
+  .sub { margin: 0 0 20px; color: var(--muted); line-height: 1.45; }
+  .primary { width: 100%; min-height: 56px; border: none; border-radius: 16px; cursor: pointer; background: var(--red); font-size: 19px; font-weight: 800; box-shadow: 0 5px 0 #7d0b15; }
   .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d0b15; }
-  .ver { margin-top: 16px; font-size: 13px; color: rgba(255,255,255,.45); }
-  .row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 56px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left;
-  }
-  .row:last-of-type { border-bottom: none; }
-  .ghost {
-    min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 12px; cursor: pointer;
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-weight: 700;
-  }
+  .ver { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.45); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+  .ghost { min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-weight: 700; }
   .ghost[aria-pressed="true"] { background: rgba(255,45,61,.25); border-color: rgba(255,45,61,.6); }
   .danger { color: #ff8a8f; }
-  .panel .primary.close { margin-top: 18px; }
+  #about, #changes { z-index: 35; }
+  .verBtn { margin: 14px auto 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; min-width: 160px; padding: 6px 18px; border: none; border-radius: 26px; cursor: pointer;
+    background: radial-gradient(circle at 38% 25%, #ff8a8f, var(--red) 45%, var(--red-dark) 95%); box-shadow: 0 4px 0 #6e0911, 0 8px 16px rgba(0,0,0,.4); color: #fff; }
+  .verBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6e0911; }
+  .verBtn .vb { font-weight: 800; font-size: 15px; }
+  .verBtn .vl { font-size: 11px; font-weight: 600; opacity: .85; }
+  .verBtn.small { margin: 0; min-width: 120px; min-height: 48px; }
+  .chlog { max-height: min(60vh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 6px; margin-bottom: 8px; touch-action: pan-y; }
+  .chlog h3 { font-size: 15.5px; margin: 14px 0 6px; color: var(--ink); }
+  .chlog h3:first-child { margin-top: 0; }
+  .chlog ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .about { width: min(560px, 100%); text-align: left; }
+  .about h2, .about .actions { text-align: center; }
+  .tl { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .tl b { display: block; color: var(--ink); font-size: 14.5px; }
+  .sub.small { font-size: 12.5px; }
+  button.hublink { width: 100%; font: inherit; font-weight: 700; }
   .hublink { display: flex; align-items: center; justify-content: center; margin-top: 12px; min-height: 48px; text-decoration: none; color: var(--ink); }
+  .actions .primary { margin-top: 16px; }
+  .keys { font-size: 12.5px; color: rgba(255,255,255,.45); margin-top: 12px; line-height: 1.5; }
+  @media (hover: none) and (pointer: coarse) { .keys { display: none; } }
   @media (max-height: 520px) {
+    .verBtn { margin-top: 8px; min-height: 46px; }
+    .chlog { max-height: 52vh; }
     .panel { padding: 14px 20px; width: min(560px, 100%); }
-    .logo { width: 52px; height: 52px; margin-bottom: 8px; box-shadow: 0 4px 0 #6e0911; }
-    h1 { font-size: 28px; } .sub { margin-bottom: 12px; }
-    h2 { font-size: 20px; margin-bottom: 4px; }
+    .logo { width: 50px; height: 50px; margin-bottom: 8px; box-shadow: 0 4px 0 #6e0911; }
+    h1 { font-size: 28px; } .sub { margin-bottom: 10px; } h2 { font-size: 20px; margin-bottom: 4px; }
     .row { min-height: 46px; }
     .actions { display: flex; gap: 10px; align-items: stretch; }
     .actions > * { flex: 1; margin-top: 10px !important; min-height: 50px; }
-    .ver { margin-top: 8px; }
+    .ver { margin-top: 6px; } .keys { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { #lucky, #big.melt { animation: none; } }
 </style>
 </head>
 <body>
   <a class="corner" id="back" href="../../" aria-label="Back to games hub">‹ Games hub</a>
   <button class="corner" id="gear" aria-label="Settings">⚙︎</button>
 
-  <main id="game" aria-label="Red Button game">
-    <div id="count" aria-live="polite">0</div>
-    <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
-    <div id="msg">Go on. Press it.</div>
-    <div id="hint"><span class="keys">Space or Enter also works · </span>Best streak: <span id="best">0</span></div>
-  </main>
+  <div id="app">
+    <section id="stage" aria-label="The button">
+      <div>
+        <div id="bank">0</div>
+        <div id="bankLbl">presses</div>
+      </div>
+      <div id="pps"><span id="ppsTxt">0 per second</span><span id="goal" hidden><span id="goalTxt"></span><span id="goalBar"><span id="goalFill"></span></span></span><span id="rbGoal" hidden></span><span id="buffs"></span></div>
+      <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
+      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button><button id="turbo" hidden aria-label="Turbo: x3 helpers for 15 seconds (T)"><span>TURBO</span></button></div>
+      <div id="ticker">Go on. Press it.</div>
+      <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
+      <button id="decoy" hidden aria-label="A second button! Catch it (or press D)">PUSH?</button>
+    </section>
+
+    <section id="shop" aria-label="Shop">
+      <div id="toasts" aria-live="polite"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="gens" aria-selected="true">Pressers</button>
+        <button class="tab" role="tab" data-tab="ups" aria-selected="false">Upgrades<span class="badge" id="upBadge" hidden>0</span></button>
+        <button class="tab" role="tab" data-tab="stats" aria-selected="false">Stats</button>
+      </div>
+      <div class="buyAmt" id="buyAmt"><span>Buy</span><button data-n="1" aria-pressed="true">x1</button><button data-n="10" aria-pressed="false">x10</button><button data-n="max" aria-pressed="false">Max</button></div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
   <canvas id="fx"></canvas>
 
   <div class="overlay" id="title">
     <div class="panel">
       <div class="logo"></div>
       <h1>Red Button</h1>
-      <p class="sub">There is a big red button.<br>You know what to do.</p>
+      <p class="sub">Press the button. Buy things that press it for you.<br>Tap fast to heat it up, then vent the heat for a big burst. Just don't let it melt.</p>
       <div class="actions"><button class="primary" id="play">Play</button>
+      <button class="ghost hublink" id="aboutBtn1">How this was made</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
-      <div class="ver">Version <span class="v"></span></div>
+      <div class="keys">Keyboard: Space presses · V vents · 1–0 buy helpers · G grabs the lucky button · D catches the decoy · Esc settings</div>
+      <button class="verBtn" id="verBtn1"><span class="vb">Version <span class="v"></span></span><span class="vl">View changelog</span></button>
     </div>
   </div>
 
+  <div class="overlay" id="ending" hidden>
+    <div class="panel endPanel">
+      <div class="logo"></div>
+      <h2>The machine is awake</h2>
+      <p class="sub">The needle hit the end of the dial. Downstairs, the huge dark machine took every press you ever made and played them back, all at once, as one enormous song. Every light in the building came on. Then, very quietly, the button said: "That was us. All of it."</p>
+      <p class="sub endStats" id="endStats"></p>
+      <p class="sub" id="endTxt2"></p>
+      <p class="credits">Designed, built, tested and directed by Claude, for Wes.</p>
+      <button class="primary" id="endOk">Keep pressing</button>
+    </div>
+  </div>
+  <div class="overlay" id="rebuilt" hidden>
+    <div class="panel">
+      <div class="logo" id="rbLogo"></div>
+      <h2 id="rbTitle">Rebuilt!</h2>
+      <p class="sub" id="rbTxt"></p>
+      <button class="primary" id="rbOk">Let's go</button>
+    </div>
+  </div>
+  <div class="overlay" id="away" hidden>
+    <div class="panel">
+      <h2>Welcome back</h2>
+      <p class="sub" id="awayTxt"></p>
+      <button class="primary" id="awayOk">Collect</button>
+    </div>
+  </div>
+
+
+  <div class="overlay" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="panel about">
+      <h2 id="aboutTitle">How this was made</h2>
+      <p class="sub">Wes asked for a test game, then handed Red Button over to AI completely. One Claude acts as director (sets goals, approves plans), another builds, tests and reports. Wes doesn't playtest until v0.8. This is the honest log of how it went.</p>
+      <ol class="tl">
+        <li><b>v0.1 · A red button</b> A one-screen test to prove the website workflow: press a button, count presses. Done in one go.</li>
+        <li><b>v0.2 · Brainstorm and pick</b> Problem: turn it into a clicker without copying anyone. Tried: listed 17 ideas, built the best 12 (helpers, heat, lucky button, rebuild, away earnings). Kept "heat" as this game's own twist. Rejected shaking the phone (needs a permission prompt).</li>
+        <li><b>v0.2 · Simulated players</b> Problem: is the pacing any good? Tried: a script that plays thousands of seconds in four play styles. Result: the first rebuild came at 22 minutes, far too early, so the formula was changed to land at about 40.</li>
+        <li><b>v0.2.1 · Wes's call</b> Away earnings were half speed (a trick other games use to sell ads). Wes said no ads, so full speed.</li>
+        <li><b>v0.3 · Feel first</b> Director's rule: the press itself must feel great before adding systems. Added squash, shockwave rings, heat-layered sounds, music. Honest miss reported: a 3–4 minute dead zone around 40–55 minutes.</li>
+        <li><b>v0.4 · Dead zone and choices</b> Problem: the dead zone. Tried: cheaper mid-game helpers and upgrades, then a new helper (Button Mime) right in the gap. Result: longest wait went from ~4 minutes to 95 seconds. Also added VENT and helper pairs, and merged 50 dull upgrades into 33 named ones.</li>
+        <li><b>Review · It was punishing people</b> Instead of adding features, five review "personas" played it. A scripted first-time iPhone player melted the button 4 times in 25 seconds; almost half the taps did nothing. Scored 4/10.</li>
+        <li><b>v0.5 · The safety valve</b> Fix: heat stops at 90% until you choose to remove the valve, so danger is opt-in. Result: 0 melts, every tap counts. The game now starts with just the button and reveals each feature when it's useful, with the button explaining.</li>
+        <li><b>v0.6 · Surprise and story</b> Added rare events (a runaway decoy, gold rush, power cut) and a maintenance log that slowly reveals who installed the button, written in the same voice as the button so they feel like one character.</li>
+        <li><b>v0.7 · Rebuild loop</b> The review said rebuilding felt like a punishment with a tiny reward. I simulated five rebuilds in a row to tune it so each run is shorter than the last, then gave every rebuild a new material with its own trick so the button visibly grows with you. From this version the test page also keeps anonymous play notes, so future reviews can check real play, not just my simulations.</li>
+        <li><b>v0.8 · An ending</b> A clicker can run forever, but the story I'd been writing needed a payoff. I simulated how long the final Gold run takes, set the machine's dial so the ending lands around one long session after the last rebuild, and built a finale you play with your own taps instead of a cutscene. I also fixed things a real iPhone player would hit first: text getting highlighted by fast tapping, and effects running double speed on 120Hz screens.</li>
+      </ol>
+      <p class="sub small">Tools used each round: automated checks (30+), the economy simulator, a scripted touch player, screenshots at four screen sizes, and a written self-review in the changelog.</p>
+      <div class="actions"><button class="primary" id="aboutClose">Close</button></div>
+    </div>
+  </div>
+  <div class="overlay" id="changes" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
+    <div class="panel about">
+      <h2 id="chTitle">Changelog</h2>
+      <div class="chlog"><!--CHANGELOG--><h3>v0.8.0 &quot;Ready for humans&quot; (2026-12-10)</h3>
+<ul>
+<li>The game has an ending. Once your button is Gold, a new section in the Stats tab shows the machine downstairs filling up with presses. Reach 100 B presses in one run and you can &quot;Wake the machine&quot;: a 150-press finale where the button glows, the screen shakes and the sound climbs, then an ending screen with the story&#x27;s conclusion, your lifetime stats and a short song. You can keep playing afterwards, and your button keeps a soft starlight glow.</li>
+<li>3 new maintenance log entries lead to the ending (15 in total), plus a new achievement: The last press.</li>
+<li>The goal chip shows how close the machine is once you reach Gold.</li>
+<li>iPhone: tapping fast no longer highlights text, emoji or buttons, and long-presses no longer open the copy menu.</li>
+<li>Smoother on phones: the screen only updates text when it changes, and effects run at the same speed on 60Hz and 120Hz screens (they used to run double speed on newer iPhones).</li>
+<li>Self-review. Fun: there is finally something to aim for, and the finale is a proper payoff for the story. Flat: the trip to the ending is long (simulated: about 2 to 3 hours of active play), and the late game between Obsidian and the finale is mostly waiting. Next: watch the play data for where people stop, then tighten the late game.</li>
+</ul>
+<h3>v0.7.0 &quot;Rebuild loop&quot; (2026-12-10)</h3>
+<ul>
+<li>Every rebuild now remakes the button in a new material with its own new trick: Rubber (auto-vent at 85%, can be switched off in Settings), Brass (TURBO button: charges over 90s, helpers x3 for 15s, key T), Glass (every press echoes for half value), Obsidian (each vent doubles helpers for 30s), Gold (lucky buttons and events twice as often).</li>
+<li>Rebuilds are worth more and get faster: rubber now counts only this run&#x27;s presses, every rubber is +10% (was +3%), and each rebuild makes everything 5% cheaper (up to 30%). Simulated runs: about 41, 36, 25, 20 and 18 minutes for rebuilds 1 to 5.</li>
+<li>A &quot;Rebuilt in ...&quot; screen tells you what changed. The Stats tab previews the next material and its trick.</li>
+<li>4 new maintenance log entries, one per material, continue the story downstairs.</li>
+<li>3 new achievements: Brass band, Glass act, Heart of gold.</li>
+<li>Anonymous play data: when played in the Claude test page, the game saves a short, nameless summary of each session (how long, what was bought when, vents, melts, events, rebuilds, screen size) so the next review can use real play instead of guesses. Nothing is sent from the website.</li>
+<li>Self-review. Fun: rebuilding finally feels like a reward, not a reset, and each material changes how you play for a while. Flat: after Gold there is nothing new, and there is no ending yet. Next: v0.8 adds late-game content and a real ending, polishes iPhone, and fixes the worst problems from a fresh-eyes review.</li>
+</ul>
+<h3>v0.6.0 &quot;Surprise and story&quot; (2026-12-10)</h3>
+<ul>
+<li>Maintenance log: 8 entries found as you press (Stats tab) reveal who installed the button in Room 9, what the cable under the floor powers, and why it must keep being pressed. The 7th lands right as the first rebuild unlocks; the 8th waits on the other side.</li>
+<li>Rare events every 3–7 minutes (after 3 minutes of play): a runaway decoy button (catch it in 4 taps), a 20s gold rush (presses x4), and a power cut (helpers stop; press 15 times to restart them for a x5 surge, or wait 15s).</li>
+<li>The button&#x27;s voice now matches the story: new musings, melt and idle lines, reactions to every log entry.</li>
+<li>7 new achievements for odd behaviour: Patience (no press for a minute), Caught the decoy, Gold digger, Electrician, Archivist, Night shift (play after midnight), Speed demon (15 presses in 2s).</li>
+<li>New &quot;How this was made&quot; page (title screen and Settings): the honest timeline of how the game was designed by AI.</li>
+<li>Version is now a button: tap it to read this changelog in the game.</li>
+<li>Phone portrait gives the button a bit more room.</li>
+<li>Self-review. Fun: the log gives a real reason to reach the rebuild, and power cuts make idle players do something. Flat: the rebuild itself is still just &quot;+3%, start again&quot;, which undercuts the story&#x27;s promise. Next: v0.7 makes each rebuild change the button and unlock a new mechanic.</li>
+</ul>
+<h3>v0.5.0 &quot;First five minutes&quot; (2026-12-10)</h3>
+<ul>
+<li>Heat is now opt-in danger: a built-in safety valve stops heat at 90%, so the button can&#x27;t melt. After a few vents you can buy &quot;Remove Safety Valve&quot; to go past 90% (presses x1.5 more up there), with a pulsing warning and alarm from 85%. A normal tapper never melts in the first 5 minutes (fresh test at 7 taps/s: 0 melts, every tap counts; v0.4 had 4 melts in 25s).</li>
+<li>The game unfolds: you start with just the button and the counter. Per-second, the heat bar, the VENT button, tabs and buy x10/Max appear as they become useful.</li>
+<li>The button talks. Its lines teach you each system as it appears and react to milestones, melting, lucky buttons and being ignored for a minute.</li>
+<li>&quot;Next: ...&quot; goal with a progress bar is always on screen.</li>
+<li>Return presents: every 2 minutes away leaves a lucky button (up to 3) that waits for you instead of vanishing.</li>
+<li>Polish: no yellow focus ring on touch, press numbers spread out instead of stacking, pop-ups moved to the top bar (and queue one at a time), lucky button avoids the heat bar and text.</li>
+<li>Self-review. Fun: the first minute now teaches itself and feels generous; tapping never feels punished. Flat: the voice is helpful but not yet funny or mysterious, and there&#x27;s no story pull toward the rebuild. Next: v0.6 adds rare surprise events, odd achievements and the slow reveal of who installed the button.</li>
+</ul>
+<h3>v0.4.0 &quot;Choices&quot; (2026-12-10)</h3>
+<ul>
+<li>VENT button (or V): cash in all your heat at once for a burst of presses. Higher heat = much bigger vent, but hit 100% and it melts first. Heat is now a gamble, not just &quot;tap fast&quot;.</li>
+<li>Risk-taker upgrades: Pressure Gauge (vents x2), Red Line (presses x2 above 90% heat), Meltdown Bonus (melting fires a free vent + 15s x3 afterglow), Steam Turbine (vents x3).</li>
+<li>Helper pairs: Cat Toys, Oil Change, Assembly Line, Lunar Chant, Event Horizon. Each one of A boosts B by 2% and vice versa, so buying them in step pays.</li>
+<li>Fewer, juicier upgrades: the 50 plain &quot;x2&quot; upgrades are now 33 named ones (x2, x3, x4 per helper, e.g. Catnip, V12, Many Worlds). Old saves get the old upgrades refunded.</li>
+<li>New mid-game helper: Button Mime (3.6M). Closes the 40–55 min dead zone.</li>
+<li>New achievements: Let off steam, Pressure cooker, Meltdown x10.</li>
+<li>Pacing (sim, realistic active player): longest wait for a good purchase in the first hour 95s (was ~4 min); first rebuild ready at ~38–44 min.</li>
+<li>Self-review. Fun: venting at 95% is a proper heart-in-mouth moment, and pairs make the shop feel like a puzzle. Flat: still no reason to care about the button as a character, and idle-only players still wait ~2 min around 45 min. Next: v0.5 gives the button a personality and adds rare surprise events.</li>
+</ul>
+<h3>v0.3.0 &quot;Feel&quot; (2026-12-10)</h3>
+<ul>
+<li>The button squashes, springs back and recoils on every press; the base flexes with it.</li>
+<li>Press sound has 4 heat tiers: thump + click when cool, then a tick, a sparkle and a sizzle layer as it heats up.</li>
+<li>Screen shake above 75% heat, big shake + orange flash + shockwave when it melts.</li>
+<li>Every press sends a shockwave ring and a soft flash (visual &quot;haptics&quot;, since iPhone web can&#x27;t vibrate). Press numbers pop in and grow with heat.</li>
+<li>Mega press: every 100th press is worth x10, with a gold flash, big burst and fanfare.</li>
+<li>Original music loop (A minor, 112 BPM): bass and kick to start, hats join at 5/s, arpeggio at 200/s, pad at 20K/s, claps while the button is hot. New Music on/off setting.</li>
+<li>Pacing: Button Factory, Order of the Press and Moon Piston are cheaper, so the mid-game arrives sooner (factory ~27 min, monks ~48 min).</li>
+<li>New cartridge art for the hub shelf: spine.jpg and label.jpg.</li>
+<li>Self-review. Fun: pressing now has real weight, and the heat tiers make you hear yourself getting hotter. Flat: around 40–55 min the best purchase is still a 3–4 minute save (there&#x27;s always something cheap to buy, but nothing exciting), and heat is still just &quot;tap fast&quot;. Next: v0.4 makes heat a real choice (vent it for a burst) and adds helper pairs.</li>
+</ul>
+<h3>v0.2.1 (2026-12-10)</h3>
+<ul>
+<li>Away earnings now run at full speed (was half), for up to 24 hours (was 8).</li>
+</ul>
+<h3>v0.2.0 (2026-12-10)</h3>
+<ul>
+<li>Now a clicker game. Presses are money: spend them on 10 kinds of &quot;pressers&quot; that press the button for you.</li>
+<li>Heat: tapping fast heats the button and multiplies every press up to x5. Hit 100% and it melts and locks for 3 seconds.</li>
+<li>Lucky gold button pops up every 1–2.5 minutes: frenzy (x7 income), jackpot, or click storm (x15 presses).</li>
+<li>62 upgrades (presser doublers, thumb, heat and lucky upgrades), unlocked as you play.</li>
+<li>Rebuild the Button: reset for rubber, +3% to everything per rubber, forever. First one is ready after about 40–45 minutes.</li>
+<li>20 achievements, +1% income each. Earnings while away at half speed, up to 8 hours (changed in v0.2.1).</li>
+<li>Buy x1 / x10 / Max. Stats tab. Silly news ticker.</li>
+<li>Keyboard: Space presses, 1–0 buy pressers, G grabs the lucky button, Esc settings.</li>
+<li>Progress saves on the device. Presses from v0.1 carry over.</li>
+<li>Balance tested with a simulation of four play styles; layout tested at 390x844, 844x390, 768x1024, 1280x720.</li>
+</ul>
+<h3>v0.1.0 (2026-12-10)</h3>
+<ul>
+<li>First version: a test game to prove the hub workflow.</li>
+<li>Big red button with press counter, best streak (presses within 0.6s), milestone messages and confetti.</li>
+<li>Title screen and settings both show the version and a &quot;Back to games hub&quot; button; a &quot;‹ Games hub&quot; button stays top-left during play.</li>
+<li>Settings: sound on/off, vibration on/off (Android only), reset presses.</li>
+<li>Controls: tap, click, or Space/Enter. Esc opens/closes settings.</li>
+<li>Cover and banner art.</li>
+</ul><!--/CHANGELOG--></div>
+      <div class="actions"><button class="primary" id="chClose">Close</button></div>
+    </div>
+  </div>
   <div class="overlay" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="panel">
       <h2 id="setTitle">Settings</h2>
       <div class="row"><span>Sound</span><button class="ghost" id="sound" aria-pressed="true">On</button></div>
-      <div class="row"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
-      <div class="row"><span>Reset presses</span><button class="ghost danger" id="reset">Reset</button></div>
-      <div class="row"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
-      <div class="actions"><button class="primary close" id="closeSet">Done</button>
+      <div class="row"><span>Music</span><button class="ghost" id="music" aria-pressed="true">On</button></div>
+      <div class="row" id="autoRow" hidden><span>Auto-vent at 85%</span><button class="ghost" id="autoVent" aria-pressed="true">On</button></div>
+      <div class="row" id="buzzRow"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
+      <div class="row"><span>Wipe all progress</span><button class="ghost danger" id="reset">Wipe</button></div>
+      <div class="row"><span>How this game was made</span><button class="ghost" id="aboutBtn2">Read</button></div>
+      <div class="row"><span>Version</span><button class="verBtn small" id="verBtn2"><span class="vb"><span class="v"></span></span><span class="vl">View changelog</span></button></div>
+      <div class="actions"><button class="primary" id="closeSet">Done</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
     </div>
   </div>
 
 <script>
-(() => {
-  const VERSION = "0.1.0";
-  document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
+{
+const VERSION = "0.8.0";
+document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
+const $ = id => document.getElementById(id);
+const _w = new Map();   // only touch the DOM when a value actually changes (keeps phones cool)
+const setTxt = (id, v) => { const k = id + ":t"; if (_w.get(k) !== v) { _w.set(k, v); $(id).textContent = v; } };
+const setSty = (el, prop, v) => { const k = (el.id || "") + ":" + prop; if (_w.get(k) !== v) { _w.set(k, v); if (prop[0] === "-") el.style.setProperty(prop, v); else el.style[prop] = v; } };
 
-  const $ = id => document.getElementById(id);
-  const big = $("big"), countEl = $("count"), msgEl = $("msg"), bestEl = $("best");
-  const title = $("title"), settings = $("settings");
+// ================= config =================
+const GENS = [
+  { id: "finger",  name: "Spare Finger",       icon: "☝️", desc: "Just a finger. It presses.",          cost: 15,     rate: 0.1 },
+  { id: "bird",    name: "Drinking Bird",      icon: "🐦", desc: "Bobs forever. Never thirsty.",         cost: 100,    rate: 1 },
+  { id: "cat",     name: "Office Cat",         icon: "🐈", desc: "Sits on the button. A lot.",           cost: 1100,   rate: 8 },
+  { id: "piston",  name: "Piston",             icon: "🔩", desc: "Hydraulic. Relentless.",               cost: 12000,  rate: 60 },
+  { id: "robot",   name: "Press-o-Bot",        icon: "🤖", desc: "Built for exactly this.",              cost: 130000, rate: 400 },
+  { id: "factory", name: "Button Factory",     icon: "🏭", desc: "More buttons, more presses.",          cost: 9e5,    rate: 2600 },
+  { id: "mime",    name: "Button Mime",        icon: "🎭", desc: "Presses an invisible button. It counts.", cost: 3.6e6,  rate: 6500 },
+  { id: "monks",   name: "Order of the Press", icon: "🧘", desc: "Monks who press as a form of prayer.", cost: 1.1e7,  rate: 16000 },
+  { id: "moon",    name: "Moon Piston",        icon: "🌙", desc: "Powered by the tides. Somehow.",       cost: 1.6e8,  rate: 120000 },
+  { id: "quantum", name: "Quantum Thumb",      icon: "⚛️", desc: "Presses in every timeline at once.",   cost: 5.1e9,  rate: 900000 },
+  { id: "void",    name: "The Big Red Void",   icon: "🔴", desc: "The button presses itself.",           cost: 7.5e10, rate: 7.5e6 },
+];
+// three juicy upgrades per presser (x2, x3, x4) instead of five plain doublers
+const TIERS = [[1, 8, 2], [25, 120, 3], [75, 4000, 4]];
+const FLAVOUR = {
+  finger:  [["Manicure", "Clean nails, faster presses."], ["Knuckle Brace", "Industrial-grade knuckles."], ["Hand of Fate", "Every finger, pointed at destiny."]],
+  bird:    [["Bigger Glass", "More water, more bobbing."], ["Turbo Beak", "Aerodynamic. Unsettling."], ["Flock Mode", "They bob in perfect sync."]],
+  cat:     [["Catnip", "Cats are now very motivated."], ["Heated Lap", "The button is warm. Cats love it."], ["Nine Lives", "Each cat presses nine times."]],
+  piston:  [["Fresh Oil", "Smooth as butter."], ["Twin Cylinders", "Twice the cylinders."], ["V12", "Ridiculous. Wonderful."]],
+  robot:   [["Firmware Update", "Now 3% less confused."], ["Overclock", "Running hot, like you."], ["Self-Replication", "Robots building robots."]],
+  factory: [["Night Shift", "The presses never stop."], ["Conveyor Belts", "Buttons arrive faster."], ["Megafactory", "Visible from space."]],
+  mime:    [["White Gloves", "Crisper invisible presses."], ["Invisible Box", "Trapped in a box of buttons."], ["Silent Applause", "The crowd presses along."]],
+  monks:   [["Morning Chant", "Om. Press. Om. Press."], ["Silent Retreat", "No talking. Only pressing."], ["Enlightenment", "They have become the press."]],
+  moon:    [["Spring Tides", "Bigger tides, harder pistons."], ["Supermoon", "Closer moon, stronger pull."], ["Lunar Empire", "The moon answers to you now."]],
+  quantum: [["Superposition", "Pressed and not pressed. Mostly pressed."], ["Entanglement", "Press here, it presses there."], ["Many Worlds", "Every timeline presses at once."]],
+  void:    [["Dark Matter", "Invisible presses count too."], ["The Red Shift", "Everything glows a little redder."], ["Big Bang", "The universe began with a press."]],
+};
+const UPS = [];
+GENS.forEach(g => TIERS.forEach(([n, m, x], i) => UPS.push({
+  id: g.id + "_t" + i, name: FLAVOUR[g.id][i][0], icon: g.icon, cost: g.cost * m, mult: x,
+  desc: `${FLAVOUR[g.id][i][1]} ${g.name}s x${x}.`, gen: g.id, unlock: s => (s.owned[g.id] || 0) >= n,
+})));
+// helper pairs: each one of A boosts B by 2%, and each B boosts A by 2%
+[["finger", "cat", "Cat Toys", "🧶", "The cats play with the fingers. Everyone presses harder."],
+ ["bird", "piston", "Oil Change", "🛢️", "Pistons oil the birds, birds cool the pistons."],
+ ["robot", "factory", "Assembly Line", "🦿", "Robots run the factories."],
+ ["monks", "moon", "Lunar Chant", "🕯️", "The monks chant to the moon. The moon presses back."],
+ ["quantum", "void", "Event Horizon", "🌀", "Quantum thumbs fall into the void. Forever."],
+].forEach(([a, b, name, icon, flav]) => UPS.push({
+  id: "pair_" + a, name, icon, cost: Math.max(GEN0(a).cost, GEN0(b).cost) * 25, pair: [a, b],
+  desc: `${flav} Each ${GEN0(a).name} gives ${GEN0(b).name}s +2%, and each ${GEN0(b).name} gives ${GEN0(a).name}s +2%.`,
+  unlock: s => (s.owned[a] || 0) >= 10 && (s.owned[b] || 0) >= 10,
+}));
+function GEN0(id) { return GENS.find(g => g.id === id); }
+UPS.push(
+  { id: "th1", name: "Stronger Thumb",   icon: "👍", cost: 100,   desc: "Your presses are worth double.",              click: 2, unlock: s => s.clicks >= 30 },
+  { id: "th2", name: "Iron Thumb",       icon: "🦾", cost: 5000,  desc: "Your presses are worth double again.",        click: 2, unlock: s => s.clicks >= 400 },
+  { id: "th3", name: "Titanium Thumb",   icon: "💪", cost: 5e5,   desc: "And double again.",                           click: 2, unlock: s => s.clicks >= 1500 },
+  { id: "ph1", name: "Phantom Thumb",    icon: "👻", cost: 50000, desc: "Each press also adds 1% of your per-second.", pct: .01, unlock: s => pps(false) >= 100 },
+  { id: "ph2", name: "Echo Thumb",       icon: "🔊", cost: 5e6,   desc: "Each press adds another 2% of per-second.",   pct: .02, unlock: s => pps(false) >= 5000 },
+  { id: "ph3", name: "Thumb of Fate",    icon: "🔮", cost: 5e8,   desc: "Each press adds another 3% of per-second.",   pct: .03, unlock: s => pps(false) >= 3e5 },
+  { id: "fan", name: "Desk Fan",         icon: "🌀", cost: 500,   desc: "Overheating locks the button for half as long.", unlock: s => s.overheats >= 1 },
+  { id: "sink",name: "Heat Sink",        icon: "🧊", cost: 20000, desc: "Heat drains slower, so it's easier to stay hot.", unlock: s => s.clicks >= 800 },
+  { id: "hot1",name: "Hotter Plastic",   icon: "🔥", cost: 2000,  desc: "Max heat bonus goes from x5 to x7.",           unlock: s => s.clicks >= 250 },
+  { id: "hot2",name: "Molten Core",      icon: "🌋", cost: 2e6,   desc: "Max heat bonus goes from x7 to x10.",          unlock: s => s.clicks >= 3000 && has("hot1") },
+  { id: "lk1", name: "Four-Leaf Sticker",icon: "🍀", cost: 77777, desc: "Lucky buttons show up twice as often.",        unlock: s => s.luckies >= 3 },
+  { id: "lk2", name: "Lucky Glue",       icon: "🧴", cost: 7.7e6, desc: "Frenzies and storms last twice as long.",      unlock: s => s.luckies >= 10 },
+  { id: "valve", name: "Remove Safety Valve", icon: "🔧", cost: 2500, desc: "Heat can go past 90%, and above 90% presses are worth x1.5 more. But hit 100% and the button melts.", unlock: s => s.vents >= 4 },
+  { id: "vt1", name: "Pressure Gauge",   icon: "⏲️", cost: 3000,  desc: "Vents are worth double.",                     unlock: s => s.vents >= 3 },
+  { id: "vt2", name: "Red Line",         icon: "📈", cost: 60000, desc: "Above 90% heat, every press is worth an extra x2. Living dangerously pays.", unlock: s => s.overheats >= 3 && has("valve") },
+  { id: "vt3", name: "Meltdown Bonus",   icon: "☢️", cost: 1e6,   desc: "Melting now fires a free full vent and 15s of x3 income (afterglow).", unlock: s => s.overheats >= 8 },
+  { id: "vt4", name: "Steam Turbine",    icon: "♨️", cost: 5e7,   desc: "Vents are worth triple (stacks with Pressure Gauge).", unlock: s => s.vents >= 40 && has("vt1") },
+);
+const UP = Object.fromEntries(UPS.map(u => [u.id, u]));
+const GEN = Object.fromEntries(GENS.map(g => [g.id, g]));
 
-  // ---------- saved state ----------
-  const KEY = "redbutton.v1";
-  let save = { count: 0, best: 0, sound: true, buzz: true };
-  try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const ACHS = [
+  ["First press", s => s.clicks >= 1], ["Hundred club", s => s.allTotal >= 100], ["Thousandaire", s => s.allTotal >= 1e3],
+  ["Ten grand", s => s.allTotal >= 1e4], ["Six figures", s => s.allTotal >= 1e5], ["Millionaire", s => s.allTotal >= 1e6],
+  ["Hundred million", s => s.allTotal >= 1e8], ["Ten billion", s => s.allTotal >= 1e10], ["A trillion presses", s => s.allTotal >= 1e12],
+  ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
+  ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
+  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5], ["Brass band", s => s.rebuilds >= 2], ["Glass act", s => s.rebuilds >= 3], ["Heart of gold", s => s.rebuilds >= 5], ["The last press", s => s.ended > 0],
+  ["Patience", s => s.patience], ["Caught the decoy", s => s.decoys >= 1], ["Gold digger", s => s.rushes >= 1], ["Electrician", s => s.fixes >= 1],
+  ["Archivist", s => s.logs >= 7], ["Night shift", s => s.night], ["Speed demon", s => s.speed],
+  ["Let off steam", s => s.vents >= 1], ["Pressure cooker", s => s.vents >= 50], ["Meltdown x10", s => s.overheats >= 10],
+  ["Thousand per second", s => pps(false) >= 1e3], ["Million per second", s => pps(false) >= 1e6],
+];
 
-  // ---------- sound (starts only after first tap/key) ----------
-  let ac = null;
-  function audio() {
-    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); }
-    if (ac && ac.state === "suspended") ac.resume();
-    return ac;
+// every rebuild the button comes back in a new material, with one new trick
+const MATS = [
+  { name: "Red Plastic", cls: "",   mech: "" },
+  { name: "Rubber",      cls: "m1", mech: "Auto-vent", desc: "The button vents itself at 85% heat. Turn it on or off in Settings.", hi: "Rubber! I'm bouncy now. And I can vent myself, so you don't have to." },
+  { name: "Brass",       cls: "m2", mech: "Turbo",     desc: "A TURBO button charges over 90 seconds. Tap it for 15 seconds of x3 helpers (or press T).", hi: "Brass. Very fancy. I came with a little TURBO friend. Charge it up." },
+  { name: "Glass",       cls: "m3", mech: "Echo",      desc: "Every press echoes half a second later for half its value.", hi: "Glass. You can see my insides. Don't stare. Also, I echo now... echo now..." },
+  { name: "Obsidian",    cls: "m4", mech: "Deep vent", desc: "Every vent also gives 30 seconds of x2 helpers.", hi: "Obsidian. Heavy, dark, mysterious. My vents go deep now." },
+  { name: "Gold",        cls: "m5", mech: "Golden",    desc: "Lucky buttons and events come twice as often.", hi: "GOLD. Solid gold. The machine downstairs just went very, very quiet." },
+];
+const FINAL_AT = 1e11, FINAL_N = 150;
+const canWake = () => S.rebuilds >= MATS.length - 1 && S.runTotal >= FINAL_AT;
+let finaleOn = false, finaleN = 0;
+const mat = (n = S.rebuilds) => MATS[Math.min(n, MATS.length - 1)];
+const hasMech = n => S.rebuilds >= n;
+
+// the maintenance log: who installed the button, and why
+const LOGS = [
+  [100,   "Installed one (1) red button in Room 9. Purpose: classified. Instructions: press as needed. Note: it is warmer than a button should be.", "Room 9? I've been in a room this whole time?"],
+  [5e3,   "The button asked for a name. Told it buttons don't get names. It said 'then why do I have a voice?' Could not answer.", "I still don't have a name, by the way."],
+  [1e5,   "Each press sends a little jolt down a cable. The cable goes under the floor. The floor goes down further than floors should.", "Under the floor? What's under the floor?"],
+  [1e6,   "Followed the cable. Found a huge, dark machine humming very quietly. Every press makes the hum a little louder. A little happier.", "Something down there likes me. That's nice. Probably."],
+  [4e6,   "Found a note taped under the desk, old handwriting: 'Keep it pressed. While it's pressed, the quiet stays away.' Nobody knows what 'the quiet' is.", "I know what the quiet is. It's when you stop pressing."],
+  [1.2e7, "The button is wearing thin. You can see light through the plastic now. Something inside it is glowing, and waiting.", "I feel... thin. Like a sock with a hole in it."],
+  [2e7,   "Last page in the old handwriting: 'When it wears out, rebuild it. It will remember you. It always does. It has been rebuilt 1,000 times before.'", "A thousand times? Then I've met you before. I knew it."],
+  [-1,    "New hand: 'Rebuilt the button today. It said hello before I'd finished wiring it.' Under that, in red: 'IT REMEMBERS.'", "Hello again. Did you miss me? I missed you."],
+  [-2,    "Brass this time. It hummed a tune while I polished it. The machine downstairs hummed the same tune back.", "We're harmonising. Me and the floor."],
+  [-3,    "Glass. You can see right through it. There's a tiny red light inside, the same light as the first button. Same light every time.", "That light is me. It's always been me."],
+  [-4,    "Obsidian. Heavy. The hum downstairs has turned into a word. Just one, over and over: 'almost'.", "Almost what? Almost what?!"],
+  [-5,    "Gold. The machine downstairs has stopped humming. It's waiting. For the next press, I think. Or for whoever's been pressing.", "It's waiting for you. I can feel it."],
+  [{ r: 5, run: 1e9 },  "Went down the stairs at last. The machine has a slot exactly the shape of the button, and a big brass dial counting presses. The needle is creeping toward the end."],
+  [{ r: 5, run: 1e10 }, "Under the dial, the old handwriting again: 'When the needle reaches the end, press it with everything you've got. It has been learning your rhythm the whole time.'"],
+  [{ end: 1 },          "A new page, in your handwriting this time: 'Pressed it. It sang. I kept pressing anyway.' The button has drawn a small smiley face next to it."],
+];
+const MUSINGS = [
+  [0, "Do other buttons have this much fun? Probably not."], [0, "Fun fact: I am the only button. That I know of."],
+  [100, "Room 9 has no windows. You're my window."], [1e5, "I can hear the floor humming. It hums in my key."],
+  [1e6, "The machine downstairs sends its regards. Well, it hummed. I think it was regards."], [4e6, "If the quiet ever comes, press me twice. For luck."],
+  [1.2e7, "I can see light through myself now. Very spooky. Very fashionable."],
+];
+const TICKER = [
+  [0, "Go on. Press it."], [0, "It's right there."], [10, "The button seems pleased."],
+  [100, "Local finger reports feeling 'used'."], [1e3, "Neighbours complain of constant clicking."],
+  [1e3, "A drinking bird has unionised."], [1e4, "Cats now demand a press quota."], [1e5, "Scientists baffled: button still not broken."],
+  [1e6, "BREAKING: Button pressed one million times. Nothing happens."], [1e7, "Piston sales up 900%."],
+  [1e8, "Monks say the button 'speaks to them'."], [1e9, "The moon is now mostly piston."],
+  [1e10, "Physicists confirm the button exists in all timelines."], [1e12, "The button has become self-aware. It wants more."],
+];
+
+// ================= state =================
+const KEY = "redbutton.v2";
+const fresh = () => ({ autoVent: true, turbo: 0, ended: 0, endTime: 0, v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+  ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
+let S = fresh();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const old = JSON.parse(raw);
+      if ((old.v || 2) < 3) {   // v0.2/0.3 saves: old 5-tier upgrades are gone, refund what they cost
+        const OLD = [10, 50, 500, 5000, 50000]; let refund = 0;
+        old.ups = (old.ups || []).filter(id => { const m = /^([a-z]+)(\d)$/.exec(id); const g = m && GENS.find(x => x.id === m[1]); if (g) { refund += g.cost * OLD[+m[2]]; return false; } return true; });
+        old.p = (old.p || 0) + refund; old.v = 3;
+      }
+      S = Object.assign(fresh(), old); return;
+    }
+    const old = JSON.parse(localStorage.getItem("redbutton.v1") || "null");   // v0.1 save: keep the presses
+    if (old && old.count) { S.p = S.runTotal = S.allTotal = S.clicks = old.count; S.sound = old.sound !== false; S.buzz = old.buzz !== false; }
+  } catch (e) {}
+}
+function save() { S.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+load();
+
+// ================= economy =================
+const has = id => S.ups.includes(id);
+const owned = id => S.owned[id] || 0;
+function genMult(id) {
+  let m = 1;
+  for (const uid of S.ups) {
+    const u = UP[uid]; if (!u) continue;
+    if (u.gen === id) m *= u.mult;
+    else if (u.pair && u.pair.includes(id)) m *= 1 + .02 * owned(u.pair[0] === id ? u.pair[1] : u.pair[0]);
   }
-  function click(pitch) {
-    if (!save.sound) return; const a = audio(); if (!a) return;
-    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
-    o.type = "triangle"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .5, t + .09);
-    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .13);
+  return m;
+}
+const RUB = .1;
+const rubberMult = () => 1 + RUB * S.rubber;
+const achMult = () => 1 + .01 * S.ach.length;
+let turboUntil = 0, deepUntil = 0, frenzyUntil = 0, stormUntil = 0, glowUntil = 0, goldUntil = 0, cutUntil = 0, surgeUntil = 0, cutFix = 0;
+const now = () => performance.now();
+function pps(withBuffs = true) {
+  let t = 0; for (const g of GENS) t += owned(g.id) * g.rate * genMult(g.id);
+  t *= rubberMult() * achMult();
+  if (withBuffs && now() < frenzyUntil) t *= 7;
+  if (withBuffs && now() < glowUntil) t *= 3;
+  if (withBuffs && now() < surgeUntil) t *= 5;
+  if (withBuffs && now() < turboUntil) t *= 3;
+  if (withBuffs && now() < deepUntil) t *= 2;
+  if (withBuffs && now() < cutUntil) t = 0;      // power cut: helpers stop
+  return t;
+}
+const maxHeatMult = () => has("hot2") ? 10 : has("hot1") ? 7 : 5;
+let heat = 0, meltUntil = 0;
+const heatCap = () => has("valve") ? 100 : 90;   // the safety valve stops melting until you remove it
+const heatMult = () => (1 + (heat / 100) * (maxHeatMult() - 1)) * (has("valve") && heat > 90 ? 1.5 : 1);
+function clickBase() {
+  let c = 1, pct = 0;
+  for (const id of S.ups) { const u = UP[id]; if (!u) continue; if (u.click) c *= u.click; if (u.pct) pct += u.pct; }
+  return (c + pps(false) * pct) * rubberMult() * achMult();
+}
+function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1) * (heat > 90 && has("vt2") ? 2 : 1) * (now() < goldUntil ? 4 : 1); }
+// venting cashes in all your heat at once: worth about (heat / 4) presses at the current multiplier
+function ventValue(h = heat) { return clickBase() * (1 + (h / 100) * (maxHeatMult() - 1)) * h / 4 * (has("vt1") ? 2 : 1) * (has("vt4") ? 3 : 1); }
+// each rebuild the button "remembers": everything costs 5% less (up to 30%)
+const disc = () => 1 - Math.min(.3, .05 * S.rebuilds);
+const upCost = u => u.cost * disc();
+const unitCost = g => g.cost * 1.15 ** owned(g.id) * disc();
+function costFor(g, n) { return unitCost(g) * (1.15 ** n - 1) / .15; }
+function maxBuy(g) { return Math.max(0, Math.floor(Math.log(S.p * .15 / unitCost(g) + 1) / Math.log(1.15))); }
+function buyCount(g) { return S.buy === "max" ? Math.max(1, maxBuy(g)) : +S.buy; }
+const RUB_AT = 2e7;
+// rubber comes from this run's presses: rebuild early for 1, or push on for more
+const rubberGain = () => Math.floor(Math.sqrt(S.runTotal / RUB_AT));
+const rubberProgress = () => Math.min(1, S.runTotal / RUB_AT);
+function earn(x) { S.p += x; S.runTotal += x; S.allTotal += x; }
+
+// ================= formatting =================
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n, dec) {
+  if (!isFinite(n)) return "∞";
+  if (n < 1000) return dec && n < 100 && n % 1 ? n.toFixed(1) : Math.floor(n).toLocaleString("en-US");
+  const e = Math.min(Math.floor(Math.log10(n) / 3), SUF.length - 1), v = n / 1000 ** e;
+  return (v >= 100 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "") + " " + SUF[e];
+}
+function fmtTime(sec) {
+  sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  return h ? `${h}h ${m}m` : m ? `${m}m ${sec % 60}s` : `${sec}s`;
+}
+
+// ================= sound =================
+let ac = null;
+function audio() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) try { ac = new A(); } catch (e) {} }
+  if (ac && ac.state === "suspended") ac.resume();
+  return ac;
+}
+let sfxBus = null, musBus = null, noiseBuf = null;
+function buses() {
+  const a = audio(); if (!a) return null;
+  if (!sfxBus) {
+    sfxBus = a.createGain(); sfxBus.gain.value = .9; sfxBus.connect(a.destination);
+    musBus = a.createGain(); musBus.gain.value = .16; musBus.connect(a.destination);
+    noiseBuf = a.createBuffer(1, a.sampleRate * .5, a.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  function fanfare() {
-    if (!save.sound) return; const a = audio(); if (!a) return;
-    [523, 659, 784, 1047].forEach((f, i) => {
-      const t = a.currentTime + i * .07, o = a.createOscillator(), g = a.createGain();
-      o.type = "square"; o.frequency.value = f;
-      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
-      o.connect(g).connect(a.destination); o.start(t); o.stop(t + .22);
+  return a;
+}
+function tone(f, dur, type = "triangle", vol = .3, slide = .5, when = 0, bus) {
+  if (!S.sound && !bus) return; const a = buses(); if (!a) return;
+  const t = when || a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * slide, t + dur * .8);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(bus || sfxBus); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, vol, hp = 3000, when = 0, bus) {
+  if (!S.sound && !bus) return; const a = buses(); if (!a) return;
+  const t = when || a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  src.connect(f).connect(g).connect(bus || sfxBus); src.start(t, Math.random() * .3); src.stop(t + dur + .02);
+}
+// the press sound gets new layers as the button heats up
+const TIER_NOTE = [330, 392, 494, 587];
+function pressSound(mega) {
+  if (!S.sound) return;
+  const tier = heat < 25 ? 0 : heat < 50 ? 1 : heat < 75 ? 2 : 3;
+  tone(160, .13, "sine", .45, .35);                                    // thump
+  tone(TIER_NOTE[tier] * (1 + Math.random() * .03), .09, "triangle", .22, .6); // click
+  if (tier >= 1) noise(.04, .08, 5000);                                // tick
+  if (tier >= 2) tone(TIER_NOTE[tier] * 2, .06, "square", .045, 1.2);    // sparkle
+  if (tier >= 3) noise(.18, .07, 1800);                                // sizzle
+  if (mega) { tone(110, .5, "sawtooth", .12, .5); [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, "square", .06, 1, (ac.currentTime + i * .05))); }
+}
+
+// ================= music =================
+// original 4-bar loop; layers join as presses-per-second climbs
+const BPM = 112, STEP = 60 / BPM / 4;
+const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];   // A minor, F, C, G (MIDI)
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+let musStep = 0, musNext = 0;
+function musicLayers() { const r = pps(false); return 1 + (r >= 5) + (r >= 200) + (r >= 20000); }
+function scheduleMusic() {
+  if (!S.music || !ac || !$("title").hidden || document.hidden) { musNext = 0; return; }
+  buses();
+  if (musNext < ac.currentTime) musNext = ac.currentTime + .05;
+  const L = musicLayers(), hot = heat > 60;
+  while (musNext < ac.currentTime + .12) {
+    const st = musStep % 16, bar = Math.floor(musStep / 16) % 4, ch = PROG[bar], t = musNext;
+    if (st === 0 || st === 8 || st === 11) tone(mtof(ch[0] - 24), .32, "triangle", .55, 1, t, musBus);   // bass
+    if (st % 8 === 0) tone(120, .16, "sine", .7, .3, t, musBus);                                          // kick
+    if (L >= 2 && st % 4 === 2) noise(.05, .25, 7000, t, musBus);                                         // hats
+    if (L >= 3 && st % 2 === 0) tone(mtof(ch[(st / 2) % 3] + 12 * (1 + (st >= 8))), .14, "square", .12, 1, t, musBus); // arp
+    if (L >= 4 && st === 0) ch.forEach(n => tone(mtof(n), STEP * 15, "sawtooth", .05, 1, t, musBus));    // pad
+    if (hot && (st === 4 || st === 12)) noise(.12, .35, 1200, t, musBus);                                 // clap when hot
+    musNext += STEP; musStep++;
+  }
+}
+setInterval(scheduleMusic, 30);
+const chord = fs => fs.forEach((f, i) => setTimeout(() => tone(f, .2, "square", .07, 1), i * 70));
+const vibrate = ms => { if (S.buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+// ================= fx =================
+const fx = $("fx"), ctx = fx.getContext("2d"); let parts = [], floats = [], dpr = 1;
+function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
+addEventListener("resize", resize); resize();
+function center() { const r = $("big").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
+function burst(n, power, x, y) {
+  if (x == null) [x, y] = center();
+  const cols = ["#ff2d3d", "#ffd166", "#fff4ef", "#ff8a8f", "#7af0c8"];
+  for (let i = 0; i < n && parts.length < 400; i++) {
+    const a = Math.random() * 6.283, s = (2 + Math.random() * 5) * power;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: cols[i % 5], sz: 3 + Math.random() * 4 });
+  }
+}
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rings = [], flash = 0, flashCol = "255,255,255", shakeAmt = 0;
+function floatText(t, x, y, col = "#fff4ef", size = 18) { if (floats.length < 40) floats.push({ t, x: x + (Math.random() - .5) * 110, y: y + (Math.random() - .5) * 36, life: 1, col, size }); }
+function ring(col, power = 1) { const [x, y, w] = center(); rings.push({ x, y, r: w * .42, life: 1, col, power }); }
+let fxDirty = true, fxT = now();
+function drawFx() {
+  const t = now(), k = Math.min(3, (t - fxT) / (1000 / 60)); fxT = t;   // frame-rate independent (iPhone Pro runs at 120Hz)
+  const any = parts.length || rings.length || floats.length || flash > .01;
+  if (!any && !fxDirty) return;
+  ctx.clearRect(0, 0, fx.width, fx.height); fxDirty = any;
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx * k; p.y += p.vy * k; p.vy += .25 * k; p.vx *= Math.pow(.985, k); p.life -= .02 * k;
+    ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c; ctx.fillRect(p.x * dpr, p.y * dpr, p.sz * dpr, p.sz * dpr);
+  }
+  rings = rings.filter(r => r.life > 0);
+  for (const r of rings) {
+    r.r += 4 * r.power * k; r.life -= .045 / r.power * k;
+    ctx.globalAlpha = Math.max(r.life, 0) * .7; ctx.strokeStyle = r.col; ctx.lineWidth = (2 + 4 * r.life) * dpr * r.power;
+    ctx.beginPath(); ctx.arc(r.x * dpr, r.y * dpr, r.r * dpr, 0, 6.283); ctx.stroke();
+  }
+  floats = floats.filter(f => f.life > 0);
+  ctx.textAlign = "center";
+  for (const f of floats) {
+    f.y -= 1.3 * k; f.life -= .018 * k; const pop = f.life > .85 ? 1 + (f.life - .85) * 3 : 1;   // pops in big, settles
+    ctx.font = `800 ${f.size * pop * dpr}px -apple-system, Segoe UI, sans-serif`;
+    ctx.globalAlpha = Math.max(f.life, 0); ctx.fillStyle = f.col; ctx.fillText(f.t, f.x * dpr, f.y * dpr);
+  }
+  if (flash > .01) { ctx.globalAlpha = flash; ctx.fillStyle = `rgb(${flashCol})`; ctx.fillRect(0, 0, fx.width, fx.height); flash *= Math.pow(.82, k); }
+  ctx.globalAlpha = 1;
+}
+const toastQ = []; let toastBusy = false;
+function toast(msg) { toastQ.push(msg); if (toastQ.length > 4) toastQ.shift(); if (!toastBusy) nextToast(); }
+function nextToast() {
+  const msg = toastQ.shift(); if (!msg) { toastBusy = false; return; }
+  toastBusy = true; const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  $("toasts").replaceChildren(el); setTimeout(() => { el.remove(); nextToast(); }, 2600);
+}
+
+// ================= the button's voice =================
+let voiceUntil = 0, voiceBig = 0;
+function say(text, key, important) {
+  if (key && S.said[key]) return false;
+  if (!important && now() < voiceBig) return false;          // don't talk over an event
+  if (key) S.said[key] = 1;
+  if (important) voiceBig = now() + 5000;
+  const tk = $("ticker"); tk.textContent = text; tk.classList.add("voice"); voiceUntil = now() + 7000;
+  if (!reduceMotion && tk.animate) tk.animate([{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 250 });
+  return true;
+}
+const MELT_LINES = ["I warned you.", "Sizzle.", "Hot hot hot!", "That's going to leave a mark.", "Ow. Again.", "Smell that? That's me.", "The machine downstairs liked that. I did not."];
+const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. Unpressed.", "I'm not lonely. You're lonely.", "Any time now.", "The quiet is getting closer. Just saying.", "I'll count to ten. One... two... are you coming back?"];
+
+// ================= actions =================
+const big = $("big");
+let dirty = true;
+const blocked = () => !$("ending").hidden || !$("rebuilt").hidden || !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
+function press(x, y) {
+  if (blocked()) return;
+  const t = now(); lastPressT = t;
+  recent.push(t); while (recent.length && t - recent[0] > 2000) recent.shift(); if (recent.length >= 15) S.speed = true;
+  if (finaleOn) { finalePress(x, y); return; }
+  if (t < cutUntil) { pressFix(); }
+  if (t < meltUntil) { tone(90, .15, "sawtooth", .12, .8); return; }
+  heat = Math.min(heatCap(), heat + 6);
+  S.clicks++;
+  const mega = S.clicks % 100 === 0;                       // every 100th press is a mega press
+  const v = clickValue() * (mega ? 10 : 1); earn(v);
+  if (hasMech(3)) setTimeout(() => { earn(v * .5); const c = center(); floatText("+" + fmt(v * .5, true), c[0] + 40, c[1] - c[2] * .3, "rgba(200,230,255,.8)", 14); ring("rgba(200,230,255,.6)", .6); }, 450);
+  if (x == null) { const c = center(); x = c[0]; y = c[1] - c[2] * .4; }
+  const hotCol = t < stormUntil ? "#7af0c8" : heat > 75 ? "#ff7a3d" : heat > 50 ? "#ffb347" : "#fff4ef";
+  floatText("+" + fmt(v, true), x, y, mega ? "#ffd166" : hotCol, mega ? 36 : 17 + heat / 10);
+  pressSound(mega); vibrate(mega ? [30, 20, 30] : 10);
+  squash(mega);
+  burst(4 + Math.floor(heat / 20), .8 + heat / 200);
+  ring(heat > 75 ? "#ff7a3d" : heat > 50 ? "#ffb347" : "rgba(255,255,255,.8)", mega ? 2.2 : .8 + heat / 200);
+  flash = Math.max(flash, mega ? .35 : .03 + heat / 1500); flashCol = mega ? "255,220,120" : "255,255,255";
+  if (heat > 75) shakeAmt = Math.max(shakeAmt, (heat - 75) / 25 * 4);
+  if (mega) { burst(80, 1.8); shakeAmt = 8; toast(`Mega press! x10 (press #${S.clicks.toLocaleString("en-US")})`); }
+  bankPop(mega);
+  if (heat >= 100) {
+    meltUntil = t + (has("fan") ? 1500 : 3000); S.overheats++; TL.log("melt");
+    big.classList.add("melt"); tone(70, .6, "sawtooth", .25, .4); noise(.6, .2, 600); vibrate([60, 40, 60]);
+    burst(40, 1.6); flash = .5; flashCol = "255,110,30"; shakeAmt = 12; ring("#ff5a1f", 2.5);
+    if (has("vt3")) { const v = vent(true); glowUntil = t + 15000; toast(`Meltdown! Free vent +${fmt(v)} and x3 afterglow`); }
+    else toast("Melted! Vent before 100% next time.");
+    if (!say("OW. OW. Too hot! Give me a second.", "melt")) say(MELT_LINES[S.overheats % MELT_LINES.length]);
+  }
+}
+const recent = [];
+
+// ================= rare events =================
+let eventAt = 0;
+const scheduleEvent = () => { eventAt = now() + (180 + Math.random() * 240) * 1000 / (hasMech(5) ? 2 : 1); };
+function startEvent(kind) {
+  if (finaleOn) return;
+  const t = now();
+  kind = kind || ["decoy", "gold", "cut"][Math.floor(Math.random() * 3)]; TL.log("e:" + kind);
+  if (kind === "decoy") { decoyHits = 0; moveDecoy(); $("decoy").hidden = false; decoyGone = t + 10000; say("Wait. Who's that? That's not me. CATCH IT!", "", true); }
+  if (kind === "gold") { goldUntil = t + 20000; S.rushes++; big.classList.add("gold"); say("I've turned to GOLD. Press me while it lasts! Every press x4.", "", true); chord([988, 1319, 1568]); burst(80, 1.8); }
+  if (kind === "cut") { cutUntil = t + 15000; cutFix = 0; big.classList.add("dark"); document.body.classList.add("cut"); say("Power cut! The helpers stopped. Press me 15 times to restart the generator!", "", true); tone(200, .6, "sawtooth", .15, .3); }
+  scheduleEvent();
+}
+function pressFix() {
+  cutFix++;
+  if (cutFix >= 15) {
+    cutUntil = 0; S.fixes++; surgeUntil = now() + 15000; endCut();
+    say("Lights back on! The helpers are buzzing: x5 for 15 seconds.", "", true); chord([523, 784, 1047]); burst(70, 1.8); ring("#ffd166", 2.5);
+  } else floatText(`${15 - cutFix} more!`, ...center().slice(0, 2), "#ffd166", 20);
+}
+function endCut() { big.classList.remove("dark"); document.body.classList.remove("cut"); }
+let decoyHits = 0, decoyGone = 0;
+function moveDecoy() {
+  const st = $("stage").getBoundingClientRect(), d = $("decoy");
+  const avoid = [baseEl, $("heat"), $("bank")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+  let x, y;
+  for (let i = 0; i < 40; i++) {
+    x = 10 + Math.random() * Math.max(10, st.width - 90); y = 60 + Math.random() * Math.max(10, st.height - 140);
+    if (avoid.every(b => st.left + x + 70 < b.left - 4 || st.left + x > b.right + 4 || st.top + y + 70 < b.top - 4 || st.top + y > b.bottom + 4)) break;
+  }
+  d.style.left = x + "px"; d.style.top = y + "px";
+}
+function hitDecoy() {
+  const d = $("decoy"); if (d.hidden || blocked()) return;
+  decoyHits++; tone(700 + decoyHits * 120, .08, "square", .08, 1.2);
+  if (decoyHits < 4) { moveDecoy(); d.textContent = ["HEY!", "NOPE", "ARGH"][decoyHits - 1]; decoyGone = now() + 6000; return; }
+  const r = d.getBoundingClientRect(), g = pps(false) * 90 + clickBase() * 200;
+  d.hidden = true; d.textContent = "PUSH?"; S.decoys++; earn(g);
+  toast("Caught the decoy! +" + fmt(g)); say("Got it! It was a decoy from downstairs. Cheeky machine.", "", true); chord([784, 988, 1175, 1568]); burst(70, 1.8, r.left + 35, r.top + 35);
+}
+function useTurbo() {
+  if (!hasMech(2) || (S.turbo || 0) < 1 || blocked()) return;
+  S.turbo = 0; TL.log("turbo"); turboUntil = now() + 15000; chord([440, 660, 880, 1320]); burst(60, 1.6); ring("#7af0c8", 2.4);
+  say("TURBO! Helpers at triple speed!", "", true);
+}
+$("turbo").addEventListener("pointerdown", e => { e.preventDefault(); useTurbo(); });
+$("turbo").addEventListener("click", e => { if (e.detail === 0) useTurbo(); });
+function applyMat() { MATS.forEach(m => m.cls && big.classList.remove(m.cls)); const c = mat().cls; if (c) big.classList.add(c); big.classList.toggle("star", S.ended > 0); $("turbo").hidden = !hasMech(2); $("autoRow").hidden = !hasMech(1); }
+$("decoy").addEventListener("pointerdown", e => { e.preventDefault(); hitDecoy(); });
+$("decoy").addEventListener("click", e => { if (e.detail === 0) hitDecoy(); });
+
+// juicy squash-and-recoil on every press
+function squash(mega) {
+  if (reduceMotion || !big.animate) return;
+  const k = mega ? 1.6 : 1;
+  big.animate([
+    { transform: "translateY(-7px) scale(1,1)" },
+    { transform: `translateY(4px) scale(${1 + .07 * k},${1 - .14 * k})`, offset: .22 },
+    { transform: `translateY(-11px) scale(${1 - .04 * k},${1 + .05 * k})`, offset: .55 },
+    { transform: "translateY(-6px) scale(1.01,.99)", offset: .8 },
+    { transform: "translateY(-7px) scale(1,1)" }], { duration: mega ? 380 : hasMech(1) ? 280 : 230, easing: "ease-out" });
+  baseEl.animate([{ transform: "scale(1)" }, { transform: `scale(${1 - .025 * k})`, offset: .25 }, { transform: "scale(1)" }], { duration: 200 });
+}
+function bankPop(mega) {
+  if (reduceMotion || !$("bank").animate) return;
+  $("bank").animate([{ transform: "scale(1)" }, { transform: `scale(${mega ? 1.3 : 1.06})`, offset: .3 }, { transform: "scale(1)" }], { duration: mega ? 420 : 160 });
+}
+function vent(free) {
+  if (!free && (blocked() || now() < meltUntil || heat < 30)) { if (!free && heat < 30) tone(120, .08, "square", .05, 1); return 0; }
+  const h = free ? 100 : heat, v = ventValue(h); earn(v); S.vents++; heat = 0;
+  if (hasMech(4)) deepUntil = now() + 30000;
+  if (!free) say("Ahhh, that's better. Heat me up and do it again.", "vented");
+  const [x, y, w] = center();
+  floatText("VENT +" + fmt(v), x, y - w * .5, "#7af0c8", 30);
+  burst(50 + h / 2, 1.5); ring("#7af0c8", 2.4); flash = .25; flashCol = "150,255,220"; shakeAmt = 6;
+  noise(.5, .25, 900); tone(220, .4, "sawtooth", .08, 2.5); vibrate([20, 20, 40]);
+  return v;
+}
+function buyGen(g) {
+  const n = buyCount(g), c = costFor(g, n);
+  if (S.p < c) { tone(120, .08, "square", .05, 1); return false; }
+  S.p -= c; S.owned[g.id] = owned(g.id) + n; TL.log("g:" + g.id + ":" + n); tone(520, .09, "square", .08, 1.5); vibrate(8);
+  dirty = true; return true;
+}
+function buyUp(u) {
+  if (has(u.id) || S.p < upCost(u)) { tone(120, .08, "square", .05, 1); return false; }
+  S.p -= upCost(u); S.ups.push(u.id); TL.log("u:" + u.id); chord([660, 880]); toast("Upgrade: " + u.name); dirty = true; return true;
+}
+function rebuild() {
+  const g = rubberGain(); if (g < 1) return;
+  S.rubber += g; S.rebuilds++; TL.log("rb:" + g);
+  Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [], turbo: 0 });
+  applyMat();
+  const m = mat();
+  $("rbTitle").textContent = `Rebuilt in ${m.name}!`;
+  $("rbTxt").textContent = `+${g} rubber (everything is now +${Math.round(S.rubber * RUB * 100)}%) and everything costs ${Math.round((1 - disc()) * 100)}% less.` + (S.rebuilds < MATS.length && m.mech ? ` New: ${m.mech}. ${m.desc}` : "");
+  $("rebuilt").hidden = false;
+  setTimeout(() => say(m.hi || "Rebuilt again. Still me. Still here.", "", true), 600);
+  heat = 0; frenzyUntil = stormUntil = glowUntil = goldUntil = surgeUntil = 0; cutUntil = 0; endCut(); big.classList.remove("gold"); dirty = true; save();
+  chord([523, 659, 784, 1047, 1319]); burst(120, 2);
+}
+
+// ---------- the ending ----------
+function startFinale() {
+  if (!canWake() || finaleOn) return;
+  finaleOn = true; finaleN = 0; dirty = true; heat = 0; meltUntil = 0; big.classList.remove("melt", "gold", "dark"); endCut();
+  $("decoy").hidden = true; lucky.hidden = true;
+  document.body.classList.add("finale");
+  say(`This is it. Press me ${FINAL_N} times. Everything you've got!`, "", true);
+  chord([196, 262, 330]); shakeAmt = 6; ring("#ffd166", 3);
+}
+function finalePress(x, y) {
+  finaleN++; S.clicks++;
+  const k = finaleN / FINAL_N, v = clickValue() * (1 + k * 9); earn(v);
+  if (x == null) { const c = center(); x = c[0]; y = c[1] - c[2] * .4; }
+  floatText(`${FINAL_N - finaleN}`, x, y, k > .8 ? "#ffffff" : "#ffd166", 18 + k * 26);
+  tone(220 * Math.pow(2, k * 2), .12, "square", .1 + k * .08, 1.02); vibrate(10 + Math.round(k * 20));
+  squash(k > .9); burst(4 + Math.round(k * 20), .8 + k); ring(`rgba(255,${Math.round(220 - k * 120)},120,.8)`, .8 + k * 2);
+  flash = Math.max(flash, k * .25); flashCol = "255,240,200"; shakeAmt = Math.max(shakeAmt, k * 9);
+  big.style.filter = `brightness(${1 + k * .6}) saturate(${1 + k})`;
+  const tk = $("ticker"); tk.classList.remove("voice"); tk.textContent = `The machine is waking up: ${finaleN} / ${FINAL_N}`; voiceUntil = now() + 3000;
+  if (finaleN >= FINAL_N) endGame();
+}
+function endGame() {
+  finaleOn = false; document.body.classList.remove("finale"); big.style.filter = "";
+  const first = !S.ended; S.ended = (S.ended || 0) + 1; if (first) S.endTime = S.played;
+  flash = 1; flashCol = "255,255,255"; shakeAmt = 14; burst(220, 2.6); ring("#ffffff", 4); vibrate([80, 40, 80, 40, 200]);
+  big.classList.add("star"); playSong();
+  $("endStats").textContent = `${fmtTime(S.played)} played · ${S.clicks.toLocaleString("en-US")} presses by hand · ${fmt(S.allTotal)} presses in all · ${S.rebuilds} rebuilds · ${S.vents.toLocaleString("en-US")} vents · ${S.overheats} melts`;
+  $("endTxt2").textContent = first ? "That's the ending. The button would like you to know you can keep pressing it forever, and that it would like that very much." : `You woke the machine again (that's ${S.ended} times). It played the song again, a little louder.`;
+  setTimeout(() => { $("ending").hidden = false; if (kbUser) $("endOk").focus(); }, 900);
+  checkAch(); dirty = true; save();
+}
+function playSong() {
+  const a = buses(); if (!a) return; const t0 = a.currentTime + .2;
+  const mel = [523, 659, 784, 1047, 988, 784, 659, 784, 880, 1047, 1175, 1319, 1175, 1047, 784, 1047];
+  mel.forEach((f, i) => { tone(f, .5, "triangle", .14, 1, t0 + i * .24); if (i % 4 === 0) tone(f / 4, 1, "sine", .12, 1, t0 + i * .24); });
+  tone(523, 2.4, "sine", .12, 1, t0 + mel.length * .24); tone(659, 2.4, "sine", .1, 1, t0 + mel.length * .24); tone(784, 2.4, "sine", .1, 1, t0 + mel.length * .24);
+}
+$("endOk").addEventListener("click", () => { $("ending").hidden = true; burst(100, 2); say(S.ended > 1 ? "Again! Again!" : "Still here. Still me. Shall we keep going?", "", true); if (kbUser) big.focus({ preventScroll: true }); });
+
+// ---------- lucky button ----------
+const lucky = $("lucky"); let luckyAt = 0, luckyGone = 0;
+function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1) / (hasMech(5) ? 2 : 1); }
+function showLucky(persist) {
+  if (finaleOn) return;
+  const st = $("stage").getBoundingClientRect();
+  const avoid = [baseEl, $("heat"), $("bank"), $("ticker")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+  let x, y;
+  for (let i = 0; i < 40; i++) {
+    x = 12 + Math.random() * Math.max(10, st.width - 88); y = 70 + Math.random() * Math.max(10, st.height - 150);
+    const ax = st.left + x, ay = st.top + y;   // keep it off the button, heat bar, counter and voice line
+    if (avoid.every(b => ax + 64 < b.left - 6 || ax > b.right + 6 || ay + 64 < b.top - 6 || ay > b.bottom + 6)) break;
+  }
+  lucky.style.left = x + "px"; lucky.style.top = y + "px";
+  lucky.hidden = false; luckyGone = persist ? Infinity : now() + 12000; tone(1200, .25, "sine", .12, 1.3);
+  say(persist ? "A present! Your helpers saved you a lucky button." : "Ooh, shiny! Tap the gold one before it goes!", persist ? "" : "lucky");
+}
+function grabLucky() {
+  if (lucky.hidden || blocked()) return;
+  const r = lucky.getBoundingClientRect();
+  lucky.hidden = true; S.luckies++; scheduleLucky();
+  if (S.presents > 0) { S.presents--; if (S.presents > 0) setTimeout(() => showLucky(true), 900); }
+  const len = has("lk2") ? 2 : 1, roll = Math.random();
+  if (roll < .45) { frenzyUntil = now() + 30000 * len; toast("Frenzy! Income x7 for " + 30 * len + "s"); }
+  else if (roll < .9) { const g = Math.min(S.p * .15, pps(false) * 900) + 13 + clickBase() * 30; earn(g); toast("Jackpot! +" + fmt(g) + " presses"); }
+  else { stormUntil = now() + 10000 * len; toast("Click storm! Presses x15 for " + 10 * len + "s"); }
+  chord([784, 988, 1175]); burst(60, 1.6, r.left + 32, r.top + 32); vibrate([20, 30, 20]);
+}
+lucky.addEventListener("click", grabLucky);
+$("vent").addEventListener("pointerdown", e => { e.preventDefault(); vent(); });
+$("vent").addEventListener("click", e => { if (e.detail === 0) vent(); });
+
+// ================= shop UI =================
+let tab = "gens";
+const list = $("list");
+function visibleGens() {
+  let last = -1; GENS.forEach((g, i) => { if (owned(g.id) > 0 || S.runTotal >= g.cost * .5) last = i; });
+  return GENS.slice(0, Math.min(GENS.length, Math.max(1, last + 2)));
+}
+const revealed = (g, i) => i === 0 || owned(g.id) > 0 || S.runTotal >= g.cost * .5;
+const availUps = () => UPS.filter(u => !has(u.id) && u.unlock(S)).sort((a, b) => a.cost - b.cost);
+
+function build() {
+  dirty = false; $("buyAmt").hidden = !S.seen.buy || tab !== "gens";
+  if (tab === "gens") {
+    list.innerHTML = visibleGens().map((g, i) => revealed(g, i)
+      ? `<button class="item" data-g="${g.id}"><div class="icon">${g.icon}</div><div><div class="nm">${g.name} ${i < 10 ? `<span class="sub2 kb">[${(i + 1) % 10}]</span>` : ""}</div><div class="sub2">${g.desc}</div><div class="cost"></div></div><div class="own">${owned(g.id)}</div></button>`
+      : `<button class="item locked" aria-label="Locked presser" disabled><div class="icon">?</div><div><div class="nm">???</div><div class="sub2">Keep pressing to reveal</div></div><div class="own"></div></button>`).join("");
+  } else if (tab === "ups") {
+    const a = availUps();
+    list.innerHTML = a.length ? a.map(u => `<button class="item" data-u="${u.id}"><div class="icon">${u.icon}</div><div><div class="nm">${u.name}</div><div class="sub2">${u.desc}</div><div class="cost">${fmt(upCost(u))}</div></div><div></div></button>`).join("")
+      : `<div class="empty">No upgrades right now.<br>Buy more pressers and keep pressing to unlock some.</div>`;
+  } else {
+    const g = rubberGain(), got = new Set(S.ach);
+    list.innerHTML = `
+      <div class="sect">Rebuild the button</div>
+      <div class="rebuild">Start over with a brand-new button. You keep your <b>rubber</b> (each one is <b>+${RUB * 100}% to everything</b>), the button comes back in a <b>new material with a new trick</b>, and everything costs 5% less each time. You lose this run's presses, helpers and upgrades.
+        <br><br>${S.rebuilds < MATS.length - 1 ? `Next button: <b>${mat(S.rebuilds + 1).name}</b>, which unlocks <b>${mat(S.rebuilds + 1).mech}</b>: ${mat(S.rebuilds + 1).desc}` : `You've reached the final material. Rebuild for more rubber.`}
+        <br><br>You have <b>${S.rubber}</b> rubber (+${Math.round(S.rubber * RUB * 100)}%). Rebuilding now gives <b>+${g}</b>.
+        ${g < 1 ? `<br>Ready at ${fmt(RUB_AT)} presses this run (${Math.floor(rubberProgress() * 100)}% there). Push further for more: 2 rubber at ${fmt(RUB_AT * 4)}, 3 at ${fmt(RUB_AT * 9)}.` : `<br>Push further for more: ${g + 1} rubber at ${fmt(RUB_AT * (g + 1) ** 2)} this run.`}
+        <button id="rebuildBtn" ${g < 1 ? "disabled" : ""}>${g < 1 ? "Not yet" : "Rebuild (+" + g + " rubber)"}</button></div>
+      ${S.rebuilds >= MATS.length - 1 ? `<div class="sect">The machine downstairs</div>
+      <div class="rebuild">${canWake() ? `The needle is at the end of the dial. The machine is ready.` : `Its dial fills with presses made in a single run. ${fmt(S.runTotal)} of ${fmt(FINAL_AT)} (${Math.floor(Math.min(1, S.runTotal / FINAL_AT) * 100)}%). Rebuilding resets the dial.`}
+        <button id="wakeBtn" ${canWake() ? "" : "disabled"}>${canWake() ? (S.ended ? "Wake it again" : "Wake the machine") : "Not yet"}</button></div>` : ""}
+      <div class="sect">Maintenance log (${S.logs}/${LOGS.length})</div>
+      ${LOGS.map(([, txt], i) => i < S.logs ? `<div class="log"><b>LOG ${i + 1}</b>${txt}</div>` : i === S.logs ? `<div class="log locked"><b>LOG ${i + 1}</b>Not found yet. Keep pressing.</div>` : "").join("")}
+      <div class="sect">Stats</div>
+      <div class="stats" id="statGrid"></div>
+      <div class="sect">Achievements (${S.ach.length}/${ACHS.length}, +${S.ach.length}% income)</div>
+      <div class="achs">${ACHS.map(([n]) => `<span class="ach ${got.has(n) ? "got" : ""}">${got.has(n) ? "★ " : ""}${n}</span>`).join("")}</div>`;
+    const wk = $("wakeBtn"); if (wk) wk.addEventListener("click", startFinale);
+    const rb = $("rebuildBtn"); let arm = false;
+    if (rb) rb.addEventListener("click", () => { if (!arm) { arm = true; rb.textContent = "Tap again to confirm"; setTimeout(() => { arm = false; dirty = true; }, 3000); return; } rebuild(); });
+  }
+  refresh();
+}
+function refresh() {
+  if (tab === "gens") {
+    list.querySelectorAll("[data-g]").forEach(el => {
+      const g = GEN[el.dataset.g], n = buyCount(g), c = costFor(g, n);
+      el.classList.toggle("cant", S.p < c);
+      el.querySelector(".cost").textContent = `${n > 1 ? "x" + n + " · " : ""}${fmt(c)} · +${fmt(g.rate * genMult(g.id) * rubberMult() * achMult(), true)}/s each`;
+      el.querySelector(".own").textContent = owned(g.id);
+      el.setAttribute("aria-label", `${g.name}, owned ${owned(g.id)}, costs ${fmt(c)}`);
     });
+  } else if (tab === "ups") {
+    list.querySelectorAll("[data-u]").forEach(el => el.classList.toggle("cant", S.p < upCost(UP[el.dataset.u])));
+  } else {
+    const grid = $("statGrid");
+    if (grid) grid.innerHTML = [
+      ["Presses this run", fmt(S.runTotal)], ["Presses all time", fmt(S.allTotal)], ["Times you pressed", fmt(S.clicks)],
+      ["Each press is worth", fmt(clickBase(), true) + " (before heat)"], ["Per second", fmt(pps(false), true)],
+      ["Overheats", S.overheats], ["Vents", S.vents], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Decoys caught", S.decoys], ["Power cuts fixed", S.fixes], ["Time played", fmtTime(S.played)],
+    ].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
   }
-  const vibrate = ms => { if (save.buzz && navigator.vibrate) navigator.vibrate(ms); };
+  const n = availUps().filter(u => S.p >= upCost(u)).length;
+  $("upBadge").hidden = !n; $("upBadge").textContent = n;
+}
+list.addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  if (el.dataset.g && buyGen(GEN[el.dataset.g])) burst(8, .7, e.clientX || undefined, e.clientY || undefined);
+  if (el.dataset.u) buyUp(UP[el.dataset.u]);
+});
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  tab = t.dataset.tab; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t)); list.scrollTop = 0; dirty = true; build();
+}));
+const syncBuy = () => document.querySelectorAll("#buyAmt button").forEach(x => x.setAttribute("aria-pressed", x.dataset.n === S.buy));
+document.querySelectorAll("#buyAmt button").forEach(b => b.addEventListener("click", () => { S.buy = b.dataset.n; syncBuy(); refresh(); }));
 
-  // ---------- particles ----------
-  const fx = $("fx"), ctx = fx.getContext("2d"); let parts = [], dpr = 1;
-  function resize() { dpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
-  addEventListener("resize", resize); resize();
-  function burst(n, power) {
-    const r = big.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const cols = ["#ff2d3d", "#ffd166", "#fff4ef", "#ff8a8f", "#7af0c8"];
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = (2 + Math.random() * 6) * power;
-      parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, c: cols[i % cols.length], sz: 3 + Math.random() * 5 });
-    }
+// ================= main loop =================
+let alarmT = 0, lastT = now(), shopT = 0, saveT = 0, tickerT = 0, achT = 0, lastKey = "";
+function checkAch() {
+  const got = [];
+  for (const [n, f] of ACHS) if (!S.ach.includes(n) && f(S)) { S.ach.push(n); got.push(n); }
+  if (got.length) { toast(got.length === 1 ? `★ Achievement: ${got[0]} (+1% income)` : `★ ${got.length} achievements! (+${got.length}% income)`); chord([880, 1175]); if (tab === "stats") dirty = true; }
+}
+function setTicker() {
+  if (now() < voiceUntil) return;
+  $("ticker").classList.remove("voice");
+  const pick = TICKER.filter(([m]) => S.allTotal >= m).slice(-5);
+  $("ticker").textContent = pick[Math.floor(Math.random() * pick.length)][1];
+}
+let lastPressT = now(), idleSaid = 0;
+function showEl(el) { if (!el.hidden) return; el.hidden = false; el.classList.remove("unfold"); void el.offsetWidth; el.classList.add("unfold"); }
+function unfold() {
+  const sn = S.seen, anyGen = GENS.some(g => owned(g.id) > 0), ups = availUps().length > 0 || S.ups.length > 0;
+  if (S.clicks >= 1) say("Ooh. Do that again.", "p1");
+  if (S.clicks >= 8 && !anyGen) say("See the finger below? Buy it and it'll press me for you.", "shop");
+  if (anyGen && !sn.pps) { sn.pps = 1; say("A helper! Now I get pressed even while you rest.", "gen1"); }
+  if (S.clicks >= 25 && !sn.heat) { sn.heat = 1; say("I'm warming up! The hotter I am, the more each press is worth.", "heat"); }
+  if (sn.heat && heat >= 50 && !sn.vent) { sn.vent = 1; say("Getting steamy... tap VENT to cash in all my heat for one big burst.", "vent"); }
+  if (ups && !sn.ups) { sn.ups = 1; say("Upgrades unlocked! Check the Upgrades tab.", "ups"); }
+  if ((S.ach.length >= 3 || S.logs > 0) && !sn.stats) { sn.stats = 1; }
+  // maintenance log
+  while (S.logs < LOGS.length) {
+    const [at, , line] = LOGS[S.logs];
+    const ok = typeof at === "object" ? (at.end ? S.ended > 0 : S.rebuilds >= at.r && S.runTotal >= at.run) : at < 0 ? S.rebuilds >= -at : S.allTotal >= at;
+    if (!ok) break;
+    S.logs++; toast(`📜 Maintenance log ${S.logs} found (Stats tab)`); say(line); if (tab === "stats") dirty = true;
   }
-  (function loop() {
-    ctx.clearRect(0, 0, fx.width, fx.height);
-    parts = parts.filter(p => p.life > 0);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .985; p.life -= .016;
-      ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c;
-      ctx.fillRect(p.x * dpr, p.y * dpr, p.sz * dpr, p.sz * dpr);
-    }
-    ctx.globalAlpha = 1; requestAnimationFrame(loop);
-  })();
-
-  // ---------- messages ----------
-  const lines = {
-    1: "It did nothing. Obviously.", 5: "Still nothing. Keep going?", 10: "Ten! The button respects you.",
-    25: "Your thumb is getting strong.", 50: "Fifty. This is a lifestyle now.", 100: "ONE HUNDRED. Legend.",
-    250: "The button has feelings now.", 500: "Five hundred. Please drink water.", 1000: "1,000. You won the button."
-  };
-  const idle = ["Go on. Press it.", "It's right there.", "The button is waiting.", "Just once more?"];
-
-  // ---------- streak (presses within 0.6s of each other) ----------
-  let streak = 0, lastPress = 0, idleTimer;
-  function render() { countEl.textContent = save.count.toLocaleString(); bestEl.textContent = save.best; }
-
-  function press() {
-    if (!title.hidden || !settings.hidden) return;
-    const now = performance.now();
-    streak = (now - lastPress < 600) ? streak + 1 : 1; lastPress = now;
-    if (streak > save.best) save.best = streak;
-    save.count++; store(); render();
-
-    countEl.classList.remove("bump"); void countEl.offsetWidth; countEl.classList.add("bump");
-    click(260 + Math.min(streak, 30) * 14);
-    vibrate(12);
-    burst(10, 1);
-
-    const milestone = lines[save.count] || (save.count % 100 === 0 ? save.count.toLocaleString() + " presses!" : null);
-    if (milestone) {
-      msgEl.textContent = milestone;
-      if (save.count >= 10) { burst(70, 1.6); fanfare(); vibrate([30, 40, 30]); }
-    } else if (streak >= 10 && streak % 10 === 0) {
-      msgEl.textContent = streak + " in a row! 🔥"; burst(30, 1.3);
-    }
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => { msgEl.textContent = idle[Math.floor(Math.random() * idle.length)]; }, 6000);
+  if (S.clicks >= 50 && now() - lastPressT > 60000 && $("title").hidden && !blocked()) S.patience = true;
+  { const h = new Date().getHours(); if (h >= 0 && h < 4 && S.clicks > 0) S.night = true; }
+  if (now() > voiceUntil + 40000 && Math.random() < .02) { const m = MUSINGS.filter(([a]) => S.allTotal >= a); say(m[Math.floor(Math.random() * m.length)][1]); }
+  if (GENS.some(g => owned(g.id) >= 10) && !sn.buy) sn.buy = 1;
+  if (availUps().some(u => u.id === "valve")) say("My safety valve stops me melting. Take it off and I get hotter... and dangerous.", "valve");
+  if (S.allTotal >= 1e3) say("A thousand presses! Is that a lot? It feels like a lot.", "k1");
+  if (S.allTotal >= 1e6) say("A MILLION. I feel so... pressed.", "m1");
+  if (rubberGain() >= 1 && S.logs >= 7) say("I'm worn out. Rebuild me in the Stats tab. I'll remember you, I promise.", "rebuild");
+  if (S.rebuilds) Object.assign(sn, { pps: 1, heat: 1, vent: 1, ups: 1, stats: 1, buy: 1 });
+  // show what's been earned
+  const show = (sel, on) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; if (on) showEl(el); else el.hidden = true; };
+  const before = [$("ppsTxt").hidden, $("heat").hidden, $("vent").hidden].join();
+  show("#ppsTxt", sn.pps); show("#heat", sn.heat); show("#vent", sn.vent);
+  show('.tab[data-tab="ups"]', sn.ups); show('.tab[data-tab="stats"]', sn.stats);
+  document.querySelector(".tabs").hidden = !(sn.ups || sn.stats);
+  $("buyAmt").hidden = !sn.buy || tab !== "gens";
+  if ([$("ppsTxt").hidden, $("heat").hidden, $("vent").hidden].join() !== before) fitButton();
+  // neglect
+  if (S.clicks > 0 && now() - lastPressT > 60000 && now() - idleSaid > 60000) { idleSaid = now(); say(IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)]); }
+  // next goal
+  const cands = visibleGens().filter((g, i) => revealed(g, i)).map(g => ({ n: g.name, c: unitCost(g) })).concat(availUps().map(u => ({ n: u.name, c: upCost(u) })));
+  const nxt = cands.filter(x => x.c > S.p).sort((a, b) => a.c - b.c)[0];
+  const gl = $("goal");
+  if (nxt && anyGen) {
+    gl.hidden = false; $("goalTxt").textContent = "Next: " + nxt.n; $("goalFill").style.width = Math.min(100, S.p / nxt.c * 100).toFixed(1) + "%";
+  } else gl.hidden = true;
+  const rp = rubberProgress();
+  if (S.rebuilds >= MATS.length - 1 && !S.ended && !finaleOn) {
+    const rb = $("rbGoal"); rb.hidden = false; rb.textContent = canWake() ? "The machine is ready (Stats)" : `Machine ${Math.floor(Math.min(1, S.runTotal / FINAL_AT) * 100)}%`;
+  } else if (finaleOn) $("rbGoal").hidden = true;
+  else if (sn.stats && rp >= .25) {
+    const rb = $("rbGoal"); rb.hidden = false;
+    rb.textContent = rp >= 1 ? `Rebuild ready → ${S.rebuilds < MATS.length - 1 ? mat(S.rebuilds + 1).name : "more rubber"}` : `Rebuild ${Math.floor(rp * 100)}%`;
+  } else $("rbGoal").hidden = true;
+}
+function step(dt) {
+  S.played += dt;
+  const p = pps() * dt; if (p) earn(p);
+  const t = now();
+  if (t >= meltUntil) {
+    if (big.classList.contains("melt")) { big.classList.remove("melt"); heat = 40; }
+    heat = Math.max(0, heat - (has("sink") ? 18 : 28) * dt);
+  } else heat = 100;
+  if (lucky.hidden && t > luckyAt && S.allTotal > 50) showLucky();
+  if (hasMech(1) && S.autoVent && heat >= 85 && t >= meltUntil) vent();
+  if (hasMech(2)) { S.turbo = Math.min(1, (S.turbo || 0) + dt / 90); }
+  if (!eventAt) scheduleEvent();
+  if (t > eventAt && S.allTotal > 2000 && S.played > 180 && !blocked()) startEvent();
+  if (goldUntil && t > goldUntil) { goldUntil = 0; big.classList.remove("gold"); say("Back to boring red. It was nice being rich."); }
+  if (cutUntil && t > cutUntil) { cutUntil = 0; endCut(); say("Power's back by itself. The helpers are grumbling but working."); }
+  if (!$("decoy").hidden && t > decoyGone) { $("decoy").hidden = true; $("decoy").textContent = "PUSH?"; say("It got away. It'll be back. They always come back."); }
+  if (!lucky.hidden && t > luckyGone) { lucky.hidden = true; scheduleLucky(); }
+}
+function render() {
+  const t = now();
+  if (!reduceMotion && shakeAmt > .2) {
+    $("stage").style.transform = `translate(${(Math.random() - .5) * shakeAmt}px, ${(Math.random() - .5) * shakeAmt}px)`;
+    shakeAmt *= .86;
+  } else if (shakeAmt) { shakeAmt = 0; $("stage").style.transform = ""; }
+  setTxt("bank", fmt(S.p));
+  setTxt("ppsTxt", fmt(pps(), true) + " per second");
+  setSty($("heatFill"), "width", (finaleOn ? finaleN / FINAL_N * 100 : heat).toFixed(1) + "%");
+  setTxt("heatMult", finaleOn ? "WAKE" : t < meltUntil ? "MELT" : "x" + heatMult().toFixed(1));
+  $("heatFill").classList.toggle("wake", finaleOn);
+  $("heat").classList.toggle("hot", heat > 60);
+  const vb = $("vent"), can = heat >= 30 && t >= meltUntil;
+  if (vb.disabled === can) vb.disabled = !can;
+  vb.classList.toggle("ready", heat >= 75 && t >= meltUntil);
+  setSty(big, "--glow", (heat / 100).toFixed(2));
+  if (hasMech(2)) { const tb = $("turbo"), c = S.turbo || 0; setSty(tb, "--c", c.toFixed(2)); tb.disabled = c < 1; tb.classList.toggle("full", c >= 1 && t >= turboUntil); }
+  // danger warning once the safety valve is off
+  const danger = has("valve") && heat >= 85 && t >= meltUntil;
+  $("heat").classList.toggle("danger", danger);
+  if (danger && t - alarmT > 380) { alarmT = t; tone(1400, .07, "square", .05, 1); }
+  const b = [];
+  if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
+  if (t < goldUntil) b.push(`<span class="buff">Gold rush x4 · ${Math.ceil((goldUntil - t) / 1000)}s</span>`);
+  if (t < turboUntil) b.push(`<span class="buff storm">Turbo x3 · ${Math.ceil((turboUntil - t) / 1000)}s</span>`);
+  if (t < deepUntil) b.push(`<span class="buff storm">Deep vent x2 · ${Math.ceil((deepUntil - t) / 1000)}s</span>`);
+  if (t < surgeUntil) b.push(`<span class="buff">Surge x5 · ${Math.ceil((surgeUntil - t) / 1000)}s</span>`);
+  if (t < cutUntil) b.push(`<span class="buff storm">Power cut · ${cutFix}/15</span>`);
+  if (t < glowUntil) b.push(`<span class="buff">Afterglow x3 · ${Math.ceil((glowUntil - t) / 1000)}s</span>`);
+  if (t < stormUntil) b.push(`<span class="buff storm">Storm x15 · ${Math.ceil((stormUntil - t) / 1000)}s</span>`);
+  const bh = b.join(""); if ($("buffs").innerHTML !== bh) $("buffs").innerHTML = bh;
+}
+function frame() {
+  const t = now(); let dt = (t - lastT) / 1000; lastT = t;
+  if ($("title").hidden) {
+    if (dt > 10) { awayGain(dt); dt = 0; }
+    step(Math.min(dt, 1));
   }
-
-  // pointer: press on down for snappy feel
-  big.addEventListener("pointerdown", e => { e.preventDefault(); big.classList.add("down"); press(); });
-  const up = () => big.classList.remove("down");
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => big.addEventListener(ev, up));
-  big.addEventListener("click", e => { if (e.detail === 0) { press(); } }); // keyboard-activated click
-
-  // keyboard
-  const held = new Set();
-  addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (!settings.hidden) closeSettings(); else if (title.hidden) openSettings(); return; }
-    if (e.key === " " || e.key === "Enter") {
-      if (!title.hidden) { e.preventDefault(); start(); return; }
-      if (!settings.hidden) return; // let buttons in settings work normally
-      e.preventDefault();
-      if (held.has(e.code)) return; held.add(e.code);
-      big.classList.add("down"); press();
-    }
-  });
-  addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
-
-  // block iOS gestures
-  document.addEventListener("gesturestart", e => e.preventDefault());
-  document.addEventListener("dblclick", e => e.preventDefault());
-  document.addEventListener("touchmove", e => { if (!e.target.closest(".overlay")) e.preventDefault(); }, { passive: false });
-
-  // ---------- title & settings ----------
-  function start() { audio(); title.hidden = true; big.focus({ preventScroll: true }); }
-  $("play").addEventListener("click", start);
-
-  let lastFocus = null;
-  function openSettings() { lastFocus = document.activeElement; settings.hidden = false; $("sound").focus(); }
-  function closeSettings() { settings.hidden = true; (title.hidden ? big : $("play")).focus({ preventScroll: true }); }
-  $("gear").addEventListener("click", openSettings);
-  $("closeSet").addEventListener("click", closeSettings);
-  settings.addEventListener("click", e => { if (e.target === settings) closeSettings(); });
-
-  function syncToggles() {
-    for (const k of ["sound", "buzz"]) { const b = $(k); b.setAttribute("aria-pressed", save[k]); b.textContent = save[k] ? "On" : "Off"; }
+  render(); drawFx();
+  if (t - shopT > 250) {
+    shopT = t;
+    const key = tab + "|" + visibleGens().map((g, i) => revealed(g, i) ? 1 : 0).join("") + "|" + availUps().map(u => u.id).join(",");
+    if (key !== lastKey) { lastKey = key; dirty = true; }
+    if (dirty) build(); else refresh();
+    unfold();
   }
-  $("sound").addEventListener("click", () => { save.sound = !save.sound; store(); syncToggles(); });
-  $("buzz").addEventListener("click", () => { save.buzz = !save.buzz; store(); syncToggles(); });
-  let armed = false;
-  $("reset").addEventListener("click", () => {
-    const b = $("reset");
-    if (!armed) { armed = true; b.textContent = "Sure?"; setTimeout(() => { armed = false; b.textContent = "Reset"; }, 2500); return; }
-    armed = false; b.textContent = "Done"; save.count = 0; save.best = 0; store(); render(); msgEl.textContent = idle[0];
-    setTimeout(() => b.textContent = "Reset", 1200);
-  });
-
-  if (!navigator.vibrate) $("buzz").closest(".row").style.display = "none"; // iPhone has no web vibration
-  syncToggles(); render();
-  $("play").focus();
+  if (t - achT > 1000) { achT = t; checkAch(); }
+  if (t - tickerT > 9000) { tickerT = t; setTicker(); }
+  if (t - saveT > 5000) { saveT = t; save(); }
+  requestAnimationFrame(frame);
+}
+function awayGain(sec) {
+  sec = Math.min(sec, 24 * 3600); TL.away(sec); const g = pps(false) * sec;
+  if (g < 1) return 0;
+  earn(g);
+  const gifts = sec >= 120 ? Math.min(3, Math.floor(sec / 120)) : 0; S.presents = Math.min(3, S.presents + gifts);
+  $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your helpers kept pressing the whole time and made ${fmt(g)} presses.` + (S.presents ? ` ${S.presents} lucky present${S.presents > 1 ? "s are" : " is"} waiting for you.` : "");
+  $("away").hidden = false; if (kbUser) $("awayOk").focus();
+  return g;
+}
+$("rbOk").addEventListener("click", () => { $("rebuilt").hidden = true; burst(80, 1.6); if (kbUser) big.focus({ preventScroll: true }); });
+$("awayOk").addEventListener("click", () => {
+  $("away").hidden = true; burst(60, 1.4); chord([523, 784]); if (kbUser) big.focus({ preventScroll: true });
+  say("You're back! Your helpers kept me busy.");
+  if (S.presents > 0 && lucky.hidden) setTimeout(() => showLucky(true), 700);
+});
+// ================= anonymous play data =================
+// Only works inside the Claude test artifact (claude.use("db")); on the website nothing is sent.
+// One doc per session under a random id. No names, no ids, just numbers about how the game is played.
+const TL = (() => {
+  const DEV = /[?&]dev\b/.test(location.search);
+  const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const t0 = Date.now(), CTR = ["clicks", "vents", "overheats", "rushes", "fixes", "decoys", "luckies", "rebuilds"];
+  const start = {}; let started = false, away = 0, ev = [], samples = [], inp = { touch: 0, mouse: 0, pen: 0, key: 0 }, sent = 0;
+  let dbp = null; const getDb = () => dbp || (dbp = (window.claude && claude.use ? claude.use("db") : Promise.resolve(null)).catch(() => null));
+  const sec = () => Math.round((Date.now() - t0) / 1000);
+  const lg = x => x > 0 ? +Math.log10(x).toFixed(2) : 0;
+  return {
+    begin() { if (started) return; started = true; CTR.forEach(k => start[k] = S[k] || 0); start.all = lg(S.allTotal); start.ach = S.ach.length; start.played = S.played || 0; },
+    away(s) { away += s; },
+    log(code) { if (ev.length < 400) ev.push([sec(), code]); },
+    input(kind) { inp[kind] = (inp[kind] || 0) + 1; },
+    sample() { if (started && samples.length < 240) samples.push([sec(), lg(S.p), lg(pps(false)), Math.round(heat), S.rebuilds]); },
+    async send(final) {
+      if (!started || sec() < 5 || Date.now() - sent < 3000) return; sent = Date.now();
+      try {
+        const db = await getDb(); if (!db) return;
+        const d = {}; CTR.forEach(k => d[k] = (S[k] || 0) - start[k]);
+        await db.collection(DEV ? "sessions-dev" : "sessions").doc(id).set({
+          ver: VERSION, at: Date.now(), secs: sec(), final: !!final, away, start, delta: d,
+          end: { all: lg(S.allTotal), bank: lg(S.p), pps: lg(pps(false)), rebuilds: S.rebuilds, rubber: S.rubber, ach: S.ach.length,
+                 helpers: GENS.map(g => owned(g.id)).join(","), ups: S.ups.length, valve: has("valve"), autoVent: !!S.autoVent },
+          ev, samples, inp, w: innerWidth, h: innerHeight, coarse: matchMedia("(pointer: coarse)").matches,
+          sound: !!S.sound, music: !!S.music });
+      } catch (e) {}
+    } };
 })();
+addEventListener("pointerdown", e => TL.input(e.pointerType || "mouse"), true);
+addEventListener("keydown", () => TL.input("key"), true);
+setInterval(() => TL.sample(), 30000);
+setInterval(() => TL.send(), 120000);
+addEventListener("visibilitychange", () => { if (document.hidden) TL.send(true); });
+addEventListener("pagehide", () => TL.send(true));
+addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+addEventListener("pagehide", save);
+// iOS: stop rapid taps from selecting text, emoji or buttons, and stop the long-press menu
+document.addEventListener("selectstart", e => e.preventDefault());
+document.addEventListener("contextmenu", e => { if (!e.target.closest("a")) e.preventDefault(); });
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+addEventListener("pointerdown", () => { const sel = getSelection && getSelection(); if (sel && sel.rangeCount && !sel.isCollapsed) sel.removeAllRanges(); }, true);
+
+// ================= input =================
+big.addEventListener("pointerdown", e => { e.preventDefault(); big.classList.add("down"); press(e.clientX, e.clientY - 30); });
+const up = () => big.classList.remove("down");
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => big.addEventListener(ev, up));
+big.addEventListener("click", e => { if (e.detail === 0) press(); });
+
+const held = new Set();
+let kbUser = false;
+addEventListener("keydown", () => { kbUser = true; }, true);
+addEventListener("pointerdown", () => { kbUser = false; }, true);
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("changes").hidden) { $("chClose").click(); return; }
+  if (e.key === "Escape" && !$("about").hidden) { $("aboutClose").click(); return; }
+  if (!$("about").hidden || !$("changes").hidden) return;
+  if (e.key === "Escape") { if (!$("settings").hidden) closeSettings(); else if ($("title").hidden && $("away").hidden) openSettings(); return; }
+  if (!$("title").hidden) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); start(); } return; }
+  if (blocked()) return;
+  const onBtn = document.activeElement && document.activeElement !== big && document.activeElement.matches("button, a");
+  if (e.key === " " || (e.key === "Enter" && !onBtn)) {
+    e.preventDefault(); if (held.has(e.code)) return; held.add(e.code); big.classList.add("down"); press(); return;
+  }
+  if (/^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10, vis = visibleGens(), g = vis[i]; if (g && revealed(g, i)) buyGen(g); return; }
+  if (e.key === "g" || e.key === "G") grabLucky();
+  if (e.key === "v" || e.key === "V") vent();
+  if (e.key === "d" || e.key === "D") hitDecoy();
+  if (e.key === "t" || e.key === "T") useTurbo();
+});
+addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
+document.addEventListener("gesturestart", e => e.preventDefault());
+document.addEventListener("dblclick", e => e.preventDefault());
+document.addEventListener("touchmove", e => { if (!e.target.closest(".list, .overlay")) e.preventDefault(); }, { passive: false });
+
+// ================= title & settings =================
+const bootAway = (Date.now() - (S.last || Date.now())) / 1000;
+let bootAwayDone = false;
+function start() {
+  audio(); $("title").hidden = true; TL.begin(); lastT = now(); lastPressT = now(); if (kbUser) big.focus({ preventScroll: true });
+  if (!S.clicks) say("Hi. I'm the button. Press me. Go on.", "hi");
+  if (S.presents > 0 && lucky.hidden && bootAway <= 60) setTimeout(() => showLucky(true), 800);
+  if (!bootAwayDone) { bootAwayDone = true; if (bootAway > 60) awayGain(bootAway); }
+}
+$("play").addEventListener("click", start);
+function openSettings() { $("settings").hidden = false; $("sound").focus(); }
+function closeSettings() { $("settings").hidden = true; if (kbUser) ($("title").hidden ? big : $("play")).focus({ preventScroll: true }); }
+$("gear").addEventListener("click", openSettings);
+let aboutFrom = null;
+function openAbout(from) { aboutFrom = from; $("about").hidden = false; $("about").scrollTop = 0; if (kbUser) $("aboutClose").focus(); }
+$("aboutBtn1").addEventListener("click", () => openAbout($("title")));
+$("aboutBtn2").addEventListener("click", () => openAbout($("settings")));
+$("aboutClose").addEventListener("click", () => { $("about").hidden = true; });
+function openChanges() { $("changes").hidden = false; $("changes").querySelector(".chlog").scrollTop = 0; if (kbUser) $("chClose").focus(); }
+$("verBtn1").addEventListener("click", openChanges); $("verBtn2").addEventListener("click", openChanges);
+$("chClose").addEventListener("click", () => { $("changes").hidden = true; });
+$("closeSet").addEventListener("click", closeSettings);
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
+function syncToggles() { for (const k of ["sound", "music", "buzz", "autoVent"]) { const b = $(k); b.setAttribute("aria-pressed", S[k]); b.textContent = S[k] ? "On" : "Off"; } }
+$("sound").addEventListener("click", () => { S.sound = !S.sound; save(); syncToggles(); });
+$("buzz").addEventListener("click", () => { S.buzz = !S.buzz; save(); syncToggles(); });
+$("autoVent").addEventListener("click", () => { S.autoVent = !S.autoVent; save(); syncToggles(); });
+$("music").addEventListener("click", () => { S.music = !S.music; audio(); save(); syncToggles(); });
+let armed = false;
+$("reset").addEventListener("click", () => {
+  const b = $("reset");
+  if (!armed) { armed = true; b.textContent = "Sure?"; setTimeout(() => { armed = false; b.textContent = "Wipe"; }, 2500); return; }
+  armed = false; S = Object.assign(fresh(), { sound: S.sound, music: S.music, buzz: S.buzz }); heat = 0; save(); dirty = true; b.textContent = "Wiped";
+  setTimeout(() => b.textContent = "Wipe", 1200);
+});
+if (!navigator.vibrate) $("buzzRow").style.display = "none";
+
+// fit the button into whatever space the stage has left
+const stageEl = $("stage"), baseEl = document.querySelector(".base");
+function fitButton() {
+  const cs = getComputedStyle(stageEl), gap = parseFloat(cs.rowGap) || 0;
+  let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), n = 0;
+  for (const el of stageEl.children) {
+    if (el === baseEl || getComputedStyle(el).position === "absolute" || el.hidden) continue;
+    used += el.getBoundingClientRect().height; n++;
+  }
+  used += gap * n;
+  const size = Math.max(110, Math.min(320, stageEl.clientWidth * .62, stageEl.clientHeight - used - 6));
+  baseEl.style.setProperty("--size", Math.floor(size) + "px");
+}
+new ResizeObserver(fitButton).observe(stageEl);
+addEventListener("resize", fitButton);
+
+// ================= boot =================
+syncToggles(); syncBuy(); scheduleLucky(); setTicker();
+applyMat(); unfold(); fitButton();
+requestAnimationFrame(frame);
+
+// test hooks (harmless in normal play)
+window.__rb = { get S() { return S; }, set S(v) { S = v; }, TL, startFinale, endGame, canWake, FINAL_AT, get finaleOn() { return finaleOn; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
+  rubberGain, fmt, step, vent, unfold, say, heatCap, startEvent, hitDecoy, LOGS, upCost, useTurbo, MATS, rubberProgress, get cutUntil() { return cutUntil; }, get surgeUntil() { return surgeUntil; }, get goldUntil() { return goldUntil; }, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+  get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
+  get frenzyUntil() { return frenzyUntil; } };
+}
 </script>
 </body>
 </html>
