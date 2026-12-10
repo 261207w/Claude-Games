@@ -1,0 +1,15 @@
+<div class="layer" id="menu"><div class="card">
+  <h2 style="margin:0 0 4px">Pick a picture</h2>
+  <div id="scenes"></div>
+  <label class="btn" id="photoBtn" style="margin-top:8px">Your photo…<input type="file" id="photo" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+  <div class="set"><span>Stare for</span><span class="chips" id="secs"><button>10s</button><button class="on">20s</button><button>30s</button></span></div>
+  <div class="set"><span>Then show</span><span class="chips" id="end"><button class="on">Grey photo</button><button>White wall</button></span></div>
+  <button class="pri" id="goBtn" style="min-width:200px;font-size:18px;margin-top:6px">Stare at the dot</button>
+</div></div>
+<div id="msg" aria-live="polite"></div>
+<div class="layer" id="ask"><div class="card">
+  <h2 style="margin:0 0 6px">Did you see colour?</h2>
+  <p class="tag" id="askTxt">The picture was black and white the whole time.</p>
+  <div class="row"><button class="pri" id="yes">Yes!</button><button id="no">Not really</button></div>
+  <div class="row"><button id="again">Again</button><button id="other">Pick another</button></div>
+</div></div>
