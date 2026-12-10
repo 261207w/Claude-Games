@@ -1,5 +1,10 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.6.0 (2026-12-10)
+- Descriptions moved to the back of each cartridge. Flip: hover on a computer, tap the cartridge on a phone, or the Flip button (keyboard too). A gold flip badge and the button text show it can turn. Cartridges spin once when first pulled out (not with reduced motion).
+- Optional per-game back.jpg (1000x800) behind the description, with a cream wash for readability; plain cream when missing. Ideas can have one too.
+- Drag to rearrange the shelf: mouse drag, or hold 0.35s then drag on touch; gold marker shows where it lands; page scrolls at the edges. Keyboard: Shift+Left/Right. Saved per device; Settings > Reset shelf order.
+
 ## Hub v2.5.0 (2026-12-10)
 - "Show unreleased games" now shows concept games from public/ideas.json (made by the idea generator thread): own spine, label art, tag and description, stamped IDEA/CONCEPT, see-through shells, "Not built yet". No ideas.json = "No ideas yet". Made-up placeholder names removed. Concepts also show their loop and "How it was made" (seed), and use their own colour when they have no art.
 - "Coming soon" cartridges are no longer shown (games.json entries with status "soon" are ignored).

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v2.5.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v2.6.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -125,6 +125,41 @@ footer b{color:var(--fg);font-weight:600}
 .log h3{margin:6px 16px 2px;font-size:14px}.log ul{margin:0 0 8px;padding:0 16px 0 34px;font-size:14px;opacity:.85}.log ul:last-child{padding-bottom:10px}
 .setver{margin:16px 0 0;color:var(--dim);font-size:13px;text-align:center}
 .err{color:var(--dim);text-align:center;padding:40px 0}
+/* flip: front = label, back = description sticker. Hover flips on PC, tap flips on touch, Flip button for everyone */
+.flipwrap{width:min(330px,88%);margin:0 auto;perspective:1400px;cursor:pointer;position:relative}
+.flipwrap .cart{width:100%}
+.flip{position:relative;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.flip>.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip>.back{position:absolute;inset:0;transform:rotateY(180deg)}
+.flip.flipped{transform:rotateY(180deg)}
+@media (hover:hover) and (pointer:fine){.flipwrap:hover .flip{transform:rotateY(180deg)}.flipwrap:hover .flip.flipped{transform:rotateY(0)}}
+.flip.spin{animation:spin 1.1s var(--ease)}
+@keyframes spin{from{transform:rotateY(-360deg)}}
+.drawer.open .flipwrap{animation:pull .55s var(--ease)}
+.drawer.open .cart{animation:none}
+.cart.back{padding:30px 16px 44px;display:flex}
+.bsticker{flex:1;min-height:0;overflow:auto;border-radius:6px;background:#f2efe8;color:#2a2620;text-align:left;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.4)}
+.bsticker h3{margin:0 0 2px;font-size:17px;font-weight:900;font-style:italic;text-transform:uppercase;color:#1b1c22}
+.bsticker .bmeta{margin:0 0 8px;font-size:12.5px;color:#6b645a}
+.bsticker .bmeta b{color:#1b1c22}
+.bsticker p{margin:0 0 8px}
+.bsticker .seed{margin:0 0 6px;color:#6b645a;font-size:12.5px}.bsticker .seed b{color:#2a2620}
+.bsticker.img{background:linear-gradient(rgba(242,239,232,.74),rgba(242,239,232,.8)),var(--back) center/cover no-repeat,#f2efe8}
+.cart.bp.back .bsticker:not(.img){background:linear-gradient(rgba(60,90,150,.12) 1px,transparent 1px) 0 0/14px 14px,#eef2fa}
+.fliphint{position:absolute;top:-10px;right:-10px;z-index:3;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1b1c22;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:wig 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-30deg)}90%{transform:rotate(20deg)}}
+.flipbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:12px 0 16px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--gold);font-size:14px;font-weight:700}
+.flipbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (hover:hover){.flipbtn:hover{background:rgba(255,255,255,.12)}}
+/* drag to rearrange */
+.spine{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.spine.holding{transform:translateY(-6px) scale(1.04);filter:brightness(1.15)}
+.spine.dragging{opacity:.25}
+.ghost{position:fixed;z-index:40;pointer-events:none;margin:0;transform:rotate(-5deg) scale(1.08);box-shadow:0 18px 30px rgba(0,0,0,.6);transition:none!important}
+.dropmark{position:fixed;z-index:39;width:5px;border-radius:3px;background:var(--gold);box-shadow:0 0 14px var(--gold);pointer-events:none;display:none}
+body.dragging{cursor:grabbing}
+.resetord{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;border-radius:8px;background:rgba(0,0,0,.25);font-weight:700;width:100%}
+.resetord:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* concept cartridges (Settings > Show unreleased games, from ideas.json): see-through shells, CONCEPT stamp, blueprint sticker when there is no art */
 .spine.proto{background:rgba(40,44,56,.55);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35);border-radius:5px 5px 2px 2px}
 .spine.proto::after{opacity:.4}
@@ -138,6 +173,7 @@ footer b{color:var(--fg);font-weight:600}
 .label.bp::before{content:"CONCEPT";z-index:1;position:absolute;top:16px;right:12px;transform:rotate(8deg);border:3px solid #ff6b5b;border-radius:6px;padding:2px 8px;color:#ff6b5b;font:900 16px/1.2 system-ui,sans-serif;letter-spacing:.08em}
 .label.bp.art{background:var(--art) center/cover no-repeat,#1c3157}
 .label.bp.art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .seed{margin:-8px 0 14px;color:var(--dim);font-size:13.5px}.seed b{color:#c9c1b2}
 .cart.bp{background:rgba(60,66,80,.6);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35),0 22px 40px rgba(0,0,0,.45)}
 .chk{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:10px;padding:0 14px;border-radius:8px;background:rgba(0,0,0,.25);cursor:pointer;font-weight:700}
@@ -155,9 +191,10 @@ footer b{color:var(--fg);font-weight:600}
 <div class="fx" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b></div>
 <button class="corner" id="snd" aria-label="Sound on" aria-pressed="true"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <button class="corner" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-<header><h1 id="title">Claude Games</h1><p>Pick a cartridge</p></header>
+<header><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
+<div class="dropmark" id="dropmark"></div>
 <main id="shelves" aria-label="Game shelf"></main>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.5.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.6.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -170,7 +207,9 @@ footer b{color:var(--fg);font-weight:600}
       The icon is picked up automatically, so you don't need to download it for this.</div>
     <label class="chk"><input type="checkbox" id="tProto"> Show unreleased games <span id="protoNote">Concepts, not real yet</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
+    <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v2.6.0</h3><ul><li>Descriptions are on the back of each cartridge: hover to flip on a computer, tap to flip on a phone, or use the Flip button. Cartridges spin when you first pull them out.</li><li>Drag cartridges to rearrange your shelf (hold, then drag on a phone). Saved on this device; Reset shelf order is here in Settings.</li></ul>
       <h3>v2.5.0</h3><ul><li>"Show unreleased games" now shows concept games from the idea generator, each with its own spine, art and description, clearly marked CONCEPT.</li><li>"Coming soon" cartridges removed.</li></ul>
       <h3>v2.4.0</h3><ul><li>Ready for lots of games: shelves fill to fit your screen and new shelves are added as needed.</li><li>New Settings tickbox "Show unreleased games" fills the shelves to 50 with fake prototype cartridges, so you can see how it grows.</li></ul>
       <h3>v2.3.0</h3><ul><li>The hub is a game shelf: each game is a cartridge spine. Tap one and its cartridge pulls out with the description underneath.</li><li>Each spine shows the game's version, and each game shows when it was last updated.</li><li>Original music and sound effects (start after your first tap). Toggles here, mute button top-left.</li><li>New cartridge app icon.</li></ul>
@@ -179,7 +218,7 @@ footer b{color:var(--fg);font-weight:600}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v2.5.0</p>
+    <p class="setver">Hub v2.6.0</p>
   </div>
 </div>
 <script>
@@ -273,11 +312,15 @@ footer b{color:var(--fg);font-weight:600}
     var cs=getComputedStyle(document.documentElement),sw=parseFloat(cs.getPropertyValue("--sw")),gap=parseFloat(cs.getPropertyValue("--gap"));
     return Math.max(1,Math.floor((shelves.clientWidth-28+gap)/(sw+gap)));
   }
-  var lastPer=0;
+  var lastPer=0,order=[];try{order=JSON.parse(localStorage.getItem("hubOrder")||"[]")}catch(e){}
+  function key(g){return (g.proto?"idea:":"game:")+(g.id||g.name)}
+  function applyOrder(a){var pos={};order.forEach(function(k,i){pos[k]=i});return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){var px=key(x.g) in pos?pos[key(x.g)]:1e6+x.i,py=key(y.g) in pos?pos[key(y.g)]:1e6+y.i;return px-py}).map(function(o){return o.g})}
+  function saveOrder(){order=list.map(key);try{localStorage.setItem("hubOrder",JSON.stringify(order))}catch(e){}}
+  function moveItem(from,to){if(to===from||to===from+1)return false;var it=list.splice(from,1)[0];list.splice(to>from?to-1:to,0,it);saveOrder();return true}
   function build(){
     var per=perShelf();lastPer=per;shelves.innerHTML="";
     var real=games.filter(function(g){return g.status!=="soon"});
-    list=showProto&&ideas?real.concat(ideas):real;
+    list=applyOrder(showProto&&ideas?real.concat(ideas):real);
     for(var k=0;k*per<list.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
@@ -294,10 +337,12 @@ footer b{color:var(--fg);font-weight:600}
       unit.innerHTML=h;shelves.appendChild(unit);
     }
     shelves.querySelectorAll(".spine").forEach(function(b){
-      b.addEventListener("click",function(){choose(+b.dataset.i)});
+      b.addEventListener("click",function(e){if(dragJustEnded){e.preventDefault();return}choose(+b.dataset.i)});
+      b.addEventListener("pointerdown",function(e){dragStart(e,b)});
       b.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")play("tick")});
       b.addEventListener("keydown",function(e){
         var all=[].slice.call(shelves.querySelectorAll(".spine")),j=all.indexOf(b);
+        if(e.shiftKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){var from=+b.dataset.i,t2=e.key==="ArrowRight"?from+2:from-1;if(t2>=0&&t2<=list.length&&moveItem(from,t2)){sel=-1;build();var nb=shelves.querySelector('.spine[data-i="'+(e.key==="ArrowRight"?from+1:from-1)+'"]');if(nb){rove(nb);nb.focus()}play("pick")}e.preventDefault();return}
         var to=e.key==="ArrowRight"?j+1:e.key==="ArrowLeft"?j-1:e.key==="Home"?0:e.key==="End"?all.length-1:-1;
         if(to>=0&&to<all.length){rove(all[to]);all[to].focus();e.preventDefault()}
       });
@@ -308,16 +353,33 @@ footer b{color:var(--fg);font-weight:600}
   /* one Tab stop for the whole shelf (arrow keys move along it), so Tab goes from a cartridge straight to its Play button */
   function rove(b){if(!b)return;shelves.querySelectorAll(".spine").forEach(function(x){x.tabIndex=x===b?0:-1})}
   function drawerHTML(g){
-    if(g.proto){var la=g.label||g.spine,c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
-      return '<div class="dpad"><div class="cart bp"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"'+(g.color?' style="background-color:'+esc(g.color)+'"':''))+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>'+
-      '<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2><p class="meta">Concept, not a real game yet'+esc(when)+'</p><p class="desc">'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'<span class="play off" aria-disabled="true">Not built yet</span></div>'}
-    var live=g.status==="live",nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
-    var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>'
-                  :'<div class="label soon-label">?</div>';
-    var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");
-    return '<div class="dpad"><div class="cart"><span class="cart-top">CLAUDE GAMES</span>'+label+'<span class="grip"></span></div>'+
-      '<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length?'<p class="meta">'+meta.join(" · ")+'</p>':'')+'<p class="desc">'+esc(g.description||"")+'</p>'+
-      (live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>')+'</div>';
+    var hover=matchMedia("(hover:hover) and (pointer:fine)").matches,hint=hover?"Hover the cartridge to read the back":"Tap the cartridge to flip it",front,back,info,live=g.status==="live";
+    if(g.proto){
+      var c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
+      front='<div class="cart bp face"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"'+(g.color?' style="background-color:'+esc(g.color)+'"':''))+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>';
+      back='<div class="cart bp back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(g.name)+'</h3><p class="bmeta">Concept, not a real game yet'+esc(when)+'</p><p>'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'</div><span class="grip"></span></div>';
+      info='<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2>';
+      var btn='<span class="play off" aria-disabled="true">Not built yet</span>';
+    }else{
+      var nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
+      var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>':'<div class="label soon-label">?</div>';
+      var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");
+      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+label+'<span class="grip"></span></div>';
+      back='<div class="cart back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(live&&g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(nm)+'</h3>'+(meta.length?'<p class="bmeta">'+meta.join(" · ")+'</p>':'')+'<p>'+esc(g.description||"")+'</p></div><span class="grip"></span></div>';
+      info='<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length?'<p class="meta">'+meta.join(" · ")+'</p>':'');
+      var btn=live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>';
+    }
+    return '<div class="dpad"><div class="flipwrap" aria-hidden="true"><span class="fliphint">↻</span><div class="flip">'+front+back+'</div></div>'+info+
+      '<button class="flipbtn" aria-pressed="false"><span aria-hidden="true">↻</span> <span class="fl">'+hint+'</span></button>'+
+      '<p class="desc sr">'+esc(g.description||"")+'</p>'+btn+'</div>';
+  }
+  function wireFlip(d,spin){
+    var w=d.querySelector(".flipwrap"),f=d.querySelector(".flip"),btn=d.querySelector(".flipbtn"),txt=btn.querySelector(".fl"),base=txt.textContent;
+    function set(on){f.classList.toggle("flipped",on);btn.setAttribute("aria-pressed",on?"true":"false");txt.textContent=on?"Flip back to the front":base;play("tick")}
+    w.addEventListener("click",function(e){if(e.pointerType==="mouse"||(e.detail&&matchMedia("(hover:hover) and (pointer:fine)").matches))return;set(!f.classList.contains("flipped"))});
+    w.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")play("tick")});
+    btn.addEventListener("click",function(){set(!f.classList.contains("flipped"))});
+    if(spin&&!reduced){setTimeout(function(){f.classList.add("spin");play("open")},420);f.addEventListener("animationend",function(){f.classList.remove("spin")},{once:true})}
   }
   setInterval(function(){shelves.querySelectorAll("time[datetime]").forEach(function(t){t.textContent=ago(t.getAttribute("datetime"))})},30000);
   function closeAll(){
@@ -330,10 +392,46 @@ footer b{color:var(--fg);font-weight:600}
     if(was===i&&!quiet){sel=-1;play("close");return}
     sel=i;var b=shelves.querySelector('.spine[data-i="'+i+'"]'),unit=b.closest(".unit"),d=unit.querySelector(".drawer");rove(b);
     b.classList.add("on");b.setAttribute("aria-expanded","true");unit.querySelector(".spines").classList.add("picked");
-    d.firstChild.innerHTML=drawerHTML(list[i]);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");
+    d.firstChild.innerHTML=drawerHTML(list[i]);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");wireFlip(d,!quiet);
     if(!quiet){play("pick");setTimeout(function(){play("pull")},90);
       setTimeout(function(){var r=d.getBoundingClientRect(),over=r.bottom-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},480)}
   }
+  /* drag to rearrange: mouse drags after moving 6px; touch drags after holding still for 0.35s (so normal scrolling still works) */
+  var drag=null,dragJustEnded=false,mark=document.getElementById("dropmark");
+  function dragStart(e,b){
+    if(e.button>0)return;
+    var st={b:b,id:e.pointerId,x:e.clientX,y:e.clientY,type:e.pointerType,live:false,timer:null};drag=st;
+    if(e.pointerType!=="mouse")st.timer=setTimeout(function(){if(drag===st){b.classList.add("holding");if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}activate(st)}},350);
+  }
+  function activate(st){
+    st.live=true;closeAll();sel=-1;var r=st.b.getBoundingClientRect();st.dx=st.x-r.left;st.dy=st.y-r.top;
+    var gh=st.b.cloneNode(true);gh.className=st.b.className.replace(/\b(on|holding)\b/g,"")+" ghost";gh.removeAttribute("id");gh.style.width=r.width+"px";gh.style.height=r.height+"px";gh.style.left=r.left+"px";gh.style.top=r.top+"px";
+    document.body.appendChild(gh);st.gh=gh;st.b.classList.remove("holding");st.b.classList.add("dragging");document.body.classList.add("dragging");play("pick");
+  }
+  function target(x,y,self){
+    var best=null,bd=1e9;shelves.querySelectorAll(".spine").forEach(function(s){if(s===self)return;var r=s.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dd=Math.abs(cx-x)+Math.abs(cy-y)*2.2;if(dd<bd){bd=dd;best={s:s,r:r,after:x>cx}}});return best;
+  }
+  addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;var st=drag,mx=e.clientX-st.x,my=e.clientY-st.y;
+    if(!st.live){if(st.type==="mouse"&&Math.abs(mx)+Math.abs(my)>6)activate(st);else if(st.type!=="mouse"&&Math.abs(mx)+Math.abs(my)>10){clearTimeout(st.timer);drag=null;return}if(!st.live)return}
+    st.gh.style.left=(e.clientX-st.dx)+"px";st.gh.style.top=(e.clientY-st.dy)+"px";
+    var t=target(e.clientX,e.clientY,st.b);st.t=t;
+    if(t){var gap=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"))||8;mark.style.display="block";mark.style.height=t.r.height+"px";mark.style.top=t.r.top+"px";mark.style.left=(t.after?t.r.right+gap/2-2:t.r.left-gap/2-3)+"px"}
+    var edge=60;if(e.clientY<edge)scrollBy(0,-12);else if(e.clientY>innerHeight-edge)scrollBy(0,12);
+  });
+  document.addEventListener("touchmove",function(e){if(drag&&drag.live)e.preventDefault()},{passive:false});
+  function dragEnd(e,cancel){
+    if(!drag||(e&&e.pointerId!==drag.id))return;var st=drag;drag=null;clearTimeout(st.timer);st.b.classList.remove("holding");
+    if(!st.live)return;
+    dragJustEnded=true;setTimeout(function(){dragJustEnded=false},350);
+    st.gh.remove();mark.style.display="none";document.body.classList.remove("dragging");st.b.classList.remove("dragging");
+    if(!cancel&&st.t){var from=+st.b.dataset.i,ti=+st.t.s.dataset.i+(st.t.after?1:0);if(moveItem(from,ti)){build();play("pull")}}
+  }
+  addEventListener("pointerup",function(e){dragEnd(e,false)});
+  addEventListener("pointercancel",function(e){if(drag&&!drag.live){clearTimeout(drag.timer);drag.b.classList.remove("holding");drag=null}else dragEnd(e,false)});
+  addEventListener("contextmenu",function(e){if(drag&&e.target.closest&&e.target.closest(".spine"))e.preventDefault()});
+  document.getElementById("resetOrd").addEventListener("click",function(){order=[];try{localStorage.removeItem("hubOrder")}catch(e){}sel=-1;build();play("close")});
+
   shelves.addEventListener("click",function(e){var p=e.target.closest(".play:not(.off)");if(p&&A&&sfxOn&&!muted){play("start");e.preventDefault();var h=p.href;setTimeout(function(){location.href=h},reduced?0:260)}});
   var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(perShelf()!==lastPer)build()},120)});
 
@@ -345,6 +443,7 @@ footer b{color:var(--fg);font-weight:600}
   scrim.addEventListener("click",function(e){if(e.target===scrim)settings(false)});
   addEventListener("keydown",function(e){
     if(e.key!=="Escape")return;
+    if(drag&&drag.live){dragEnd({pointerId:drag.id},true);return}
     if(scrim.classList.contains("on")){settings(false);return}
     if(sel>=0){var b=shelves.querySelector('.spine[data-i="'+sel+'"]');closeAll();sel=-1;play("close");if(b)b.focus()}
   });
