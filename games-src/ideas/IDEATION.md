@@ -44,3 +44,37 @@ Give it a goal and three loops:
 - Draw a fresh pool of at least 20 seeds. Score them all and keep the full table in `batches/batch-N.md`.
 - Retire the weakest shelf ideas (lowest score, or ones Wes didn't like) and replace them with new winners.
 - Each idea on the shelf shows its seed line, so you can see where it came from.
+
+---
+
+# Round 2: what the first 136 ideas taught us (2026-12-10)
+
+Round 1 made 136 ideas in five batches. Looking back at which ones Wes picked, which ones he invented himself, and which ones I cut or retired:
+
+## What the winners had in common
+- **Glasshouse** (picked from batch 1 and built): the phone *is* the window. You wipe fog with your actual finger.
+- **Rattle** (Wes's own): real 3D dice you roll by tilting and shaking the actual phone.
+- **Flood Your Town** (Wes's own): real satellite maps of anywhere, real water. "Watch it happen" spectacle, and it's *your* town.
+- **Spy Text** (Wes's own): a trick of perception you'd film and send to a friend. It's a toy and a tool, with no score.
+- Wes's earlier games point the same way: Prism Lab is built on real optics, and Echo makes you see with sound.
+
+**Lessons:**
+1. **Device-native beats screen-native.** The best ideas use the phone or computer itself: tilt, shake, wipe, the camera, the mic, the clock, the real place you're in. If the idea works just as well as a board game, it's weaker.
+2. **Real beats made-up.** Real physics, real maps, real weather, real perception tricks. "This actually works like the real thing" is itself the hook.
+3. **The five-second wow.** Would someone film it for a reel? Wes's own ideas all pass this test. Most of my "run a ___" ideas don't.
+4. **Toy first, game optional.** Rattle, Flood and Spy Text have no fail state. A great toy doesn't need levels.
+5. **Personal hooks.** Your town, your message, your room. Putting the player's own world in it raises the stakes for free.
+
+## What the losers had in common
+- **Job simulators and management games** ("run the docks", "program the lifts", "balance the ledger"). There were lots in batches 4 and 5, and none drew interest. They read as work.
+- **Story-heavy ideas** (The Last Lift, Night Dial): they need a lot of writing to be good, so they score high on paper and are hard to build well.
+- **A known genre with a new skin** (tilt maze, pipes, border checkpoint, transit lines): cut, rightly.
+- **Feel the browser can't deliver** (Tumbler relies on haptics, and iPhone Safari can't vibrate): flag these honestly.
+- **Volume drift**: as batches got bigger, "cosy craft X" filler crept in. More ideas meant lower quality.
+
+## Round 2 scoring (out of 30)
+The same Novelty / Toy / Fit / Buildable, with **Pitch** replaced by two new scores:
+- **Reel**: would someone film it and send it to a friend within a minute of trying it?
+- **Real**: is it built on something real (physics, data, perception, the device's own sensors, the player's own place)?
+
+New filters: reject anything with Reel under 3 *and* Real under 3. No job or management sims unless the management *is* a toy. Camera and mic ideas must run entirely on the device (nothing uploaded). Round-2 ideas carry `"round": 2` in ideas.json and a small gold star on their spine.

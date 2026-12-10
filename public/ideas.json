@@ -1,9 +1,712 @@
 {
-  "batch": 5,
-  "updated": "2026-12-10T15:15:37Z",
+  "batch": 6,
+  "updated": "2026-12-10T15:29:03Z",
   "method": "games-src/ideas/IDEATION.md",
   "note": "Concepts only. These are not real games yet.",
   "ideas": [
+    {
+      "id": "afterimage",
+      "name": "Afterimage",
+      "status": "idea",
+      "tag": "Illusion · your eyes paint it",
+      "seed": "stare + perception: colour your eyes make up",
+      "score": 28,
+      "description": "Stare at a strange negative picture for 20 seconds, then look at the white screen and see a full-colour photo that isn't there. Make your own from any photo and fool your friends.",
+      "loop": "",
+      "color": "#ff80ab",
+      "color2": "#004d40",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/afterimage/spine.jpg",
+      "label": "ideas/afterimage/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "coin-spin",
+      "name": "Coin Spin",
+      "status": "idea",
+      "tag": "Toy · spin the coin",
+      "seed": "flick + physics: a spinning coin winding down",
+      "score": 28,
+      "description": "Flick a coin so it spins on the table. Hear it whirr faster and faster as it wobbles down, exactly like a real one. Spin it longest, land it heads, or spin five at once.",
+      "loop": "",
+      "color": "#ffd54f",
+      "color2": "#3e2723",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/coin-spin/spine.jpg",
+      "label": "ideas/coin-spin/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "illusion-lab",
+      "name": "Illusion Lab",
+      "status": "idea",
+      "tag": "Illusion · break your brain",
+      "seed": "drag + perception: optical illusions you can poke",
+      "score": 28,
+      "description": "Famous optical illusions you can play with. Slide the colours, move the lines, and find exactly where your brain stops being fooled. Then make one to fool a friend.",
+      "loop": "",
+      "color": "#000000",
+      "color2": "#ffeb3b",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/illusion-lab/spine.jpg",
+      "label": "ideas/illusion-lab/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "interference",
+      "name": "Interference",
+      "status": "idea",
+      "tag": "Physics · make wave patterns",
+      "seed": "touch + physics: waves crossing",
+      "score": 28,
+      "description": "Each finger on the screen is a wave source in a ripple tank. Put down two, three, ten fingers and watch real interference patterns bloom between them. Match target patterns.",
+      "loop": "",
+      "color": "#00e5ff",
+      "color2": "#001a33",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/interference/spine.jpg",
+      "label": "ideas/interference/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "chladni",
+      "name": "Chladni",
+      "status": "idea",
+      "tag": "Physics · sound makes patterns",
+      "seed": "tune + physics: sand on a vibrating plate",
+      "score": 28,
+      "description": "Sand sits on a metal plate. Play a note and the plate vibrates, and the sand jumps into beautiful patterns, exactly as it does in real science labs. Find the frequencies that draw stars, flowers and faces.",
+      "loop": "",
+      "color": "#ffe082",
+      "color2": "#212121",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/chladni/spine.jpg",
+      "label": "ideas/chladni/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "marbling",
+      "name": "Marbling",
+      "status": "idea",
+      "tag": "Art · real paper marbling",
+      "seed": "drop + physics: ink floating on water",
+      "score": 28,
+      "description": "Drop inks onto water, comb and swirl them, then lay paper on top to lift the pattern, just like real paper marbling. Every sheet is unique. Use them as book covers in your gallery.",
+      "loop": "",
+      "color": "#4db6ac",
+      "color2": "#4a148c",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/marbling/spine.jpg",
+      "label": "ideas/marbling/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "pendula",
+      "name": "Pendula",
+      "status": "idea",
+      "tag": "Physics · pendulum waves",
+      "seed": "release + physics: pendulums in and out of step",
+      "score": 28,
+      "description": "A row of pendulums with slightly different lengths. Let go and they snake, scatter and line up again in hypnotic real patterns. Tune them to make shapes and music.",
+      "loop": "",
+      "color": "#ff8a65",
+      "color2": "#263238",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/pendula/spine.jpg",
+      "label": "ideas/pendula/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "lenticular",
+      "name": "Lenticular",
+      "status": "idea",
+      "tag": "Secret · tilt to read",
+      "seed": "tilt + perception: a message you only see at one angle",
+      "score": 27,
+      "description": "Type a secret message and it hides in a stripy picture. Only when the phone is tilted to exactly the right angle do the stripes line up and the words appear. Spy Text's cousin.",
+      "loop": "",
+      "color": "#90caf9",
+      "color2": "#311b92",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/lenticular/spine.jpg",
+      "label": "ideas/lenticular/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "colour-thief",
+      "name": "Colour Thief",
+      "status": "idea",
+      "tag": "Camera · collect real colours",
+      "seed": "point + camera: steal colours from the real world",
+      "score": 27,
+      "description": "A grey picture needs colouring. Point your camera at real things around you to steal their exact colours: the sky, your sock, a lemon. Fill the picture using only what you can find.",
+      "loop": "",
+      "color": "#ff7043",
+      "color2": "#1a237e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/colour-thief/spine.jpg",
+      "label": "ideas/colour-thief/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "spin-cycle",
+      "name": "Spin Cycle",
+      "status": "idea",
+      "tag": "Silly · spin to make a tornado",
+      "seed": "spin + gyro: turn on the spot to make a tornado",
+      "score": 27,
+      "description": "Hold your phone and spin round on the spot. The faster you turn, the bigger the tornado in the tiny town on screen. Pick up cows, sheds and confused farmers. Sit down if you get dizzy.",
+      "loop": "",
+      "color": "#80deea",
+      "color2": "#37474f",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/spin-cycle/spine.jpg",
+      "label": "ideas/spin-cycle/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "songbird",
+      "name": "Songbird",
+      "status": "idea",
+      "tag": "Voice · whistle to fly",
+      "seed": "whistle + mic: your pitch is the bird's height",
+      "score": 27,
+      "description": "Whistle or hum to fly a little bird. High notes go up, low notes go down. Weave through the trees, and sing a real tune to open the secret paths.",
+      "loop": "",
+      "color": "#aed581",
+      "color2": "#1b5e20",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/songbird/spine.jpg",
+      "label": "ideas/songbird/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "puddle-cam",
+      "name": "Puddle Cam",
+      "status": "idea",
+      "tag": "Camera · ripple the world",
+      "seed": "touch + camera: your room becomes water",
+      "score": 27,
+      "description": "Your camera view turns into the surface of a pond. Touch it to send ripples across your real room, your face or your cat. Drop in leaves and fish that swim over your desk.",
+      "loop": "",
+      "color": "#4fc3f7",
+      "color2": "#01579b",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/puddle-cam/spine.jpg",
+      "label": "ideas/puddle-cam/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "drip",
+      "name": "Drip",
+      "status": "idea",
+      "tag": "Art · gravity painting",
+      "seed": "draw + tilt: paint that runs with real gravity",
+      "score": 27,
+      "description": "Paint with runny ink, then tilt your phone and watch it drip, run and pool the way real paint would. Make accidental masterpieces and save them.",
+      "loop": "",
+      "color": "#ab47bc",
+      "color2": "#1a1a2e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/drip/spine.jpg",
+      "label": "ideas/drip/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "tilt-ocean",
+      "name": "Tilt Ocean",
+      "status": "idea",
+      "tag": "Toy · a sea in your phone",
+      "seed": "tilt + system: a sea in your hand",
+      "score": 27,
+      "description": "There's a little ocean inside your phone. Tilt it and real-looking waves slosh about, rocking the boats, wetting the island and annoying the whale. Calm it to help a sailor home.",
+      "loop": "",
+      "color": "#29b6f6",
+      "color2": "#0d47a1",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/tilt-ocean/spine.jpg",
+      "label": "ideas/tilt-ocean/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "magic-eye",
+      "name": "Magic Eye",
+      "status": "idea",
+      "tag": "Illusion · hidden 3D",
+      "seed": "cross your eyes + perception: hidden 3D pictures",
+      "score": 27,
+      "description": "Make those old 'magic eye' pictures where a 3D shape hides in a pattern. Type a word or pick a shape and it makes one for you. Can your friends see the shark?",
+      "loop": "",
+      "color": "#ce93d8",
+      "color2": "#1a237e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/magic-eye/spine.jpg",
+      "label": "ideas/magic-eye/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "projector",
+      "name": "Projector",
+      "status": "idea",
+      "tag": "Bedtime · light up the room",
+      "seed": "shine + real light: shadow puppets on your ceiling",
+      "score": 27,
+      "description": "Lie in the dark, hold your phone up, and it becomes a magic lantern. Shapes on the screen throw real shadows across your ceiling and walls. Tell a story with them.",
+      "loop": "",
+      "color": "#fff59d",
+      "color2": "#0d0d1a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/projector/spine.jpg",
+      "label": "ideas/projector/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "snowflake",
+      "name": "Flake",
+      "status": "idea",
+      "tag": "Science · grow snowflakes",
+      "seed": "tune + physics: real snow crystal growth",
+      "score": 27,
+      "description": "Grow real snowflakes. Change the temperature and humidity as one falls through the cloud and watch its arms branch, plate and feather, using the actual physics of ice. No two are the same. Print your favourites.",
+      "loop": "",
+      "color": "#e3f2fd",
+      "color2": "#0d47a1",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/snowflake/spine.jpg",
+      "label": "ideas/snowflake/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "fractal-burn",
+      "name": "Lichtenberg",
+      "status": "idea",
+      "tag": "Science · burn lightning trees",
+      "seed": "zap + physics: lightning trees burned into wood",
+      "score": 27,
+      "description": "Run electricity across a wet wooden board and it burns a branching lightning tree, as it really does. Place the electrodes, pick the wood, and make unique fractal art.",
+      "loop": "",
+      "color": "#ffb74d",
+      "color2": "#3e2723",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/fractal-burn/spine.jpg",
+      "label": "ideas/fractal-burn/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "long-exposure",
+      "name": "Long Exposure",
+      "status": "idea",
+      "tag": "Webcam · light painting",
+      "seed": "wave + webcam: paint with light",
+      "score": 27,
+      "description": "Turn off the lights, open your webcam, and wave your phone's torch around. The game keeps every bit of light, like a long-exposure photo, so you paint glowing pictures in the air. All on your computer.",
+      "loop": "",
+      "color": "#7c4dff",
+      "color2": "#000000",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/long-exposure/spine.jpg",
+      "label": "ideas/long-exposure/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "erosion",
+      "name": "Erosion",
+      "status": "idea",
+      "tag": "Sandbox · carve canyons",
+      "seed": "rain + physics: water carves the land",
+      "score": 27,
+      "description": "Raise a mountain, then make it rain for a thousand years in a few seconds. Real erosion carves valleys, canyons and deltas. Sculpt with weather instead of your hands.",
+      "loop": "",
+      "color": "#a1887f",
+      "color2": "#1b5e20",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/erosion/spine.jpg",
+      "label": "ideas/erosion/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "collision",
+      "name": "Collision",
+      "status": "idea",
+      "tag": "Space · crash galaxies",
+      "seed": "fling + physics: galaxies merging",
+      "score": 27,
+      "description": "Fling two galaxies at each other and watch billions of years of real gravity in seconds. Tails, rings and bridges of stars form, like the real ones in Hubble photos.",
+      "loop": "",
+      "color": "#7e57c2",
+      "color2": "#000000",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/collision/spine.jpg",
+      "label": "ideas/collision/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "ferro",
+      "name": "Ferro",
+      "status": "idea",
+      "tag": "Toy · ferrofluid",
+      "seed": "drag + physics: magnetic liquid",
+      "score": 27,
+      "description": "A blob of ferrofluid, the magnetic liquid. Move magnets under it and it grows spikes, crawls and dances. Strange, beautiful and real.",
+      "loop": "",
+      "color": "#424242",
+      "color2": "#000000",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/ferro/spine.jpg",
+      "label": "ideas/ferro/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "chaos",
+      "name": "Chaos",
+      "status": "idea",
+      "tag": "Physics · predict the unpredictable",
+      "seed": "release + physics: the double pendulum",
+      "score": 27,
+      "description": "A double pendulum swings wildly and never repeats. Start a hundred side by side, a hair's width apart, and watch them split. Bet on where they'll be.",
+      "loop": "",
+      "color": "#ff4081",
+      "color2": "#1a1a2e",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/chaos/spine.jpg",
+      "label": "ideas/chaos/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "smoke-ring",
+      "name": "Smoke Ring",
+      "status": "idea",
+      "tag": "Toy · smoke rings",
+      "seed": "puff + physics: vortex rings",
+      "score": 27,
+      "description": "Puff perfect smoke rings, real spinning vortices that hold their shape. Send one through another and watch them leapfrog. Knock things over from across the room.",
+      "loop": "",
+      "color": "#b0bec5",
+      "color2": "#263238",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/smoke-ring/spine.jpg",
+      "label": "ideas/smoke-ring/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "spectrogram",
+      "name": "Spectrogram",
+      "status": "idea",
+      "tag": "Music · draw a sound",
+      "seed": "draw + sound: pictures that you can hear",
+      "score": 27,
+      "description": "Draw a picture and play it as sound. Then see it again in a spectrogram, the way musicians hide pictures inside their songs. Hide a secret message for a friend.",
+      "loop": "",
+      "color": "#00e5ff",
+      "color2": "#000000",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/spectrogram/spine.jpg",
+      "label": "ideas/spectrogram/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "window-box",
+      "name": "Window Box",
+      "status": "idea",
+      "tag": "Live · a tiny world with your weather",
+      "seed": "glance + real data: your real weather, right now",
+      "score": 26,
+      "description": "A tiny garden in a window box that has the same weather as where you are right now: real rain, sun, wind and night. Plant things that suit your climate and check in on them.",
+      "loop": "",
+      "color": "#81d4fa",
+      "color2": "#33691e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/window-box/spine.jpg",
+      "label": "ideas/window-box/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "puff",
+      "name": "Puff",
+      "status": "idea",
+      "tag": "Silly · blow to fly",
+      "seed": "blow + mic: breath that lifts things",
+      "score": 26,
+      "description": "Blow into your phone's mic to inflate balloons tied to a little house. Too much and they pop, too little and it sinks. Float it over the town to the right garden.",
+      "loop": "",
+      "color": "#f8bbd0",
+      "color2": "#4a148c",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/puff/spine.jpg",
+      "label": "ideas/puff/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "bubble-level",
+      "name": "Level",
+      "status": "idea",
+      "tag": "Toy · steady hands",
+      "seed": "balance + tilt: your phone is a tray",
+      "score": 26,
+      "description": "Your phone is a waiter's tray. Carry wobbly drinks, cakes and teapots across a busy restaurant by keeping it perfectly level. Real wobble, real spills.",
+      "loop": "",
+      "color": "#a5d6a7",
+      "color2": "#2e7d32",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/bubble-level/spine.jpg",
+      "label": "ideas/bubble-level/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "surgeon",
+      "name": "Steady",
+      "status": "idea",
+      "tag": "Challenge · steady hands",
+      "seed": "hold + sensors: the tiniest shake shows",
+      "score": 26,
+      "description": "Hold your phone dead still. The motion sensors pick up every tiny tremble and it shows on screen. Thread needles, defuse things and see how steady you really are.",
+      "loop": "",
+      "color": "#80cbc4",
+      "color2": "#004d40",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/surgeon/spine.jpg",
+      "label": "ideas/surgeon/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "pollock",
+      "name": "Splat",
+      "status": "idea",
+      "tag": "Art · fling the paint",
+      "seed": "shake + physics: fling paint",
+      "score": 26,
+      "description": "Load a brush and shake or flick your phone to fling paint across a canvas, like the famous drip painters. Every painting is one of a kind. Sell them to snooty critics.",
+      "loop": "",
+      "color": "#f06292",
+      "color2": "#212121",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/pollock/spine.jpg",
+      "label": "ideas/pollock/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "jiggle",
+      "name": "Jiggle",
+      "status": "idea",
+      "tag": "Toy · wobbly phone",
+      "seed": "shake + physics: the whole screen is jelly",
+      "score": 26,
+      "description": "Your whole screen turns into jelly. Shake it, poke it, drag it. Little characters live inside and wobble around. Silly and very satisfying.",
+      "loop": "",
+      "color": "#ef9a9a",
+      "color2": "#880e4f",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/jiggle/spine.jpg",
+      "label": "ideas/jiggle/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "wind-map",
+      "name": "Wind Map",
+      "status": "idea",
+      "tag": "Live · ride the real wind",
+      "seed": "release + real data: today's real winds",
+      "score": 26,
+      "description": "Release a balloon anywhere on Earth and it rides today's real wind. Watch it cross oceans and mountains. Race friends' balloons from your home towns.",
+      "loop": "",
+      "color": "#4fc3f7",
+      "color2": "#0a1a3a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/wind-map/spine.jpg",
+      "label": "ideas/wind-map/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "topple-town",
+      "name": "Topple Town",
+      "status": "idea",
+      "tag": "Sandbox · real-map dominoes",
+      "seed": "push + real map: your town as dominoes",
+      "score": 26,
+      "description": "Pick any place on Earth and its real buildings become giant dominoes. Push one and watch the chain reaction run through your streets. A cousin of Flood Your Town.",
+      "loop": "",
+      "color": "#ff7043",
+      "color2": "#263238",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/topple-town/spine.jpg",
+      "label": "ideas/topple-town/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "sandpile",
+      "name": "Sandpile",
+      "status": "idea",
+      "tag": "Physics · the edge of collapse",
+      "seed": "drop + physics: avalanches at every size",
+      "score": 26,
+      "description": "Drop sand one grain at a time. The pile grows, then collapses in avalanches big and small, following a real law of nature. Predict the big one.",
+      "loop": "",
+      "color": "#ffe0b2",
+      "color2": "#4e342e",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/sandpile/spine.jpg",
+      "label": "ideas/sandpile/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
     {
       "id": "spy-text",
       "name": "Spy Text",
@@ -20,9 +723,280 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/spy-text/spine.jpg",
       "label": "ideas/spy-text/label.jpg",
       "created": "2026-12-10T15:14:41Z"
+    },
+    {
+      "id": "pocket-sand",
+      "name": "Pocket Sand",
+      "status": "idea",
+      "tag": "Sandbox · tilt the elements",
+      "seed": "tilt + system: falling sand, water and fire",
+      "score": 25,
+      "description": "A sandbox of sand, water, fire, plants and lava inside your phone. Tilt it and everything pours. Plant seeds, flood them, set them alight, and watch.",
+      "loop": "",
+      "color": "#ffcc80",
+      "color2": "#4e342e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/pocket-sand/spine.jpg",
+      "label": "ideas/pocket-sand/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "iss-spotter",
+      "name": "Overhead",
+      "status": "idea",
+      "tag": "Live · wave at the astronauts",
+      "seed": "look up + real data: the space station over you",
+      "score": 25,
+      "description": "See exactly where the International Space Station is right now and when it will next pass over you. Point your phone at the sky to find it, wave, and collect your sightings.",
+      "loop": "",
+      "color": "#3949ab",
+      "color2": "#000010",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/iss-spotter/spine.jpg",
+      "label": "ideas/iss-spotter/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "hum-choir",
+      "name": "Hum Choir",
+      "status": "idea",
+      "tag": "Music · instant choir",
+      "seed": "hum + mic: you sing, it harmonises",
+      "score": 25,
+      "description": "Hum a note and a choir of little singers joins in, harmonising with you in real time. Change your note and they follow. It turns anyone into a choir.",
+      "loop": "",
+      "color": "#ffb74d",
+      "color2": "#3e2723",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/hum-choir/spine.jpg",
+      "label": "ideas/hum-choir/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "tug",
+      "name": "Tug",
+      "status": "idea",
+      "tag": "Party · tug of war",
+      "seed": "pull + two players: one phone, two thumbs",
+      "score": 25,
+      "description": "Two people, one phone, one rope. Each of you mashes your end. Real rope physics sway and slip until someone falls in the mud.",
+      "loop": "",
+      "color": "#ef5350",
+      "color2": "#1565c0",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/tug/spine.jpg",
+      "label": "ideas/tug/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "plate-spinner",
+      "name": "Plate Spinner",
+      "status": "idea",
+      "tag": "Circus · keep them spinning",
+      "seed": "balance + tilt: plates on sticks",
+      "score": 25,
+      "description": "A row of plates spinning on sticks, all slowing down. Tap to give each a spin and tilt to keep them balanced. Add another plate. And another.",
+      "loop": "",
+      "color": "#ffca28",
+      "color2": "#b71c1c",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/plate-spinner/spine.jpg",
+      "label": "ideas/plate-spinner/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "sky-reader",
+      "name": "Sky Reader",
+      "status": "idea",
+      "tag": "Camera · poems from the sky",
+      "seed": "point + camera: the real sky's colour",
+      "score": 25,
+      "description": "Point your camera at the sky. The game reads its real colour and cloud and writes a little weather poem about it. Collect a sky from every day of the year.",
+      "loop": "",
+      "color": "#90caf9",
+      "color2": "#ff8a65",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/sky-reader/spine.jpg",
+      "label": "ideas/sky-reader/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "voice-surf",
+      "name": "Voice Surf",
+      "status": "idea",
+      "tag": "Silly · surf your voice",
+      "seed": "shout + mic: your voice makes the waves",
+      "score": 25,
+      "description": "Talk, sing or shout and your voice becomes the ocean. Loud makes big waves, quiet makes calm water. A little surfer rides whatever you make.",
+      "loop": "",
+      "color": "#4dd0e1",
+      "color2": "#006064",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/voice-surf/spine.jpg",
+      "label": "ideas/voice-surf/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "seismograph",
+      "name": "Seismograph",
+      "status": "idea",
+      "tag": "Live · the world shaking",
+      "seed": "watch + real data: earthquakes right now",
+      "score": 25,
+      "description": "A pen scratches across a paper roll, drawing every earthquake happening on Earth right now from real data. Tap a squiggle to fly to where it struck.",
+      "loop": "",
+      "color": "#eeeeee",
+      "color2": "#b71c1c",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/seismograph/spine.jpg",
+      "label": "ideas/seismograph/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "ascii-cam",
+      "name": "ASCII Cam",
+      "status": "idea",
+      "tag": "Webcam · you in text",
+      "seed": "look + webcam: you, in letters",
+      "score": 25,
+      "description": "Your webcam feed redrawn live in letters and symbols, like an old terminal. Pull faces, change the fonts and colours, and save text portraits to share. Nothing leaves your computer.",
+      "loop": "",
+      "color": "#00e676",
+      "color2": "#000000",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/ascii-cam/spine.jpg",
+      "label": "ideas/ascii-cam/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "status": "idea",
+      "tag": "Live · the real aurora",
+      "seed": "watch + real data: tonight's real northern lights",
+      "score": 25,
+      "description": "Uses the real space-weather forecast to paint tonight's aurora over a little snowy village. When the sun is busy, the sky goes wild. Find out when you might see it for real.",
+      "loop": "",
+      "color": "#69f0ae",
+      "color2": "#0a0a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/aurora/spine.jpg",
+      "label": "ideas/aurora/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "glass-blowing",
+      "name": "Glass",
+      "status": "idea",
+      "tag": "Craft · blow glass",
+      "seed": "heat + physics: blowing glass",
+      "score": 25,
+      "description": "Heat glass in the furnace, blow, turn and shape it before it cools. Real-feeling glowing glass that sags if you're slow. Make vases, baubles and accidents.",
+      "loop": "",
+      "color": "#ffab40",
+      "color2": "#1a0a00",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/glass-blowing/spine.jpg",
+      "label": "ideas/glass-blowing/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "bonfire",
+      "name": "Bonfire",
+      "status": "idea",
+      "tag": "Cosy · build a fire",
+      "seed": "build + physics: lighting a real fire",
+      "score": 25,
+      "description": "Stack kindling and logs, strike a match and coax a real fire into life. Air matters, damp wood smokes, and marshmallows need patience.",
+      "loop": "",
+      "color": "#ff7043",
+      "color2": "#1a0a00",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/bonfire/spine.jpg",
+      "label": "ideas/bonfire/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "dripstone",
+      "name": "Dripstone",
+      "status": "idea",
+      "tag": "Geology · grow a cave",
+      "seed": "drip + geology: caves over 10,000 years",
+      "score": 25,
+      "description": "Guide water through a cave over thousands of years and grow stalactites, stalagmites and columns, drop by drop. Make a cave worth visiting.",
+      "loop": "",
+      "color": "#a1887f",
+      "color2": "#212121",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/dripstone/spine.jpg",
+      "label": "ideas/dripstone/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
     },
     {
       "id": "hot-air",
@@ -40,6 +1014,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/hot-air/spine.jpg",
       "label": "ideas/hot-air/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -60,9 +1035,320 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/skimmer/spine.jpg",
       "label": "ideas/skimmer/label.jpg",
       "created": "2026-12-10T12:02:06Z"
+    },
+    {
+      "id": "thump",
+      "name": "Thump",
+      "status": "idea",
+      "tag": "Body · play to your pulse",
+      "seed": "press + camera: your real heartbeat sets the pace",
+      "score": 24,
+      "description": "Put your fingertip over the camera and the game reads your real pulse from the tiny colour changes, the way fitness apps do. The music and the world beat in time with your heart. Calm down to slow everything.",
+      "loop": "",
+      "color": "#e53935",
+      "color2": "#2a0a0a",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/thump/spine.jpg",
+      "label": "ideas/thump/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "pinch-clay",
+      "name": "Clay",
+      "status": "idea",
+      "tag": "Craft · squish and sculpt",
+      "seed": "pinch + system: soft clay in your fingers",
+      "score": 24,
+      "description": "A lump of clay you squish, pinch, pull and poke with your fingers. Make a face, an animal, anything. Bake it and put it on your shelf.",
+      "loop": "",
+      "color": "#ffab91",
+      "color2": "#4e342e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/pinch-clay/spine.jpg",
+      "label": "ideas/pinch-clay/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "vane",
+      "name": "Vane",
+      "status": "idea",
+      "tag": "Live · real wind compass",
+      "seed": "point + real data: the wind where you are",
+      "score": 24,
+      "description": "A weathervane in your hand. Using your phone's compass and the real wind where you are, the rooster points where the wind is blowing right now. Fly a kite in it.",
+      "loop": "",
+      "color": "#b0bec5",
+      "color2": "#263238",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/vane/spine.jpg",
+      "label": "ideas/vane/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "moonfinder",
+      "name": "Moonfinder",
+      "status": "idea",
+      "tag": "Live · find the moon",
+      "seed": "point + real sky: the real moon",
+      "score": 24,
+      "description": "Point your phone at the sky to find the real moon, even in daytime. See tonight's phase, the seas and the craters, and where the astronauts landed.",
+      "loop": "",
+      "color": "#e0e0e0",
+      "color2": "#0a0a20",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/moonfinder/spine.jpg",
+      "label": "ideas/moonfinder/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "agar",
+      "name": "Agar",
+      "status": "idea",
+      "tag": "Science · grow a petri dish",
+      "seed": "seed + biology: real growth patterns",
+      "score": 24,
+      "description": "Seed a petri dish with different bacteria and fungi. Each grows in its own real pattern: rings, branches, fronds. Play them against each other and make living art.",
+      "loop": "",
+      "color": "#f0f4c3",
+      "color2": "#827717",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/agar/spine.jpg",
+      "label": "ideas/agar/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "tear",
+      "name": "Tear",
+      "status": "idea",
+      "tag": "Toy · rip the curtain",
+      "seed": "pull + physics: real cloth",
+      "score": 24,
+      "description": "A theatre curtain made of real-feeling cloth. Drag it, wave it, cut it, rip it, set it flapping in the wind. A pure toy for fidgety hands.",
+      "loop": "",
+      "color": "#d32f2f",
+      "color2": "#1a1a1a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/tear/spine.jpg",
+      "label": "ideas/tear/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "lava-lamp",
+      "name": "Lava Lamp",
+      "status": "idea",
+      "tag": "Ambient · your own lava lamp",
+      "seed": "heat + physics: wax blobs rising",
+      "score": 24,
+      "description": "A lava lamp with real heat physics. Turn up the heat, mix colours, change the shape of the glass. Leave it running on a spare screen.",
+      "loop": "",
+      "color": "#ff5722",
+      "color2": "#4a148c",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/lava-lamp/spine.jpg",
+      "label": "ideas/lava-lamp/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "wiki-line",
+      "name": "Wiki Line",
+      "status": "idea",
+      "tag": "Explore · ride the links",
+      "seed": "ride + real data: a train through Wikipedia",
+      "score": 24,
+      "description": "A little train rides along the real links between Wikipedia articles. Pick a start and a destination and choose each junction. See what you learn on the way.",
+      "loop": "",
+      "color": "#e0e0e0",
+      "color2": "#37474f",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/wiki-line/spine.jpg",
+      "label": "ideas/wiki-line/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "silhouette",
+      "name": "Silhouette",
+      "status": "idea",
+      "tag": "Webcam · catch with your shadow",
+      "seed": "move + webcam: your body is the level",
+      "score": 24,
+      "description": "The webcam turns you into a black silhouette on screen. Falling balls, rain and stars bounce off your outline. Catch, juggle and dance. It all stays on your computer.",
+      "loop": "",
+      "color": "#ffffff",
+      "color2": "#212121",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/silhouette/spine.jpg",
+      "label": "ideas/silhouette/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "paper-planes",
+      "name": "Paper Plane Lab",
+      "status": "idea",
+      "tag": "Science · test paper planes",
+      "seed": "fold + physics: real aerodynamics",
+      "score": 24,
+      "description": "Fold a paper plane by choosing each crease, then throw it down a school corridor and watch real airflow decide what happens. Tweak, refold, beat the record.",
+      "loop": "",
+      "color": "#bbdefb",
+      "color2": "#0d47a1",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/paper-planes/spine.jpg",
+      "label": "ideas/paper-planes/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "voiceprint",
+      "name": "Voiceprint",
+      "status": "idea",
+      "tag": "Art · sculpt with your voice",
+      "seed": "speak + sound: your voice as a sculpture",
+      "score": 24,
+      "description": "Say a word and it becomes a 3D sculpture made from the shape of the sound. Spin it, light it, compare your name with your friend's.",
+      "loop": "",
+      "color": "#ba68c8",
+      "color2": "#1a0a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/voiceprint/spine.jpg",
+      "label": "ideas/voiceprint/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "orrery",
+      "name": "Orrery",
+      "status": "idea",
+      "tag": "Space · the planets right now",
+      "seed": "scrub + real data: the real solar system now",
+      "score": 24,
+      "description": "A brass orrery showing where every planet really is today. Wind time forwards and back to find eclipses, alignments and the next time Mars is close.",
+      "loop": "",
+      "color": "#ffd54f",
+      "color2": "#0a0a2a",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/orrery/spine.jpg",
+      "label": "ideas/orrery/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "clockmaker",
+      "name": "Clockmaker",
+      "status": "idea",
+      "tag": "Craft · build a working clock",
+      "seed": "fit + physics: gears that keep time",
+      "score": 24,
+      "description": "Fit real gears, springs and pendulums together until your clock keeps time. Then make it chime, show the moon, or do something ridiculous.",
+      "loop": "",
+      "color": "#bcaaa4",
+      "color2": "#3e2723",
+      "primary": "pc",
+      "platforms": [
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/clockmaker/spine.jpg",
+      "label": "ideas/clockmaker/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "status": "idea",
+      "tag": "Science · steer a glacier",
+      "seed": "shape + physics: ice flowing like a river",
+      "score": 24,
+      "description": "A glacier is a very slow river of ice. Shape the valley, add snow, change the climate and watch centuries of real ice flow carve the land.",
+      "loop": "",
+      "color": "#e1f5fe",
+      "color2": "#01579b",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/glacier/spine.jpg",
+      "label": "ideas/glacier/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "termite",
+      "name": "Mound",
+      "status": "idea",
+      "tag": "Nature · build a cool tower",
+      "seed": "dig + biology: termites' self-cooling towers",
+      "score": 24,
+      "description": "Termites build towers that cool themselves with nothing but airflow. Design tunnels and chimneys and see if your colony survives the desert noon.",
+      "loop": "",
+      "color": "#d7ccc8",
+      "color2": "#5d4037",
+      "primary": "pc",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/termite/spine.jpg",
+      "label": "ideas/termite/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
     },
     {
       "id": "counterweight",
@@ -80,6 +1366,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/counterweight/spine.jpg",
       "label": "ideas/counterweight/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -100,6 +1387,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/murmuration/spine.jpg",
       "label": "ideas/murmuration/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -120,6 +1408,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/knock-it-off/spine.jpg",
       "label": "ideas/knock-it-off/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -140,6 +1429,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/photobomb/spine.jpg",
       "label": "ideas/photobomb/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -160,6 +1450,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/bonsai/spine.jpg",
       "label": "ideas/bonsai/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -180,6 +1471,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/bubble-wand/spine.jpg",
       "label": "ideas/bubble-wand/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -200,6 +1492,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/kite-day/spine.jpg",
       "label": "ideas/kite-day/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -220,6 +1513,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/dig-site/spine.jpg",
       "label": "ideas/dig-site/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -240,6 +1534,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/peel/spine.jpg",
       "label": "ideas/peel/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -260,6 +1555,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/freedive/spine.jpg",
       "label": "ideas/freedive/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -280,6 +1576,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/synchrony/spine.jpg",
       "label": "ideas/synchrony/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -300,9 +1597,51 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/flicker/spine.jpg",
       "label": "ideas/flicker/label.jpg",
       "created": "2026-12-10T12:23:23Z"
+    },
+    {
+      "id": "hundred-metres",
+      "name": "Hundred Metres",
+      "status": "idea",
+      "tag": "Outdoors · find the treasure",
+      "seed": "walk + real place: treasure near you",
+      "score": 23,
+      "description": "A treasure is hidden somewhere within 100 metres of where you're standing. Your phone gets warmer or colder as you walk. Go outside and find it. Nothing is shared or saved.",
+      "loop": "",
+      "color": "#8bc34a",
+      "color2": "#33691e",
+      "primary": "mobile",
+      "platforms": [
+        "mobile"
+      ],
+      "round": 2,
+      "spine": "ideas/hundred-metres/spine.jpg",
+      "label": "ideas/hundred-metres/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
+    },
+    {
+      "id": "noisy-garden",
+      "name": "Noisy Garden",
+      "status": "idea",
+      "tag": "Ambient · sound grows things",
+      "seed": "listen + mic: your room's sounds grow plants",
+      "score": 23,
+      "description": "Leave your phone listening and the sounds around you grow a garden: talking grows vines, music grows flowers, silence grows moss. Nothing is recorded or sent anywhere.",
+      "loop": "",
+      "color": "#c5e1a5",
+      "color2": "#1b5e20",
+      "primary": "mobile",
+      "platforms": [
+        "mobile",
+        "pc"
+      ],
+      "round": 2,
+      "spine": "ideas/noisy-garden/spine.jpg",
+      "label": "ideas/noisy-garden/label.jpg",
+      "created": "2026-12-10T15:27:38Z"
     },
     {
       "id": "rootbound",
@@ -320,6 +1659,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/rootbound/spine.jpg",
       "label": "ideas/rootbound/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -340,6 +1680,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/night-dial/spine.jpg",
       "label": "ideas/night-dial/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -360,6 +1701,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/porchlight/spine.jpg",
       "label": "ideas/porchlight/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -380,6 +1722,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/magnet-fishing/spine.jpg",
       "label": "ideas/magnet-fishing/label.jpg",
       "created": "2026-12-10T06:29:26Z"
@@ -400,6 +1743,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/tumbler/spine.jpg",
       "label": "ideas/tumbler/label.jpg",
       "created": "2026-12-10T06:29:26Z"
@@ -420,6 +1764,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/shepherds-whistle/spine.jpg",
       "label": "ideas/shepherds-whistle/label.jpg",
       "created": "2026-12-10T06:29:26Z"
@@ -440,6 +1785,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/sleepwalker/spine.jpg",
       "label": "ideas/sleepwalker/label.jpg",
       "created": "2026-12-10T06:29:26Z"
@@ -460,6 +1806,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/paperhanger/spine.jpg",
       "label": "ideas/paperhanger/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -480,6 +1827,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/cloud-shepherd/spine.jpg",
       "label": "ideas/cloud-shepherd/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -499,6 +1847,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/puppeteer/spine.jpg",
       "label": "ideas/puppeteer/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -519,6 +1868,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/ferry-pilot/spine.jpg",
       "label": "ideas/ferry-pilot/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -539,6 +1889,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/ripple/spine.jpg",
       "label": "ideas/ripple/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -558,6 +1909,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/honeydrip/spine.jpg",
       "label": "ideas/honeydrip/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -578,6 +1930,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/flip/spine.jpg",
       "label": "ideas/flip/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -598,6 +1951,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/brolly/spine.jpg",
       "label": "ideas/brolly/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -618,6 +1972,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/washday/spine.jpg",
       "label": "ideas/washday/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -638,6 +1993,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/rake/spine.jpg",
       "label": "ideas/rake/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -658,6 +2014,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/cairn/spine.jpg",
       "label": "ideas/cairn/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -678,6 +2035,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/zoom-hunt/spine.jpg",
       "label": "ideas/zoom-hunt/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -697,6 +2055,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/pocket-pet-rock/spine.jpg",
       "label": "ideas/pocket-pet-rock/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -717,6 +2076,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/switchboard/spine.jpg",
       "label": "ideas/switchboard/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -736,6 +2096,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/old-drive/spine.jpg",
       "label": "ideas/old-drive/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -755,6 +2116,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/patch-notes/spine.jpg",
       "label": "ideas/patch-notes/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -774,6 +2136,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/desktop-climber/spine.jpg",
       "label": "ideas/desktop-climber/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -794,6 +2157,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/dit-dah/spine.jpg",
       "label": "ideas/dit-dah/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -814,6 +2178,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/dandelion/spine.jpg",
       "label": "ideas/dandelion/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -834,6 +2199,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/figure-eight/spine.jpg",
       "label": "ideas/figure-eight/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -854,6 +2220,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/icing/spine.jpg",
       "label": "ideas/icing/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -874,6 +2241,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/shadowplay/spine.jpg",
       "label": "ideas/shadowplay/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -894,6 +2262,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pulse/spine.jpg",
       "label": "ideas/pulse/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -914,6 +2283,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/whirl/spine.jpg",
       "label": "ideas/whirl/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -934,6 +2304,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pinwheel/spine.jpg",
       "label": "ideas/pinwheel/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -954,6 +2325,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/blot/spine.jpg",
       "label": "ideas/blot/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -974,6 +2346,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pressed/spine.jpg",
       "label": "ideas/pressed/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -994,6 +2367,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/snail-mail/spine.jpg",
       "label": "ideas/snail-mail/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1014,6 +2388,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/splash/spine.jpg",
       "label": "ideas/splash/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1034,6 +2409,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/jelly/spine.jpg",
       "label": "ideas/jelly/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1053,6 +2429,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/sneeze/spine.jpg",
       "label": "ideas/sneeze/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1073,6 +2450,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/restorer/spine.jpg",
       "label": "ideas/restorer/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1093,6 +2471,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/gravity-choir/spine.jpg",
       "label": "ideas/gravity-choir/label.jpg",
       "created": "2026-12-10T02:25:24Z"
@@ -1113,6 +2492,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/iceberg/spine.jpg",
       "label": "ideas/iceberg/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1133,6 +2513,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/bridge-troll/spine.jpg",
       "label": "ideas/bridge-troll/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1153,6 +2534,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/paper-boat/spine.jpg",
       "label": "ideas/paper-boat/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1173,6 +2555,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/sundial/spine.jpg",
       "label": "ideas/sundial/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1193,6 +2576,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pack-it/spine.jpg",
       "label": "ideas/pack-it/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1213,6 +2597,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/lost-and-found/spine.jpg",
       "label": "ideas/lost-and-found/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1233,6 +2618,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/sandbar/spine.jpg",
       "label": "ideas/sandbar/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1253,6 +2639,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/wind-up/spine.jpg",
       "label": "ideas/wind-up/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1273,6 +2660,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/dusting/spine.jpg",
       "label": "ideas/dusting/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1293,6 +2681,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/almanac/spine.jpg",
       "label": "ideas/almanac/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1312,6 +2701,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/layers/spine.jpg",
       "label": "ideas/layers/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1332,6 +2722,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pottery-wheel/spine.jpg",
       "label": "ideas/pottery-wheel/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1352,6 +2743,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/night-swim/spine.jpg",
       "label": "ideas/night-swim/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1372,6 +2764,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/shake-tree/spine.jpg",
       "label": "ideas/shake-tree/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1392,6 +2785,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/chalk/spine.jpg",
       "label": "ideas/chalk/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1411,6 +2805,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/ambidex/spine.jpg",
       "label": "ideas/ambidex/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1431,6 +2826,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/sorting-office/spine.jpg",
       "label": "ideas/sorting-office/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1450,6 +2846,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/night-watch/spine.jpg",
       "label": "ideas/night-watch/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1470,6 +2867,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/maki/spine.jpg",
       "label": "ideas/maki/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1490,6 +2888,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/pips/spine.jpg",
       "label": "ideas/pips/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1510,6 +2909,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/mural/spine.jpg",
       "label": "ideas/mural/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1530,6 +2930,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/knit/spine.jpg",
       "label": "ideas/knit/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1550,6 +2951,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/fuse/spine.jpg",
       "label": "ideas/fuse/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1570,6 +2972,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/spiro/spine.jpg",
       "label": "ideas/spiro/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1589,6 +2992,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/red-string/spine.jpg",
       "label": "ideas/red-string/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1608,6 +3012,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/cue/spine.jpg",
       "label": "ideas/cue/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1627,6 +3032,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/dust-motes/spine.jpg",
       "label": "ideas/dust-motes/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1647,6 +3053,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/dream-diner/spine.jpg",
       "label": "ideas/dream-diner/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1667,6 +3074,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/dispatcher/spine.jpg",
       "label": "ideas/dispatcher/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1687,6 +3095,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/mycelium/spine.jpg",
       "label": "ideas/mycelium/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1707,6 +3116,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/quiet-library/spine.jpg",
       "label": "ideas/quiet-library/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1727,6 +3137,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/tea-ceremony/spine.jpg",
       "label": "ideas/tea-ceremony/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1747,6 +3158,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/kintsugi/spine.jpg",
       "label": "ideas/kintsugi/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1767,6 +3179,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/thread/spine.jpg",
       "label": "ideas/thread/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1787,6 +3200,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/avalanche-patrol/spine.jpg",
       "label": "ideas/avalanche-patrol/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1807,6 +3221,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/crowd-conductor/spine.jpg",
       "label": "ideas/crowd-conductor/label.jpg",
       "created": "2026-12-10T11:46:06Z"
@@ -1826,6 +3241,7 @@
       "platforms": [
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/bearing/spine.jpg",
       "label": "ideas/bearing/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1845,6 +3261,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/ledger/spine.jpg",
       "label": "ideas/ledger/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1865,6 +3282,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/secret-box/spine.jpg",
       "label": "ideas/secret-box/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1884,6 +3302,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/brownout/spine.jpg",
       "label": "ideas/brownout/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1904,6 +3323,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/brush/spine.jpg",
       "label": "ideas/brush/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1923,6 +3343,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/glyph/spine.jpg",
       "label": "ideas/glyph/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1942,6 +3363,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/mixing-desk/spine.jpg",
       "label": "ideas/mixing-desk/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -1962,6 +3384,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/zen/spine.jpg",
       "label": "ideas/zen/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -1982,6 +3405,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/crane/spine.jpg",
       "label": "ideas/crane/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2002,6 +3426,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/yo/spine.jpg",
       "label": "ideas/yo/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2022,6 +3447,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/cradle/spine.jpg",
       "label": "ideas/cradle/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2042,6 +3468,7 @@
         "mobile",
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/tune-up/spine.jpg",
       "label": "ideas/tune-up/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2061,6 +3488,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/bottled/spine.jpg",
       "label": "ideas/bottled/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2080,6 +3508,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/vault/spine.jpg",
       "label": "ideas/vault/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2100,6 +3529,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/labyrinth/spine.jpg",
       "label": "ideas/labyrinth/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2119,6 +3549,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/rotor/spine.jpg",
       "label": "ideas/rotor/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2138,6 +3569,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/grid-fill/spine.jpg",
       "label": "ideas/grid-fill/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2158,6 +3590,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/haiku/spine.jpg",
       "label": "ideas/haiku/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2178,6 +3611,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/constellation/spine.jpg",
       "label": "ideas/constellation/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2197,6 +3631,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/parser/spine.jpg",
       "label": "ideas/parser/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2217,6 +3652,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/tailor/spine.jpg",
       "label": "ideas/tailor/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2237,6 +3673,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/allotment/spine.jpg",
       "label": "ideas/allotment/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2256,6 +3693,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/forecast/spine.jpg",
       "label": "ideas/forecast/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2275,6 +3713,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/curator/spine.jpg",
       "label": "ideas/curator/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2294,6 +3733,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/cartographers-lie/spine.jpg",
       "label": "ideas/cartographers-lie/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2313,6 +3753,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/clockwork-heist/spine.jpg",
       "label": "ideas/clockwork-heist/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2332,6 +3773,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/fold-map/spine.jpg",
       "label": "ideas/fold-map/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2351,6 +3793,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/typesetter/spine.jpg",
       "label": "ideas/typesetter/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2370,6 +3813,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/stop-motion/spine.jpg",
       "label": "ideas/stop-motion/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2390,6 +3834,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/tower/spine.jpg",
       "label": "ideas/tower/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2409,6 +3854,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/conveyor/spine.jpg",
       "label": "ideas/conveyor/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2428,6 +3874,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/ghost-writer/spine.jpg",
       "label": "ideas/ghost-writer/label.jpg",
       "created": "2026-12-10T12:02:06Z"
@@ -2447,6 +3894,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/coalition/spine.jpg",
       "label": "ideas/coalition/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2467,6 +3915,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/tank/spine.jpg",
       "label": "ideas/tank/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2487,6 +3936,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/taster/spine.jpg",
       "label": "ideas/taster/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2506,6 +3956,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/port/spine.jpg",
       "label": "ideas/port/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2525,6 +3976,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/elevator-code/spine.jpg",
       "label": "ideas/elevator-code/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2545,6 +3997,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/night-train/spine.jpg",
       "label": "ideas/night-train/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2565,6 +4018,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/changes/spine.jpg",
       "label": "ideas/changes/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2584,6 +4038,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/butler/spine.jpg",
       "label": "ideas/butler/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2603,6 +4058,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/puzzlewright/spine.jpg",
       "label": "ideas/puzzlewright/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2623,6 +4079,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/appraiser/spine.jpg",
       "label": "ideas/appraiser/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2642,6 +4099,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/glyphsmith/spine.jpg",
       "label": "ideas/glyphsmith/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2662,6 +4120,7 @@
         "pc",
         "mobile"
       ],
+      "round": 1,
       "spine": "ideas/beekeeper/spine.jpg",
       "label": "ideas/beekeeper/label.jpg",
       "created": "2026-12-10T12:23:23Z"
@@ -2681,6 +4140,7 @@
       "platforms": [
         "pc"
       ],
+      "round": 1,
       "spine": "ideas/life-support/spine.jpg",
       "label": "ideas/life-support/label.jpg",
       "created": "2026-12-10T12:23:23Z"

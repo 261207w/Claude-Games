@@ -1,6 +1,6 @@
 # Batch pool: every seed drawn, its score (Novelty, Toy, Fit, Buildable, Pitch) and verdict.
 # build.py turns the kept ones into public/ideas.json + art, and writes batches/batch-N.md.
-BATCH = 5
+BATCH = 6
 
 POOL = [
  # id, name, seed, scores N T F B P, note (why kept/rejected)
@@ -164,11 +164,14 @@ SHELF = {
 # ---- batch 4 lives in pool4.py ----
 from pool4 import B4, OLD_PLATFORMS  # noqa: E402
 from pool5 import B5  # noqa: E402
+from pool6 import B6  # noqa: E402
 PLATFORMS = dict(OLD_PLATFORMS)
 ART4 = {}
-for bn, r in [(4, r) for r in B4] + [(5, r) for r in B5]:
+for bn, r in [(4, r) for r in B4] + [(5, r) for r in B5] + [(6, r) for r in B6]:
     POOL.append((r[0], r[1], r[2], r[3], r[4], bn))
     PLATFORMS[r[0]] = (r[5], r[6])
     if not r[4]:
         SHELF[r[0]] = dict(tag=r[7], color=r[8], color2=r[9], description=r[11], loop=r[12])
         if r[10]: ART4[r[0]] = r[10]
+
+ROUND2 = {r[0] for r in B6 if not r[4]}

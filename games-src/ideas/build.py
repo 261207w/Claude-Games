@@ -10,7 +10,7 @@ sys.path.insert(0, HERE)
 from pool import BATCH, POOL, SHELF  # noqa: E402
 from scenes3 import SCENES3  # noqa: E402
 from scenes4 import poster  # noqa: E402
-from pool import PLATFORMS, ART4  # noqa: E402
+from pool import PLATFORMS, ART4, ROUND2  # noqa: E402
 
 FD = "/usr/share/fonts"
 def font(names, size):
@@ -502,6 +502,12 @@ def make_spine(i, info, label_hi, R):
     cf = font(SMALL, 20 * S)
     d.rounded_rectangle([20 * S, H - 128 * S, W - 20 * S, H - 90 * S], radius=8 * S, fill=(20, 10, 10, 200), outline=(255, 107, 91, 255), width=3 * S)
     d.text((W / 2, H - 109 * S), "CONCEPT", font=cf, fill=(255, 107, 91, 255), anchor="mm")
+    if i in ROUND2:
+        cx, cy, r1 = W - 30 * S, 64 * S, 22 * S
+        pts = [(cx + math.cos(-math.pi / 2 + k * math.pi / 5) * (r1 if k % 2 == 0 else r1 * .45),
+                cy + math.sin(-math.pi / 2 + k * math.pi / 5) * (r1 if k % 2 == 0 else r1 * .45)) for k in range(10)]
+        d.polygon([(x + 2 * S, y + 3 * S) for x, y in pts], fill=(0, 0, 0, 120))
+        d.polygon(pts, fill=(255, 200, 40, 255), outline=(150, 100, 0, 255))
     return im.resize((160, 800), Image.LANCZOS).convert("RGB")
 
 def main():
@@ -525,6 +531,7 @@ def main():
         ideas.append({"id": i, "name": name, "status": "idea", "tag": info["tag"], "seed": seed, "score": sum(sc),
                       "description": info["description"], "loop": info["loop"], "color": info["color"], "color2": info["color2"],
                       "primary": PLATFORMS.get(i, ("both",))[0], "platforms": PLATFORMS.get(i, ("both", ["mobile", "pc"]))[1],
+                      "round": 2 if i in ROUND2 else 1,
                       "spine": f"ideas/{i}/spine.jpg", "label": f"ideas/{i}/label.jpg",
                       "created": prev.get(i, {}).get("created", now)})
     json.dump({"batch": BATCH, "updated": now, "method": "games-src/ideas/IDEATION.md",
@@ -534,8 +541,9 @@ def main():
     os.makedirs(os.path.join(HERE, "batches"), exist_ok=True)
     rows = sorted([p for p in POOL if (p[5] if len(p) > 5 else 1) == BATCH], key=lambda p: -sum(p[3]))
     retired = [p for p in POOL if "retired in batch %d" % BATCH in p[4]]
-    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(rows)} seeds drawn, scored Novelty / Toy / Fit / Buildable / Pitch (see ../IDEATION.md).", "",
-         "| Idea | Seed | N | T | F | B | P | Total | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
+    L = [f"# Batch {BATCH} ({now[:10]})", "", f"{len(rows)} seeds drawn, scored " + ("Novelty / Toy / Fit / Buildable / Pitch" if BATCH < 6 else "Novelty / Toy / Fit / Buildable / Reel / Real (round 2 rules)") + " (see ../IDEATION.md).", "",
+         "| Idea | Seed | N | T | F | B | P | Total | Verdict |" if BATCH < 6 else "| Idea | Seed | Novelty | Toy | Fit | Build | Reel | Real | Total /30 | Verdict |",
+         "|---|---|---|---|---|---|---|---|---|" if BATCH < 6 else "|---|---|---|---|---|---|---|---|---|---|"]
     for (i, name, seed, sc, note, *_) in rows:
         L.append(f"| {name} | {seed} | " + " | ".join(map(str, sc)) + f" | {sum(sc)} | {'**Shelf**' if not note else 'Out: ' + note} |")
     if retired:
