@@ -389,7 +389,7 @@ body.dragging{cursor:grabbing}
   function loadIdeas(){
     if(ideas||ideasLoading)return;ideasLoading=true;
     fetch("ideas.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-      ideas=((d&&d.ideas)||[]).filter(function(x){return x&&x.name}).slice(0,50).map(function(x){var o={};for(var k in x)o[k]=x[k];o.proto=true;o.status="concept";return o});
+      ideas=((d&&d.ideas)||[]).filter(function(x){return x&&x.name}).slice(0,300).map(function(x){var o={};for(var k in x)o[k]=x[k];o.proto=true;o.status="concept";return o});
     }).catch(function(){ideas=[]}).then(function(){ideasLoading=false;note();safeBuild()});
   }
   function note(){var n=document.getElementById("protoNote");if(n)n.textContent=ideas&&!ideas.length?"No ideas yet":"Off: random ideas fill the shelf"}
