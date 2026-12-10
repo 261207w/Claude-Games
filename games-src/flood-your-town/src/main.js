@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const $ = (id) => document.getElementById(id);
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -50,6 +50,12 @@ const SETS = [
   { k: 'dev', lab: 'Developer mode', sub: 'Unlocks max map size (10 km), max satellite and terrain detail, water resolution up to 3072 and up to 60 sim steps. Can be very slow or run out of memory.', type: 'check', def: false },
 ];
 const S = {};
+// phones: lighter defaults (a player's saved choices still win)
+const PHONE = (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) && Math.min(window.screen.width, window.screen.height) < 900;
+if (PHONE) {
+  const PD = { area: 1200, img: 17, terrZ: 13, res: 256, speed: 4, drops: 8000, pr: 1, wall: 50 };
+  for (const s of SETS) if (s.k in PD) s.def = PD[s.k];
+}
 function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('fyt.settings') || '{}'); } catch (e) {}
@@ -308,7 +314,7 @@ async function fetchImagery(lat, lon, H, z, prog, ab) {
   const cx = lon2px(lon, z), cy = lat2px(lat, z), m = mpp(lat, z);
   const x0 = cx - H / m, x1 = cx + H / m, y0 = cy - H / m, y1 = cy + H / m;
   const maxT = renderer.capabilities.maxTextureSize;
-  const size = Math.min(S.dev ? Math.min(maxT, 16384) : Math.min(maxT, 8192), Math.round(x1 - x0));
+  const size = Math.min(S.dev ? Math.min(maxT, 16384) : Math.min(maxT, PHONE ? 4096 : 8192), Math.round(x1 - x0));
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const c = cv.getContext('2d'); c.fillStyle = '#556655'; c.fillRect(0, 0, size, size);
   const k = size / (x1 - x0); const list = [];
@@ -729,7 +735,7 @@ async function buildWorld(ab, bg) {
   $('place').textContent = raw.name;
   if (bg) { attract = true; controls.autoRotate = true; setTap(true); setWeather('rain', true); return; }
   show('game'); $('gl').focus();
-  toast('Click the map to move the tap, then press Open tap (or Space).');
+  toast(PHONE ? 'Tap the map to move the tap, then press Open tap. Drag to spin, pinch to zoom.' : 'Click the map to move the tap, then press Open tap (or Space).');
 }
 
 // ---------------------------------------------------------------- GPU shallow water (virtual pipes)
@@ -1033,7 +1039,7 @@ $('mTitle').onclick = () => { closeModal(); show('title'); };
 $('mRebuild').onclick = () => { closeModal(); rebuild(true); };
 $('startBtn').onclick = () => show('pick');
 function playDemo() {
-  if (world && raw && raw.src === 'demo' && raw.key === 'demo' + S.area) { setTap(false); setWeather('clear', true); TL.d.loads.push({ src: 'demo', area: S.area, res: S.res, dev: S.dev, ok: true }); show('game'); $('gl').focus(); toast('Click the map to move the tap, then press Open tap (or Space).'); }
+  if (world && raw && raw.src === 'demo' && raw.key === 'demo' + S.area) { setTap(false); setWeather('clear', true); TL.d.loads.push({ src: 'demo', area: S.area, res: S.res, dev: S.dev, ok: true }); show('game'); $('gl').focus(); toast(PHONE ? 'Tap the map to move the tap, then press Open tap. Drag to spin, pinch to zoom.' : 'Click the map to move the tap, then press Open tap (or Space).'); }
   else startDemo();
 }
 $('demoBtn').onclick = () => playDemo();
@@ -1120,6 +1126,12 @@ function loop(now) {
 }
 
 // ---------------------------------------------------------------- boot
+if (PHONE) {
+  document.querySelector('#title .chip').textContent = 'LIVE WATER SIM';
+  document.querySelector('#title .tbox .row .note').textContent = 'Phone mode: lighter water so it runs smoothly. Raise it in Settings.';
+  document.querySelector('#menuM .note').textContent = 'Tap the map to move the tap. Drag to spin, two fingers to pan, pinch to zoom.';
+  document.documentElement.classList.add('phone');
+}
 loadSettings();
 $('flowR').value = S.flow; updFlow();
 liveApply();

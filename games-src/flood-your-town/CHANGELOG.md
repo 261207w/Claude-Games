@@ -1,5 +1,10 @@
 # Flood your town changelog
 
+## v0.3.0 (2026-12-10) — Phone version
+- Now plays on phones. Phones get lighter defaults so it runs smoothly: 1.2 km map, 256 water grid, fewer rain drops, normal sharpness. Everything can still be raised in Settings.
+- Touch controls: tap the map to move the tap, drag to spin, pinch to zoom, two fingers to pan.
+- Satellite photo capped at a phone-friendly size.
+
 ## v0.2.0 (2026-12-10) — Storms, collapses and a new look
 - Buildings collapse when deep, fast water hits them, with dust bursts. The water then pours through the rubble. Rebuild button puts the town back.
 - Weather: Clear, Rain and Storm. Real falling rain, ripples on the water, dark skies and lightning strikes (lightning can be turned off).
