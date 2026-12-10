@@ -36,9 +36,23 @@ OUT = os.path.abspath(ARGS[0]) if ARGS else os.path.join(os.path.dirname(REPO), 
 # What was in the last soft publish, so changed games get a NEW badge. Shared project folder, so it survives threads.
 LIVE_BUILD = "--live" in sys.argv  # build public/ for the real site: same content, no preview shims/notes
 STATE = os.environ.get("PREVIEW_STATE", "/mnt/project-files/preview/last-published.json")
+MANIFEST = os.path.join(os.path.dirname(STATE), "published-files.json")
+
+
+def manifest(root):
+    import hashlib
+    m = {}
+    for dirpath, _, names in os.walk(root):
+        for n in names:
+            fp = os.path.join(dirpath, n)
+            m[os.path.relpath(fp, root)] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+    return m
+
+
 if "--published" in sys.argv:  # run right after publish_files succeeds
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     shutil.copyfile(os.path.join(OUT, "preview-state.json"), STATE)
+    json.dump(manifest(OUT), open(MANIFEST, "w"))
     print("Saved soft-publish state to " + STATE)
     sys.exit(0)
 LIVE = "https://exo-core-tidal.netlify.app"
@@ -260,3 +274,12 @@ print("Built from: " + ", ".join(used))
 print("NEW since last soft publish: " + (", ".join(new_ids) if new_ids else ("none" if prev is not None else "no saved state yet")))
 print("Output: " + OUT)
 print("PUBLISH_FILES=" + json.dumps(files))
+# Only what changed since the last soft publish: publish these in patch mode (default) with remove=PUBLISH_REMOVED.
+try:
+    old = json.load(open(MANIFEST))
+    new = manifest(OUT)
+    changed = [f for f in files if old.get(f["as"]) != new.get(f["as"])]
+    print("PUBLISH_CHANGED=" + json.dumps(changed))
+    print("PUBLISH_REMOVED=" + json.dumps(sorted(set(old) - set(new))))
+except (OSError, ValueError):
+    print("PUBLISH_CHANGED= (no manifest yet: publish everything in replace mode)")
