@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v2.6.1 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v2.7.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -67,7 +67,7 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto}
 .drawer>div{min-height:0;overflow:hidden}
 .dpad{padding:26px 6px 10px;max-width:460px;margin:0 auto;text-align:center}
 .cart{position:relative;width:min(330px,88%);margin:0 auto;padding:30px 20px 44px;border-radius:10px 10px 16px 16px;background:linear-gradient(180deg,#4a4d59,#363842 60%,#2c2e36);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.35),0 22px 40px rgba(0,0,0,.55);clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.35),0 22px 40px rgba(0,0,0,.55);border-radius:20px 20px 16px 16px}
 .cart-top{position:absolute;top:9px;left:0;right:0;font-size:10px;font-weight:900;font-style:italic;letter-spacing:.18em;color:rgba(255,255,255,.28);text-shadow:0 -1px 0 rgba(0,0,0,.5)}
 .label{aspect-ratio:5/4;border-radius:6px;background:var(--art) center/cover no-repeat,var(--grad);box-shadow:0 0 0 3px #f2efe8,inset 0 0 0 1px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.4);position:relative;overflow:hidden}
 .label.fallback::after{content:attr(data-name);position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));font-weight:900;font-style:italic;text-transform:uppercase;font-size:24px;color:#fff;text-align:left}
@@ -129,38 +129,24 @@ footer b{color:var(--fg);font-weight:600}
 .setver{margin:16px 0 0;color:var(--dim);font-size:13px;text-align:center}
 .err{color:var(--dim);text-align:center;padding:40px 0}
 /* flip: front = label, back = description sticker. Hover flips on PC, tap flips on touch, Flip button for everyone */
-.flipwrap{--t:24px;width:min(330px,88%);margin:0 auto;perspective:900px;perspective-origin:50% 40%;cursor:pointer;position:relative}
-.flipwrap::after{content:"";position:absolute;left:8%;right:8%;bottom:-18px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(10px);z-index:-1;transition:transform .7s var(--ease)}
+.flipwrap,.flipwrap *{-webkit-user-select:none!important;user-select:none!important}
+.pullwrap{position:relative;width:min(330px,88%);margin:0 auto}
+.flipwrap{--t:24px;width:100%;-webkit-perspective:900px;perspective:900px;perspective-origin:50% 40%;cursor:grab;position:relative;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.flipwrap:active{cursor:grabbing}
+.flipwrap::after{content:"";position:absolute;left:8%;right:8%;bottom:-18px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(10px);z-index:-1;transform:scaleX(var(--shad,1))}
 .flipwrap .cart{width:100%}
 /* a real block: front + back faces pushed apart by --t, with plastic side edges joining them */
-.flip{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.flip{position:relative;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
 .flip>.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(calc(var(--t) / 2))}
 .flip>.back{position:absolute;inset:0;transform:translateZ(calc(var(--t) / -2)) rotateY(180deg)}
-.flip>.face::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.18),rgba(0,0,0,.55));opacity:0;transition:opacity .8s}
-.flip>.back::before{opacity:.75}
-.flip.flipped>.face:not(.back)::before{opacity:.75}.flip.flipped>.back::before{opacity:0}
+.flip>.face::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.18),rgba(0,0,0,.55));opacity:var(--shF,0)}
+.flip>.back::before{opacity:var(--shB,.75)}
 .side{position:absolute;top:18px;bottom:0;width:var(--t);background:linear-gradient(180deg,#575b68,#3a3c46 60%,#2a2c33);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px}
 .side::after{content:"";position:absolute;left:5px;right:5px;bottom:14px;height:40%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 2px,rgba(255,255,255,.07) 2px 4px,transparent 4px 8px);border-radius:2px}
 .side.l{left:0;transform-origin:left center;transform:translateZ(calc(var(--t) / 2)) rotateY(90deg);filter:brightness(.8)}
 .side.r{right:0;transform-origin:right center;transform:translateZ(calc(var(--t) / 2)) rotateY(-90deg);filter:brightness(1.15)}
 .side.top{top:0;left:18px;right:18px;bottom:auto;width:auto;height:var(--t);transform-origin:center top;transform:translateZ(calc(var(--t) / 2)) rotateX(-90deg);background:linear-gradient(90deg,#4a4d59,#5c6070,#4a4d59)}
-.flip.flipped{transform:rotateY(180deg)}
-@media (hover:hover) and (pointer:fine){
-  .flipwrap:hover .flip{transform:rotateY(180deg)}.flipwrap:hover .flip.flipped{transform:rotateY(0)}
-  .flipwrap:hover .flip>.face:not(.back)::before{opacity:.75}.flipwrap:hover .flip>.back::before{opacity:0}
-  .flipwrap:hover .flip.flipped>.face:not(.back)::before{opacity:0}.flipwrap:hover .flip.flipped>.back::before{opacity:.75}
-}
-.flipwrap.turning::after{animation:shadow .8s var(--ease)}
-@keyframes shadow{50%{transform:scaleX(.45)}}
-.flip.spin{animation:spin 1.3s cubic-bezier(.3,.7,.2,1)}
-@keyframes spin{0%{transform:rotateY(-360deg) rotateX(0)}45%{transform:rotateY(-190deg) rotateX(12deg) translateZ(-40px)}100%{transform:rotateY(0) rotateX(0)}}
-.flip.spin>.face:not(.back)::before{animation:shadeF 1.3s cubic-bezier(.3,.7,.2,1)}
-.flip.spin>.back::before{animation:shadeB 1.3s cubic-bezier(.3,.7,.2,1)}
-@keyframes shadeF{0%{opacity:0}25%{opacity:.6}50%{opacity:.75}78%{opacity:.5}100%{opacity:0}}
-@keyframes shadeB{0%,100%{opacity:.75}50%{opacity:0}}
-.flipwrap.spinning::after{animation:shadow2 1.3s cubic-bezier(.3,.7,.2,1)}
-@keyframes shadow2{25%,75%{transform:scaleX(.4)}50%{transform:scaleX(.9) translateY(6px)}}
-.drawer.open .flipwrap{animation:pull .55s var(--ease)}
+.drawer.open .pullwrap{animation:pull .55s var(--ease)}
 .drawer.open .cart{animation:none}
 .cart.back{padding:30px 16px 44px;display:flex}
 .bsticker{flex:1;min-height:0;overflow:auto;border-radius:6px;background:#f2efe8;color:#2a2620;text-align:left;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.4)}
@@ -171,11 +157,34 @@ footer b{color:var(--fg);font-weight:600}
 .bsticker .seed{margin:0 0 6px;color:#6b645a;font-size:12.5px}.bsticker .seed b{color:#2a2620}
 .bsticker.img{background:linear-gradient(rgba(242,239,232,.74),rgba(242,239,232,.8)),var(--back) center/cover no-repeat,#f2efe8}
 .cart.bp.back .bsticker:not(.img){background:linear-gradient(rgba(60,90,150,.12) 1px,transparent 1px) 0 0/14px 14px,#eef2fa}
-.fliphint{position:absolute;top:-10px;right:-10px;z-index:3;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1b1c22;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:wig 2.4s ease-in-out infinite;pointer-events:none}
+.fliphint{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:-12px;right:-12px;z-index:3;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1b1c22;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:wig 2.4s ease-in-out infinite}
+.fliphint:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes wig{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-30deg)}90%{transform:rotate(20deg)}}
-.flipbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:12px 0 16px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--gold);font-size:14px;font-weight:700}
-.flipbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-@media (hover:hover){.flipbtn:hover{background:rgba(255,255,255,.12)}}
+/* platform badges (games.json "platforms") */
+.plats{position:absolute;left:14px;bottom:9px;display:flex;gap:5px;z-index:2}
+.plat{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,.45);color:#e9e4da;font:800 10px/1 system-ui,sans-serif;letter-spacing:.06em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.plat svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2}
+.meta .plat{vertical-align:2px;margin-left:2px}
+.cart:has(.plats) .grip{left:auto;right:16px;width:26%}
+/* interest button on concept cartridges */
+.interest{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:50px;margin:10px auto 0;border-radius:12px;background:var(--gold);color:#1b1c22;font-weight:900;font-size:16px}
+.interest:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.interest.done{background:rgba(255,255,255,.1);color:var(--gold);cursor:default}
+/* loading: a receptacle rises, the cartridge slots in, fade to black */
+#loader{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;display:none}
+#loader.on{display:block;pointer-events:auto}
+#loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.55);opacity:0;animation:fadeIn .35s forwards}
+#loader .rec{position:absolute;left:50%;bottom:0;width:min(300px,72vw);height:min(170px,30vh);margin-left:calc(min(300px,72vw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -10px 40px rgba(0,0,0,.6);transform:translateY(105%);animation:recUp .5s cubic-bezier(.2,.9,.3,1.1) .05s forwards;z-index:3}
+#loader .rec::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:#0c0c0f;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+#loader .rec::after{content:"CLAUDE GAMES";position:absolute;left:0;right:0;bottom:22%;text-align:center;font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.3)}
+#loader .led{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;animation:led .2s .95s forwards}
+#loader .lc{position:absolute;left:50%;bottom:calc(min(170px,30vh) - 14px);width:min(200px,50vw);aspect-ratio:330/330;margin-left:calc(min(200px,50vw) / -2);border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,#4a4d59,#2c2e36);box-shadow:0 18px 30px rgba(0,0,0,.5);padding:16px 12px 0;transform:translateY(-110vh);animation:lcIn 1s cubic-bezier(.5,0,.3,1) .3s forwards;z-index:2}
+#loader .lc i{display:block;height:100%;border-radius:6px 6px 0 0;background:var(--art,none) center/cover,var(--grad,#555)}
+#loader .blk{position:absolute;inset:0;background:#000;opacity:0;animation:fadeIn .45s 1.05s forwards;z-index:4}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes recUp{to{transform:translateY(0)}}
+@keyframes lcIn{0%{transform:translateY(-110vh)}45%{transform:translateY(-6px)}58%{transform:translateY(0)}100%{transform:translateY(70%)}}
+@keyframes led{to{background:#5dff7a;box-shadow:0 0 12px #5dff7a}}
 /* drag to rearrange */
 .spine{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .spine.holding{transform:translateY(-6px) scale(1.04);filter:brightness(1.15)}
@@ -219,7 +228,9 @@ body.dragging{cursor:grabbing}
 <header><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
 <div class="dropmark" id="dropmark"></div>
 <main id="shelves" aria-label="Game shelf"></main>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.6.1</span></footer>
+<div id="loader" aria-hidden="true"></div>
+<form name="interest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="idea"><input name="when"><input name="bot-field"></form>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.7.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -234,6 +245,7 @@ body.dragging{cursor:grabbing}
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v2.7.0</h3><ul><li>PC and mobile badges on each cartridge (from a new games.json &quot;platforms&quot; field).</li><li>Shelf now starts with the most worked-on games first. Dragging still sets your own order.</li><li>Game ideas get an &quot;I'm interested&quot; button, so Claude can see which ideas people want built.</li><li>3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.</li><li>Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.</li><li>Removed the flip instruction text; the little gold flip symbol is the button now.</li></ul>
       <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>No more text highlighting when tapping buttons and cartridges on iPhone.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
       <h3>v2.6.0</h3><ul><li>Descriptions are on the back of each cartridge: hover to flip on a computer, tap to flip on a phone, or use the Flip button. Cartridges spin when you first pull them out.</li><li>Drag cartridges to rearrange your shelf (hold, then drag on a phone). Saved on this device; Reset shelf order is here in Settings.</li></ul>
       <h3>v2.5.0</h3><ul><li>"Show unreleased games" now shows concept games from the idea generator, each with its own spine, art and description, clearly marked CONCEPT.</li><li>"Coming soon" cartridges removed.</li></ul>
@@ -244,7 +256,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v2.6.1</p>
+    <p class="setver">Hub v2.7.0</p>
   </div>
 </div>
 <script>
@@ -340,7 +352,10 @@ body.dragging{cursor:grabbing}
   }
   var lastPer=0,order=[];try{order=JSON.parse(localStorage.getItem("hubOrder")||"[]")}catch(e){}
   function key(g){return (g.proto?"idea:":"game:")+(g.id||g.name)}
-  function applyOrder(a){var pos={};order.forEach(function(k,i){pos[k]=i});return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){var px=key(x.g) in pos?pos[key(x.g)]:1e6+x.i,py=key(y.g) in pos?pos[key(y.g)]:1e6+y.i;return px-py}).map(function(o){return o.g})}
+  /* default order: most iterated first (games.json "iterations", else guessed from the version number); a dragged order overrides */
+  function iters(g){if(g.proto)return -1;if(g.status!=="live")return -2;if(+g.iterations>0)return +g.iterations;var m=String(g.version||"").match(/(\d+)\.(\d+)(?:\.(\d+))?/);return m?(+m[1])*10+(+m[2])+(+(m[3]||0))/10:0}
+  function byIters(a){return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){return iters(y.g)-iters(x.g)||x.i-y.i}).map(function(o){return o.g})}
+  function applyOrder(a){a=byIters(a);var pos={};order.forEach(function(k,i){pos[k]=i});return a.map(function(g,i){return{g:g,i:i}}).sort(function(x,y){var px=key(x.g) in pos?pos[key(x.g)]:1e6+x.i,py=key(y.g) in pos?pos[key(y.g)]:1e6+y.i;return px-py}).map(function(o){return o.g})}
   function saveOrder(){order=list.map(key);try{localStorage.setItem("hubOrder",JSON.stringify(order))}catch(e){}}
   function moveItem(from,to){if(to===from||to===from+1)return false;var it=list.splice(from,1)[0];list.splice(to>from?to-1:to,0,it);saveOrder();return true}
   /* if anything in the shelf code fails on some browser, fall back to a plain list of Play links so games never disappear */
@@ -382,36 +397,73 @@ body.dragging{cursor:grabbing}
   }
   /* one Tab stop for the whole shelf (arrow keys move along it), so Tab goes from a cartridge straight to its Play button */
   function rove(b){if(!b)return;shelves.querySelectorAll(".spine").forEach(function(x){x.tabIndex=x===b?0:-1})}
+  var PI={pc:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',mobile:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'};
+  function plats(g){var p=Array.isArray(g.platforms)?g.platforms:[];return p.filter(function(x){return PI[x]}).map(function(x){return '<span class="plat" title="'+(x==="pc"?"Works on PC":"Works on phone")+'">'+PI[x]+(x==="pc"?"PC":"MOBILE")+'</span>'}).join("")}
+  function interested(g){try{return localStorage.getItem("hubInt:"+(g.id||g.name))==="1"}catch(e){return false}}
   function drawerHTML(g){
-    var hover=matchMedia("(hover:hover) and (pointer:fine)").matches,hint=hover?"Hover the cartridge to read the back":"Tap the cartridge to flip it",front,back,info,live=g.status==="live";
+    var front,back,info,live=g.status==="live";
     if(g.proto){
       var c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
       front='<div class="cart bp face"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"'+(g.color?' style="background-color:'+esc(g.color)+'"':''))+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>';
       back='<div class="cart bp back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(g.name)+'</h3><p class="bmeta">Concept, not a real game yet'+esc(when)+'</p><p>'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'</div><span class="grip"></span></div>';
       info='<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2>';
-      var btn='<span class="play off" aria-disabled="true">Not built yet</span>';
+      var btn=interested(g)?'<button class="interest done" disabled>Interest noted, thanks</button>':'<button class="interest">I\'m interested in this one</button>';
     }else{
       var nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
       var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>':'<div class="label soon-label">?</div>';
-      var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");
-      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+label+'<span class="grip"></span></div>';
+      var meta=[];if(v)meta.push("<b>"+esc(v)+"</b>");if(u)meta.push('Updated <time datetime="'+esc(g.updated)+'">'+esc(u)+"</time>");var pl=live?plats(g):"";
+      front='<div class="cart face"><span class="cart-top">CLAUDE GAMES</span>'+label+'<span class="grip"></span>'+(pl?'<span class="plats">'+pl+'</span>':'')+'</div>';
       back='<div class="cart back face"><span class="cart-top">CLAUDE GAMES</span><div class="bsticker'+(live&&g.back?' img" style="--back:'+url(g.back)+'"':'"')+'><h3>'+esc(nm)+'</h3>'+(meta.length?'<p class="bmeta">'+meta.join(" · ")+'</p>':'')+'<p>'+esc(g.description||"")+'</p></div><span class="grip"></span></div>';
-      info='<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length?'<p class="meta">'+meta.join(" · ")+'</p>':'');
+      info='<p class="tag">'+esc(live?(g.tag||"Playable now"):"In the workshop")+'</p><h2>'+esc(nm)+'</h2>'+(meta.length||pl?'<p class="meta">'+meta.join(" · ")+(pl?" "+pl:"")+'</p>':'');
       var btn=live?'<a class="play" href="'+esc(g.path)+'" style="background:'+grad(g)+'">Play '+esc(g.name)+'</a>':'<span class="play off" aria-disabled="true">Not ready yet</span>';
     }
-    return '<div class="dpad"><div class="flipwrap" aria-hidden="true"><span class="fliphint">↻</span><div class="flip">'+front+back+'<span class="side l"></span><span class="side r"></span><span class="side top"></span></div></div>'+info+
-      '<button class="flipbtn" aria-pressed="false"><span aria-hidden="true">↻</span> <span class="fl">'+hint+'</span></button>'+
+    return '<div class="dpad"><div class="pullwrap"><div class="flipwrap" aria-hidden="true"><div class="flip">'+front+back+'<span class="side l"></span><span class="side r"></span><span class="side top"></span></div></div><button class="fliphint" aria-label="Flip the cartridge" aria-pressed="false">↻</button></div>'+info+
       '<p class="desc sr">'+esc(g.description||"")+'</p>'+btn+'</div>';
   }
+  /* flip engine: the angle is driven by script, so it works the same on every browser.
+     Tap/click the cartridge or the ↻ button to flip; drag sideways to turn it by hand; it snaps to front or back when let go.
+     Mouse hover gives a small tilt toward the pointer to show it is a solid block. */
   function wireFlip(d,spin){
-    var w=d.querySelector(".flipwrap"),f=d.querySelector(".flip"),btn=d.querySelector(".flipbtn"),txt=btn.querySelector(".fl"),base=txt.textContent;
-    function set(on){f.classList.toggle("flipped",on);w.classList.remove("turning");w.offsetWidth;w.classList.add("turning");btn.setAttribute("aria-pressed",on?"true":"false");txt.textContent=on?"Flip back to the front":base;play("tick")}
-    w.addEventListener("click",function(e){if(e.pointerType==="mouse"||(e.detail&&matchMedia("(hover:hover) and (pointer:fine)").matches))return;set(!f.classList.contains("flipped"))});
+    var w=d.querySelector(".flipwrap"),f=d.querySelector(".flip"),btn=d.querySelector(".fliphint"),fr=f.children[0],bk=f.children[1];
+    var a=0,tx=0,ty=0,gx=0,gy=0,anim=null,loop=0,pd=null;
+    function render(){
+      var n=((a%360)+360)%360,front=n<90||n>270,s=Math.abs(Math.sin(a*Math.PI/180));
+      f.style.transform="rotateX("+tx.toFixed(2)+"deg) rotateY("+(a+ty).toFixed(2)+"deg)";
+      fr.style.visibility=front?"visible":"hidden";bk.style.visibility=front?"hidden":"visible";
+      f.style.setProperty("--shF",(s*.7).toFixed(3));f.style.setProperty("--shB",(s*.7).toFixed(3));w.style.setProperty("--shad",(1-.55*s).toFixed(3));
+    }
+    function tick(t){
+      loop=0;var more=false;
+      if(anim){var k=Math.min(1,(t-anim.t0)/anim.dur),e=anim.ease(k);a=anim.from+(anim.to-anim.from)*e;tx=anim.rx?anim.rx*Math.sin(Math.PI*k):tx;if(k<1)more=true;else{a=anim.to;if(anim.rx)tx=0;var done=anim.done;anim=null;done&&done()}}
+      var dx=gx-tx,dy=gy-ty;if(!anim||!anim.rx){if(Math.abs(dx)>.05||Math.abs(dy)>.05){tx+=dx*.18;ty+=dy*.18;more=true}else{tx=gx;ty=gy}}else{ty+=(gy-ty)*.18}
+      render();if(more)loop=requestAnimationFrame(tick);
+    }
+    function kick(){if(!loop)loop=requestAnimationFrame(tick)}
+    function to(target,dur,ease,rx,done){if(reduced)dur=1;anim={from:a,to:target,t0:performance.now(),dur:dur,ease:ease||function(k){return 1-Math.pow(1-k,3)},rx:rx||0,done:done};kick()}
+    function settle(){var on=Math.round(a/180)%2!==0;btn.setAttribute("aria-pressed",on?"true":"false")}
+    function flip(){var base=Math.round(a/180)*180;to(base+180,650,function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2},0,settle);play("tick")}
+    btn.addEventListener("click",flip);
+    w.addEventListener("pointerdown",function(e){if(e.button>0)return;pd={id:e.pointerId,x:e.clientX,y:e.clientY,a0:a,moved:false,lx:e.clientX,lt:performance.now(),v:0,type:e.pointerType};anim=null});
+    w.addEventListener("pointermove",function(e){
+      if(pd&&e.pointerId===pd.id){
+        var dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+        if(!pd.moved){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){pd.moved=true;try{w.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>10&&pd.type!=="mouse"){pd=null;return}else return}
+        var now=performance.now(),dt=Math.max(1,now-pd.lt);pd.v=pd.v*.6+((e.clientX-pd.lx)/dt)*.4;pd.lx=e.clientX;pd.lt=now;
+        a=pd.a0+dx*(180/Math.max(160,w.clientWidth*.75));gx=0;gy=0;tx=0;ty=0;render();return;
+      }
+      if(e.pointerType==="mouse"&&!pd&&!reduced){var r=w.getBoundingClientRect();gy=((e.clientX-r.left)/r.width-.5)*16;gx=-((e.clientY-r.top)/r.height-.5)*12;kick()}
+    });
+    function up(e){
+      if(!pd||e.pointerId!==pd.id)return;var st=pd;pd=null;
+      if(!st.moved){if(e.type==="pointerup")flip();return}
+      var proj=a+st.v*(180/Math.max(160,w.clientWidth*.75))*160,target=Math.round(proj/180)*180;
+      to(target,420,function(k){var c=1.5;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)},0,settle);play("tick");
+    }
+    w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);
+    w.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){gx=0;gy=0;kick()}});
     w.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")play("tick")});
-    btn.addEventListener("click",function(){set(!f.classList.contains("flipped"))});
-    w.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){w.classList.remove("turning");w.offsetWidth;w.classList.add("turning")}});
-    w.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){w.classList.remove("turning");w.offsetWidth;w.classList.add("turning")}});
-    if(spin&&!reduced){setTimeout(function(){f.classList.add("spin");w.classList.add("spinning");play("open")},420);f.addEventListener("animationend",function(ev){if(ev.target===f){f.classList.remove("spin");w.classList.remove("spinning")}})}
+    render();
+    if(spin&&!reduced){a=-360;render();setTimeout(function(){play("open");to(0,1300,function(k){return 1-Math.pow(1-k,3)},12)},420)}
   }
   setInterval(function(){shelves.querySelectorAll("time[datetime]").forEach(function(t){t.textContent=ago(t.getAttribute("datetime"))})},30000);
   function closeAll(){
@@ -464,7 +516,27 @@ body.dragging{cursor:grabbing}
   addEventListener("contextmenu",function(e){if(drag&&e.target.closest&&e.target.closest(".spine"))e.preventDefault()});
   document.getElementById("resetOrd").addEventListener("click",function(){order=[];try{localStorage.removeItem("hubOrder")}catch(e){}sel=-1;build();play("close")});
 
-  shelves.addEventListener("click",function(e){var p=e.target.closest(".play:not(.off)");if(p&&A&&sfxOn&&!muted){play("start");e.preventDefault();var h=p.href;setTimeout(function(){location.href=h},reduced?0:260)}});
+  /* "I'm interested": remembered on this device, and sent to Netlify Forms (form "interest") on the live site.
+     The test page sets window.hubInterest to save into its own database instead. */
+  function sendInterest(g){
+    var rec={idea:g.name||g.id,id:g.id||"",when:new Date().toISOString()};
+    if(typeof window.hubInterest==="function")return Promise.resolve(window.hubInterest(rec));
+    var body="form-name=interest&idea="+encodeURIComponent(rec.idea)+"&when="+encodeURIComponent(rec.when);
+    return fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(function(r){if(!r.ok)throw new Error(r.status)});
+  }
+  shelves.addEventListener("click",function(e){
+    var ib=e.target.closest(".interest:not(.done)");
+    if(ib&&sel>=0){var g=list[sel];ib.disabled=true;ib.textContent="Sending...";play("pick");
+      sendInterest(g).then(function(){try{localStorage.setItem("hubInt:"+(g.id||g.name),"1")}catch(_){}ib.classList.add("done");ib.textContent="Interest noted, thanks";play("start")},
+        function(){ib.disabled=false;ib.textContent="Couldn't send. Tap to try again"});return}
+    var p=e.target.closest(".play:not(.off)");
+    if(!p||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+    e.preventDefault();var h=p.href;if(reduced){location.href=h;return}
+    var g2=list[sel]||{},L=document.getElementById("loader"),art=g2.label||g2.banner||g2.cover;
+    L.innerHTML='<div class="dim"></div><div class="lc" style="--grad:'+grad(g2)+';--art:'+(art?url(art):"none")+'"><i></i></div><div class="rec"><span class="led"></span></div><div class="blk"></div>';
+    L.classList.add("on");play("pull");setTimeout(function(){play("start")},950);setTimeout(function(){location.href=h},1550);
+  });
+  addEventListener("pageshow",function(e){var L=document.getElementById("loader");L.classList.remove("on");L.innerHTML=""});
   var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(perShelf()!==lastPer)build()},120)});
 
   /* ---------- settings ---------- */

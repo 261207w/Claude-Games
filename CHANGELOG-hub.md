@@ -1,5 +1,14 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.7.0 (2026-12-10)
+- PC and mobile badges on each cartridge (from a new games.json "platforms" field).
+- Shelf now starts with the most worked-on games first. Dragging still sets your own order.
+- Game ideas get an "I'm interested" button, so Claude can see which ideas people want built.
+- 3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.
+- Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.
+- Removed the flip instruction text; the little gold flip symbol is the button now.
+- Live site: interest clicks go to Netlify Forms (form "interest"); needs form detection switched on in Netlify. Default order uses games.json "iterations" (falls back to the version number).
+
 ## Hub v2.6.1 (2026-12-10)
 - Cartridges are solid 3D blocks when they spin and flip: 24px thick, plastic side and top edges with grip ridges show mid-turn, deeper perspective, a slight tilt in the spin, faces darken as they turn away, and the floor shadow narrows edge-on.
 - iOS: tapping buttons, the mute/settings icons and cartridges no longer selects or highlights text.

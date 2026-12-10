@@ -5,7 +5,7 @@
     {
       "id": "exo-core",
       "name": "Exo Core",
-      "tag": "Arcade \u00b7 one button",
+      "tag": "Arcade · one button",
       "status": "live",
       "path": "games/exo-core/",
       "cover": "games/exo-core/cover.jpg",
@@ -17,12 +17,17 @@
       "label": "games/exo-core/label.jpg",
       "back": "games/exo-core/back.jpg",
       "version": "2.1.0",
-      "updated": "2026-12-10T05:32:05Z"
+      "updated": "2026-12-10T05:32:05Z",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 15
     },
     {
       "id": "red-button",
       "name": "Red Button",
-      "tag": "Clicker \u00b7 keep it hot",
+      "tag": "Clicker · keep it hot",
       "status": "live",
       "path": "games/red-button/",
       "cover": "games/red-button/cover.jpg",
@@ -34,12 +39,17 @@
       "label": "games/red-button/label.jpg",
       "back": "games/red-button/back.jpg",
       "version": "0.8.0",
-      "updated": "2026-12-10T05:13:02Z"
+      "updated": "2026-12-10T05:13:02Z",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 9
     },
     {
       "id": "prism-lab",
       "name": "Prism Lab",
-      "tag": "Puzzle \u00b7 real light physics",
+      "tag": "Puzzle · real light physics",
       "status": "live",
       "path": "games/prism-lab/",
       "cover": "games/prism-lab/cover.jpg",
@@ -51,12 +61,17 @@
       "label": "games/prism-lab/label.jpg",
       "back": "games/prism-lab/back.jpg",
       "version": "0.9.1",
-      "updated": "2026-12-10T05:15:24Z"
+      "updated": "2026-12-10T05:15:24Z",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 10
     },
     {
       "id": "echo",
       "name": "Echo",
-      "tag": "3D \u00b7 fly by sound",
+      "tag": "3D · fly by sound",
       "status": "live",
       "path": "games/echo/",
       "cover": "games/echo/cover.jpg",
@@ -68,12 +83,17 @@
       "updated": "2026-12-10T05:14:20Z",
       "spine": "games/echo/spine.jpg",
       "label": "games/echo/label.jpg",
-      "back": "games/echo/back.jpg"
+      "back": "games/echo/back.jpg",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 9
     },
     {
       "id": "glimmerkin",
       "name": "Glimmerkin",
-      "tag": "Adventure \u00b7 catch & collect",
+      "tag": "Adventure · catch & collect",
       "status": "live",
       "path": "games/glimmerkin/",
       "version": "0.1.1",
@@ -85,12 +105,17 @@
       "color": "#ffd86a",
       "color2": "#4a2a6a",
       "description": "Catch, train and grow 19 original kin in a pocket adventure played on a little handheld you can decorate. Battle keepers, beat the Warden, and unlock new shells, buttons, screens and stickers as you play. Saves as you go. Works on phone and laptop.",
-      "back": "games/glimmerkin/back.jpg"
+      "back": "games/glimmerkin/back.jpg",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 2
     },
     {
       "id": "glasshouse",
       "name": "Glasshouse",
-      "tag": "Seek \u00b7 wipe the fog",
+      "tag": "Seek · wipe the fog",
       "status": "live",
       "path": "games/glasshouse/",
       "version": "0.2.0",
@@ -102,12 +127,17 @@
       "banner": "games/glasshouse/banner.jpg",
       "color": "#7fb3c8",
       "color2": "#28465a",
-      "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below before the fog comes back and the bus pulls away. Ride routes through markets, theatres, the seafront and snow, and fill your sketchbook. Works on phone and laptop."
+      "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below before the fog comes back and the bus pulls away. Ride routes through markets, theatres, the seafront and snow, and fill your sketchbook. Works on phone and laptop.",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 3
     },
     {
       "id": "rattle",
       "name": "Rattle",
-      "tag": "3D toy \u00b7 tilt to roll",
+      "tag": "3D toy · tilt to roll",
       "status": "live",
       "path": "games/rattle/",
       "cover": "games/rattle/cover.jpg",
@@ -119,7 +149,12 @@
       "color2": "#1a2236",
       "description": "Two real 3D dice trapped in a glass box the size of your screen. Tilt and shake your phone to roll them, or drag, flick and press Roll on a laptop. Clacky sounds, a running total, up to six dice. Works on phone and laptop.",
       "version": "0.1.0",
-      "updated": "2026-12-10T10:40:00Z"
+      "updated": "2026-12-10T10:40:00Z",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1
     }
   ]
 }
