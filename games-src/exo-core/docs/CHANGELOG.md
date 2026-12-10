@@ -21,6 +21,19 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.8.0 | Netlify | Review fixes, batch 1 | 10 Dec |
 | 1.9.0 | Netlify | Review fixes, batch 2: balance | 10 Dec |
 | 2.0.0 | Netlify | Reasons to come back | 10 Dec |
+| 2.1.0 | Netlify | Bombs, laser, death screen | 10 Dec |
+
+## 2.1.0 "Tidal": bombs, laser and a better death screen
+- Carrier enemies: some enemies carry something, shown by a ring. Bombs (orange ring with a fuse, from wave 2, about 1 in 20) blow up the enemies around them when you block them. Coin carriers (gold ring) pay 5 bonus coins. Ward carriers (blue ring, rare, from wave 4) give you a layer of armour.
+- New CARRIERS skill lane: Demolition I and II (bombs up to 1 in 10), Big Bang (bigger blasts), Gold Rush (twice the coin carriers, double pay) and Chain Reaction (bombs set each other off).
+- New powerup, LASER: a beam from the core sweeps around on its own for about 6 seconds and destroys anything it touches.
+- New powerup, BUDDY: a small ghost shield opposite yours with no timer. Your next hit shrinks it, the one after removes it.
+- Wide Shield and Twin Shield last 25% longer.
+- The magnet now really pulls: enemies near your shield get dragged along the ring toward it, and anything that slipped inside is pulled back out, so it can't sneak past to the core. The shield is also a little more forgiving just inside the ring while it swings out.
+- Death screen: a KILLED BY card shows what got you, with a tiny looping replay of it and its codex line.
+- When you can afford a skill, the UPGRADE button on the death screen glows and a NEW SKILL READY! tag bounces above it.
+- iPhone: tapping fast no longer highlights the pause and sound buttons or the emoji as text.
+- The codex has a new CARRIERS section.
 
 ## 2.0.0 "Tidal": reasons to come back (review batch 3)
 - Daily challenge: one run a day on the same seed for everyone, no upgrades, from wave 1. Your first daily run each day pays 10 bonus shards.

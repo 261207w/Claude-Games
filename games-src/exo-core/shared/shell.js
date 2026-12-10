@@ -48,7 +48,7 @@
     bar.style.cssText = "position:fixed;right:0;bottom:0;display:flex;gap:10px;padding:12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px;z-index:5;pointer-events:none"; ui.badge = /netlify\.app$/.test(location.hostname) ? 54 : 0; if (ui.badge) bar.style.bottom = ui.badge + "px"; // the host puts a "Powered by" badge bottom-right: keep our buttons above it
     const mk = (label, fn) => { const b = document.createElement("button"); b.tabIndex = -1; b.setAttribute("aria-label", label);
       b.style.cssText = "pointer-events:auto;width:60px;height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,28,.55);color:#dfe6ff;font:600 26px system-ui;backdrop-filter:blur(6px);touch-action:manipulation;cursor:pointer";
-      b.addEventListener("pointerdown", (e) => e.stopPropagation()); b.addEventListener("click", (e) => { fn(); b.blur(); e.stopPropagation(); }); bar.appendChild(b); return b; };
+      b.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); }); b.addEventListener("click", (e) => { fn(); b.blur(); e.stopPropagation(); }); bar.appendChild(b); return b; };
     const bMenu = mk("Menu", () => toMenu()), bShop = null, bPause = mk("Pause", () => { if (ui.mode === "shop") openShop(); else if (!SCREENS.has(ui.mode)) togglePause(); }), bMute = mk("Sound", () => setMuted(!ui.muted));
     document.body.appendChild(bar);
     // where the corner buttons are, so screens can lay out around them

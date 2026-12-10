@@ -139,12 +139,18 @@
     for (const e of s.fx) {
       if (ui.mode === "play" && V.st) { if (e.k === "kill") { V.st.kills++; V.st.byType[e.type] = (V.st.byType[e.type] || 0) + 1; if (e.combo > V.st.bestCombo) V.st.bestCombo = e.combo; } else if (e.k === "hit") V.st.hits++; else if (e.k === "shock") V.st.shocks++; else if (e.k === "power") V.st.powers++; }
       const [x, y] = e.r !== undefined ? pos(e.a, e.r) : [0, 0];
+      // carriers: bomb blasts, coin payouts, ward armour
+      if (e.k === "bomb") { burst(x, y, "#ff8a3c", 40, 260, 0.6); burst(x, y, "#fff2c0", 16, 180, 0.35); ring(x, y, 4, e.R, 0.4, "#ff8a3c", 6); ring(x, y, 2, e.R * 0.7, 0.25, "#fff", 3); if (!quiet) { FX.boom(); V.shake = Math.max(V.shake, 6); if (e.n > 0 && V.texts.length < 6) text(x, y - 16, "BOOM ×" + e.n, "#ffb070", 20, 1); } }
+      else if (e.k === "cpay") { burst(x, y, "#ffd24d", 18, 160, 0.5); if (!quiet) { flyCoins(ui, x, y, e.coins); FX.coin(); if (V.texts.length < 6) text(x, y - 16, "+" + e.coins + " COINS", "#ffd24d", 16, 0.9); } }
+      else if (e.k === "zap") { burst(x, y, PCOL.laser, 10, 160, 0.4); if (!quiet) FX.bolt(); }
+      else if (e.k === "buddy") { if (!quiet && V.texts.length < 6) { const [bx, by] = pos(0, 0); text(bx, by - 30, e.left ? "BUDDY SHRINKS" : "BUDDY LOST", PCOL.buddy, 15, 1); } }
+      else if (e.k === "ward") { ring(x, y, 4, 34, 0.4, "#7ad0ff", 4); if (!quiet) { FX.armour(); if (V.texts.length < 6) text(x, y - 16, "+ARMOUR", "#9fd2ff", 16, 0.9); } }
       if (e.k === "kill") {
         burst(x, y, T.col[e.type] || "#fff", e.type === "splitter" || e.type === "mine" || e.type === "hive" ? 22 : 11, 150, 0.55);
         if (!quiet) { if (e.type === "star") FX.star(); else FX.kill(e.combo, e.type); if ((e.pts >= 3 || e.mult > 1) && V.texts.length < 6) text(x, y - 10, "+" + e.pts, e.type === "star" ? T.col.star : T.light ? T.fg : "#eaffff", e.mult > 1 ? 20 : 15, 0.8); }
         if (!quiet) { ring(x, y, 2, 20, 0.2, T.light ? T.fg : "#ffffff", 3.5); ring(x, y, 6, 30, 0.32, T.col[e.type] || "#fff", 2); } // every block gets a crisp white pop where it landed
         if (!quiet && e.coins >= 4) { flyCoins(ui, x, y, e.coins); V.shake = Math.max(V.shake, 2); ring(x, y, 6, 34, 0.35, T.col[e.type] || "#fff", 3); }
-      } else if (e.k === "hit" && !quiet) {
+      } else if (e.k === "hit" && !quiet) { if (ui.mode === "play" || ui.mode === "over") V.lastHit = { type: e.type, el: e.el };
         FX.hit(); FX.buzz(45); if (!ui.reduced) { V.shake = 9; ui.freeze = 4; } V.hitFlash = 1; V.heartP = 1; burst(0, 0, "#ff5a5a", 26, 220, 0.7); ring(0, 0, 20, 90, 0.45, "#ff5a5a", 4);
       } else if (e.k === "armour") { FX.armour(); FX.buzz(30); burst(0, 0, PCOL.armour, 24, 200, 0.6); text(0, -50, e.left ? "ARMOUR  " + e.left + " LEFT" : "ARMOUR BROKEN", PCOL.armour, 15, 1.2); if (!ui.reduced) V.shake = 8; V.flash = 0.6; ring(0, 0, 24, 70, 0.4, PCOL.armour, 3); }
       else if (e.k === "boom") { burst(...pos(e.a, e.r), "#ffb4a0", 30, 260, 0.8); ring(...pos(e.a, e.r), 8, 60, 0.45, "#ffb4a0", 4); if (!quiet) FX.boom(); }
@@ -193,7 +199,7 @@
   }
 
   // ---------------------------------------------------------------- menu + shop input. Pointer: tap selects/acts, hold on the selected item buys. Keys / single switch: tap = next, hold = select.
-  const HOLD_MS = 450, GAME_VERSION = "2.0.0 TIDAL";
+  const HOLD_MS = 450, GAME_VERSION = "2.1.0 TIDAL";
   // checkpoints: you can start a run from any wave that is a multiple of 5, plus 1, once you have reached it
   const cpList = (ui) => { const out = [1]; for (let w = 6; w <= ui.bestwave; w += 5) out.push(w); return out; };
   const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "daily", "missions", "bots", "back"] };
@@ -332,7 +338,7 @@
     onGesture(ui) { FX.init(ui); },
     onPointerMove(ui) { onBotMove(ui); const d = V.lg.drag; if (d && ui.mode === "log") { if (ui.held && ui.lastPtr) V.lg.scroll = Math.max(0, Math.min(V.lg.max, d.s0 + d.y0 - ui.lastPtr.y)); else V.lg.drag = null; } },
     onWheel(dy, ui) { if (ui.mode === "log") V.lg.scroll = Math.max(0, Math.min(V.lg.max, V.lg.scroll + dy)); },
-    onStart(s, ui) { ensure(ui); FX.duck(false); V.parts.length = V.texts.length = V.warns.length = V.trail.length = V.bolts.length = V.coins.length = V.rings.length = 0; V.banner = null; V.toast = null; V.hitFlash = 0; V.pending = 0; V.rp = null; ui.credited = 0; ui.shCred = 0; ui.twCred = 0; ui.menuSaved = 0; V.st.runs++; if (s.zen) V.st.zenRuns++; V.st.themeRuns[ui.theme] = (V.st.themeRuns[ui.theme] || 0) + 1; FX.init(ui); FX.setTrack(ui.set.track); FX.droneOn(true); V.sfx = ui.reduced ? 0.35 : 0.9; FX.start(); ghInit(); },
+    onStart(s, ui) { ensure(ui); V.lastHit = null; FX.duck(false); V.parts.length = V.texts.length = V.warns.length = V.trail.length = V.bolts.length = V.coins.length = V.rings.length = 0; V.banner = null; V.toast = null; V.hitFlash = 0; V.pending = 0; V.rp = null; ui.credited = 0; ui.shCred = 0; ui.twCred = 0; ui.menuSaved = 0; V.st.runs++; if (s.zen) V.st.zenRuns++; V.st.themeRuns[ui.theme] = (V.st.themeRuns[ui.theme] || 0) + 1; FX.init(ui); FX.setTrack(ui.set.track); FX.droneOn(true); V.sfx = ui.reduced ? 0.35 : 0.9; FX.start(); ghInit(); },
     onOver(s, ui) { FX.level(0); FX.droneOn(false); FX.duck(true); V.texts.length = 0; V.toast = null; V.banner = null; V.pending = 0; V.coins.length = 0; commit(s, ui); V.fin = null;
       if (!s.zen) { const mm = s.mmax || 1, sh = runShards(s), cn = Math.round((s.score / 40 * (0.6 + 0.2 * mm) + s.wave * 3) * (1 + 0.05 * masteryRank())); ui.shards += sh; ui.coins += cn; store("gyre.shards", String(ui.shards)); store("gyre.coins", String(ui.coins)); V.st.shardsEarned += sh; V.st.coinsEarned += cn; V.fin = { t0: ui.time, sh, cn, mm, boom: 0 }; ui.overAt = performance.now() + 3500; } { const ms = settleRun(s, ui); if (ms.length) { V.over.msg = ms.join("    "); V.over.msgT = 5; } } if (!s.zen) V.st.deaths++; if (ui.inp) for (const k in ui.inp) V.st.inp[k] += ui.inp[k] ? 1 : 0; saveMore(); save(s, ui, true); rpBuild(s, ui); },
     onPause(ui) { FX.droneOn(false); const st = root.__lab && root.__lab.state; if (st && ui.log) { commit(st, ui); saveMore(); save(st, ui, false); } }, onResume() { FX.droneOn(true); },
@@ -356,6 +362,7 @@
       if (ui.mode === "play") {
         V.st.secs += dt;
         V.trail.push({ th: s.th, r: s.r }); if (V.trail.length > 9) V.trail.shift(); FX.stance(s.r);
+        if (!V.toast) for (const sh of s.shots) { if (!sh.cr || s.t - sh.t0 > 30 || V.seen.has("cr:" + sh.cr)) continue; const ce = CODEX.find((c) => c.id === "cr:" + sh.cr); V.seen.add("cr:" + sh.cr); store("gyre.seen", [...V.seen].join(",")); V.toast = { t: "NEW  " + ce.name, sub: ce.line, c: sh.cr === "bomb" ? "#ff8a3c" : sh.cr === "coin" ? "#ffd24d" : "#7ad0ff", l: 3.6, m: 3.6 }; break; }
         if (!V.toast) for (const sh of s.shots) { if (TYPES[sh.type].power || s.t - sh.t0 > 30) continue; const k = sh.el ? "el:" + sh.el : sh.type;
           if (!V.seen.has(k) && (sh.el || ENEMY_INFO[sh.type])) { V.seen.add(k); store("gyre.seen", [...V.seen].join(",")); V.toast = sh.el ? { t: "NEW  " + ELNAME[sh.el], sub: ELHELP[sh.el], c: ELCOL[sh.el], l: 3.6, m: 3.6 } : { t: "NEW  " + ENEMY_INFO[sh.type][0], sub: ENEMY_INFO[sh.type][1], c: T.col[sh.type] || "#fff", l: 3.6, m: 3.6 }; break; } }
       } else if (ui.mode === "menu") { V.trail.push({ th: s.th, r: s.r }); if (V.trail.length > 9) V.trail.shift(); V.menu.t += dt; V.menu.pulse = Math.max(0, V.menu.pulse - dt * 1.6); if (V.tbg) titleFrame(ui, dt); if (ui.set.bg) ghStep(dt); if (V.menu.soon) { V.menu.soon.t -= dt; if (V.menu.soon.t <= 0) V.menu.soon = null; } holdFrame(ui, menuList().length, () => { V.menu.sel = (V.menu.sel + 1) % menuList().length; FX.nav(); }, () => menuAct(ui, menuList()[V.menu.sel])); }
@@ -433,8 +440,9 @@
       const pw = s.pw || {}, ak = s.arcK || 1, blade = pw.sword > 0, half = (P.ARC * ak / 2) / s.r, tw = pw.twin > 0, mod = s.mod || {};
       for (let i = 0; i < V.trail.length - 1; i++) { const tt = V.trail[i], f = i / V.trail.length; if (blade) { /* sword: a soft sweep behind the blade instead of the shield trail */ ctx.globalAlpha = f * 0.14; ctx.strokeStyle = PCOL.sword; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(Math.cos(tt.th) * 26, Math.sin(tt.th) * 26); ctx.lineTo(Math.cos(tt.th) * (P.BLADE_R - 14), Math.sin(tt.th) * (P.BLADE_R - 14)); ctx.stroke(); continue; } ctx.globalAlpha = f * 0.22; ctx.strokeStyle = tc.shield; ctx.lineWidth = 8 * f + 2; ctx.beginPath(); ctx.arc(0, 0, tt.r, tt.th - (P.ARC * ak / 2) / tt.r, tt.th + (P.ARC * ak / 2) / tt.r); ctx.stroke(); } ctx.globalAlpha = 1;
       if (pw.reach > 0) { ctx.globalAlpha = 0.16 + 0.06 * Math.sin(t * 8); ctx.strokeStyle = PCOL.reach; ctx.lineWidth = 36; ctx.beginPath(); ctx.arc(0, 0, s.r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
-      if (pw.magnet > 0) { ctx.save(); ctx.strokeStyle = PCOL.magnet; ctx.globalAlpha = 0.25; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]); ctx.lineDashOffset = -t * 30; for (let r = 60; r < 210; r += 50) { ctx.beginPath(); ctx.arc(0, 0, r, s.th - 0.7, s.th + 0.7); ctx.stroke(); } ctx.restore(); }
+      if (pw.magnet > 0) { ctx.save(); ctx.strokeStyle = PCOL.magnet; ctx.globalAlpha = 0.25; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]); ctx.lineDashOffset = -t * 30; for (let r = 60; r < 210; r += 50) { ctx.beginPath(); ctx.arc(0, 0, r, s.th - 0.7, s.th + 0.7); ctx.stroke(); } ctx.setLineDash([]); ctx.globalAlpha = 0.5; ctx.lineWidth = 1.2; const mx = Math.cos(s.th) * s.r, my = Math.sin(s.th) * s.r; for (const q of s.shots) if (q.mag) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(Math.cos(q.a) * q.r, Math.sin(q.a) * q.r); ctx.stroke(); } ctx.restore(); }
       if (pw.freeze > 0) { ctx.fillStyle = `rgba(150,230,255,${0.08 + 0.03 * Math.sin(t * 6)})`; ctx.fillRect(-R, -R, R * 2, R * 2); }
+      if (pw.laser > 0 && s.lz !== undefined) { const c = Math.cos(s.lz), sn = Math.sin(s.lz), end = P.SPAWN_R + 30, fade = pw.laser < 90 ? (Math.floor(t * 10) % 2 ? 0.35 : 1) : 1; ctx.save(); ctx.globalAlpha = fade; ctx.lineCap = "round"; ctx.shadowColor = PCOL.laser; ctx.shadowBlur = 20; ctx.strokeStyle = PCOL.laser; ctx.lineWidth = 7 + Math.sin(t * 40); ctx.beginPath(); ctx.moveTo(c * P.CORE, sn * P.CORE); ctx.lineTo(c * end, sn * end); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore(); }
       // shields (drawn with the core's slow drift)
       ctx.save(); ctx.translate(dX, dY);
       const st = s.acid > 0 ? ELCOL.acid : s.frost > 0 ? ELCOL.frost : s.volt > 0 ? ELCOL.volt : null, shieldCol = st || (pw.wide > 0 ? PCOL.wide : tc.shield), style = T.shield;
@@ -460,6 +468,7 @@
       function sword(th) { const len = P.BLADE_R, c = Math.cos(th), sn = Math.sin(th), nx = -sn, ny = c, wd = 7; ctx.save(); ctx.shadowColor = PCOL.sword; ctx.shadowBlur = 18; ctx.fillStyle = "#fff4e6"; ctx.beginPath(); ctx.moveTo(c * (P.CORE + 10) + nx * wd, sn * (P.CORE + 10) + ny * wd); ctx.lineTo(c * (len - 12) + nx * 2.5, sn * (len - 12) + ny * 2.5); ctx.lineTo(c * (len + 6), sn * (len + 6)); ctx.lineTo(c * (len - 12) - nx * 2.5, sn * (len - 12) - ny * 2.5); ctx.lineTo(c * (P.CORE + 10) - nx * wd, sn * (P.CORE + 10) - ny * wd); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = PCOL.sword; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = "#ffcf9a"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(c * (P.CORE + 12) + nx * 13, sn * (P.CORE + 12) + ny * 13); ctx.lineTo(c * (P.CORE + 12) - nx * 13, sn * (P.CORE + 12) - ny * 13); ctx.stroke(); ctx.restore(); }
       if (tw) arc(s.th + Math.PI, true, false);
       if (mod.aegis && (s.holdRun || 0) <= P.FATIGUE) arc(s.th + Math.PI, true, true);
+      if (s.buddy > 0 && !blade && !tw) { const hb = half * (s.buddy > 1 ? 0.5 : 0.25), th = s.th + Math.PI; ctx.save(); ctx.lineCap = "round"; ctx.globalAlpha = 0.8; ctx.shadowColor = PCOL.buddy; ctx.shadowBlur = 12; ctx.strokeStyle = PCOL.buddy; ctx.lineWidth = 7; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.arc(0, 0, s.r, th - hb, th + hb); ctx.stroke(); ctx.restore(); }
       if (blade) sword(s.th); else arc(s.th, false, false);
       if (s.coop) { const h2 = (P.ARC * s.arcK * (pw.magnet > 0 ? 1.55 : 1) / 2) / Math.max(s.r2, 1); ctx.save(); ctx.lineCap = "round"; ctx.shadowColor = "#ff7ad9"; ctx.shadowBlur = 16; ctx.strokeStyle = "#ff7ad9"; ctx.lineWidth = 9; ctx.setLineDash([16, 6]); ctx.beginPath(); ctx.arc(0, 0, s.r2, s.th2 - h2, s.th2 + h2); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, s.r2, s.th2 - h2 + 0.03, s.th2 + h2 - 0.03); ctx.stroke(); ctx.restore(); }
       // score multiplier: a quarter of the ring just outside the spawn radius, hugging it. It fills as the combo builds; a new tier sends a shockwave out from the number that spreads round the whole circle.
@@ -483,6 +492,7 @@
         const [x, y] = pos(sh.a, sh.r), sz = sh.size, ty = sh.type;
         if (TYPES[ty].power) { const k = 1 + 0.12 * Math.sin(t * 6), pc = PCOL[ty], age = Math.min(1, (s.t - sh.t0) / 14); ctx.save(); ctx.translate(x, y); ctx.scale(age, age); ctx.translate(-x, -y); ctx.shadowColor = pc; ctx.shadowBlur = 14; ctx.lineWidth = 3; ctx.strokeStyle = pc; circ(ctx, x, y, (sz + 4) * k); ctx.stroke(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(8,11,23,.62)"; circ(ctx, x, y, sz + 3); ctx.fill(); icon(ctx, ty, x, y, sz * 0.78, pc); ctx.restore(); continue; }
         if (T.solid) solidEnemy(ctx, T, sh, s, ui, x, y, sz); else drawEnemy(ctx, T, sh, s, ui);
+        if (sh.cr) crMark(ctx, sh.cr, x, y, sz, t);
         if (ty === "mine" && sh.armed) { const f = (s.t - sh.armed) / P.MINE_FUSE, blink = Math.sin(f * f * 90) > 0; ctx.strokeStyle = blink ? "#ff5a5a" : "#7a2a2a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, sz + 5, -1.5708, -1.5708 + TAU * Math.max(0, 1 - f)); ctx.stroke(); if (!T.zombie) { ctx.fillStyle = blink ? "#ff5a5a" : "#3a1a1a"; ctx.fillRect(x - 3, y - 3, 6, 6); } }
       }
       for (const b of V.bolts) { ctx.strokeStyle = PCOL.chain; ctx.shadowColor = PCOL.chain; ctx.shadowBlur = 10; ctx.lineWidth = 2.5; ctx.globalAlpha = Math.min(1, b.l * 5); ctx.beginPath(); ctx.moveTo(b.x0, b.y0); for (let i = 1; i < 4; i++) { const f = i / 4; ctx.lineTo(b.x0 + (b.x1 - b.x0) * f + (Math.random() - 0.5) * 12, b.y0 + (b.y1 - b.y0) * f + (Math.random() - 0.5) * 12); } ctx.lineTo(b.x1, b.y1); ctx.stroke(); ctx.shadowBlur = 0; } ctx.globalAlpha = 1;
@@ -967,7 +977,7 @@
     if (locked) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.font = k.F(900, cs * 0.5); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", x, y); ctx.textBaseline = "alphabetic"; return; }
     if (e.power) { ctx.save(); ctx.strokeStyle = PCOL[e.power]; ctx.lineWidth = 2; circ(ctx, x, y, R * 1.05); ctx.stroke(); icon(ctx, e.power, x, y, R * 0.7, PCOL[e.power]); ctx.restore(); return; }
     const ty = e.type || "dart", Tt = TYPES[ty], sc = Math.min(3, (cs * 0.3) / (Tt.size * 1.28));
-    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); drawEnemy(ctx, T, { type: ty, a: Math.PI, r: 0, size: Tt.size, t0: -999, hp: Tt.hp || 1, el: e.el, phase: 1, orb: 0 }, { t: 0 }, ui_ref); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); drawEnemy(ctx, T, { type: ty, a: Math.PI, r: 0, size: Tt.size, t0: -999, hp: Tt.hp || 1, el: e.el, phase: 1, orb: 0 }, { t: 0 }, ui_ref); if (e.cr) crMark(ctx, e.cr, 0, 0, Tt.size, ui_ref ? ui_ref.time : 0); ctx.restore();
   }
   let ui_ref = null;
   function drawCodex(ui, k) {
@@ -976,7 +986,7 @@
     ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.5); ctx.fillText("CODEX", L, Tp + u * 0.5); ctx.fillStyle = DIM; ctx.font = F(700, u * 0.75); ctx.fillText(found + " / " + CODEX.length + " found", L + u * 6.2, Tp + u * 0.45);
     cx.rects[CODEX.length] = backRect(ui, k);
     const bot = k.B - u * 0.6, top = Tp + u * 1.9, gx0 = L, gx1 = land ? W * 0.56 : Rr, gap = u * 0.3, gw = gx1 - gx0, panelH = land ? 0 : u * 10.5, gh = bot - top - panelH;
-    const cols = clamp(Math.floor(gw / (u * 3.6)), 4, 10); let cs = Math.min(u * 4.4, (gw - gap * (cols - 1)) / cols); const cats = ["ENEMIES", "ELEMENTS", "POWERUPS"];
+    const cols = clamp(Math.floor(gw / (u * 3.6)), 4, 10); let cs = Math.min(u * 4.4, (gw - gap * (cols - 1)) / cols); const cats = ["ENEMIES", "ELEMENTS", "CARRIERS", "POWERUPS"];
     let rowsTot = 0; for (const c of cats) rowsTot += Math.ceil(CODEX.filter((e) => e.cat === c).length / cols); const need = rowsTot * (cs + gap) + cats.length * u * 1.2; if (need > gh) cs = Math.max(u * 1.6, cs * gh / need);
     let y = top; const sel = CODEX[cx.sel];
     for (const c of cats) { ctx.textAlign = "left"; ctx.fillStyle = DIM; ctx.font = F(800, u * 0.65); ctx.fillText(c, gx0, y + u * 0.7); y += u * 1.1; const list = CODEX.map((e, i) => [e, i]).filter((q) => q[0].cat === c);
@@ -989,9 +999,9 @@
     if (sel) { const lk = !known(sel), ic = u * 3.2; ctx.fillStyle = "rgba(255,255,255,.06)"; rrect(ctx, px + u * 0.7, py + u * 0.7, ic, ic, 10); ctx.fill(); codexIcon(k, sel, px + u * 0.7 + ic / 2, py + u * 0.7 + ic / 2, ic * 1.15, lk);
       ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = F(900, u * 1.15); ctx.fillText(lk ? "???" : sel.name, px + u * 1.2 + ic, py + u * 1.7); ctx.fillStyle = DIM; ctx.font = F(700, u * 0.62); ctx.fillText({ ENEMIES: "ENEMY", ELEMENTS: "ELEMENT", POWERUPS: "POWERUP" }[sel.cat] + (lk ? "  ·  not discovered yet" : ""), px + u * 1.2 + ic, py + u * 2.45);
       let ty = py + u * 0.7 + ic + u * 1.1; const tw = pw - u * 1.4; ctx.fillStyle = FG === "#fff" ? "rgba(235,242,255,.95)" : FG; ctx.font = F(600, u * 0.78);
-      const lines = lk ? [sel.type ? "Reach wave " + sel.wave + " to meet this enemy." : sel.el ? "Appears from wave " + sel.wave + "." : "Collect this powerup to learn about it."] : [sel.line].concat(wrap(ctx, sel.tip || "", tw));
+      const lines = lk ? [sel.cr ? "Appears from wave " + sel.wave + "." : sel.type ? "Reach wave " + sel.wave + " to meet this enemy." : sel.el ? "Appears from wave " + sel.wave + "." : "Collect this powerup to learn about it."] : [sel.line].concat(wrap(ctx, sel.tip || "", tw));
       for (const ln of lk ? wrap(ctx, lines[0], tw) : [].concat(...lines.map((q) => (typeof q === "string" ? wrap(ctx, q, tw) : q)))) { if (ty > py + ph - u * 1.4) break; ctx.fillText(ln, px + u * 0.7, ty); ty += u * 1.05; }
-      if (!lk && sel.type) { const Tt = TYPES[sel.type], sp = Tt.speed > 1.3 ? "fast" : Tt.speed < 0.7 ? "slow" : "medium"; ctx.fillStyle = DIM; ctx.font = F(700, u * 0.64); ctx.fillText("First seen wave " + sel.wave + "  ·  " + (Tt.hp || 1) + (Tt.hp > 1 ? " hits" : " hit") + "  ·  " + sp + "  ·  " + (Tt.harmless ? "harmless" : Tt.pts + (Tt.pts === 1 ? " pt" : " pts")), px + u * 0.7, py + ph - u * 0.7); } }
+      if (!lk && sel.type && !sel.cr) { const Tt = TYPES[sel.type], sp = Tt.speed > 1.3 ? "fast" : Tt.speed < 0.7 ? "slow" : "medium"; ctx.fillStyle = DIM; ctx.font = F(700, u * 0.64); ctx.fillText("First seen wave " + sel.wave + "  ·  " + (Tt.hp || 1) + (Tt.hp > 1 ? " hits" : " hit") + "  ·  " + sp + "  ·  " + (Tt.harmless ? "harmless" : Tt.pts + (Tt.pts === 1 ? " pt" : " pts")), px + u * 0.7, py + ph - u * 0.7); } }
   }
 
   // ---------------------------------------------------------------- bot arena
@@ -1254,6 +1264,30 @@
         ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = "#6ec6ff"; ctx.font = F(900, fs); ctx.fillText("+" + shv + " SHARDS", W / 2, H / 2 - fs * 0.35); ctx.fillStyle = "#ffd24d"; ctx.fillText("+" + cnv + " BONUS COINS", W / 2, H / 2 + fs * 1.05); ctx.globalAlpha = 1; } }
   }
 
+  // "killed by" card at the bottom of the death frame: a tiny looping diorama of the enemy hitting the core, plus its codex entry
+  // the ring that shows an enemy is carrying something: orange + fuse spark = bomb, gold = coins, blue = ward
+  function crMark(ctx, cr, x, y, sz, t) {
+    const col = cr === "bomb" ? "#ff8a3c" : cr === "coin" ? "#ffd24d" : "#7ad0ff", rr = sz + 5 + Math.sin(t * 8) * 0.8; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.shadowColor = col; ctx.shadowBlur = 8;
+    if (cr === "bomb") { ctx.setLineDash([5, 3]); ctx.lineDashOffset = -t * 20; circ(ctx, x, y, rr); ctx.stroke(); ctx.setLineDash([]); const fa = t * 5; ctx.fillStyle = Math.sin(t * 30) > 0 ? "#fff6c0" : "#ff5a2a"; circ(ctx, x + Math.cos(fa) * rr, y + Math.sin(fa) * rr, 2.6); ctx.fill(); }
+    else { circ(ctx, x, y, rr); ctx.stroke(); if (cr === "coin") { ctx.fillStyle = col; for (let i = 0; i < 3; i++) { const a = t * 2 + i * TAU / 3; circ(ctx, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2); ctx.fill(); } } }
+    ctx.restore();
+  }
+  function drawKilledBy(ui, k, fr, a) {
+    const { ctx, u, F } = k, lh = V.lastHit, ty = TYPES[lh.type] ? lh.type : "dart", ce = CODEX.find((c) => c.id === ty) || {}, nm = (lh.el ? ELNAME[lh.el] + " " : "") + (ce.name || ty.toUpperCase());
+    const m = u * 0.5, h = Math.min(fr.h * 0.4, u * 4.4), x = fr.x + m, y = fr.y + fr.h - h - m, w = fr.w - m * 2, dw = Math.min(h * 1.7, w * 0.36); ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = "rgba(6,8,20,.88)"; rrect(ctx, x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = "rgba(255,107,125,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+    // diorama: the core on the right, the killer sliding in from the left on a loop, a flash when it lands
+    ctx.save(); rrect(ctx, x + 4, y + 4, dw, h - 8, 9); ctx.clip(); ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(x + 4, y + 4, dw, h - 8);
+    const cyD = y + h / 2, coreX = x + 4 + dw * 0.78, cr = h * 0.13, p = (ui.time * 0.7) % 1, ex = x + 4 + dw * (0.08 + 0.62 * Math.min(1, p / 0.8)); ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1; circ(ctx, coreX, cyD, cr * 2.4); ctx.stroke();
+    ctx.fillStyle = (k.tc && k.tc.core) || "#ffd24d"; circ(ctx, coreX, cyD, cr); ctx.fill(); if (p > 0.8) { ctx.globalAlpha = a * (1 - (p - 0.8) / 0.2); ctx.fillStyle = "#ff6b7d"; circ(ctx, coreX, cyD, cr * (1.3 + (p - 0.8) * 6)); ctx.fill(); ctx.globalAlpha = a; }
+    if (p <= 0.8) { const Tt = TYPES[ty], sc = Math.min(2.4, (h * 0.32) / (Tt.size * 1.28)); ctx.save(); ctx.translate(ex, cyD); ctx.scale(sc, sc); drawEnemy(ctx, T, { type: ty, a: Math.PI, r: 0, size: Tt.size, t0: -999, hp: Tt.hp || 1, el: lh.el, phase: 1, orb: 0 }, { t: 0 }, ui); ctx.restore(); }
+    ctx.restore();
+    // the codex text
+    const tx = x + dw + u * 0.9, tw = x + w - tx - u * 0.5; ctx.textAlign = "left"; ctx.fillStyle = "#ff6b7d"; ctx.font = F(800, u * 0.55); ctx.fillText("KILLED BY", tx, y + h * 0.26);
+    ctx.fillStyle = "#fff"; ctx.font = F(900, fitSz(ctx, F, 900, nm, u * 0.95, tw)); ctx.fillText(nm, tx, y + h * 0.5);
+    const line = lh.el ? ELHELP[lh.el] : ce.line || ""; ctx.fillStyle = "rgba(220,228,255,.85)"; const fs = Math.min(u * 0.6, h * 0.15); ctx.font = F(600, fs); wrap(ctx, line, tw).slice(0, 2).forEach((l, i) => ctx.fillText(l, tx, y + h * 0.5 + fs * 1.45 * (i + 1)));
+    ctx.restore(); return h + m;
+  }
   function drawOver(ui, k, s) {
     const { ctx, W, H, u, FG, DIM, F, coinIcon, shardIcon, tc } = k, ov = overLayout(ui), fr = ov.frame, pn = ov.panel, a = Math.min(1, (ui.time - (ui.overShown || (ui.overShown = ui.time))) * 2);
     ctx.fillStyle = `rgba(5,7,16,${0.35 * a})`; ctx.fillRect(0, 0, W, H);
@@ -1270,7 +1304,14 @@
     const tch = isTouch(ui), canUp = affordNode(ui) >= 0, defs = [["RETRY", tch ? "tap anywhere" : "or press space", tc.shield], [ui.replaySaved === ui.runId ? "SAVED ✓" : "SAVE REPLAY", tch ? "" : "or press R", "#ff9a5a"], ["MENU", tch ? "" : "or press Q", "#b0b8d0"], [canUp ? "UPGRADE ◆" : "STYLES", canUp ? "you can buy a skill" : tch ? "" : "or press S", "#ffd24d"]];
     defs.forEach((d, i) => { const r = { x: bx + (i % 2) * (bw + gap), y: y + ((i / 2) | 0) * (bh + gap), w: bw, h: bh }; V.over.rects[i] = r;
       btn(k, r, d[0], { sel: i === 0 && performance.now() > ui.overAt, col: d[2], sub: d[1], size: u * 0.95 }); });
-    if (V.over.msgT > 0) { ctx.globalAlpha = Math.min(1, V.over.msgT * 2); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 10; ctx.font = F(800, u * 0.85); ctx.fillText(V.over.msg, fr.x + fr.w / 2, fr.y + fr.h - u * 0.8); ctx.shadowBlur = 0; }
+    // a skill is affordable: make the UPGRADE button impossible to miss (pulsing glow plus a bouncing callout)
+    if (canUp && V.over.rects[3]) { const r = V.over.rects[3], t = ui.time, pu = 0.5 + 0.5 * Math.sin(t * 6), bob = Math.abs(Math.sin(t * 4)) * u * 0.35; ctx.save(); ctx.globalAlpha = a;
+      ctx.shadowColor = "#ffd24d"; ctx.shadowBlur = 12 + 18 * pu; ctx.strokeStyle = `rgba(255,210,77,${0.55 + 0.45 * pu})`; ctx.lineWidth = 3; rrect(ctx, r.x - 3, r.y - 3, r.w + 6, r.h + 6, 14); ctx.stroke(); ctx.shadowBlur = 0;
+      const txt = "NEW SKILL READY!", fs = u * 0.62; ctx.font = F(900, fs); const tw = ctx.measureText(txt).width + u * 1.2, th = fs * 1.9, bx = Math.min(r.x + r.w - tw * 0.4, k.W - tw - 6), by = r.y - th * 0.75 - bob;
+      ctx.fillStyle = "#ffd24d"; rrect(ctx, bx, by, tw, th, th / 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + tw * 0.3, by + th - 1); ctx.lineTo(bx + tw * 0.3 + fs * 0.6, by + th + fs * 0.6); ctx.lineTo(bx + tw * 0.3 + fs * 1.2, by + th - 1); ctx.fill();
+      ctx.fillStyle = "#1a1300"; ctx.textAlign = "center"; ctx.fillText(txt, bx + tw / 2, by + th * 0.68); ctx.restore(); }
+    const kh = V.lastHit ? drawKilledBy(ui, k, fr, a) : 0;
+    if (V.over.msgT > 0) { ctx.globalAlpha = Math.min(1, V.over.msgT * 2); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 10; ctx.font = F(800, u * 0.85); ctx.fillText(V.over.msg, fr.x + fr.w / 2, fr.y + fr.h - kh - u * 0.8); ctx.shadowBlur = 0; }
     ctx.globalAlpha = 1;
   }
 
@@ -1338,7 +1379,7 @@
     }
     ctx.restore();
     if (sh.msgT > 0) { ctx.globalAlpha = Math.min(1, sh.msgT * 2); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = tc.shield; ctx.shadowBlur = 10; ctx.font = F(800, u * 0.95); ctx.fillText(sh.msg, W / 2, Tp + u * 3.4); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
-    ctx.textAlign = "center"; ctx.fillStyle = "rgba(220,230,255,.7)"; ctx.font = F(700, u * 0.62); ctx.fillText(ptr ? (sh.hint > 0 ? "HOLD the selected item to confirm" : "TAP to select  ·  HOLD to buy") : "TAP · next      HOLD · select", W / 2, k.B - u * 0.1);
+    if (styles || W > H * 1.1) { ctx.textAlign = "center"; ctx.fillStyle = "rgba(220,230,255,.7)"; ctx.font = F(700, u * 0.62); ctx.fillText(ptr ? (sh.hint > 0 ? "HOLD the selected item to confirm" : "TAP to select  ·  HOLD to buy") : "TAP · next      HOLD · select", W / 2, k.B - u * 0.1); }
     for (const p of V.sp) { ctx.globalAlpha = Math.max(0, p.l / p.m); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } ctx.globalAlpha = 1;
   }
   root.Shell.boot(G); root.__lab.V = V;

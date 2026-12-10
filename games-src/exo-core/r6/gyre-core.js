@@ -39,6 +39,14 @@
       { id: "a4", name: "Prospector", desc: "+50% shards from every wave", cost: 21 },
       { id: "a5", name: "Arsenal", desc: "capstone: every third wave starts with a free sword and wide shield", cost: 36 },
     ],
+    // the CARRIERS lane: some enemies carry something. Bombs blow up enemies near them when you block them, coin carriers pay out, wards give you armour.
+    carriers: [
+      { id: "m1", name: "Demolition I", desc: "bomb carriers turn up more often (1 in 14 instead of 1 in 20)", cost: 4 },
+      { id: "m2", name: "Big Bang", desc: "bomb blasts are half as big again", cost: 8 },
+      { id: "m3", name: "Gold Rush", desc: "coin carriers are twice as common and pay double", cost: 10 },
+      { id: "m4", name: "Demolition II", desc: "1 in 10 enemies carries a bomb", cost: 18 },
+      { id: "m5", name: "Chain Reaction", desc: "capstone: bombs caught in a blast go off too, and every blast is bigger", cost: 30 },
+    ],
     // the DROPS lane: which powerups can appear in a run. wide / slow / armour / life start unlocked; the stronger ones are bought here, in order.
     drops: [
       { id: "p1", name: "Twin Shield", desc: "unlocks the Twin Shield powerup", cost: 3 },
@@ -50,18 +58,19 @@
     ],
   };
   function mods(up) {
-    const m = { arc: 1, spin: 1, maxLives: P.LIVES, armour0: 0, lastChance: false, regen: 0, resist: 1, tol: 0, aegis: false, sats: 0, sw: false, swCd: 1200, swKill: 0, swR: 105, quick: false, start: 1, windfall: false, pwLong: 1, lucky: false, swordK: 1, shardK: 1, arsenal: false, tide: 0.12 };
+    const m = { arc: 1, spin: 1, maxLives: P.LIVES, armour0: 0, lastChance: false, regen: 0, resist: 1, tol: 0, aegis: false, sats: 0, sw: false, swCd: 1200, swKill: 0, swR: 105, quick: false, start: 1, windfall: false, pwLong: 1, lucky: false, swordK: 1, shardK: 1, arsenal: false, tide: 0.12, bombP: 0.05, blastR: 46, coinP: 0.04, coinK: 1, chain: false };
+    if (up.m1) m.bombP = 0.07; if (up.m4) m.bombP = 0.1; if (up.m2) m.blastR = 69; if (up.m3) { m.coinP = 0.08; m.coinK = 2; } if (up.m5) { m.chain = true; m.blastR += 20; }
     if (up.a1) m.pwLong = 1.25; if (up.a2) m.lucky = true; if (up.a3) m.swordK = 2; if (up.a4) m.shardK = 1.5; if (up.a5) m.arsenal = true;
     if (up.h1) m.maxLives++; if (up.h4) m.maxLives++; if (up.h2) m.armour0 = 1; if (up.h3) m.lastChance = true; if (up.h5) m.regen = 1500;
     if (up.d1) m.arc += 0.12; if (up.d3) m.arc += 0.12; if (up.d2) m.resist = 0.5; if (up.d4) m.tol = 4; if (up.d5) m.sats = 2; if (up.d6) { m.sats = 3; m.aegis = true; }
     if (up.o6) m.tide = 0.24; if (up.o1) m.spin += 0.1; if (up.o3) m.spin += 0.1; if (up.o2) m.sw = true; if (up.o4) m.swKill = 45; if (up.o5) { m.spin += 0.15; m.swCd = 720; m.swR = 135; m.sw = true; }
-    m.powers = ["wide", "slow", "armour", "heart"]; const add = (k, ...l) => { if (up[k]) m.powers.push(...l); }; add("p1", "twin"); add("p2", "nova"); add("p3", "magnet", "double"); add("p4", "chain"); add("p5", "sword"); add("p6", "freeze", "sentinel");
+    m.powers = ["wide", "slow", "armour", "heart", "laser", "buddy"]; const add = (k, ...l) => { if (up[k]) m.powers.push(...l); }; add("p1", "twin"); add("p2", "nova"); add("p3", "magnet", "double"); add("p4", "chain"); add("p5", "sword"); add("p6", "freeze", "sentinel");
     return m;
   }
   const ELEMENTS = ["fire", "acid", "frost", "volt"];
   // the powerups that can drop (aim / reach / gold were cut to keep the screen readable; their code stays so old replays still play)
-  const POWERS = ["wide", "slow", "armour", "twin", "nova", "chain", "heart", "sword", "freeze", "magnet", "double", "sentinel"];
-  const PDUR = { sentinel: 900, freeze: 200, magnet: 540, double: 600, sword: 480, wide: 720, twin: 600, slow: 420, aim: 720, reach: 720, chain: 600, gold: 900 }; // ticks of *threat time* (they only run while enemies are on screen)
+  const POWERS = ["wide", "slow", "armour", "twin", "nova", "chain", "heart", "sword", "freeze", "magnet", "double", "sentinel", "laser", "buddy"];
+  const PDUR = { laser: 360, sentinel: 900, freeze: 200, magnet: 540, double: 600, sword: 480, wide: 900, twin: 750, slow: 420, aim: 720, reach: 720, chain: 600, gold: 900 }; // ticks of *threat time* (they only run while enemies are on screen)
   const COINV = { dart: 1, swift: 1, drifter: 1, splitter: 4, mine: 4, star: 3, bouncer: 4, zigzag: 2, phantom: 3, orbiter: 4, hive: 5, brute: 7, gnat: 1, charger: 4, juggernaut: 12 }, INV = 45, POWV = 105;
   const TYPES = {
     dart:     { size: 7,  speed: 1.0,  pts: 1, shape: "circle" },
@@ -92,6 +101,8 @@
     heart: { size: 10, speed: 1, pts: 0, harmless: true, power: "heart" },
     sword: { size: 10, speed: 1, pts: 0, harmless: true, power: "sword" },
     sentinel: { size: 10, speed: 1, pts: 0, harmless: true, power: "sentinel" },
+    laser: { size: 10, speed: 1, pts: 0, harmless: true, power: "laser" },
+    buddy: { size: 10, speed: 1, pts: 0, harmless: true, power: "buddy" },
     freeze: { size: 10, speed: 1, pts: 0, harmless: true, power: "freeze" },
     magnet: { size: 10, speed: 1, pts: 0, harmless: true, power: "magnet" },
     double: { size: 10, speed: 1, pts: 0, harmless: true, power: "double" },
@@ -102,7 +113,7 @@
   function init(seed, opts) {
     const up = (opts && opts.up) || {}, mod = mods(up);
     const s = { sa: 0, sent: { out: false, a: 0, calm: 0 }, seed, zen: !!(opts && opts.zen), up, mod, maxLives: mod.maxLives, shards: 0, acid: 0, frost: 0, volt: 0, swCd: mod.swCd, lc: false, regenT: 0, arcK: 1, rng: (seed * 2654435761) | 0, t: 0, th: 0, r: 100, prev: false, shots: [], sched: [], lives: mod.maxLives, score: 0, combo: 0, over: false, nospawn: false, fxOn: false, fx: [],
-      pw: { sentinel: 0, freeze: 0, magnet: 0, double: 0, sword: 0, wide: 0, twin: 0, slow: 0, aim: 0, reach: 0, chain: 0, gold: 0 }, pwIdx: 0, bag: [], armour: mod.armour0, inv: 0, coins: 0, aim: null, threat: false, wave: 0, waveHits: 0, waveStart: 0, rest: 60, deathBy: null,
+      pw: { laser: 0, sentinel: 0, freeze: 0, magnet: 0, double: 0, sword: 0, wide: 0, twin: 0, slow: 0, aim: 0, reach: 0, chain: 0, gold: 0 }, pwIdx: 0, bag: [], armour: mod.armour0, inv: 0, coins: 0, aim: null, threat: false, wave: 0, waveHits: 0, waveStart: 0, rest: 60, deathBy: null,
       ev: { shocks: 0, bounces: 0, presses: 0, kills: 0, hits: 0, near: 0, far: 0, holdTicks: 0, heals: 0, pw: 0, flaw: 0, armourHits: 0, absorbed: 0, kBy: {}, hBy: {}, pBy: {} } };
     s.wave = Math.max(mod.start, (opts && opts.start) || 1) - 1; s.startWave = s.wave + 1; s.nofair = !!(opts && opts.nofair); if (opts && opts.coop) { s.coop = true; s.th2 = Math.PI; s.r2 = 100; s.prev2 = false; } if (opts && opts.vs) { s.vs = true; s.outbox = []; s.dens = opts.density || 0.45; } s.shardFrom = (opts && opts.shardFrom) || 0; // checkpoint runs only earn shards for waves beyond the old best
     return s;
@@ -194,10 +205,12 @@
     fx(s, { k: "wave", w });
   }
   const baseSpeed = (w) => Math.min(P.VMAX, P.V0 + P.VW * (w - 1) + (P.VW2 - P.VW) * Math.max(0, w - P.GATE));
+  function hash01(a, b) { let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b | 0, 0xc2b2ae35); h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
   function spawnShot(s, e) {
     const T = TYPES[e.type], v = baseSpeed(s.wave) * T.speed;
     const sh = { type: e.type, a: e.a, r: P.SPAWN_R, v: T.power ? POWV : v, t0: s.t, size: T.size, pat: e.pat, hp: T.hp || 1 };
     let el = e.el; if (!el && s.wave >= 12 && !T.power && !T.harmless && rnd(s) < Math.min(0.3, 0.04 * (s.wave - 11))) el = ELEMENTS[Math.floor(rnd(s) * Math.min(4, Math.floor((s.wave - 11) / 2) + 1))]; if (el) { sh.el = el; if (el === "fire") sh.v *= 1.3; }
+    if (!T.power && !T.harmless && !s.vs && e.pat !== "sent") { const q = hash01(s.seed, s.mc = (s.mc || 0) + 1), m = s.mod; if (s.wave >= 2 && q < m.bombP) sh.cr = "bomb"; else if (q >= 0.5 && q < 0.5 + m.coinP) sh.cr = "coin"; else if (s.wave >= 4 && q >= 0.9 && q < 0.915) sh.cr = "ward"; }
     if (e.type === "orbiter") { sh.orb = 0; sh.dir = rnd(s) < 0.5 ? -1 : 1; sh.phase = 0; }
     if (e.type === "drifter") sh.drift = e.drift !== undefined ? e.drift : (rnd(s) < 0.5 ? -1 : 1) * (0.55 + rnd(s) * 0.4);
     s.shots.push(sh);
@@ -209,6 +222,7 @@
     if (s.inv > 0) { s.ev.absorbed++; fx(s, { k: "fizzle", a: sh.a }); return; }
     s.inv = INV;
     if (s.armour > 0) { s.armour--; s.ev.armourHits++; fx(s, { k: "armour", left: s.armour, a: sh.a }); return; }
+    if (s.buddy > 0) { s.buddy--; fx(s, { k: "buddy", left: s.buddy }); }
     s.lives -= 1; if (s.zen && s.lives < 1) s.lives = 1; s.combo = 0; s.waveHits++; s.ev.hits++; s.ev.hBy[sh.type] = (s.ev.hBy[sh.type] || 0) + 1; const pk = sh.pat || 'split'; s.ev.pBy[pk] = (s.ev.pBy[pk] || 0) + 1;
     fx(s, { k: "hit", a: sh.a, type: sh.type, el: sh.el });
     if (s.lives <= 0) {
@@ -229,12 +243,23 @@
     const pts = (TYPES[sh.type].pts * mult + (far ? 1 : 0)) * (s.pw.double > 0 ? 2 : 1);
     const cn = Math.ceil((COINV[sh.type] || 1) * (s.pw.gold > 0 ? 2 : 1) * (s.mod.windfall ? 1.25 : 1)); s.coins += cn; if (s.mod.swKill) s.swCd -= s.mod.swKill; s.score += pts + (sh.el ? 2 : 0); s.ev.kills++; s.ev.kBy[sh.type] = (s.ev.kBy[sh.type] || 0) + 1; if (far) s.ev.far++;
     fx(s, { k: "kill", type: sh.type, a: sh.a, r: sh.r, pts, combo: s.combo, mult, far, coins: cn });
+    if (sh.cr) carrierPop(s, sh);
+  }
+  function carrierPop(s, sh) {
+    s.ev.cr = (s.ev.cr || 0) + 1;
+    if (sh.cr === "coin") { const c = 5 * s.mod.coinK; s.coins += c; fx(s, { k: "cpay", a: sh.a, r: sh.r, coins: c }); }
+    else if (sh.cr === "ward") { s.armour = Math.min(2, s.armour + 1); fx(s, { k: "ward", a: sh.a, r: sh.r }); }
+    else if (sh.cr === "bomb" && (!sh.byBlast || s.mod.chain)) { const x0 = Math.cos(sh.a) * sh.r, y0 = Math.sin(sh.a) * sh.r, R = s.mod.blastR; let n = 0;
+      for (const o of s.shots) { if (o.dead || TYPES[o.type].harmless || TYPES[o.type].power || o === sh) continue; if (Math.hypot(Math.cos(o.a) * o.r - x0, Math.sin(o.a) * o.r - y0) <= R + o.size) { o.dead = true; o.byBlast = true; n++; } }
+      s.ev.blast = (s.ev.blast || 0) + n; fx(s, { k: "bomb", a: sh.a, r: sh.r, R, n }); }
   }
   function collect(s, sh) {
     const k = TYPES[sh.type].power; s.ev.pw++; fx(s, { k: "power", p: k, a: sh.a, r: sh.r });
     if (k === "nova") { for (const o of s.shots) if (!TYPES[o.type].harmless) o.dead = true; fx(s, { k: "nova" }); }
     else if (k === "armour") s.armour = 2;
     else if (k === "heart") { if (s.lives < s.maxLives) { s.lives++; s.ev.heals++; } fx(s, { k: "heal" }); }
+    else if (k === "buddy") s.buddy = 2; // a half-size ghost shield opposite yours; no timer, shrinks on your next hit and goes on the one after
+    else if (k === "laser") { s.pw.laser = Math.round(PDUR.laser * s.mod.pwLong); if (!(s.lzv)) { s.lz = s.th + Math.PI; s.lzv = 0.03; } }
     else s.pw[k] = Math.round(PDUR[k] * (s.mod.windfall ? 1.4 : 1) * s.mod.pwLong * (k === "sword" ? s.mod.swordK : 1));
     // a twin shield earns a both-sides assault, because that is what it is for
     if (k === "twin" && s.wave >= 2) { const b = rnd(s) * TAU, ty = s.wave >= 5 ? "swift" : "dart"; for (let i = 0; i < 4; i++) s.sched.push({ at: s.t + 90 + (i >> 1) * 36, a: b + (i % 2) * Math.PI + (i >> 1) * 0.15, type: ty, pat: "pincer" }); s.sched.sort((x, y) => x.at - y.at); s.lastAt = Math.max(s.lastAt, s.sched[s.sched.length - 1].at); }
@@ -254,6 +279,10 @@
     if (s.inv > 0) s.inv--;
     s.threat = false; for (const x of s.shots) if (!TYPES[x.type].harmless) { s.threat = true; break; }
     if (s.threat) for (const k in s.pw) if (s.pw[k] > 0) s.pw[k]--;
+    // laser: a beam from the core that sweeps on its own, drifting and now and then changing direction; it destroys whatever it touches
+    if (s.pw.laser > 0) { const q = hash01(s.seed ^ 0x51ed, s.t); s.lzv = (s.lzv || 0.03) + (q - 0.5) * 0.004; if (q < 0.006) s.lzv = -s.lzv; s.lzv = Math.max(-0.05, Math.min(0.05, Math.abs(s.lzv) < 0.018 ? Math.sign(s.lzv || 1) * 0.018 : s.lzv)); s.lz = (s.lz || 0) + s.lzv;
+      for (const o of s.shots) { if (o.dead || TYPES[o.type].harmless || TYPES[o.type].power || o.r < P.CORE + 4) continue; if (angDiff(o.a, s.lz) <= 0.05 + o.size / Math.max(o.r, 20)) { o.dead = true; s.ev.laser = (s.ev.laser || 0) + 1; fx(s, { k: "zap", a: o.a, r: o.r }); } } }
+    else s.lzv = 0;
     // aim assist: nudge the spin so the shield arrives where the most urgent shot will be (slow if it would overshoot, speed up if it would undershoot)
     let spinK = 1; s.aim = null;
     if (s.pw.aim > 0) {
@@ -306,6 +335,8 @@
       } else {
         sh.r -= sh.v * DT * sk * (sh.tf || 1); if (sh.drift) sh.a += sh.drift * DT * sk * (0.5 + 0.5 * Math.min(1, sh.r / 150));
         if (sh.type === "zigzag") sh.a += Math.cos((s.t - sh.t0) * 0.09) * 0.0252 * sk;
+        // magnet: anything near the shield is dragged along the ring toward it, and anything that slipped inside the ring is pulled back out onto it, so it can't sneak past to the core
+        sh.mag = 0; if (s.pw.magnet > 0 && !s.mp && sh.r > P.CORE + 8 && sh.r < s.r + 70) { const dd = ((sh.a - s.th) % TAU + TAU * 1.5) % TAU - Math.PI; if (Math.abs(dd) < 1.0) { sh.mag = 1; sh.a -= Math.sign(dd) * Math.min(Math.abs(dd), 0.035 * sk); if (sh.r < s.r) sh.r = Math.min(s.r, sh.r + 2.6 * sk); } }
       }
       // splitter and hive break apart once they are close enough
       if (sh.type === "splitter" && sh.r <= P.SPLIT_R) {
@@ -320,13 +351,14 @@
       }
       // the shield: overlap in radius AND within the arc's half-width. Phantoms slip through while faded.
       const solid = sh.type !== "phantom" || ((s.t - sh.t0) % 130) < 75; sh.ghost = !solid;
-      const blade = s.pw.sword > 0, inBand = blade ? (sh.r <= P.BLADE_R && sh.r >= P.CORE + 4) : Math.abs(sh.r - s.r) <= sh.size + 3 + s.mod.tol + (s.pw.reach > 0 ? 12 : 0) + (s.pw.magnet > 0 ? 12 : 0);
+      const blade = s.pw.sword > 0, inBand = blade ? (sh.r <= P.BLADE_R && sh.r >= P.CORE + 4) : Math.abs(sh.r - s.r) <= sh.size + 3 + s.mod.tol + (s.pw.reach > 0 ? 12 : 0) + (s.pw.magnet > 0 ? 12 : 0) + (sh.r < s.r && !s.holdRun ? 6 : 0);
       let ok = false, half = 0, d = 9;
       if (!(sh.cool > 0) && solid && inBand) {
         // sword: the shield becomes a straight blade from the core out to BLADE_R, so the radius no longer matters, only the angle
         if (blade) { d = angDiff(sh.a, s.th); half = Math.asin(Math.min(1, (P.BLADE_W * s.arcK + sh.size) / Math.max(sh.r, 20))); if (Math.abs(sh.r - s.r) <= sh.size + 3 + s.mod.tol) half = Math.max(half, (P.ARC * s.arcK * 0.4 / 2 + sh.size) / Math.max(s.r, 1)); /* small guard shield on the blade */ ok = d <= half; }
         else { half = (P.ARC * s.arcK * (s.pw.magnet > 0 ? 1.55 : 1) / 2 + sh.size) / Math.max(s.r, 1); d = angDiff(sh.a, s.th); ok = d <= half; }
         if (!ok && s.pw.twin > 0) { const d1 = angDiff(sh.a, s.th + Math.PI); if (d1 <= half) { ok = true; d = d1; } }
+        if (!ok && s.buddy > 0 && !blade) { const d1 = angDiff(sh.a, s.th + Math.PI); if (d1 <= (P.ARC * s.arcK * (s.buddy > 1 ? 0.5 : 0.25) / 2 + sh.size) / Math.max(s.r, 1)) { ok = true; d = d1; } }
         if (!ok && s.mod.aegis && (s.holdRun || 0) <= P.FATIGUE && angDiff(sh.a, s.th + Math.PI) <= (P.ARC * s.arcK * 0.25 + sh.size) / s.r) ok = true;
       }
       if (!ok && s.coop && !(sh.cool > 0) && solid && Math.abs(sh.r - s.r2) <= sh.size + 3 + s.mod.tol + (s.pw.reach > 0 ? 12 : 0) + (s.pw.magnet > 0 ? 12 : 0)) { const h2 = (P.ARC * s.arcK * (s.pw.magnet > 0 ? 1.55 : 1) / 2 + sh.size) / Math.max(s.r2, 1), d2 = angDiff(sh.a, s.th2); if (d2 <= h2) { ok = true; half = h2; d = d2; } }
@@ -358,6 +390,6 @@
     m.score = m.a.score; if (m.a.over || m.b.over) { m.over = true; m.winner = m.a.over && m.b.over ? 0 : m.a.over ? 2 : 1; }
   }
   const clone = (s) => ({ ...s, outbox: s.outbox ? [] : s.outbox, shots: s.shots.map((x) => ({ ...x })), sched: s.sched.map((x) => ({ ...x })), fx: [], pw: { ...s.pw }, sent: { ...s.sent }, bag: s.bag.slice(), ev: { ...s.ev, kBy: { ...s.ev.kBy }, hBy: { ...s.ev.hBy }, pBy: { ...s.ev.pBy } } });
-  const api = { CV: 4, INTRO, UPG, mods, ELEMENTS, POWERS, PDUR, COINV, INV, LW, LH, CX, CY, P, TYPES, DT, TAU, init, step, clone, send, vsInit, vsStep, angDiff, isOver: (s) => s.over, score: (s) => s.score };
+  const api = { CV: 5, INTRO, UPG, mods, ELEMENTS, POWERS, PDUR, COINV, INV, LW, LH, CX, CY, P, TYPES, DT, TAU, init, step, clone, send, vsInit, vsStep, angDiff, isOver: (s) => s.over, score: (s) => s.score };
   if (typeof module !== "undefined") module.exports = api; else root.GyreCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

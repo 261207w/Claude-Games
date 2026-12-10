@@ -37,7 +37,7 @@
   A.wave = () => { tone(392, 0.18, "sine", 0.16); tone(523, 0.28, "sine", 0.16, 0, 0.12); };
   A.clear = (flawless) => { (flawless ? [523, 659, 784, 1047] : [440, 554]).forEach((f, i) => tone(f, 0.22, "sine", 0.15, 0, i * 0.07)); };
   A.heal = () => tone(440, 0.4, "sine", 0.2, 880);
-  A.power = (p) => { const b = { wide: 392, twin: 440, slow: 330, nova: 523, armour: 262, aim: 587, reach: 349, chain: 494, gold: 659, heart: 523, sword: 466, freeze: 698, magnet: 370, double: 622, sentinel: 554 }[p] || 440; [1, 1.25, 1.5, 2].forEach((m, i) => tone(b * m, 0.18, "sine", 0.16, 0, i * 0.045)); if (p === "nova") { noise(0.5, 0.35, 2500); tone(200, 0.5, "sawtooth", 0.12, 900); } if (p === "slow") tone(600, 0.5, "sine", 0.1, 150); };
+  A.power = (p) => { const b = { wide: 392, twin: 440, slow: 330, nova: 523, armour: 262, aim: 587, reach: 349, chain: 494, gold: 659, heart: 523, sword: 466, freeze: 698, magnet: 370, double: 622, sentinel: 554, laser: 740, buddy: 415 }[p] || 440; [1, 1.25, 1.5, 2].forEach((m, i) => tone(b * m, 0.18, "sine", 0.16, 0, i * 0.045)); if (p === "nova") { noise(0.5, 0.35, 2500); tone(200, 0.5, "sawtooth", 0.12, 900); } if (p === "slow") tone(600, 0.5, "sine", 0.1, 150); };
   A.shock = () => { noise(0.35, 0.4, 900); tone(140, 0.35, "sawtooth", 0.25, 50); };
   // each visual style gets its own voice: the same notes, a different waveform
   const VOICES = { pixel: ["square", 0.55], tube: ["sawtooth", 0.5], fire: ["sawtooth", 0.5], blip: ["square", 0.5], bubble: ["sine", 1], glow: ["sine", 1], ice: ["sine", 1], paper: ["triangle", 1], chalk: ["triangle", 1] };

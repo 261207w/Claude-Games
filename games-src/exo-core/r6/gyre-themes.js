@@ -6,7 +6,7 @@
   function poly(ctx, x, y, r, n, rot) { ctx.beginPath(); for (let i = 0; i < n; i++) { const a = rot + (i / n) * TAU, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); }
   function starPath(ctx, x, y, R, rot) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + (i / 10) * TAU - 1.5708, r = i % 2 ? R * 0.45 : R, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); }
   function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  const PCOL = { wide: "#7dff8a", twin: "#ff7ad9", slow: "#7ad0ff", nova: "#ffffff", armour: "#9fd2ff", aim: "#ffb454", reach: "#c6ff5a", chain: "#ffe14d", gold: "#ffd24d", heart: "#ff6b7d", sword: "#ff9a5a", sentinel: "#6affd0", freeze: "#9fe8ff", magnet: "#ff6ad0", double: "#ffe14d" };
+  const PCOL = { wide: "#7dff8a", twin: "#ff7ad9", slow: "#7ad0ff", nova: "#ffffff", armour: "#9fd2ff", aim: "#ffb454", reach: "#c6ff5a", chain: "#ffe14d", gold: "#ffd24d", heart: "#ff6b7d", sword: "#ff9a5a", sentinel: "#6affd0", freeze: "#9fe8ff", magnet: "#ff6ad0", double: "#ffe14d", laser: "#ff4d6d", buddy: "#b48cff" };
   const ELCOL = { fire: "#ff7a1a", acid: "#9cff3c", frost: "#8fe4ff", volt: "#ffe14d" }, ELNAME = { fire: "FLAMING", acid: "ACID", frost: "FROST", volt: "VOLT" };
   const ELHELP = { fire: "faster than normal", acid: "catch it far out, or it eats your shield for 4 s", frost: "catch it far out, or it halves your spin", volt: "catch it far out, or it jams your stance for a moment" };
   const ENEMY_INFO = {
@@ -19,6 +19,10 @@
   function icon(ctx, k, x, y, R, col) {
     ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.5, R * 0.22); ctx.lineCap = "round"; ctx.lineJoin = "round";
     const L = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+    if (k === "laser") { circ(ctx, -R * 0.55, R * 0.55, R * 0.28); ctx.fill(); ctx.lineWidth = Math.max(2, R * 0.3); L(-R * 0.45, R * 0.45, R * 0.85, -R * 0.85); ctx.restore(); return; }
+    if (k === "buddy") { ctx.beginPath(); ctx.arc(0, R * 0.25, R * 0.9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.setLineDash([R * 0.3, R * 0.25]); ctx.beginPath(); ctx.arc(0, -R * 0.25, R * 0.9, Math.PI * 0.3, Math.PI * 0.7); ctx.stroke(); ctx.restore(); return; }
+    if (k === "bomb") { circ(ctx, -R * 0.1, R * 0.15, R * 0.7); ctx.fill(); L(R * 0.3, -R * 0.35, R * 0.6, -R * 0.75); ctx.save(); ctx.fillStyle = "#fff"; circ(ctx, R * 0.68, -R * 0.85, R * 0.18); ctx.fill(); ctx.restore(); ctx.restore(); return; }
+    if (k === "blast") { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; L(Math.cos(a) * R * 0.35, Math.sin(a) * R * 0.35, Math.cos(a) * R * 0.95, Math.sin(a) * R * 0.95); } circ(ctx, 0, 0, R * 0.25); ctx.fill(); ctx.restore(); return; }
     if (k === "wide") { ctx.beginPath(); ctx.arc(0, R * 0.4, R * 0.95, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
     else if (k === "twin") { ctx.beginPath(); ctx.arc(0, 0, R * 0.85, -0.7, 0.7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, R * 0.85, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke(); }
     else if (k === "slow") { circ(ctx, 0, 0, R * 0.85); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -R * 0.5); ctx.lineTo(0, 0); ctx.lineTo(R * 0.4, R * 0.25); ctx.stroke(); }
@@ -43,8 +47,8 @@
     else if (k === "bag") { ctx.strokeRect(-R * 0.7, -R * 0.4, R * 1.4, R * 1.1); ctx.beginPath(); ctx.arc(0, -R * 0.4, R * 0.35, Math.PI, 0); ctx.stroke(); }
     ctx.restore();
   }
-  const NODEICON = { h1: "heart", h2: "armour", h3: "revive", h4: "heart", h5: "regen", d1: "wide", d2: "armour", d3: "wide", d4: "reach", d5: "twin", o1: "spin", o6: "slow", o2: "nova", o3: "spin", o4: "chain", o5: "chain", t1: "ff", t2: "clock", t3: "ff", t4: "ff", t5: "gold", d5: "shield2", d6: "twin", a1: "clock", a2: "gold", a3: "sword", a4: "gold", a5: "sword", p1: "twin", p2: "nova", p3: "magnet", p4: "chain", p5: "sword", p6: "freeze" };
-  const LANECOL = { health: "#ff6b7d", defence: "#7dffb0", offence: "#ffb454", arsenal: "#d49aff", tempo: "#7ad0ff", drops: "#ffe14d" };
+  const NODEICON = { h1: "heart", h2: "armour", h3: "revive", h4: "heart", h5: "regen", d1: "wide", d2: "armour", d3: "wide", d4: "reach", d5: "twin", o1: "spin", o6: "slow", o2: "nova", o3: "spin", o4: "chain", o5: "chain", t1: "ff", t2: "clock", t3: "ff", t4: "ff", t5: "gold", d5: "shield2", d6: "twin", a1: "clock", a2: "gold", a3: "sword", a4: "gold", a5: "sword", m1: "bomb", m2: "blast", m3: "gold", m4: "bomb", m5: "blast", p1: "twin", p2: "nova", p3: "magnet", p4: "chain", p5: "sword", p6: "freeze" };
+  const LANECOL = { health: "#ff6b7d", defence: "#7dffb0", offence: "#ffb454", arsenal: "#d49aff", tempo: "#7ad0ff", drops: "#ffe14d", carriers: "#ff8a3c" };
 
   // ---------------------------------------------------------------- neon tube: wide soft halo, coloured tube, white-hot core
   function tube(ctx, col, w, build, flick) {
@@ -177,6 +181,7 @@ const ORDER = ["classic", "neon", "retro", "paper", "zombie", "radar", "bubble",
     brute: "A heavy slab that takes three catches.", juggernaut: "The heaviest enemy. Takes five catches, and moves slowly."
   };
   const PINFO = {
+    laser: ["LASER", "A beam from the core sweeps around on its own for about six seconds and destroys anything it touches."], buddy: ["BUDDY", "A small ghost shield opposite yours. It has no timer: your next hit shrinks it and the one after that removes it."],
     wide: ["WIDE SHIELD", "Your shield gets much longer."], twin: ["TWIN SHIELD", "A second, dashed shield appears opposite yours. It flickers before it fades."], slow: ["SLOW TIME", "Every enemy moves at half speed."],
     nova: ["NOVA", "Instantly destroys every enemy near the core."], armour: ["ARMOUR", "Absorbs your next two hits."], chain: ["CHAIN", "Each catch also zaps enemies nearby."], heart: ["+1 LIFE", "Restores one life."],
     sword: ["SWORD", "Your shield becomes a fast-spinning blade from the core outwards, with a small guard shield. Radius stops mattering; only the angle does."], freeze: ["FREEZE", "Every enemy stops dead for a few seconds."], magnet: ["MAGNET", "Your shield turns magnetic: a much bigger catch zone, so near misses still count."],
@@ -185,6 +190,7 @@ const ORDER = ["classic", "neon", "retro", "paper", "zombie", "radar", "bubble",
   const CODEX = [];
   for (const k of ["dart", "star"].concat(Object.keys(C.INTRO).filter((q) => q !== "star").sort((a, b) => C.INTRO[a] - C.INTRO[b]))) CODEX.push({ id: k, cat: "ENEMIES", type: k, name: (ENEMY_INFO[k] || [k.toUpperCase()])[0], line: (ENEMY_INFO[k] || [0, ""])[1] || (k === "dart" ? "straight at the core" : "bonus target"), tip: TIPS[k], wave: C.INTRO[k] || 1 });
   for (const k of C.ELEMENTS) CODEX.push({ id: "el:" + k, cat: "ELEMENTS", el: k, name: ELNAME[k], line: ELHELP[k], tip: "Any enemy can carry an element from wave " + (11 + 2 * C.ELEMENTS.indexOf(k)) + ". The glow tells you which.", wave: 11 + 2 * C.ELEMENTS.indexOf(k) });
+  for (const [k, nm, line, tip, w] of [["bomb", "BOMB CARRIER", "blows up enemies near it when you block it", "From wave 2, about 1 in 20 enemies carries a bomb (orange ring and fuse). Block it next to a crowd. The CARRIERS skills make bombs more common and the blast bigger.", 2], ["coin", "COIN CARRIER", "pays out bonus coins when you block it", "About 1 in 25 enemies is stuffed with coins (gold ring). Gold Rush doubles both the chance and the payout.", 1], ["ward", "WARD CARRIER", "gives you a layer of armour when you block it", "Rare, from wave 4 (blue ring). Blocking it adds one armour, up to two.", 4]]) CODEX.push({ id: "cr:" + k, cat: "CARRIERS", cr: k, type: "dart", name: nm, line, tip, wave: w });
   for (const k of C.POWERS) CODEX.push({ id: "pw:" + k, cat: "POWERUPS", power: k, name: PINFO[k][0], line: PINFO[k][1], tip: "Catch the glowing pickup with your shield. Timed powerups only count down while enemies are on screen.", wave: 2 });
   for (const k in THEMES) { const c = THEMES[k].col; c.gnat = c.gnat || c.dart; c.charger = c.charger || c.swift; c.juggernaut = c.juggernaut || c.brute; }
   root.GyreThemes = { THEMES, ORDER, PCOL, ELCOL, ELNAME, ELHELP, ENEMY_INFO, CODEX, LANECOL, NODEICON, icon, tube, drawEnemy, rrect, circ, poly, starPath };
