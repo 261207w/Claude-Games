@@ -9,7 +9,7 @@
     {
       "id": "exo-core",
       "name": "Exo Core",
-      "tag": "Arcade \u00b7 one button",
+      "tag": "Arcade · one button",
       "status": "live",
       "path": "games/exo-core/",
       "cover": "games/exo-core/cover.jpg",
@@ -31,7 +31,7 @@
     {
       "id": "red-button",
       "name": "Red Button",
-      "tag": "Clicker \u00b7 keep it hot",
+      "tag": "Clicker · keep it hot",
       "status": "live",
       "path": "games/red-button/",
       "cover": "games/red-button/cover.jpg",
@@ -53,7 +53,7 @@
     {
       "id": "prism-lab",
       "name": "Prism Lab",
-      "tag": "Puzzle \u00b7 real light physics",
+      "tag": "Puzzle · real light physics",
       "status": "live",
       "path": "games/prism-lab/",
       "cover": "games/prism-lab/cover.jpg",
@@ -75,7 +75,7 @@
     {
       "id": "echo",
       "name": "Echo",
-      "tag": "3D \u00b7 fly by sound",
+      "tag": "3D · fly by sound",
       "status": "live",
       "path": "games/echo/",
       "cover": "games/echo/cover.jpg",
@@ -97,7 +97,7 @@
     {
       "id": "glimmerkin",
       "name": "Glimmerkin",
-      "tag": "Adventure \u00b7 catch & collect",
+      "tag": "Adventure · catch & collect",
       "status": "live",
       "path": "games/glimmerkin/",
       "version": "0.1.2",
@@ -120,7 +120,7 @@
     {
       "id": "glasshouse",
       "name": "Glasshouse",
-      "tag": "Seek \u00b7 wipe the fog",
+      "tag": "Seek · wipe the fog",
       "status": "live",
       "path": "games/glasshouse/",
       "version": "0.2.1",
@@ -143,7 +143,7 @@
     {
       "id": "rattle",
       "name": "Rattle",
-      "tag": "3D toy \u00b7 tilt to roll",
+      "tag": "3D toy · tilt to roll",
       "status": "live",
       "path": "games/rattle/",
       "cover": "games/rattle/cover.jpg",
@@ -166,7 +166,7 @@
     {
       "id": "flood-your-town",
       "name": "Flood your town",
-      "tag": "Sandbox \u00b7 real-map flood",
+      "tag": "Sandbox · real-map flood",
       "status": "live",
       "path": "games/flood-your-town/",
       "cover": "games/flood-your-town/cover.jpg",
@@ -188,7 +188,7 @@
     {
       "id": "interference",
       "name": "Interference",
-      "tag": "Physics \u00b7 make wave patterns",
+      "tag": "Physics · make wave patterns",
       "status": "live",
       "path": "games/interference/",
       "version": "0.1.1",
@@ -211,7 +211,7 @@
     {
       "id": "afterimage",
       "name": "Afterimage",
-      "tag": "Illusion \u00b7 your eyes paint it",
+      "tag": "Illusion · your eyes paint it",
       "status": "live",
       "path": "games/afterimage/",
       "version": "0.1.1",
@@ -234,7 +234,7 @@
     {
       "id": "chladni",
       "name": "Chladni",
-      "tag": "Physics \u00b7 sound makes patterns",
+      "tag": "Physics · sound makes patterns",
       "status": "live",
       "path": "games/chladni/",
       "version": "0.1.1",
