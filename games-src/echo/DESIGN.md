@@ -12,6 +12,11 @@
 - Combined build keeps A's Listeners and their clicking, B's humming/singing crystals, 3D audio and music layers, adds a quiet ping vs loud pulse choice (the core risk/reward) and footstep ripples. Memory glow dropped.
 - Bot tests (map-aware, never hides): quiet pinging survives far longer than spamming big pulses; depth 4+ needs actual evading.
 
+## Research (v0.2.0): similar see-by-sound games
+- Dark Echo (2D top-down, sound as lines, noise draws monsters), Perception (blind lead, cane taps, a Presence hunts noise), Stifled (real microphone, VR), Scanner Sombre (lidar dots that stay), Lurking (student game, sound reveals and attracts).
+- What they share: seeing costs noise, noise draws danger, nearly all horror.
+- Echo's distinct angle: tuning. Sound has a note; the world answers only to the right note. Stealth becomes a listening/matching puzzle, not just "be quiet". Colour-coded notes keep it readable without sound.
+
 ## Ideas backlog
 - Decoy stones to throw (make noise somewhere else).
 - Hiding alcoves; Listeners that patrol set routes.

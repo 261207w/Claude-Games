@@ -61,6 +61,14 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   font-size:13px;letter-spacing:.06em}
 #pulseBtn.on{display:block}
 #pulseBtn svg{position:absolute;inset:-6px;width:100px;height:100px;pointer-events:none;transform:rotate(-90deg)}
+#toneBtn{position:absolute;right:calc(var(--sr) + 34px);bottom:calc(var(--sb) + 196px);width:64px;height:64px;border-radius:50%;--tc:#7fe6ff;
+  border:2px solid var(--tc);background:rgba(0,0,0,.35);color:var(--tc);pointer-events:auto;display:none;font-size:12px;letter-spacing:.04em;box-shadow:0 0 16px -4px var(--tc);touch-action:none}
+#toneBtn.on{display:block}
+#toneBtn.desk{bottom:calc(var(--sb) + 92px)}
+#toneBtn small{display:block;font-size:10px;opacity:.7}
+#joyRest{position:absolute;left:calc(var(--sl) + 28px);bottom:calc(var(--sb) + 40px);width:120px;height:120px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.18);display:none}
+#joyRest b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(127,230,255,.12)}
+#joyRest.on{display:block}
 #joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);display:none}
 #joy b{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(127,230,255,.25)}
 #hint{position:absolute;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);color:var(--dim);font-size:13px;text-align:center;width:min(90%,560px);transition:opacity 1s}
@@ -80,7 +88,9 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   <div class="tl"><button class="btn small" id="pauseBtn" aria-label="Pause and settings">❚❚</button></div>
   <div class="tc"><div id="gems"></div><div id="lvl"></div></div>
   <div id="msg"></div>
+  <div id="joyRest"><b></b></div>
   <div id="joy"><b></b></div>
+  <button id="toneBtn" aria-label="Change pulse note"><span>Mid</span><small>NOTE</small></button>
   <button id="pulseBtn" aria-label="Pulse: tap for a ping, hold for a big pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(127,230,255,.9)" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="289" id="chargeRing"/></svg>PULSE</button>
   <div id="hint"></div>
 </div>
@@ -106,9 +116,11 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
     <h2>How to play</h2>
     <ul>
       <li><b>Pulse:</b> tap for a quiet ping that shows what's close. Hold, then let go, for a big pulse that shows far more but is loud.</li>
-      <li><b>Crystals</b> hum. Follow the sound, or pulse to see them glow (big pulses show them through walls). Walk into them to collect.</li>
+      <li><b>Your pulse has a note:</b> low (purple), mid (blue) or high (green). Change it with the note button, <span class="k">1</span><span class="k">2</span><span class="k">3</span>, <span class="k">R</span> or the mouse wheel.</li>
+      <li><b>Crystals</b> hum. A pulse in their own colour makes them sing and shows them through walls. Walk into them to collect.</li>
+      <li><b>Tuned walls</b> block some corridors. Hit one with a pulse in its colour and it shatters.</li>
       <li>Collect them all and the <b style="color:var(--gold)">exit</b> lights up. Reach it to go deeper.</li>
-      <li><b style="color:var(--red)">Listeners</b> are blind. They hunt by sound and click to find you, flashing red. Loud pulses bring them; corners hide you.</li>
+      <li><b style="color:var(--red)">Listeners</b> are blind. They hunt by sound and click to find you, flashing red. Loud pulses bring them; corners hide you. Each has a coloured core: hit it with a <b>big pulse in the same colour</b> and it's stunned for a few seconds.</li>
     </ul>
     <h2 style="margin-top:16px">Controls</h2>
     <ul>
@@ -125,6 +137,9 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
     <h2>Settings</h2>
     <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
     <label>Look speed <input type="range" id="sSens" min="0.4" max="2.2" step="0.1"></label>
+    <label>Particle amount <input type="range" id="sDens" min="0.5" max="3" step="0.25"></label>
+    <label>Particle size <input type="range" id="sSize" min="0.5" max="2" step="0.1"></label>
+    <p class="ver" style="margin:0 0 6px">Amount starts at 1x. Turn it up on fast devices; it applies from the next level or restart.</p>
     <label>Gentle flashes <input type="checkbox" id="sCalm"></label>
     <label>Show touch controls on laptop <input type="checkbox" id="sTouch"></label>
     <p class="ver">Echo <span class="verNum"></span></p>
