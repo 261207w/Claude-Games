@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="cg-kit.js" data-game="glimmerkin" data-version="0.1.2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#16122a">
@@ -130,7 +131,7 @@ button{font:inherit;border:0;padding:0;margin:0;cursor:pointer;color:inherit;bac
 #shell.land #lblSel{left:16em;top:89.5em} #shell.land #lblStart{left:166em;top:89.5em}
 </style>
 <script>
-const CHANGELOG_MD = "# Glimmerkin changelog\n\n## v0.1.1\n- Much bigger game screen: the handheld's frame is slimmer, so the screen is about a quarter bigger on iPhone (portrait and landscape) and on laptops.\n\n## v0.1.0 (first test build)\n- A brand-new creature-catching adventure inside a pocket handheld you can decorate.\n- 19 original kin to find, catch and grow, with evolutions at set levels.\n- The Wheel of Five: EMBER, ROOT, TIDE, SPARK and STONE. Every element beats two others and loses to two. WILD kin are neutral, and one rare GLIM kin resists all five.\n- Four areas to explore: Dawnmere, Fernway, Brookfield and the dark Glimwood forest, plus houses, a Hearth and the Warden Hall.\n- Turn-based battles with levels, XP, stat changes, burns and dazes, plus keeper battles and a rival named Juno.\n- Catch wild kin with lanterns. Weaker kin are easier to catch.\n- Warden Maple and the FERN SEAL to win.\n- Team, bag, kin log, shop, storage box, keeper card and options.\n- The handheld shell is the controller: d-pad, A, B, START and SHELL buttons all work by touch, mouse or keyboard.\n- Customise the shell: 14 shell colours, 6 button colours, 7 screen tints and 17 stickers, unlocked by playing (and a few from the Tinker's shop in Brookfield).\n- Original chiptune music and sound effects.\n- Saves on its own whenever you go through a door, after battles, and from the START menu.\n";
+const CHANGELOG_MD = "# Glimmerkin changelog\n\n## v0.1.2\n- New camera button in the corner: save a picture of the game, turn on auto-sharing of screenshots to the Claude Games hub (off by default), turn on anonymous play data, and send feedback.\n\n## v0.1.1\n- Much bigger game screen: the handheld's frame is slimmer, so the screen is about a quarter bigger on iPhone (portrait and landscape) and on laptops.\n\n## v0.1.0 (first test build)\n- A brand-new creature-catching adventure inside a pocket handheld you can decorate.\n- 19 original kin to find, catch and grow, with evolutions at set levels.\n- The Wheel of Five: EMBER, ROOT, TIDE, SPARK and STONE. Every element beats two others and loses to two. WILD kin are neutral, and one rare GLIM kin resists all five.\n- Four areas to explore: Dawnmere, Fernway, Brookfield and the dark Glimwood forest, plus houses, a Hearth and the Warden Hall.\n- Turn-based battles with levels, XP, stat changes, burns and dazes, plus keeper battles and a rival named Juno.\n- Catch wild kin with lanterns. Weaker kin are easier to catch.\n- Warden Maple and the FERN SEAL to win.\n- Team, bag, kin log, shop, storage box, keeper card and options.\n- The handheld shell is the controller: d-pad, A, B, START and SHELL buttons all work by touch, mouse or keyboard.\n- Customise the shell: 14 shell colours, 6 button colours, 7 screen tints and 17 stickers, unlocked by playing (and a few from the Tinker's shop in Brookfield).\n- Original chiptune music and sound effects.\n- Saves on its own whenever you go through a door, after battles, and from the START menu.\n";
 // ---- font.js ----
 // 5x7 bitmap font, uppercase. Each glyph: 7 rows of 5 chars.
 const GLYPHS = {
@@ -1107,7 +1108,7 @@ const TRACKS = {
 
 // ---- engine.js ----
 // ===== Core engine: loop, input, scenes, UI helpers =====
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const W=160, H=144;
 const SAVE_KEY='glimmerkin-save-v1', SHELL_KEY='glimmerkin-shell-v1';
 let cv, ctx, S=null;

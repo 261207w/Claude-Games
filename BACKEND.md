@@ -7,6 +7,13 @@ The site itself is static files (GitHub Pages / Netlify). The only moving part i
 
 Every POST is `fetch(url, {method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({...})})` (text/plain avoids a CORS preflight, which Apps Script can't answer). Replies are JSON `{ok:true}` or `{ok:false, error}`.
 
+## The easy way: the drop-in kit (all games use it from 10 Dec 2026)
+`games-src/_kit/cg-kit.js` does all three things below in one file. Copy it into the game's own folder (`public/games/<id>/cg-kit.js`, so each game stays self-contained) and load it first in `<head>`, before the game's own scripts:
+```html
+<script src="cg-kit.js" data-game="<id>" data-version="<x.y.z>"></script>
+```
+Options: `data-pos="tr|tl|br|bl"` (corner, default top-right), `data-dx` / `data-dy` (extra px to move it clear of the game's own buttons), `data-capture="off"` (games drawn in HTML rather than a canvas). It adds a 44 px camera button that opens "Capture & feedback": Save picture, the Auto-share toggle, the play-data toggle (same `cg:shareData` key as the hub) and the feedback box. With auto-share on it uploads a screenshot about 40 s in, then every 3 min (max 4 a visit, 8 uploads total), plus whenever the game calls `cgKit.moment("game-over")`. Games can add their own numbers to the play data with `cgKit.usage({score, wave})`. It forces `preserveDrawingBuffer` on WebGL so screenshots aren't blank. **When you rebuild a game from its source, keep this script tag and bump its data-version.**
+
 ## The three things every game adds
 
 ### 1. Save + share captures
