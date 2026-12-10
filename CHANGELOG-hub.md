@@ -1,7 +1,7 @@
 # Hub changelog (public/index.html)
 
 ## Hub v2.5.0 (2026-12-10)
-- "Show unreleased games" now shows concept games from public/ideas.json (made by the idea generator thread): own spine, label art, tag and description, stamped IDEA/CONCEPT, see-through shells, "Not built yet". No ideas.json = "No ideas yet". Made-up placeholder names removed.
+- "Show unreleased games" now shows concept games from public/ideas.json (made by the idea generator thread): own spine, label art, tag and description, stamped IDEA/CONCEPT, see-through shells, "Not built yet". No ideas.json = "No ideas yet". Made-up placeholder names removed. Concepts also show their loop and "How it was made" (seed), and use their own colour when they have no art.
 - "Coming soon" cartridges are no longer shown (games.json entries with status "soon" are ignored).
 
 ## Hub v2.4.0 (2026-12-10)

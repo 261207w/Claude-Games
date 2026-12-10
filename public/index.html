@@ -138,6 +138,7 @@ footer b{color:var(--fg);font-weight:600}
 .label.bp::before{content:"CONCEPT";z-index:1;position:absolute;top:16px;right:12px;transform:rotate(8deg);border:3px solid #ff6b5b;border-radius:6px;padding:2px 8px;color:#ff6b5b;font:900 16px/1.2 system-ui,sans-serif;letter-spacing:.08em}
 .label.bp.art{background:var(--art) center/cover no-repeat,#1c3157}
 .label.bp.art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px}
+.seed{margin:-8px 0 14px;color:var(--dim);font-size:13.5px}.seed b{color:#c9c1b2}
 .cart.bp{background:rgba(60,66,80,.6);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35),0 22px 40px rgba(0,0,0,.45)}
 .chk{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:10px;padding:0 14px;border-radius:8px;background:rgba(0,0,0,.25);cursor:pointer;font-weight:700}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--gold);cursor:pointer}
@@ -282,7 +283,7 @@ footer b{color:var(--fg);font-weight:600}
       var h='<div class="shelf"><div class="spines">';
       for(var i=k*per;i<Math.min(list.length,(k+1)*per);i++){
         var g=list[i],live=g.status==="live",nm=live?g.name:"Coming soon",st="--grad:"+grad(g)+";",v=live?ver(g):"",inner;
-        if(g.proto){var pa=g.spine?'<span class="sticker art" style="--art:'+url(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
+        if(g.proto){var pa=g.spine?'<span class="sticker art" style="--art:'+url(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"'+(g.color?' style="background-color:'+esc(g.color)+'"':'')+'><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
           h+='<button class="spine proto" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (concept, not a real game yet)">'+pa+'<span class="sp-ver">concept</span></button>';continue}
         if(live&&g.spine){st+="--art:"+url(g.spine)+";";inner='<span class="sticker art"></span>'}
         else{if(live&&g.cover)st+="--cover:"+url(g.cover)+";";inner='<span class="sticker">'+(live?'<span class="sp-cover"></span>':'')+'<span class="sp-name">'+esc(nm)+'</span></span>'}
@@ -308,8 +309,8 @@ footer b{color:var(--fg);font-weight:600}
   function rove(b){if(!b)return;shelves.querySelectorAll(".spine").forEach(function(x){x.tabIndex=x===b?0:-1})}
   function drawerHTML(g){
     if(g.proto){var la=g.label||g.spine,c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
-      return '<div class="dpad"><div class="cart bp"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"')+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>'+
-      '<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2><p class="meta">Concept, not a real game yet'+esc(when)+'</p><p class="desc">'+esc(g.description||"")+'</p><span class="play off" aria-disabled="true">Not built yet</span></div>'}
+      return '<div class="dpad"><div class="cart bp"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"'+(g.color?' style="background-color:'+esc(g.color)+'"':''))+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>'+
+      '<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2><p class="meta">Concept, not a real game yet'+esc(when)+'</p><p class="desc">'+esc(g.description||"")+'</p>'+(g.loop?'<p class="seed"><b>Loop:</b> '+esc(g.loop)+'</p>':'')+(g.seed?'<p class="seed"><b>How it was made:</b> '+esc(g.seed)+'</p>':'')+'<span class="play off" aria-disabled="true">Not built yet</span></div>'}
     var live=g.status==="live",nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
     var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>'
                   :'<div class="label soon-label">?</div>';
