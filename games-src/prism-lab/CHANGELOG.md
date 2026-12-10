@@ -3,6 +3,10 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.7.0 (2026-12-10) — changelog in the game
+- The version number is now a glass button (title screen and Settings) with "View changelog" under it. It opens this changelog inside the game, newest first, in a scrollable panel.
+- The in-game changelog is built straight from this file, so it always matches.
+
 ## v0.6.0 (2026-12-10) — graphics settings, dial handles, new tray, live menu, glass buttons
 - Graphics setting: Auto, Low, Medium, High, Ultra. Controls screen sharpness, how many rainbow wavelengths are drawn, glow layers, sparks, particles, floating dust and (Ultra) bloom. Auto picks High on laptops and Medium on phones, and steps down by itself if the frame rate drops under 40.
 - New handles: the selected piece gets a dial ring with 15° ticks and a glowing knob; grab anywhere on the ring to turn. A grip with four arrows in the middle shows it can be moved. Angle shows in a pill. Tapping another piece inside the ring still selects it.

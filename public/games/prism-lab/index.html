@@ -46,7 +46,7 @@
   .screen { z-index:1; }
   #title { pointer-events:none; } #title .menu { pointer-events:auto; }
   #levels { background:rgba(6,7,14,.55); }
-  #title .head { pointer-events:none; }
+  #title .head { pointer-events:none; } #title .head .verBtn { pointer-events:auto; }
   h1 { margin:0; font-size:clamp(44px,11vw,84px); letter-spacing:.04em; font-weight:900; line-height:1; filter: drop-shadow(0 6px 24px rgba(0,0,0,.6)); }
   h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff,#ff4d6d); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation: shimmer 6s linear infinite; }
   @keyframes shimmer { to { background-position:-200% 0; } }
@@ -139,6 +139,21 @@
   #addGrid button { justify-content:flex-start; text-align:left; padding:0 10px; font-size:14px; }
   .sw { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:0 0 8px currentColor; }
   @media (max-width:430px) { #selName { display:none; } #jog span { font-size:0; } #jog span::after { content:'◂ turn ▸'; font-size:12px; } }
+  .verBtn { display:inline-flex; flex-direction:column; align-items:center; gap:1px; min-height:44px; min-width:44px; padding:6px 16px; line-height:1.15; }
+  .verBtn .vn { font-weight:700; font-size:15px; letter-spacing:.04em; }
+  .verBtn small { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .head .verBtn { margin-top:6px; }
+  #ovLog { z-index:12; }
+  .logCard { width:min(560px,100%); }
+  #logList { overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; flex:1; min-height:0; max-height:62vh; padding-right:6px; outline:none; }
+  #logList section { padding:12px 0; border-top:1px solid var(--line); }
+  #logList section:first-child { border-top:0; padding-top:0; }
+  #logList h4 { margin:0 0 6px; font-size:16px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  #logList h4 .tag { color:var(--acc); font-weight:800; }
+  #logList h4 .dt { color:var(--muted); font-size:12px; font-weight:500; }
+  #logList ul { margin:0; padding-left:18px; color:#c9cdf0; line-height:1.45; font-size:14px; }
+  #logList li { margin:4px 0; }
+  #logList p { margin:0 0 4px; color:var(--muted); font-size:13px; }
   .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
@@ -150,7 +165,7 @@
   <div class="head">
     <h1><span class="l" style="--i:0">PRISM</span> <b class="l" style="--i:3;font-weight:inherit">LAB</b></h1>
     <p class="sub">Bend, split and mix real light. Fill every dot with the right colour.</p>
-    <div class="ver">Version <span class="v"></span> · beta</div>
+    <button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn"><span class="v"></span> beta</span><small>View changelog</small></button>
   </div>
   <div class="menu">
     <button class="primary" id="bPlay">Play</button>
@@ -221,8 +236,16 @@
       <b>Drag</b> a piece (or drag it out of the tray) to move it; drop it on the tray to put it back. To turn the selected piece: drag its dial ring, drag anywhere on empty board, twist with two fingers, or slide the strip under the board for fine control.<br>
       Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
     </div>
-    <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
+    <div class="setrow"><span>Version</span><button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn v"></span><small>View changelog</small></button></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
+  </div>
+</div>
+
+<div id="ovLog" class="ov" role="dialog" aria-modal="true" aria-labelledby="logH">
+  <div class="card logCard">
+    <h3 id="logH">What's new</h3>
+    <div id="logList" tabindex="0"></div>
+    <div class="row"><button class="primary" id="logClose">Close</button></div>
   </div>
 </div>
 
@@ -641,7 +664,7 @@ window.PLArt = function (ctx, w, h, full) {
 };
 
 (() => {
-  const VERSION = "0.6.0";
+  const VERSION = "0.7.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -791,7 +814,7 @@ window.PLArt = function (ctx, w, h, full) {
     $(id).classList.toggle("on", on);
     if (on) { const b = $(id).querySelector("button.primary"); b && b.focus(); }
   }
-  const anyOverlay = () => ["ovNote", "ovWin", "ovSet", "ovAdd"].find(id => $(id).classList.contains("on"));
+  const anyOverlay = () => ["ovLog", "ovNote", "ovWin", "ovSet", "ovAdd"].find(id => $(id).classList.contains("on"));
 
   // ---------- Level state ----------
   let relit = false, sandbox = false, L = null, lvIdx = 0, pieces = [], sel = -1, charge = [], wasOk = [], won = false, res = null, dirty = true, touched = false;
@@ -1259,11 +1282,34 @@ window.PLArt = function (ctx, w, h, full) {
   $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
   $("sClose").onclick = () => overlay("ovSet", false);
 
+  // ---------- In-game changelog ----------
+  const CHANGELOG = [{"v": "0.7.0", "date": "2026-12-10", "title": "changelog in the game", "items": ["The version number is now a glass button (title screen and Settings) with \"View changelog\" under it. It opens this changelog inside the game, newest first, in a scrollable panel.", "The in-game changelog is built straight from this file, so it always matches."]}, {"v": "0.6.0", "date": "2026-12-10", "title": "graphics settings, dial handles, new tray, live menu, glass buttons", "items": ["Graphics setting: Auto, Low, Medium, High, Ultra. Controls screen sharpness, how many rainbow wavelengths are drawn, glow layers, sparks, particles, floating dust and (Ultra) bloom. Auto picks High on laptops and Medium on phones, and steps down by itself if the frame rate drops under 40.", "New handles: the selected piece gets a dial ring with 15° ticks and a glowing knob; grab anywhere on the ring to turn. A grip with four arrows in the middle shows it can be moved. Angle shows in a pill. Tapping another piece inside the ring still selects it.", "New tray: each piece shows a real picture of itself with a count badge. Drag a piece straight out of the tray onto the board, or tap to drop it in a free spot. Drag a piece back onto the tray to return it (the tray lights up).", "Main menu: a live light show runs behind the title using the real physics (prisms, lens, splitter and mirror drifting). Touch or move the mouse to aim the light. Shimmering animated logo, buttons slide in.", "Glass buttons everywhere: frosted blur, a highlight that follows your finger/mouse, slow sheen, slight 3D tilt and a jelly wobble when pressed. Low graphics turns the blur off."]}, {"v": "0.5.0", "date": "2026-12-10", "title": "review round fixes", "items": ["~Review of v0.4 (controls, feel, art, difficulty curve, onboarding). Top fixes:", "Fixed: tapping empty board could nudge or snap the selected piece's angle. Turning by dragging the board now waits for an 8px move and ignores grabs right on the piece's centre.", "Undo: ↶ button under the board (and Z key) steps back through moves, turns, placing and returning pieces.", "Step-by-step hints on level 1 (place → drag into beam → turn → aim) and a tip on the first prism level.", "Tray shows the 3-star target (\"★★★ = 2 pieces\"). The win card has \"Try for ★★★\" when you got fewer than 3.", "Light that has gone through a beam splitter is drawn dimmer (it's half the light).", "iPhone: sound also unlocks on touch end (Safari sometimes needs it).", "Slide-to-turn strip label shortened on narrow phones.", "Noted for later: drag pieces straight out of the tray; level select by chapter; harder late levels; a tutorial for lenses."]}, {"v": "0.4.0", "date": "2026-12-10", "title": "splitters, lenses, tray and stars", "items": ["New optics: beam splitter (half-silvered mirror, light goes both ways) and lenses (convex focuses, concave spreads) using the thin-lens rule: a ray is bent by its distance from the lens centre divided by the focal length (160).", "Piece tray: pieces start off the board. Tap one in the tray (or press T) to place it; ↩ (or Delete) puts the selected piece back. Placed pieces land in a free spot near the middle.", "Star ratings: 3 stars for solving with par pieces or fewer, 2 for one more, 1 otherwise. Best stars shown in the level list.", "New level set of 14: Bounce, Around the wall, Split the light, Rainbow, Filter, Adding colours, Half and half, Magenta, Newton's trick, Wider, Both ways, Three lasers, Yellow and blue, Cyan. The solver now searches the fewest tray pieces first and sets each par.", "Sandbox has splitters and both lenses."]}, {"v": "0.3.0", "date": "2026-12-10", "title": "iPhone controls, sound, smoother rainbow", "items": ["Controls rebuilt for phones: a dragged piece lifts above your finger so you can see it; drag anywhere on empty board to turn the selected piece (a guide line shows the lever); two-finger twist turns it; a \"slide to turn\" strip under the board gives fine control (5px = 1°); turned pieces click into multiples of 15°. Pinned pieces turn when dragged. Bigger handle and touch targets. The 1° buttons and next-piece button were replaced by the strip (N still picks the next piece on a keyboard).", "Sound design, all synthesised: ambient lab pad that gains a note for each dot you light, pick-up and drop sounds, ratchet ticks while turning, a rising hum while a dot charges, bell chimes on an A-major scale when a dot fills, a soft drop-off when you lose one, and a bell arpeggio with sparkles on a win. Reverb on everything. Separate Sound effects and Music switches in Settings.", "Rainbow now drawn as filled colour strips with gradients between neighbouring wavelengths, so the spectrum is one smooth band.", "Cartridge spine (160x800) and label (1000x800) art for the new hub shelf; games.json now carries version and updated."]}, {"v": "0.2.0", "date": "2026-12-10", "title": "rainbow, sandbox, new look", "items": ["Prisms now throw a smooth rainbow: 24 extra wavelengths (420–690nm) are traced with real dispersion and drawn blended between the beams. They're visual only; targets still count red, green and blue.", "Dev mode switch in Settings. Turns on a Sandbox (button on the title screen and top of the level list): add prisms, mirrors, six filters, four light colours and seven target colours, move and turn anything, delete with ✕ (or Delete key), clear the board. The sandbox is saved between visits.", "New art: glowing lab board with dotted grid, glass prisms with a rainbow sheen and highlight, metal mirrors on mounts, framed filter glass, laser emitters with a pulsing aperture, sensor-style targets with a segmented ring that fills as they charge, sparks where beams hit, and a particle burst when a dot fills."]}, {"v": "0.1.0", "date": "2026-12-10", "title": "first beta", "items": ["Light puzzle with real 2D optics: mirrors (angle in = angle out), prisms that refract with Snell's law, total internal reflection, and dispersion (refractive index from Cauchy's equation, exaggerated so colours fan out visibly). Light is red 650nm, green 532nm and blue 450nm; white is all three.", "Colour filters (absorb what they don't pass) and additive mixing (red + green = yellow, red + blue = magenta, all three = white).", "10 levels with a short \"lab note\" explaining the physics in each; every level checked solvable by an automatic solver.", "Drag pieces to move, drag the blue handle to turn (1° snaps), or use the ⟲/⟳ buttons. Keyboard: N next piece, arrows move, Q/E turn (Shift = fine), R reset, Esc back.", "Board turns sideways in portrait so it fills a phone screen.", "Title and settings show the version; \"Back to games hub\" on both. Sound and angle display toggles; progress saved.", "Cover and banner art."]}];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<b>$1</b>");
+  let logFrom = null;
+  function openLog() {
+    if (!$("logList").childElementCount) {
+      $("logList").innerHTML = CHANGELOG.map(e => {
+        const intro = e.items.filter(x => x[0] === "~").map(x => "<p>" + fmt(x.slice(1)) + "</p>").join("");
+        const lis = e.items.filter(x => x[0] !== "~").map(x => "<li>" + fmt(x) + "</li>").join("");
+        return '<section><h4><span class="tag">v' + esc(e.v) + '</span>' + esc(e.title) + '<span class="dt">' + esc(e.date) + '</span></h4>' + intro + (lis ? "<ul>" + lis + "</ul>" : "") + "</section>";
+      }).join("") || "<p>No changelog yet.</p>";
+    }
+    logFrom = document.activeElement;
+    $("logList").scrollTop = 0;
+    overlay("ovLog", true);
+  }
+  function closeLog() { overlay("ovLog", false); logFrom && logFrom.focus && logFrom.focus(); }
+  document.querySelectorAll("[data-log]").forEach(b => b.onclick = openLog);
+  $("logClose").onclick = closeLog;
+  $("ovLog").addEventListener("pointerdown", ev => { if (ev.target.id === "ovLog") closeLog(); });
+
   // ---------- Keyboard ----------
   window.addEventListener("keydown", ev => {
     const k = ev.key, ov = anyOverlay();
     if (k === "Escape") {
-      if (ov === "ovSet") overlay("ovSet", false);
+      if (ov === "ovLog") closeLog();
+      else if (ov === "ovSet") overlay("ovSet", false);
       else if (ov === "ovAdd") overlay("ovAdd", false);
       else if (ov === "ovNote") overlay("ovNote", false);
       else if (ov === "ovWin") { overlay("ovWin", false); openLevels(); }

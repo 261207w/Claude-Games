@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = "0.6.0";
+  const VERSION = "0.7.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
@@ -149,7 +149,7 @@
     $(id).classList.toggle("on", on);
     if (on) { const b = $(id).querySelector("button.primary"); b && b.focus(); }
   }
-  const anyOverlay = () => ["ovNote", "ovWin", "ovSet", "ovAdd"].find(id => $(id).classList.contains("on"));
+  const anyOverlay = () => ["ovLog", "ovNote", "ovWin", "ovSet", "ovAdd"].find(id => $(id).classList.contains("on"));
 
   // ---------- Level state ----------
   let relit = false, sandbox = false, L = null, lvIdx = 0, pieces = [], sel = -1, charge = [], wasOk = [], won = false, res = null, dirty = true, touched = false;
@@ -617,11 +617,34 @@
   $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
   $("sClose").onclick = () => overlay("ovSet", false);
 
+  // ---------- In-game changelog ----------
+  const CHANGELOG = /*CHANGELOG*/[];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<b>$1</b>");
+  let logFrom = null;
+  function openLog() {
+    if (!$("logList").childElementCount) {
+      $("logList").innerHTML = CHANGELOG.map(e => {
+        const intro = e.items.filter(x => x[0] === "~").map(x => "<p>" + fmt(x.slice(1)) + "</p>").join("");
+        const lis = e.items.filter(x => x[0] !== "~").map(x => "<li>" + fmt(x) + "</li>").join("");
+        return '<section><h4><span class="tag">v' + esc(e.v) + '</span>' + esc(e.title) + '<span class="dt">' + esc(e.date) + '</span></h4>' + intro + (lis ? "<ul>" + lis + "</ul>" : "") + "</section>";
+      }).join("") || "<p>No changelog yet.</p>";
+    }
+    logFrom = document.activeElement;
+    $("logList").scrollTop = 0;
+    overlay("ovLog", true);
+  }
+  function closeLog() { overlay("ovLog", false); logFrom && logFrom.focus && logFrom.focus(); }
+  document.querySelectorAll("[data-log]").forEach(b => b.onclick = openLog);
+  $("logClose").onclick = closeLog;
+  $("ovLog").addEventListener("pointerdown", ev => { if (ev.target.id === "ovLog") closeLog(); });
+
   // ---------- Keyboard ----------
   window.addEventListener("keydown", ev => {
     const k = ev.key, ov = anyOverlay();
     if (k === "Escape") {
-      if (ov === "ovSet") overlay("ovSet", false);
+      if (ov === "ovLog") closeLog();
+      else if (ov === "ovSet") overlay("ovSet", false);
       else if (ov === "ovAdd") overlay("ovAdd", false);
       else if (ov === "ovNote") overlay("ovNote", false);
       else if (ov === "ovWin") { overlay("ovWin", false); openLevels(); }

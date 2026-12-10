@@ -46,7 +46,7 @@
   .screen { z-index:1; }
   #title { pointer-events:none; } #title .menu { pointer-events:auto; }
   #levels { background:rgba(6,7,14,.55); }
-  #title .head { pointer-events:none; }
+  #title .head { pointer-events:none; } #title .head .verBtn { pointer-events:auto; }
   h1 { margin:0; font-size:clamp(44px,11vw,84px); letter-spacing:.04em; font-weight:900; line-height:1; filter: drop-shadow(0 6px 24px rgba(0,0,0,.6)); }
   h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff,#ff4d6d); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation: shimmer 6s linear infinite; }
   @keyframes shimmer { to { background-position:-200% 0; } }
@@ -139,6 +139,21 @@
   #addGrid button { justify-content:flex-start; text-align:left; padding:0 10px; font-size:14px; }
   .sw { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:0 0 8px currentColor; }
   @media (max-width:430px) { #selName { display:none; } #jog span { font-size:0; } #jog span::after { content:'◂ turn ▸'; font-size:12px; } }
+  .verBtn { display:inline-flex; flex-direction:column; align-items:center; gap:1px; min-height:44px; min-width:44px; padding:6px 16px; line-height:1.15; }
+  .verBtn .vn { font-weight:700; font-size:15px; letter-spacing:.04em; }
+  .verBtn small { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .head .verBtn { margin-top:6px; }
+  #ovLog { z-index:12; }
+  .logCard { width:min(560px,100%); }
+  #logList { overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; flex:1; min-height:0; max-height:62vh; padding-right:6px; outline:none; }
+  #logList section { padding:12px 0; border-top:1px solid var(--line); }
+  #logList section:first-child { border-top:0; padding-top:0; }
+  #logList h4 { margin:0 0 6px; font-size:16px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  #logList h4 .tag { color:var(--acc); font-weight:800; }
+  #logList h4 .dt { color:var(--muted); font-size:12px; font-weight:500; }
+  #logList ul { margin:0; padding-left:18px; color:#c9cdf0; line-height:1.45; font-size:14px; }
+  #logList li { margin:4px 0; }
+  #logList p { margin:0 0 4px; color:var(--muted); font-size:13px; }
   .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
@@ -150,7 +165,7 @@
   <div class="head">
     <h1><span class="l" style="--i:0">PRISM</span> <b class="l" style="--i:3;font-weight:inherit">LAB</b></h1>
     <p class="sub">Bend, split and mix real light. Fill every dot with the right colour.</p>
-    <div class="ver">Version <span class="v"></span> · beta</div>
+    <button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn"><span class="v"></span> beta</span><small>View changelog</small></button>
   </div>
   <div class="menu">
     <button class="primary" id="bPlay">Play</button>
@@ -221,8 +236,16 @@
       <b>Drag</b> a piece (or drag it out of the tray) to move it; drop it on the tray to put it back. To turn the selected piece: drag its dial ring, drag anywhere on empty board, twist with two fingers, or slide the strip under the board for fine control.<br>
       Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
     </div>
-    <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
+    <div class="setrow"><span>Version</span><button class="verBtn" data-log aria-label="Version, view changelog"><span class="vn v"></span><small>View changelog</small></button></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
+  </div>
+</div>
+
+<div id="ovLog" class="ov" role="dialog" aria-modal="true" aria-labelledby="logH">
+  <div class="card logCard">
+    <h3 id="logH">What's new</h3>
+    <div id="logList" tabindex="0"></div>
+    <div class="row"><button class="primary" id="logClose">Close</button></div>
   </div>
 </div>
 
