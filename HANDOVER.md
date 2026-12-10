@@ -1,6 +1,6 @@
 # Claude Games: full handover
 
-Last updated: 2026-12-10 15:40 UTC (handover doc v1.1)
+Last updated: 2026-12-10 15:40 UTC (handover doc v1.2)
 
 This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then use the "First hour" checklist (section 16). Where this document and the repo disagree, the repo (newest branch) is the truth; fix this document.
 
@@ -11,6 +11,12 @@ This document lets any AI or developer take over Wes's "Claude Games" website wi
 Never write secrets (backend read key, tokens, passwords) into this file. **Keys, account names and private links live only in the Claude project's private files: `/mnt/project-files/SECRETS.md`** (never in the repo). If you can't reach that file, ask Wes.
 
 ---
+
+## 0. Diagram: how it all fits together
+
+![How Claude Games works](docs/how-it-works.png)
+
+(Source: `docs/how-it-works.svg`. Plain-English version for Wes: `docs/HOW-IT-WORKS.md`. Copies of all three are in the Claude project files; Wes keeps copies in the claudebackend0 Drive folder "Claude Games backend". Redraw the diagram when the architecture changes.)
 
 ## 1. What this is, in one paragraph
 
@@ -336,5 +342,6 @@ Build to section 3 rules → `public/games/<id>/` with index.html + all art → 
 ---
 
 ## 17. Changelog of this document
+- v1.2 (2026-12-10): diagram + plain-English guide added (docs/).
 - v1.1 (2026-12-10): backend deployed; secrets moved to private SECRETS.md.
 - v1.0 (2026-12-10): first full handover.

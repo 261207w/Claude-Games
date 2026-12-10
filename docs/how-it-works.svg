@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1360" viewBox="0 0 1600 1360" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b3b4f"/></marker></defs>
+<rect width="1600" height="1360" fill="#faf7f0"/>
+<rect x="60" y="40" width="420" height="130" rx="16" fill="#fff" stroke="#d9480f" stroke-width="4"/>
+<rect x="60" y="40" width="420" height="44" rx="16" fill="#d9480f"/><rect x="60" y="68" width="420" height="16" fill="#d9480f"/>
+<text x="270.0" y="70" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">WES</text>
+<text x="270.0" y="116" text-anchor="middle" font-size="19" fill="#22222e">Plays, gives ideas and feedback</text>
+<text x="270.0" y="144" text-anchor="middle" font-size="19" fill="#22222e">Says &quot;soft publish&quot; or &quot;hard publish&quot;</text>
+<rect x="590" y="40" width="420" height="130" rx="16" fill="#fff" stroke="#7048e8" stroke-width="4"/>
+<rect x="590" y="40" width="420" height="44" rx="16" fill="#7048e8"/><rect x="590" y="68" width="420" height="16" fill="#7048e8"/>
+<text x="800.0" y="70" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">CLAUDE (Claude project)</text>
+<text x="800.0" y="116" text-anchor="middle" font-size="19" fill="#22222e">Coordinator + one thread per game</text>
+<text x="800.0" y="144" text-anchor="middle" font-size="19" fill="#22222e">Memory notes + HANDOVER.md</text>
+<rect x="1120" y="40" width="420" height="130" rx="16" fill="#fff" stroke="#0c8599" stroke-width="4"/>
+<rect x="1120" y="40" width="420" height="44" rx="16" fill="#0c8599"/><rect x="1120" y="68" width="420" height="16" fill="#0c8599"/>
+<text x="1330.0" y="70" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">IDEAS PIPELINE</text>
+<text x="1330.0" y="116" text-anchor="middle" font-size="19" fill="#22222e">Idea method, 136 concepts so far</text>
+<text x="1330.0" y="144" text-anchor="middle" font-size="19" fill="#22222e">writes ideas.json + cartridge art</text>
+<rect x="340" y="250" width="920" height="170" rx="16" fill="#fff" stroke="#212529" stroke-width="4"/>
+<rect x="340" y="250" width="920" height="44" rx="16" fill="#212529"/><rect x="340" y="278" width="920" height="16" fill="#212529"/>
+<text x="800.0" y="280" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">GITHUB REPO  261207w/Claude-Games</text>
+<text x="800.0" y="326" text-anchor="middle" font-size="19" fill="#22222e">main = the live website (the public/ folder)</text>
+<text x="800.0" y="354" text-anchor="middle" font-size="19" fill="#22222e">game/&lt;id&gt; = one branch per game  ·  hub/redesign = the hub</text>
+<text x="800.0" y="382" text-anchor="middle" font-size="19" fill="#22222e">ideas/batch-N  ·  infra/backend  ·  tools/preview  ·  docs/handover</text>
+<rect x="60" y="500" width="420" height="150" rx="16" fill="#fff" stroke="#2b8a3e" stroke-width="4"/>
+<rect x="60" y="500" width="420" height="44" rx="16" fill="#2b8a3e"/><rect x="60" y="528" width="420" height="16" fill="#2b8a3e"/>
+<text x="270.0" y="530" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">SOFT PUBLISH (free)</text>
+<text x="270.0" y="576" text-anchor="middle" font-size="19" fill="#22222e">Private preview hub artifact</text>
+<text x="270.0" y="604" text-anchor="middle" font-size="19" fill="#22222e">+ one test artifact per game</text>
+<text x="270.0" y="632" text-anchor="middle" font-size="19" fill="#22222e">built from the newest branches</text>
+<rect x="590" y="500" width="420" height="150" rx="16" fill="#fff" stroke="#1864ab" stroke-width="4"/>
+<rect x="590" y="500" width="420" height="44" rx="16" fill="#1864ab"/><rect x="590" y="528" width="420" height="16" fill="#1864ab"/>
+<text x="800.0" y="530" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">HARD PUBLISH = push to main</text>
+<text x="800.0" y="576" text-anchor="middle" font-size="19" fill="#22222e">GitHub Pages (main host, free)</text>
+<text x="800.0" y="604" text-anchor="middle" font-size="19" fill="#22222e">261207w.github.io/Claude-Games</text>
+<text x="800.0" y="632" text-anchor="middle" font-size="19" fill="#22222e">only when Wes says so</text>
+<rect x="1120" y="500" width="420" height="150" rx="16" fill="#fff" stroke="#5c940d" stroke-width="4"/>
+<rect x="1120" y="500" width="420" height="44" rx="16" fill="#5c940d"/><rect x="1120" y="528" width="420" height="16" fill="#5c940d"/>
+<text x="1330.0" y="530" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">NETLIFY (backup host)</text>
+<text x="1330.0" y="576" text-anchor="middle" font-size="19" fill="#22222e">exo-core-tidal.netlify.app</text>
+<text x="1330.0" y="604" text-anchor="middle" font-size="19" fill="#22222e">same push to main</text>
+<text x="1330.0" y="632" text-anchor="middle" font-size="19" fill="#22222e">~20 publishes a month</text>
+<rect x="340" y="730" width="920" height="150" rx="16" fill="#fff" stroke="#e67700" stroke-width="4"/>
+<rect x="340" y="730" width="920" height="44" rx="16" fill="#e67700"/><rect x="340" y="758" width="920" height="16" fill="#e67700"/>
+<text x="800.0" y="760" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">THE WEBSITE</text>
+<text x="800.0" y="806" text-anchor="middle" font-size="19" fill="#22222e">Hub: shelf of game cartridges  ·  games.json lists the games</text>
+<text x="800.0" y="834" text-anchor="middle" font-size="19" fill="#22222e">games/&lt;id&gt;/: each game in its own folder, with Back to hub</text>
+<text x="800.0" y="862" text-anchor="middle" font-size="19" fill="#22222e">Idea cartridges: vouch, &quot;I&#x27;m interested&quot;, suggest a game</text>
+<rect x="60" y="960" width="360" height="150" rx="16" fill="#fff" stroke="#c2255c" stroke-width="4"/>
+<rect x="60" y="960" width="360" height="44" rx="16" fill="#c2255c"/><rect x="60" y="988" width="360" height="16" fill="#c2255c"/>
+<text x="240.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">PLAYERS</text>
+<text x="240.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">phones and laptops</text>
+<text x="240.0" y="1064" text-anchor="middle" font-size="19" fill="#22222e">opt-in play data,</text>
+<text x="240.0" y="1092" text-anchor="middle" font-size="19" fill="#22222e">captures, feedback</text>
+<rect x="520" y="960" width="520" height="150" rx="16" fill="#fff" stroke="#a61e4d" stroke-width="4"/>
+<rect x="520" y="960" width="520" height="44" rx="16" fill="#a61e4d"/><rect x="520" y="988" width="520" height="16" fill="#a61e4d"/>
+<text x="780.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">BACKEND: Google Apps Script</text>
+<text x="780.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">on account claudebackend0</text>
+<text x="780.0" y="1064" text-anchor="middle" font-size="19" fill="#22222e">one web app URL (in games.json)</text>
+<text x="780.0" y="1092" text-anchor="middle" font-size="19" fill="#22222e">free, runs with no Claude needed</text>
+<rect x="1120" y="960" width="420" height="150" rx="16" fill="#fff" stroke="#495057" stroke-width="4"/>
+<rect x="1120" y="960" width="420" height="44" rx="16" fill="#495057"/><rect x="1120" y="988" width="420" height="16" fill="#495057"/>
+<text x="1330.0" y="990" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">GOOGLE DRIVE (claudebackend0)</text>
+<text x="1330.0" y="1036" text-anchor="middle" font-size="19" fill="#22222e">captures/&lt;game&gt;/ picture folders</text>
+<text x="1330.0" y="1064" text-anchor="middle" font-size="19" fill="#22222e">&quot;Claude Games data&quot; spreadsheet</text>
+<text x="1330.0" y="1092" text-anchor="middle" font-size="19" fill="#22222e">usage · feedback · suggestions · votes</text>
+<rect x="340" y="1190" width="920" height="130" rx="16" fill="#fff" stroke="#7048e8" stroke-width="4"/>
+<rect x="340" y="1190" width="920" height="44" rx="16" fill="#7048e8"/><rect x="340" y="1218" width="920" height="16" fill="#7048e8"/>
+<text x="800.0" y="1220" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">CLAUDE READS THE DATA</text>
+<text x="800.0" y="1266" text-anchor="middle" font-size="19" fill="#22222e">pull.py downloads it  -&gt;  rank.py weights (human ideas count x3)</text>
+<text x="800.0" y="1294" text-anchor="middle" font-size="19" fill="#22222e">-&gt;  suggests the next game or improvement  -&gt;  Wes decides</text>
+<polyline points="480,105 586,105" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="533" y="92" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">asks</text>
+<polyline points="800,170 800,246" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="800" y="215" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">commits to branches</text>
+<polyline points="1330,170 1150,246" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="1300" y="215" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">ideas branch</text>
+<polyline points="560,420 300,496" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="395" y="470" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">soft publish</text>
+<polyline points="800,420 800,496" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="800" y="470" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">hard publish</text>
+<polyline points="1040,420 1300,496" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="1200" y="470" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">same push</text>
+<polyline points="800,650 800,726" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<polyline points="1330,650 1150,726" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<polyline points="150,500 150,174" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)" stroke-dasharray="9 7"/>
+<text x="150" y="340" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">Wes tests here</text>
+<polyline points="520,880 260,956" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="360" y="930" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">play</text>
+<polyline points="420,1035 516,1035" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="468" y="1022" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">sends</text>
+<polyline points="1040,1035 1116,1035" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="1078" y="1022" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">stores</text>
+<polyline points="760,960 760,884" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="870" y="925" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">captures band + votes</text>
+<polyline points="1330,1110 1150,1186" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="1340" y="1160" font-size="17" font-style="italic" fill="#3b3b4f" text-anchor="middle" paint-order="stroke" stroke="#faf7f0" stroke-width="6">pull.py (read key)</text>
+<polyline points="340,1255 30,1255 30,105 56,105" fill="none" stroke="#3b3b4f" stroke-width="3" marker-end="url(#a)" stroke-dasharray="9 7"/>
+<text x="40" y="700" font-size="17" font-style="italic" fill="#3b3b4f" transform="rotate(-90 40 700)" text-anchor="middle"></text>
+<text x="800.0" y="1348" text-anchor="middle" font-size="15" fill="#868e96">Claude Games: how it all fits together · 2026-12-10 · keys live only in the private SECRETS.md</text>
+</svg>
