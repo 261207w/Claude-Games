@@ -133,7 +133,7 @@
   }
 
   // ---------------------------------------------------------------- menu + shop input. Pointer: tap selects/acts, hold on the selected item buys. Keys / single switch: tap = next, hold = select.
-  const HOLD_MS = 450, GAME_VERSION = "1.7.2 TIDAL";
+  const HOLD_MS = 450, GAME_VERSION = "1.7.3 TIDAL";
   // checkpoints: you can start a run from any wave that is a multiple of 5, plus 1, once you have reached it
   const cpList = (ui) => { const out = [1]; for (let w = 6; w <= ui.bestwave; w += 5) out.push(w); return out; };
   const PAGE_IDS = { main: ["play", "skills", "styles", "codex", "settings", "replays", "back"], play: ["single", "zen", "wave", "coop", "coopopp", "vs", "vsopp", "bots", "back"] };
@@ -250,10 +250,10 @@
   const G = {
     key: DEV ? "gyre.dev" : "gyre", LW, LH, bg: "#080b17", init: (seed, o) => C.init(seed, { up: effUp(), zen: !!(o && o.zen), start: o && o.start, shardFrom: o && o.start > 1 ? V.bestwave || 0 : 0 }), step: C.step, isOver: C.isOver, score: C.score,
     onAnyPress(s, ui) { FX.init(ui); ensure(ui); const m = ui.mode;
-      if (m === "title") { if (ui.lastPtr && hit(V.title.rects, ui.lastPtr) === 0) { titleStyle(ui, 1); return true; } ui.go("menu"); V.menu.t = 0; V.menu.pulse = 1; FX.glide(); return true; }
+      if (m === "title") { const th = ui.lastPtr ? hit(V.title.rects, ui.lastPtr) : -1; if (th === 0) { titleStyle(ui, 1); return true; } if (th === 1) { goHub(); return true; } ui.go("menu"); V.menu.t = 0; V.menu.pulse = 1; FX.glide(); return true; }
       if (m === "over") { if (ui.lastPtr) { const i = hit(V.over.rects, ui.lastPtr); if (i >= 0) { overAct(ui, i); return true; } } return false; }
       if (m === "menu" || m === "shop" || m === "replays" || m === "settings" || m === "stats" || m === "codex" || m === "bots" || m === "watch" || m === "log") { if (ui.lastPtr) pointerDown(ui); else keyDown(); } return false; },
-    onKey(code, ui) { if (BACKSCR.has(ui.mode) && ui.mode !== "log" && (code === "Escape" || code === "Backspace")) { if (ui.mode === "stats") ui.go("settings"); else ui.toMenu(); return true; }
+    onKey(code, ui) { if (ui.mode === "title" && code === "Escape") { goHub(); return true; } if (BACKSCR.has(ui.mode) && ui.mode !== "log" && (code === "Escape" || code === "Backspace")) { if (ui.mode === "stats") ui.go("settings"); else ui.toMenu(); return true; }
       if (ui.mode === "log") { const pg = ui.h * 0.7; if (code === "ArrowDown" || code === "PageDown" || code === "Space") V.lg.scroll = Math.min(V.lg.max, V.lg.scroll + (code === "ArrowDown" ? 60 : pg)); else if (code === "ArrowUp" || code === "PageUp") V.lg.scroll = Math.max(0, V.lg.scroll - (code === "ArrowUp" ? 60 : pg)); else if (code === "Escape" || code === "Backspace" || code === "KeyQ") ui.go("settings"); return true; }
       if (ui.mode === "menu" && (code === "Escape" || code === "Backspace" || code === "KeyQ")) { menuBack(ui); return true; } if (code === "KeyR" && ui.mode === "over") { saveReplay(root.__lab.state, ui); return true; } if (code === "KeyR" && ui.mode === "play" && root.__lab.state && root.__lab.state.zen) { saveReplay(root.__lab.state, ui); V.toast = { t: V.over.msg, sub: "", c: "#7ad0ff", l: 2, m: 2 }; return true; } return false; },
     onScreen(ui, m) { V.hold.pending = false; V.hold.release = true; if (m === "menu") { V.menu.t = 0; V.menu.tr = 1; if (V.menu.page !== "main") V.menu.page = "main"; if (!V.gh.cells.length) ghInit(); } if (m === "settings") V.setm.sel = 0; if (m === "title") { V.title.t = 0; V.tbg = null; } if (m === "replays") V.rep.confirm = -1; },
@@ -632,6 +632,12 @@
     const g = V.gh, hw = ui.w / ui.scale / 2, hh = ui.h / ui.scale / 2, kk = { ctx, tc: T.col, u: 20, F: (w, sz) => `${w} ${sz}px ${T.font}` };
     g.cells.forEach((c) => { const x = Math.sin(t * c.wx + c.px) * hw * c.ax * 1.1, y = Math.sin(t * c.wy + c.py) * hh * c.ay * 1.1; ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot + t * c.rw); ctx.scale(1, c.tl + 0.1 * Math.sin(t * c.tw + c.px)); drawCell(kk, c, 0, 0, c.r, 0.05 + 0.05 * ((c.r - 44) / 52), 0, ui, true); ctx.restore(); });
   }
+  // back to the Claude Games hub (site root). Works from /games/exo-core/ or /games/exo-core/index.html.
+  function goHub() { let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
+  function drawHubBtn(ctx, r, u, F) {
+    rrect(ctx, r.x, r.y, r.w, r.h, r.h / 2); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.font = F(900, r.h * 0.62); ctx.fillText("\u2039", r.x + r.h * 0.42, r.y + r.h * 0.68); ctx.font = F(800, Math.min(u * 0.8, r.h * 0.38)); ctx.fillText("ALL GAMES", r.x + r.h * 0.95, r.y + r.h * 0.63);
+  }
   function drawTitle(ui, k) {
     const { ctx, W, H, u, FG, DIM, F, tc, pad } = k, t = V.title.t, pop = Math.min(1, t * 1.2), c = titleCore(ui), mid = -Math.PI / 4;
     const vg = ctx.createRadialGradient(c.x, c.y, Math.min(W, H) * 0.2, c.x, c.y, Math.hypot(W, H) * 0.9); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -645,7 +651,7 @@
     const sh = (t * 0.35) % 2.2; if (sh < 1) { ctx.save(); ctx.globalAlpha = 0.5 * Math.sin(sh * Math.PI); arcText(ctx, "EXO CORE", 0, 0, rr, mid - span / 2 + sh * span, F(900, sw), "#fff", null); ctx.restore(); }
     ctx.restore();
     ctx.textAlign = "left"; ctx.fillStyle = FG; ctx.font = F(800, u * 1.05); ctx.fillText("CLICK TO PLAY", pad, pad + u * 1.2); ctx.fillStyle = DIM; ctx.font = F(800, u * 0.8); ctx.fillText("v" + GAME_VERSION, pad, pad + u * 2.4);
-    const bw = Math.min(u * 8.2, W * 0.45), bh = u * 1.9, bx = W - pad - bw, by = pad * 0.8; V.title.rects = [{ x: bx, y: by, w: bw, h: bh }];
+    const bw = Math.min(u * 8.2, W * 0.45), bh = u * 1.9, bx = W - pad - bw, by = pad * 0.8; V.title.rects = [{ x: bx, y: by, w: bw, h: bh }]; const hr = { x: pad, y: pad + u * 3.2, w: Math.max(u * 7.4, 120), h: Math.max(u * 2.1, 44) }; V.title.rects.push(hr); drawHubBtn(ctx, hr, u, F);
     rrect(ctx, bx, by, bw, bh, 10); ctx.fillStyle = "rgba(8,12,28,.6)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = F(800, u * 0.8); ctx.fillText("NEXT STYLE ›", bx + bw / 2, by + bh * 0.46); ctx.font = F(600, u * 0.5); ctx.fillStyle = DIM; ctx.fillText(THEMES[titleTheme(ui)].name, bx + bw / 2, by + bh * 0.8);
   }
   const MENU_COL = { play: "#7dff9c", skills: "#d49aff", styles: "#ffd24d", codex: "#8fe4ff", settings: "#b8c4e8", replays: "#ff9a5a", single: "#7dff9c", coop: "#4ac8ff", vs: "#ff6a8a", bots: "#ff7ad0", back: "#b0b8d0" };
