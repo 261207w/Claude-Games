@@ -10,6 +10,7 @@
 <style>
   :root { --bg:#07080f; --panel:#121527; --ink:#eef0ff; --muted:#8e94b8; --line:#2a2f52; --acc:#8fd3ff;
     --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px); --sl: env(safe-area-inset-left,0px); --sr: env(safe-area-inset-right,0px); }
+  [hidden] { display:none !important; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   button, a.btn { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:12px; min-height:44px; min-width:44px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; touch-action:manipulation; }
@@ -76,6 +77,10 @@
   .setrow { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px; }
   .keys { color:var(--muted); font-size:14px; line-height:1.6; }
   .keys b { color:var(--ink); background:#1d2140; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; }
+  #addGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:8px; }
+  #addGrid h4 { grid-column:1/-1; margin:6px 0 0; font-size:13px; color:var(--muted); font-weight:600; }
+  #addGrid button { justify-content:flex-start; text-align:left; padding:0 10px; font-size:14px; }
+  .sw { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:0 0 8px currentColor; }
   .lab { font-size:12px; letter-spacing:.12em; color:var(--acc); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
@@ -91,6 +96,7 @@
   <div class="menu">
     <button class="primary" id="bPlay">Play</button>
     <button id="bLevels">Levels</button>
+    <button id="bSandbox" hidden>Sandbox</button>
     <button id="bSettings">Settings</button>
     <a class="btn" href="../../" data-hub>Back to games hub</a>
   </div>
@@ -105,6 +111,8 @@
   <div id="top">
     <button id="gMenu" aria-label="Levels">‹</button>
     <div id="lvTitle"></div>
+    <button id="gAdd" aria-label="Add a piece" hidden>＋</button>
+    <button id="gDel" aria-label="Delete selected piece" hidden>✕</button>
     <button id="gInfo" aria-label="Lab note">i</button>
     <button id="gReset" aria-label="Reset level">↺</button>
     <button id="gSet" aria-label="Settings">⚙</button>
@@ -145,13 +153,22 @@
     <h3>Settings</h3>
     <div class="setrow"><span>Sound</span><button id="sSound"></button></div>
     <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
+    <div class="setrow"><span>Dev mode (sandbox)</span><button id="sDev"></button></div>
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
       <b>Drag</b> a piece to move it. Drag its <b>●</b> handle to turn it.<br>
-      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back.
+      Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Esc</b> back. Sandbox: <b>A</b> add, <b>Delete</b> remove.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
     <div class="row"><a class="btn" href="../../" data-hub>Back to games hub</a><button class="primary" id="sClose">Close</button></div>
+  </div>
+</div>
+
+<div id="ovAdd" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Add to sandbox</h3>
+    <div id="addGrid"></div>
+    <div class="row"><button id="addClear">Clear board</button><button class="primary" id="addClose">Close</button></div>
   </div>
 </div>
 

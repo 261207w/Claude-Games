@@ -12,6 +12,26 @@ const PL = (() => {
   ];
   CH.forEach(c => { const l = c.nm / 1000; c.n = CAUCHY_A + CAUCHY_B / (l * l); });
   const N_OF = { 1: CH[0].n, 2: CH[1].n, 4: CH[2].n };
+  const nOfNm = nm => { const l = nm / 1000; return CAUCHY_A + CAUCHY_B / (l * l); };
+  // Visible-spectrum colour for a wavelength (approximation), used only for drawing.
+  function nmToRgb(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm < 440) { r = (440 - nm) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = (510 - nm) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = (645 - nm) / 65; }
+    else r = 1;
+    const f = nm < 420 ? 0.4 + 0.6 * (nm - 380) / 40 : nm > 680 ? 0.4 + 0.6 * (750 - nm) / 70 : 1;
+    return [r, g, b].map(v => Math.round(255 * Math.pow(v * f, 0.8)));
+  }
+  // Extra wavelengths drawn between and around the 3 primaries so prisms show a smooth rainbow.
+  // They don't count for targets: gameplay still uses red, green and blue only.
+  const BANDS = [];
+  for (let k = 0; k < 24; k++) {
+    const nm = 690 - k * (690 - 420) / 23;
+    BANDS.push({ nm, bit: nm >= 590 ? 1 : nm >= 490 ? 2 : 4, rgb: nmToRgb(nm) });
+  }
   const MASK = { R: 1, G: 2, B: 4, Y: 3, M: 5, C: 6, W: 7 };
   const MASK_NAME = { 1: "Red", 2: "Green", 4: "Blue", 3: "Yellow", 5: "Magenta", 6: "Cyan", 7: "White" };
   const MASK_RGB = {
@@ -85,16 +105,19 @@ const PL = (() => {
   }
 
   // Trace all light. Returns beam segments and what colour reached each target.
-  function trace(level, pieces) {
+  function trace(level, pieces, visual) {
     const segs = buildSegs(level, pieces);
-    const targets = level.targets.map(t => ({ x: t.x, y: t.y, need: MASK[t.need], got: 0 }));
+    const tlist = level.targets.concat(pieces.filter(p => p.type === "target"));
+    const targets = tlist.map(t => ({ x: t.x, y: t.y, need: MASK[t.need], got: 0 }));
     const beams = [];
     const stack = [];
-    for (const s of level.sources) {
+    for (const s of level.sources.concat(pieces.filter(p => p.type === "source"))) {
       const [dx, dy] = sourceDir(s);
-      stack.push({ x: s.x + dx * 22, y: s.y + dy * 22, dx, dy, mask: MASK[s.color || "W"], inside: -1, depth: 0, last: null });
+      const m = MASK[s.color || "W"];
+      const one = CH.find(c => c.bit === m);
+      stack.push({ x: s.x + dx * 26, y: s.y + dy * 26, dx, dy, mask: m, nm: one ? one.nm : 0, vb: 0, inside: -1, depth: 0, last: null });
     }
-    let budget = 800;
+    let budget = visual ? 5000 : 800;
     while (stack.length && budget-- > 0) {
       const r = stack.pop();
       let best = Infinity, hit = null, hitT = -1;
@@ -111,7 +134,7 @@ const PL = (() => {
       }
       if (best === Infinity) continue;
       const ex = r.x + r.dx * best, ey = r.y + r.dy * best;
-      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0 });
+      beams.push({ x1: r.x, y1: r.y, x2: ex, y2: ey, mask: r.mask, inside: r.inside >= 0, band: r.vb ? r.nm : 0 });
       if (hitT >= 0) { targets[hitT].got |= r.mask; continue; }
       if (!hit || r.depth > 60) continue;
       const nd = r.depth + 1;
@@ -119,27 +142,36 @@ const PL = (() => {
         let nx = -(hit.by - hit.ay), ny = hit.bx - hit.ax;
         const l = Math.hypot(nx, ny); nx /= l; ny /= l;
         const d = r.dx * nx + r.dy * ny;
-        stack.push({ x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, mask: r.mask, inside: r.inside, depth: nd, last: hit });
+        stack.push({ ...r, x: ex, y: ey, dx: r.dx - 2 * d * nx, dy: r.dy - 2 * d * ny, depth: nd, last: hit });
       } else if (hit.kind === "filter") {
-        const m = r.mask & hit.mask;
-        if (m) stack.push({ x: ex, y: ey, dx: r.dx, dy: r.dy, mask: m, inside: r.inside, depth: nd, last: hit });
+        if (r.vb) { if (r.vb & hit.mask) stack.push({ ...r, x: ex, y: ey, depth: nd, last: hit }); }
+        else {
+          const m = r.mask & hit.mask;
+          const one = CH.find(c => c.bit === m);
+          if (m) stack.push({ ...r, x: ex, y: ey, mask: m, nm: one ? one.nm : 0, depth: nd, last: hit });
+        }
       } else if (hit.kind === "glass") {
         const entering = r.inside !== hit.pid;
-        for (const c of CH) {
-          if (!(r.mask & c.bit)) continue;
-          const n = N_OF[c.bit];
+        let kids;
+        if (r.nm) kids = [{ mask: r.mask, nm: r.nm, vb: r.vb }];
+        else {
+          kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0 }));
+          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit }); });
+        }
+        for (const c of kids) {
+          const n = nOfNm(c.nm);
           const n1 = entering ? 1 : n, n2 = entering ? n : 1;
           let nx = hit.nx, ny = hit.ny;
           if (r.dx * nx + r.dy * ny > 0) { nx = -nx; ny = -ny; } // normal against the ray
           const eta = n1 / n2, cosi = -(r.dx * nx + r.dy * ny);
           const k = 1 - eta * eta * (1 - cosi * cosi);
           if (k < 0) { // total internal reflection
-            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.bit, inside: r.inside, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: r.dx + 2 * cosi * nx, dy: r.dy + 2 * cosi * ny, mask: c.mask, nm: c.nm, vb: c.vb, inside: r.inside, depth: nd, last: hit });
           } else {
             const f = eta * cosi - Math.sqrt(k);
             let tx = eta * r.dx + f * nx, ty = eta * r.dy + f * ny;
             const l = Math.hypot(tx, ty); tx /= l; ty /= l;
-            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.bit, inside: entering ? hit.pid : -1, depth: nd, last: hit });
+            stack.push({ x: ex, y: ey, dx: tx, dy: ty, mask: c.mask, nm: c.nm, vb: c.vb, inside: entering ? hit.pid : -1, depth: nd, last: hit });
           }
         }
       }
@@ -168,6 +200,6 @@ const PL = (() => {
     return true;
   }
 
-  return { W, H, CH, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
+  return { W, H, CH, BANDS, nmToRgb, MASK, MASK_NAME, MASK_RGB, PRISM_SIDE, MIRROR_LEN, FILTER_LEN, TARGET_R, pieceSegs, trace, validPos, clampPiece, CAUCHY_A, CAUCHY_B };
 })();
 if (typeof module !== "undefined") module.exports = PL;
