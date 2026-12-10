@@ -1,5 +1,17 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.4.0 (2026-12-10)
+- Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.
+- The 3D cartridge itself now slides into the console when you press Play.
+- Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.
+- NEW tags removed (they also left half a tag on the 3D cartridge's spine).
+- Demo cartridges are amber on every side of the 3D model.
+- The player captures banner moved to Settings > Experimental features (off by default).
+- Settings: the iPhone home-screen steps are folded away.
+- Smoother hand-off when a cartridge settles after sliding out of the shelf.
+- Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars (player feedback).
+- Backend: vote kind "rate" with value 2/1/-1/-2 (latest per session counts); votes GET adds rate tallies, old vouches count as +1. Falls back to a "[rating]" feedback row until the new Code.gs is deployed.
+
 ## Hub v3.3.1 (2026-12-10)
 - Fix: a shelf can now hold both the DEMOS and IDEAS signs (before, the IDEAS sign replaced DEMOS on wide screens).
 - Two new themes: Vaporwave (neon grid sunset) and Forest (moss and wood). 10 themes now.

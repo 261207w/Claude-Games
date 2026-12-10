@@ -64,7 +64,7 @@ When something is publishable, show Wes a card with two buttons, **"Soft publish
 8. **Back to games hub** button in every game, with the relative link `../../`. That works on GitHub Pages under `/Claude-Games/`, on Netlify and in the offline zip. It must be reachable by touch, mouse and keyboard. Esc on the title screen going to the hub is a nice extra. **Never use absolute `/` paths**: they break on Pages.
 9. **Netlify badge.** No longer needed (Netlify retired), but keeping the bottom-right corner clear is still good practice.
 10. **Art.** Each game provides `spine.jpg` 160x800, `label.jpg` 1000x800, `back.jpg` 1000x800 (plain or a subtle pattern, readable under text, no text on it), `cover.jpg` 900x900 and `banner.jpg` 1200x630. Templates are in `games-src/_templates/`. Refresh the art only when the game has drifted noticeably from it.
-11. **Demos.** Every new game is a demo until Wes says it's polished: its games.json entry carries `"demo": true`, and the hub shows it as an amber DEMO cartridge in the DEMOS section (shelf order: games, demos, ideas). Polished (no flag): Exo Core, Red Button, Prism Lab. Claude may suggest promotions; Wes decides.
+11. **Demos.** Every new game is a demo until Wes says it's polished: its games.json entry carries `"demo": true`, and the hub shows it as an amber DEMO cartridge in the DEMOS section (shelf order: games, demos, ideas). Polished (no flag): Exo Core, Red Button, Prism Lab, Echo (promoted 2026-12-10 20:15). Claude may suggest promotions; Wes decides.
 12. **Platform tags.** The hub blocks Play when the device isn't in `platforms` (Settings > Ignore platform limits overrides). Each games.json entry carries `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
 13. **Gameplay data.** Every game collects relevant, anonymous play data, and its thread reviews that data before the next version (section 10).
 14. **Captures, usage and feedback** (BACKEND.md, GAMES_GUIDE.md): each game gets Save image (plus Make GIF where motion matters), an opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage data via the hub-wide `cg:shareData`, and a Feedback box. **No game has these yet.** Plan: add them one game at a time.
@@ -157,6 +157,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
 | 5 | 2026-12-10 16:22 | 04a9af8 | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
 | 6 | 2026-12-10 ~20:30 | (see git log) | hub 3.3.1: Vaporwave + Forest themes, new sounds (theme chord, demo blip, blocked buzz, flip whoosh), handover v2.2. |
+| 7 | 2026-12-10 ~20:25 | (release merge; see git log) | hub 3.4.0: 4-way rating replaces Vouch (backend Code.gs updated, Wes to redeploy), 3D cartridge into console, less repeated info, no NEW tags, captures banner experimental, Echo promoted from demo. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -474,6 +475,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.3 (2026-12-10 20:25): publish #7, hub 3.4.0: 4-way rating (vote kind "rate", value 2/1/-1/-2) replaces Vouch; tools/backend/Code.gs updated for it and needs Wes to redeploy (paste + Manage deployments > New version) (until then ratings fall back to "[rating]" feedback rows). Captures banner now Settings > Experimental. Echo promoted out of demo.
 - v2.2 (2026-12-10 20:30): publish #6 (hub 3.3.1: Vaporwave + Forest themes, new sounds). New rule: hub version bumps on every push to main. Publish #5 main = 04a9af8.
 - v2.1 (2026-12-10 17:00): publish #5. Demo category + rule, hub 3.3.0 (DEMOS section, platform limits), 3 demo games (7.9), Netlify retired, branches updated.
 - v2.0 (2026-12-10 16:10): full rewrite after publish #4 and the GitHub Pages switch. New sections on hosting and how to update the live site, a publish history, an updated backend (live; account is backendclaude0), Drive copies, 200 ideas, Claude project specifics, and secrets moved to SECRETS.md.

@@ -92,8 +92,7 @@
         "pc",
         "mobile"
       ],
-      "iterations": 9,
-      "demo": true
+      "iterations": 9
     },
     {
       "id": "glimmerkin",
