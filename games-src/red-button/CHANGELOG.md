@@ -2,6 +2,15 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.7.0 "Rebuild loop" (2026-12-10)
+- Every rebuild now remakes the button in a new material with its own new trick: Rubber (auto-vent at 85%, can be switched off in Settings), Brass (TURBO button: charges over 90s, helpers x3 for 15s, key T), Glass (every press echoes for half value), Obsidian (each vent doubles helpers for 30s), Gold (lucky buttons and events twice as often).
+- Rebuilds are worth more and get faster: rubber now counts only this run's presses, every rubber is +10% (was +3%), and each rebuild makes everything 5% cheaper (up to 30%). Simulated runs: about 41, 36, 25, 20 and 18 minutes for rebuilds 1 to 5.
+- A "Rebuilt in ..." screen tells you what changed. The Stats tab previews the next material and its trick.
+- 4 new maintenance log entries, one per material, continue the story downstairs.
+- 3 new achievements: Brass band, Glass act, Heart of gold.
+- Anonymous play data: when played in the Claude test page, the game saves a short, nameless summary of each session (how long, what was bought when, vents, melts, events, rebuilds, screen size) so the next review can use real play instead of guesses. Nothing is sent from the website.
+- Self-review. Fun: rebuilding finally feels like a reward, not a reset, and each material changes how you play for a while. Flat: after Gold there is nothing new, and there is no ending yet. Next: v0.8 adds late-game content and a real ending, polishes iPhone, and fixes the worst problems from a fresh-eyes review.
+
 ## v0.6.0 "Surprise and story" (2026-12-10)
 - Maintenance log: 8 entries found as you press (Stats tab) reveal who installed the button in Room 9, what the cable under the floor powers, and why it must keep being pressed. The 7th lands right as the first rebuild unlocks; the 8th waits on the other side.
 - Rare events every 3–7 minutes (after 3 minutes of play): a runaway decoy button (catch it in 4 taps), a 20s gold rush (presses x4), and a power cut (helpers stop; press 15 times to restart them for a x5 surge, or wait 15s).

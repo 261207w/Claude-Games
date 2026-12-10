@@ -94,7 +94,7 @@
   #big.melt { background: radial-gradient(circle at 38% 30%, #ffd0a0 0%, #ff7a1a 35%, #9a2a00 85%); animation: shake .12s linear infinite; cursor: not-allowed; }
   @keyframes shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
-  #heat { width: min(340px, 92%); display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #heat { width: min(340px, 92%); display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   #heatBar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; border: 1px solid var(--line); }
   #heatFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb347, #ff5a1f 60%, #ff1f1f); border-radius: 6px; }
   #heatMult { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
@@ -114,6 +114,16 @@
   #decoy { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: none; cursor: pointer; z-index: 6;
     background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 40%, var(--red-dark) 90%); box-shadow: 0 6px 0 #6e0911, 0 0 24px rgba(255,45,61,.6);
     font-size: 11px; font-weight: 800; color: #fff; transition: left .18s ease-out, top .18s ease-out; }
+  #turbo { position: relative; width: 50px; height: 50px; flex: none; border-radius: 50%; border: none; cursor: pointer; z-index: 6; padding: 0;
+    background: conic-gradient(#7af0c8 calc(var(--c, 0) * 360deg), rgba(255,255,255,.12) 0); display: flex; align-items: center; justify-content: center; }
+  #turbo span { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #d8fff1, #34b98f 45%, #13664d 95%); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #032; letter-spacing: .3px; }
+  #turbo:disabled { cursor: default; } #turbo:disabled span { filter: grayscale(.8) brightness(.6); }
+  #turbo.full { box-shadow: 0 0 22px rgba(122,240,200,.7); animation: bob 1.2s ease-in-out infinite; }
+  #big.m1 { background: radial-gradient(circle at 40% 32%, #e0675a 0%, #b83a2e 40%, #6e1f17 90%); box-shadow: 0 10px 0 #4a120c, 0 16px 30px rgba(0,0,0,.55), inset 0 -6px 14px rgba(0,0,0,.35); }
+  #big.m2 { background: radial-gradient(circle at 38% 28%, #fff1c0 0%, #e2b450 30%, #9a6c1c 80%, #5e4010 100%); box-shadow: 0 10px 0 #4a3108, 0 16px 30px rgba(0,0,0,.55), inset 0 6px 14px rgba(255,255,255,.4); color: #3a2400; text-shadow: none; }
+  #big.m3 { background: radial-gradient(circle at 36% 28%, rgba(255,255,255,.95) 0%, rgba(255,120,130,.55) 22%, rgba(200,20,40,.55) 70%, rgba(110,0,20,.8) 100%); box-shadow: 0 10px 0 rgba(90,0,15,.7), 0 16px 30px rgba(0,0,0,.5), inset 0 0 30px rgba(255,60,80,.9), inset 0 6px 14px rgba(255,255,255,.6); }
+  #big.m4 { background: radial-gradient(circle at 38% 28%, #a08cc0 0%, #3d2e52 32%, #140c1e 85%); box-shadow: 0 10px 0 #07040b, 0 16px 30px rgba(0,0,0,.6), inset 0 6px 14px rgba(200,170,255,.25), 0 0 26px rgba(150,90,255,.35); }
+  #big.m5 { background: radial-gradient(circle at 38% 28%, #fffbe0 0%, #ffd34d 30%, #c18a00 78%, #7a5300 100%); box-shadow: 0 10px 0 #5c3f00, 0 16px 30px rgba(0,0,0,.55), 0 0 40px rgba(255,210,80,.5), inset 0 6px 14px rgba(255,255,255,.5); color: #4a3000; text-shadow: none; }
   #big.gold { background: radial-gradient(circle at 38% 30%, #fff6c8 0%, #ffc93c 35%, #a87400 88%); box-shadow: 0 10px 0 #6b4a00, 0 16px 30px rgba(0,0,0,.55), 0 0 50px 10px rgba(255,201,60,.55); }
   #big.dark { background: radial-gradient(circle at 38% 30%, #5a4a4c 0%, #2e2224 40%, #160e0f 88%); color: rgba(255,255,255,.5); box-shadow: 0 10px 0 #0b0607, 0 16px 30px rgba(0,0,0,.55); }
   body.cut #stage { filter: brightness(.55); }
@@ -225,9 +235,9 @@
         <div id="bank">0</div>
         <div id="bankLbl">presses</div>
       </div>
-      <div id="pps"><span id="ppsTxt">0 per second</span><span id="goal" hidden><span id="goalTxt"></span><span id="goalBar"><span id="goalFill"></span></span></span><span id="buffs"></span></div>
+      <div id="pps"><span id="ppsTxt">0 per second</span><span id="goal" hidden><span id="goalTxt"></span><span id="goalBar"><span id="goalFill"></span></span></span><span id="rbGoal" hidden></span><span id="buffs"></span></div>
       <div class="base"><button id="big" aria-label="Press the red button">PUSH</button></div>
-      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button></div>
+      <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button><button id="turbo" hidden aria-label="Turbo: x3 helpers for 15 seconds (T)"><span>TURBO</span></button></div>
       <div id="ticker">Go on. Press it.</div>
       <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
       <button id="decoy" hidden aria-label="A second button! Catch it (or press D)">PUSH?</button>
@@ -259,6 +269,14 @@
     </div>
   </div>
 
+  <div class="overlay" id="rebuilt" hidden>
+    <div class="panel">
+      <div class="logo" id="rbLogo"></div>
+      <h2 id="rbTitle">Rebuilt!</h2>
+      <p class="sub" id="rbTxt"></p>
+      <button class="primary" id="rbOk">Let's go</button>
+    </div>
+  </div>
   <div class="overlay" id="away" hidden>
     <div class="panel">
       <h2>Welcome back</h2>
@@ -282,6 +300,7 @@
         <li><b>Review · It was punishing people</b> Instead of adding features, five review "personas" played it. A scripted first-time iPhone player melted the button 4 times in 25 seconds; almost half the taps did nothing. Scored 4/10.</li>
         <li><b>v0.5 · The safety valve</b> Fix: heat stops at 90% until you choose to remove the valve, so danger is opt-in. Result: 0 melts, every tap counts. The game now starts with just the button and reveals each feature when it's useful, with the button explaining.</li>
         <li><b>v0.6 · Surprise and story</b> Added rare events (a runaway decoy, gold rush, power cut) and a maintenance log that slowly reveals who installed the button, written in the same voice as the button so they feel like one character.</li>
+        <li><b>v0.7 · Rebuild loop</b> The review said rebuilding felt like a punishment with a tiny reward. I simulated five rebuilds in a row to tune it so each run is shorter than the last, then gave every rebuild a new material with its own trick so the button visibly grows with you. From this version the test page also keeps anonymous play notes, so future reviews can check real play, not just my simulations.</li>
       </ol>
       <p class="sub small">Tools used each round: automated checks (30+), the economy simulator, a scripted touch player, screenshots at four screen sizes, and a written self-review in the changelog.</p>
       <div class="actions"><button class="primary" id="aboutClose">Close</button></div>
@@ -290,7 +309,17 @@
   <div class="overlay" id="changes" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
     <div class="panel about">
       <h2 id="chTitle">Changelog</h2>
-      <div class="chlog"><!--CHANGELOG--><h3>v0.6.0 &quot;Surprise and story&quot; (2026-12-10)</h3>
+      <div class="chlog"><!--CHANGELOG--><h3>v0.7.0 &quot;Rebuild loop&quot; (2026-12-10)</h3>
+<ul>
+<li>Every rebuild now remakes the button in a new material with its own new trick: Rubber (auto-vent at 85%, can be switched off in Settings), Brass (TURBO button: charges over 90s, helpers x3 for 15s, key T), Glass (every press echoes for half value), Obsidian (each vent doubles helpers for 30s), Gold (lucky buttons and events twice as often).</li>
+<li>Rebuilds are worth more and get faster: rubber now counts only this run&#x27;s presses, every rubber is +10% (was +3%), and each rebuild makes everything 5% cheaper (up to 30%). Simulated runs: about 41, 36, 25, 20 and 18 minutes for rebuilds 1 to 5.</li>
+<li>A &quot;Rebuilt in ...&quot; screen tells you what changed. The Stats tab previews the next material and its trick.</li>
+<li>4 new maintenance log entries, one per material, continue the story downstairs.</li>
+<li>3 new achievements: Brass band, Glass act, Heart of gold.</li>
+<li>Anonymous play data: when played in the Claude test page, the game saves a short, nameless summary of each session (how long, what was bought when, vents, melts, events, rebuilds, screen size) so the next review can use real play instead of guesses. Nothing is sent from the website.</li>
+<li>Self-review. Fun: rebuilding finally feels like a reward, not a reset, and each material changes how you play for a while. Flat: after Gold there is nothing new, and there is no ending yet. Next: v0.8 adds late-game content and a real ending, polishes iPhone, and fixes the worst problems from a fresh-eyes review.</li>
+</ul>
+<h3>v0.6.0 &quot;Surprise and story&quot; (2026-12-10)</h3>
 <ul>
 <li>Maintenance log: 8 entries found as you press (Stats tab) reveal who installed the button in Room 9, what the cable under the floor powers, and why it must keep being pressed. The 7th lands right as the first rebuild unlocks; the 8th waits on the other side.</li>
 <li>Rare events every 3–7 minutes (after 3 minutes of play): a runaway decoy button (catch it in 4 taps), a 20s gold rush (presses x4), and a power cut (helpers stop; press 15 times to restart them for a x5 surge, or wait 15s).</li>
@@ -368,6 +397,7 @@
       <h2 id="setTitle">Settings</h2>
       <div class="row"><span>Sound</span><button class="ghost" id="sound" aria-pressed="true">On</button></div>
       <div class="row"><span>Music</span><button class="ghost" id="music" aria-pressed="true">On</button></div>
+      <div class="row" id="autoRow" hidden><span>Auto-vent at 85%</span><button class="ghost" id="autoVent" aria-pressed="true">On</button></div>
       <div class="row" id="buzzRow"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
       <div class="row"><span>Wipe all progress</span><button class="ghost danger" id="reset">Wipe</button></div>
       <div class="row"><span>How this game was made</span><button class="ghost" id="aboutBtn2">Read</button></div>
@@ -379,7 +409,7 @@
 
 <script>
 {
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 
@@ -457,12 +487,24 @@ const ACHS = [
   ["Hundred million", s => s.allTotal >= 1e8], ["Ten billion", s => s.allTotal >= 1e10], ["A trillion presses", s => s.allTotal >= 1e12],
   ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
   ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
-  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5],
+  ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5], ["Brass band", s => s.rebuilds >= 2], ["Glass act", s => s.rebuilds >= 3], ["Heart of gold", s => s.rebuilds >= 5],
   ["Patience", s => s.patience], ["Caught the decoy", s => s.decoys >= 1], ["Gold digger", s => s.rushes >= 1], ["Electrician", s => s.fixes >= 1],
   ["Archivist", s => s.logs >= 7], ["Night shift", s => s.night], ["Speed demon", s => s.speed],
   ["Let off steam", s => s.vents >= 1], ["Pressure cooker", s => s.vents >= 50], ["Meltdown x10", s => s.overheats >= 10],
   ["Thousand per second", s => pps(false) >= 1e3], ["Million per second", s => pps(false) >= 1e6],
 ];
+
+// every rebuild the button comes back in a new material, with one new trick
+const MATS = [
+  { name: "Red Plastic", cls: "",   mech: "" },
+  { name: "Rubber",      cls: "m1", mech: "Auto-vent", desc: "The button vents itself at 85% heat. Turn it on or off in Settings.", hi: "Rubber! I'm bouncy now. And I can vent myself, so you don't have to." },
+  { name: "Brass",       cls: "m2", mech: "Turbo",     desc: "A TURBO button charges over 90 seconds. Tap it for 15 seconds of x3 helpers (or press T).", hi: "Brass. Very fancy. I came with a little TURBO friend. Charge it up." },
+  { name: "Glass",       cls: "m3", mech: "Echo",      desc: "Every press echoes half a second later for half its value.", hi: "Glass. You can see my insides. Don't stare. Also, I echo now... echo now..." },
+  { name: "Obsidian",    cls: "m4", mech: "Deep vent", desc: "Every vent also gives 30 seconds of x2 helpers.", hi: "Obsidian. Heavy, dark, mysterious. My vents go deep now." },
+  { name: "Gold",        cls: "m5", mech: "Golden",    desc: "Lucky buttons and events come twice as often.", hi: "GOLD. Solid gold. The machine downstairs just went very, very quiet." },
+];
+const mat = (n = S.rebuilds) => MATS[Math.min(n, MATS.length - 1)];
+const hasMech = n => S.rebuilds >= n;
 
 // the maintenance log: who installed the button, and why
 const LOGS = [
@@ -474,6 +516,10 @@ const LOGS = [
   [1.2e7, "The button is wearing thin. You can see light through the plastic now. Something inside it is glowing, and waiting.", "I feel... thin. Like a sock with a hole in it."],
   [2e7,   "Last page in the old handwriting: 'When it wears out, rebuild it. It will remember you. It always does. It has been rebuilt 1,000 times before.'", "A thousand times? Then I've met you before. I knew it."],
   [-1,    "New hand: 'Rebuilt the button today. It said hello before I'd finished wiring it.' Under that, in red: 'IT REMEMBERS.'", "Hello again. Did you miss me? I missed you."],
+  [-2,    "Brass this time. It hummed a tune while I polished it. The machine downstairs hummed the same tune back.", "We're harmonising. Me and the floor."],
+  [-3,    "Glass. You can see right through it. There's a tiny red light inside, the same light as the first button. Same light every time.", "That light is me. It's always been me."],
+  [-4,    "Obsidian. Heavy. The hum downstairs has turned into a word. Just one, over and over: 'almost'.", "Almost what? Almost what?!"],
+  [-5,    "Gold. The machine downstairs has stopped humming. It's waiting. For the next press, I think. Or for whoever's been pressing.", "It's waiting for you. I can feel it."],
 ];
 const MUSINGS = [
   [0, "Do other buttons have this much fun? Probably not."], [0, "Fun fact: I am the only button. That I know of."],
@@ -492,7 +538,7 @@ const TICKER = [
 
 // ================= state =================
 const KEY = "redbutton.v2";
-const fresh = () => ({ v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+const fresh = () => ({ autoVent: true, turbo: 0, v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
   ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
 let S = fresh();
 function load() {
@@ -526,10 +572,10 @@ function genMult(id) {
   }
   return m;
 }
-const RUB = .03;
+const RUB = .1;
 const rubberMult = () => 1 + RUB * S.rubber;
 const achMult = () => 1 + .01 * S.ach.length;
-let frenzyUntil = 0, stormUntil = 0, glowUntil = 0, goldUntil = 0, cutUntil = 0, surgeUntil = 0, cutFix = 0;
+let turboUntil = 0, deepUntil = 0, frenzyUntil = 0, stormUntil = 0, glowUntil = 0, goldUntil = 0, cutUntil = 0, surgeUntil = 0, cutFix = 0;
 const now = () => performance.now();
 function pps(withBuffs = true) {
   let t = 0; for (const g of GENS) t += owned(g.id) * g.rate * genMult(g.id);
@@ -537,6 +583,8 @@ function pps(withBuffs = true) {
   if (withBuffs && now() < frenzyUntil) t *= 7;
   if (withBuffs && now() < glowUntil) t *= 3;
   if (withBuffs && now() < surgeUntil) t *= 5;
+  if (withBuffs && now() < turboUntil) t *= 3;
+  if (withBuffs && now() < deepUntil) t *= 2;
   if (withBuffs && now() < cutUntil) t = 0;      // power cut: helpers stop
   return t;
 }
@@ -552,13 +600,17 @@ function clickBase() {
 function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1) * (heat > 90 && has("vt2") ? 2 : 1) * (now() < goldUntil ? 4 : 1); }
 // venting cashes in all your heat at once: worth about (heat / 4) presses at the current multiplier
 function ventValue(h = heat) { return clickBase() * (1 + (h / 100) * (maxHeatMult() - 1)) * h / 4 * (has("vt1") ? 2 : 1) * (has("vt4") ? 3 : 1); }
-const unitCost = g => g.cost * 1.15 ** owned(g.id);
+// each rebuild the button "remembers": everything costs 5% less (up to 30%)
+const disc = () => 1 - Math.min(.3, .05 * S.rebuilds);
+const upCost = u => u.cost * disc();
+const unitCost = g => g.cost * 1.15 ** owned(g.id) * disc();
 function costFor(g, n) { return unitCost(g) * (1.15 ** n - 1) / .15; }
 function maxBuy(g) { return Math.max(0, Math.floor(Math.log(S.p * .15 / unitCost(g) + 1) / Math.log(1.15))); }
 function buyCount(g) { return S.buy === "max" ? Math.max(1, maxBuy(g)) : +S.buy; }
 const RUB_AT = 2e7;
-const rubberTotalFor = t => Math.floor(Math.sqrt(t / RUB_AT));
-const rubberGain = () => Math.max(0, rubberTotalFor(S.allTotal) - S.rubber);
+// rubber comes from this run's presses: rebuild early for 1, or push on for more
+const rubberGain = () => Math.floor(Math.sqrt(S.runTotal / RUB_AT));
+const rubberProgress = () => Math.min(1, S.runTotal / RUB_AT);
 function earn(x) { S.p += x; S.runTotal += x; S.allTotal += x; }
 
 // ================= formatting =================
@@ -711,7 +763,7 @@ const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. U
 // ================= actions =================
 const big = $("big");
 let dirty = true;
-const blocked = () => !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
+const blocked = () => !$("rebuilt").hidden || !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
 function press(x, y) {
   if (blocked()) return;
   const t = now(); lastPressT = t;
@@ -722,6 +774,7 @@ function press(x, y) {
   S.clicks++;
   const mega = S.clicks % 100 === 0;                       // every 100th press is a mega press
   const v = clickValue() * (mega ? 10 : 1); earn(v);
+  if (hasMech(3)) setTimeout(() => { earn(v * .5); const c = center(); floatText("+" + fmt(v * .5, true), c[0] + 40, c[1] - c[2] * .3, "rgba(200,230,255,.8)", 14); ring("rgba(200,230,255,.6)", .6); }, 450);
   if (x == null) { const c = center(); x = c[0]; y = c[1] - c[2] * .4; }
   const hotCol = t < stormUntil ? "#7af0c8" : heat > 75 ? "#ff7a3d" : heat > 50 ? "#ffb347" : "#fff4ef";
   floatText("+" + fmt(v, true), x, y, mega ? "#ffd166" : hotCol, mega ? 36 : 17 + heat / 10);
@@ -734,7 +787,7 @@ function press(x, y) {
   if (mega) { burst(80, 1.8); shakeAmt = 8; toast(`Mega press! x10 (press #${S.clicks.toLocaleString("en-US")})`); }
   bankPop(mega);
   if (heat >= 100) {
-    meltUntil = t + (has("fan") ? 1500 : 3000); S.overheats++;
+    meltUntil = t + (has("fan") ? 1500 : 3000); S.overheats++; TL.log("melt");
     big.classList.add("melt"); tone(70, .6, "sawtooth", .25, .4); noise(.6, .2, 600); vibrate([60, 40, 60]);
     burst(40, 1.6); flash = .5; flashCol = "255,110,30"; shakeAmt = 12; ring("#ff5a1f", 2.5);
     if (has("vt3")) { const v = vent(true); glowUntil = t + 15000; toast(`Meltdown! Free vent +${fmt(v)} and x3 afterglow`); }
@@ -746,10 +799,10 @@ const recent = [];
 
 // ================= rare events =================
 let eventAt = 0;
-const scheduleEvent = () => { eventAt = now() + (180 + Math.random() * 240) * 1000; };
+const scheduleEvent = () => { eventAt = now() + (180 + Math.random() * 240) * 1000 / (hasMech(5) ? 2 : 1); };
 function startEvent(kind) {
   const t = now();
-  kind = kind || ["decoy", "gold", "cut"][Math.floor(Math.random() * 3)];
+  kind = kind || ["decoy", "gold", "cut"][Math.floor(Math.random() * 3)]; TL.log("e:" + kind);
   if (kind === "decoy") { decoyHits = 0; moveDecoy(); $("decoy").hidden = false; decoyGone = t + 10000; say("Wait. Who's that? That's not me. CATCH IT!", "", true); }
   if (kind === "gold") { goldUntil = t + 20000; S.rushes++; big.classList.add("gold"); say("I've turned to GOLD. Press me while it lasts! Every press x4.", "", true); chord([988, 1319, 1568]); burst(80, 1.8); }
   if (kind === "cut") { cutUntil = t + 15000; cutFix = 0; big.classList.add("dark"); document.body.classList.add("cut"); say("Power cut! The helpers stopped. Press me 15 times to restart the generator!", "", true); tone(200, .6, "sawtooth", .15, .3); }
@@ -782,6 +835,14 @@ function hitDecoy() {
   d.hidden = true; d.textContent = "PUSH?"; S.decoys++; earn(g);
   toast("Caught the decoy! +" + fmt(g)); say("Got it! It was a decoy from downstairs. Cheeky machine.", "", true); chord([784, 988, 1175, 1568]); burst(70, 1.8, r.left + 35, r.top + 35);
 }
+function useTurbo() {
+  if (!hasMech(2) || (S.turbo || 0) < 1 || blocked()) return;
+  S.turbo = 0; TL.log("turbo"); turboUntil = now() + 15000; chord([440, 660, 880, 1320]); burst(60, 1.6); ring("#7af0c8", 2.4);
+  say("TURBO! Helpers at triple speed!", "", true);
+}
+$("turbo").addEventListener("pointerdown", e => { e.preventDefault(); useTurbo(); });
+$("turbo").addEventListener("click", e => { if (e.detail === 0) useTurbo(); });
+function applyMat() { MATS.forEach(m => m.cls && big.classList.remove(m.cls)); const c = mat().cls; if (c) big.classList.add(c); $("turbo").hidden = !hasMech(2); $("autoRow").hidden = !hasMech(1); }
 $("decoy").addEventListener("pointerdown", e => { e.preventDefault(); hitDecoy(); });
 $("decoy").addEventListener("click", e => { if (e.detail === 0) hitDecoy(); });
 
@@ -794,7 +855,7 @@ function squash(mega) {
     { transform: `translateY(4px) scale(${1 + .07 * k},${1 - .14 * k})`, offset: .22 },
     { transform: `translateY(-11px) scale(${1 - .04 * k},${1 + .05 * k})`, offset: .55 },
     { transform: "translateY(-6px) scale(1.01,.99)", offset: .8 },
-    { transform: "translateY(-7px) scale(1,1)" }], { duration: mega ? 380 : 230, easing: "ease-out" });
+    { transform: "translateY(-7px) scale(1,1)" }], { duration: mega ? 380 : hasMech(1) ? 280 : 230, easing: "ease-out" });
   baseEl.animate([{ transform: "scale(1)" }, { transform: `scale(${1 - .025 * k})`, offset: .25 }, { transform: "scale(1)" }], { duration: 200 });
 }
 function bankPop(mega) {
@@ -804,6 +865,7 @@ function bankPop(mega) {
 function vent(free) {
   if (!free && (blocked() || now() < meltUntil || heat < 30)) { if (!free && heat < 30) tone(120, .08, "square", .05, 1); return 0; }
   const h = free ? 100 : heat, v = ventValue(h); earn(v); S.vents++; heat = 0;
+  if (hasMech(4)) deepUntil = now() + 30000;
   if (!free) say("Ahhh, that's better. Heat me up and do it again.", "vented");
   const [x, y, w] = center();
   floatText("VENT +" + fmt(v), x, y - w * .5, "#7af0c8", 30);
@@ -814,24 +876,30 @@ function vent(free) {
 function buyGen(g) {
   const n = buyCount(g), c = costFor(g, n);
   if (S.p < c) { tone(120, .08, "square", .05, 1); return false; }
-  S.p -= c; S.owned[g.id] = owned(g.id) + n; tone(520, .09, "square", .08, 1.5); vibrate(8);
+  S.p -= c; S.owned[g.id] = owned(g.id) + n; TL.log("g:" + g.id + ":" + n); tone(520, .09, "square", .08, 1.5); vibrate(8);
   dirty = true; return true;
 }
 function buyUp(u) {
-  if (has(u.id) || S.p < u.cost) { tone(120, .08, "square", .05, 1); return false; }
-  S.p -= u.cost; S.ups.push(u.id); chord([660, 880]); toast("Upgrade: " + u.name); dirty = true; return true;
+  if (has(u.id) || S.p < upCost(u)) { tone(120, .08, "square", .05, 1); return false; }
+  S.p -= upCost(u); S.ups.push(u.id); TL.log("u:" + u.id); chord([660, 880]); toast("Upgrade: " + u.name); dirty = true; return true;
 }
 function rebuild() {
   const g = rubberGain(); if (g < 1) return;
-  S.rubber += g; S.rebuilds++;
-  Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [] });
+  S.rubber += g; S.rebuilds++; TL.log("rb:" + g);
+  Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [], turbo: 0 });
+  applyMat();
+  const m = mat();
+  $("rbTitle").textContent = `Rebuilt in ${m.name}!`;
+  $("rbTxt").textContent = `+${g} rubber (everything is now +${Math.round(S.rubber * RUB * 100)}%) and everything costs ${Math.round((1 - disc()) * 100)}% less.` + (S.rebuilds < MATS.length && m.mech ? ` New: ${m.mech}. ${m.desc}` : "");
+  $("rebuilt").hidden = false;
+  setTimeout(() => say(m.hi || "Rebuilt again. Still me. Still here.", "", true), 600);
   heat = 0; frenzyUntil = stormUntil = glowUntil = goldUntil = surgeUntil = 0; cutUntil = 0; endCut(); big.classList.remove("gold"); dirty = true; save();
-  chord([523, 659, 784, 1047, 1319]); burst(120, 2); toast(`Button rebuilt! +${g} rubber. Everything is now +${Math.round(S.rubber * RUB * 100)}%.`);
+  chord([523, 659, 784, 1047, 1319]); burst(120, 2);
 }
 
 // ---------- lucky button ----------
 const lucky = $("lucky"); let luckyAt = 0, luckyGone = 0;
-function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1); }
+function scheduleLucky() { luckyAt = now() + (60 + Math.random() * 90) * 1000 / (has("lk1") ? 2 : 1) / (hasMech(5) ? 2 : 1); }
 function showLucky(persist) {
   const st = $("stage").getBoundingClientRect();
   const avoid = [baseEl, $("heat"), $("bank"), $("ticker")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
@@ -878,15 +946,16 @@ function build() {
       : `<button class="item locked" aria-label="Locked presser" disabled><div class="icon">?</div><div><div class="nm">???</div><div class="sub2">Keep pressing to reveal</div></div><div class="own"></div></button>`).join("");
   } else if (tab === "ups") {
     const a = availUps();
-    list.innerHTML = a.length ? a.map(u => `<button class="item" data-u="${u.id}"><div class="icon">${u.icon}</div><div><div class="nm">${u.name}</div><div class="sub2">${u.desc}</div><div class="cost">${fmt(u.cost)}</div></div><div></div></button>`).join("")
+    list.innerHTML = a.length ? a.map(u => `<button class="item" data-u="${u.id}"><div class="icon">${u.icon}</div><div><div class="nm">${u.name}</div><div class="sub2">${u.desc}</div><div class="cost">${fmt(upCost(u))}</div></div><div></div></button>`).join("")
       : `<div class="empty">No upgrades right now.<br>Buy more pressers and keep pressing to unlock some.</div>`;
   } else {
     const g = rubberGain(), got = new Set(S.ach);
     list.innerHTML = `
       <div class="sect">Rebuild the button</div>
-      <div class="rebuild">Start over with a brand-new button and earn <b>rubber</b> for everything you've pressed. Each rubber gives <b>+${RUB * 100}% to all presses, forever</b>. You lose your presses, pressers and upgrades.
+      <div class="rebuild">Start over with a brand-new button. You keep your <b>rubber</b> (each one is <b>+${RUB * 100}% to everything</b>), the button comes back in a <b>new material with a new trick</b>, and everything costs 5% less each time. You lose this run's presses, helpers and upgrades.
+        <br><br>${S.rebuilds < MATS.length - 1 ? `Next button: <b>${mat(S.rebuilds + 1).name}</b>, which unlocks <b>${mat(S.rebuilds + 1).mech}</b>: ${mat(S.rebuilds + 1).desc}` : `You've reached the final material. Rebuild for more rubber.`}
         <br><br>You have <b>${S.rubber}</b> rubber (+${Math.round(S.rubber * RUB * 100)}%). Rebuilding now gives <b>+${g}</b>.
-        ${g < 1 ? `<br>Next rubber at ${fmt(RUB_AT * (S.rubber + 1) ** 2)} presses all time.` : ""}
+        ${g < 1 ? `<br>Ready at ${fmt(RUB_AT)} presses this run (${Math.floor(rubberProgress() * 100)}% there). Push further for more: 2 rubber at ${fmt(RUB_AT * 4)}, 3 at ${fmt(RUB_AT * 9)}.` : `<br>Push further for more: ${g + 1} rubber at ${fmt(RUB_AT * (g + 1) ** 2)} this run.`}
         <button id="rebuildBtn" ${g < 1 ? "disabled" : ""}>${g < 1 ? "Not yet" : "Rebuild (+" + g + " rubber)"}</button></div>
       <div class="sect">Maintenance log (${S.logs}/${LOGS.length})</div>
       ${LOGS.map(([, txt], i) => i < S.logs ? `<div class="log"><b>LOG ${i + 1}</b>${txt}</div>` : i === S.logs ? `<div class="log locked"><b>LOG ${i + 1}</b>Not found yet. Keep pressing.</div>` : "").join("")}
@@ -909,7 +978,7 @@ function refresh() {
       el.setAttribute("aria-label", `${g.name}, owned ${owned(g.id)}, costs ${fmt(c)}`);
     });
   } else if (tab === "ups") {
-    list.querySelectorAll("[data-u]").forEach(el => el.classList.toggle("cant", S.p < UP[el.dataset.u].cost));
+    list.querySelectorAll("[data-u]").forEach(el => el.classList.toggle("cant", S.p < upCost(UP[el.dataset.u])));
   } else {
     const grid = $("statGrid");
     if (grid) grid.innerHTML = [
@@ -918,7 +987,7 @@ function refresh() {
       ["Overheats", S.overheats], ["Vents", S.vents], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Decoys caught", S.decoys], ["Power cuts fixed", S.fixes], ["Time played", fmtTime(S.played)],
     ].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
   }
-  const n = availUps().filter(u => S.p >= u.cost).length;
+  const n = availUps().filter(u => S.p >= upCost(u)).length;
   $("upBadge").hidden = !n; $("upBadge").textContent = n;
 }
 list.addEventListener("click", e => {
@@ -959,7 +1028,7 @@ function unfold() {
   // maintenance log
   while (S.logs < LOGS.length) {
     const [at, , line] = LOGS[S.logs];
-    const ok = at < 0 ? S.rebuilds >= 1 : S.allTotal >= at;
+    const ok = at < 0 ? S.rebuilds >= -at : S.allTotal >= at;
     if (!ok) break;
     S.logs++; toast(`📜 Maintenance log ${S.logs} found (Stats tab)`); say(line); if (tab === "stats") dirty = true;
   }
@@ -983,12 +1052,17 @@ function unfold() {
   // neglect
   if (S.clicks > 0 && now() - lastPressT > 60000 && now() - idleSaid > 60000) { idleSaid = now(); say(IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)]); }
   // next goal
-  const cands = visibleGens().filter((g, i) => revealed(g, i)).map(g => ({ n: g.name, c: unitCost(g) })).concat(availUps().map(u => ({ n: u.name, c: u.cost })));
+  const cands = visibleGens().filter((g, i) => revealed(g, i)).map(g => ({ n: g.name, c: unitCost(g) })).concat(availUps().map(u => ({ n: u.name, c: upCost(u) })));
   const nxt = cands.filter(x => x.c > S.p).sort((a, b) => a.c - b.c)[0];
   const gl = $("goal");
   if (nxt && anyGen) {
     gl.hidden = false; $("goalTxt").textContent = "Next: " + nxt.n; $("goalFill").style.width = Math.min(100, S.p / nxt.c * 100).toFixed(1) + "%";
   } else gl.hidden = true;
+  const rp = rubberProgress();
+  if (sn.stats && rp >= .25) {
+    const rb = $("rbGoal"); rb.hidden = false;
+    rb.textContent = rp >= 1 ? `Rebuild ready → ${S.rebuilds < MATS.length - 1 ? mat(S.rebuilds + 1).name : "more rubber"}` : `Rebuild ${Math.floor(rp * 100)}%`;
+  } else $("rbGoal").hidden = true;
 }
 function step(dt) {
   S.played += dt;
@@ -999,6 +1073,8 @@ function step(dt) {
     heat = Math.max(0, heat - (has("sink") ? 18 : 28) * dt);
   } else heat = 100;
   if (lucky.hidden && t > luckyAt && S.allTotal > 50) showLucky();
+  if (hasMech(1) && S.autoVent && heat >= 85 && t >= meltUntil) vent();
+  if (hasMech(2)) { S.turbo = Math.min(1, (S.turbo || 0) + dt / 90); }
   if (!eventAt) scheduleEvent();
   if (t > eventAt && S.allTotal > 2000 && S.played > 180 && !blocked()) startEvent();
   if (goldUntil && t > goldUntil) { goldUntil = 0; big.classList.remove("gold"); say("Back to boring red. It was nice being rich."); }
@@ -1021,6 +1097,7 @@ function render() {
   if (vb.disabled === can) vb.disabled = !can;
   vb.classList.toggle("ready", heat >= 75 && t >= meltUntil);
   big.style.setProperty("--glow", (heat / 100).toFixed(2));
+  if (hasMech(2)) { const tb = $("turbo"), c = S.turbo || 0; tb.style.setProperty("--c", c.toFixed(3)); tb.disabled = c < 1; tb.classList.toggle("full", c >= 1 && t >= turboUntil); }
   // danger warning once the safety valve is off
   const danger = has("valve") && heat >= 85 && t >= meltUntil;
   $("heat").classList.toggle("danger", danger);
@@ -1028,6 +1105,8 @@ function render() {
   const b = [];
   if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
   if (t < goldUntil) b.push(`<span class="buff">Gold rush x4 · ${Math.ceil((goldUntil - t) / 1000)}s</span>`);
+  if (t < turboUntil) b.push(`<span class="buff storm">Turbo x3 · ${Math.ceil((turboUntil - t) / 1000)}s</span>`);
+  if (t < deepUntil) b.push(`<span class="buff storm">Deep vent x2 · ${Math.ceil((deepUntil - t) / 1000)}s</span>`);
   if (t < surgeUntil) b.push(`<span class="buff">Surge x5 · ${Math.ceil((surgeUntil - t) / 1000)}s</span>`);
   if (t < cutUntil) b.push(`<span class="buff storm">Power cut · ${cutFix}/15</span>`);
   if (t < glowUntil) b.push(`<span class="buff">Afterglow x3 · ${Math.ceil((glowUntil - t) / 1000)}s</span>`);
@@ -1054,7 +1133,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 function awayGain(sec) {
-  sec = Math.min(sec, 24 * 3600); const g = pps(false) * sec;
+  sec = Math.min(sec, 24 * 3600); TL.away(sec); const g = pps(false) * sec;
   if (g < 1) return 0;
   earn(g);
   const gifts = sec >= 120 ? Math.min(3, Math.floor(sec / 120)) : 0; S.presents = Math.min(3, S.presents + gifts);
@@ -1062,11 +1141,49 @@ function awayGain(sec) {
   $("away").hidden = false; if (kbUser) $("awayOk").focus();
   return g;
 }
+$("rbOk").addEventListener("click", () => { $("rebuilt").hidden = true; burst(80, 1.6); if (kbUser) big.focus({ preventScroll: true }); });
 $("awayOk").addEventListener("click", () => {
   $("away").hidden = true; burst(60, 1.4); chord([523, 784]); if (kbUser) big.focus({ preventScroll: true });
   say("You're back! Your helpers kept me busy.");
   if (S.presents > 0 && lucky.hidden) setTimeout(() => showLucky(true), 700);
 });
+// ================= anonymous play data =================
+// Only works inside the Claude test artifact (claude.use("db")); on the website nothing is sent.
+// One doc per session under a random id. No names, no ids, just numbers about how the game is played.
+const TL = (() => {
+  const DEV = /[?&]dev\b/.test(location.search);
+  const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const t0 = Date.now(), CTR = ["clicks", "vents", "overheats", "rushes", "fixes", "decoys", "luckies", "rebuilds"];
+  const start = {}; let started = false, away = 0, ev = [], samples = [], inp = { touch: 0, mouse: 0, pen: 0, key: 0 }, sent = 0;
+  let dbp = null; const getDb = () => dbp || (dbp = (window.claude && claude.use ? claude.use("db") : Promise.resolve(null)).catch(() => null));
+  const sec = () => Math.round((Date.now() - t0) / 1000);
+  const lg = x => x > 0 ? +Math.log10(x).toFixed(2) : 0;
+  return {
+    begin() { if (started) return; started = true; CTR.forEach(k => start[k] = S[k] || 0); start.all = lg(S.allTotal); start.ach = S.ach.length; start.played = S.played || 0; },
+    away(s) { away += s; },
+    log(code) { if (ev.length < 400) ev.push([sec(), code]); },
+    input(kind) { inp[kind] = (inp[kind] || 0) + 1; },
+    sample() { if (started && samples.length < 240) samples.push([sec(), lg(S.p), lg(pps(false)), Math.round(heat), S.rebuilds]); },
+    async send(final) {
+      if (!started || sec() < 5 || Date.now() - sent < 3000) return; sent = Date.now();
+      try {
+        const db = await getDb(); if (!db) return;
+        const d = {}; CTR.forEach(k => d[k] = (S[k] || 0) - start[k]);
+        await db.collection(DEV ? "sessions-dev" : "sessions").doc(id).set({
+          ver: VERSION, at: Date.now(), secs: sec(), final: !!final, away, start, delta: d,
+          end: { all: lg(S.allTotal), bank: lg(S.p), pps: lg(pps(false)), rebuilds: S.rebuilds, rubber: S.rubber, ach: S.ach.length,
+                 helpers: GENS.map(g => owned(g.id)).join(","), ups: S.ups.length, valve: has("valve"), autoVent: !!S.autoVent },
+          ev, samples, inp, w: innerWidth, h: innerHeight, coarse: matchMedia("(pointer: coarse)").matches,
+          sound: !!S.sound, music: !!S.music });
+      } catch (e) {}
+    } };
+})();
+addEventListener("pointerdown", e => TL.input(e.pointerType || "mouse"), true);
+addEventListener("keydown", () => TL.input("key"), true);
+setInterval(() => TL.sample(), 30000);
+setInterval(() => TL.send(), 120000);
+addEventListener("visibilitychange", () => { if (document.hidden) TL.send(true); });
+addEventListener("pagehide", () => TL.send(true));
 addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 addEventListener("pagehide", save);
 
@@ -1095,6 +1212,7 @@ addEventListener("keydown", e => {
   if (e.key === "g" || e.key === "G") grabLucky();
   if (e.key === "v" || e.key === "V") vent();
   if (e.key === "d" || e.key === "D") hitDecoy();
+  if (e.key === "t" || e.key === "T") useTurbo();
 });
 addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
 document.addEventListener("gesturestart", e => e.preventDefault());
@@ -1105,7 +1223,7 @@ document.addEventListener("touchmove", e => { if (!e.target.closest(".list, .ove
 const bootAway = (Date.now() - (S.last || Date.now())) / 1000;
 let bootAwayDone = false;
 function start() {
-  audio(); $("title").hidden = true; lastT = now(); lastPressT = now(); if (kbUser) big.focus({ preventScroll: true });
+  audio(); $("title").hidden = true; TL.begin(); lastT = now(); lastPressT = now(); if (kbUser) big.focus({ preventScroll: true });
   if (!S.clicks) say("Hi. I'm the button. Press me. Go on.", "hi");
   if (S.presents > 0 && lucky.hidden && bootAway <= 60) setTimeout(() => showLucky(true), 800);
   if (!bootAwayDone) { bootAwayDone = true; if (bootAway > 60) awayGain(bootAway); }
@@ -1124,9 +1242,10 @@ $("verBtn1").addEventListener("click", openChanges); $("verBtn2").addEventListen
 $("chClose").addEventListener("click", () => { $("changes").hidden = true; });
 $("closeSet").addEventListener("click", closeSettings);
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
-function syncToggles() { for (const k of ["sound", "music", "buzz"]) { const b = $(k); b.setAttribute("aria-pressed", S[k]); b.textContent = S[k] ? "On" : "Off"; } }
+function syncToggles() { for (const k of ["sound", "music", "buzz", "autoVent"]) { const b = $(k); b.setAttribute("aria-pressed", S[k]); b.textContent = S[k] ? "On" : "Off"; } }
 $("sound").addEventListener("click", () => { S.sound = !S.sound; save(); syncToggles(); });
 $("buzz").addEventListener("click", () => { S.buzz = !S.buzz; save(); syncToggles(); });
+$("autoVent").addEventListener("click", () => { S.autoVent = !S.autoVent; save(); syncToggles(); });
 $("music").addEventListener("click", () => { S.music = !S.music; audio(); save(); syncToggles(); });
 let armed = false;
 $("reset").addEventListener("click", () => {
@@ -1155,12 +1274,12 @@ addEventListener("resize", fitButton);
 
 // ================= boot =================
 syncToggles(); syncBuy(); scheduleLucky(); setTicker();
-unfold(); fitButton();
+applyMat(); unfold(); fitButton();
 requestAnimationFrame(frame);
 
 // test hooks (harmless in normal play)
-window.__rb = { get S() { return S; }, set S(v) { S = v; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
-  rubberGain, fmt, step, vent, unfold, say, heatCap, startEvent, hitDecoy, LOGS, get cutUntil() { return cutUntil; }, get surgeUntil() { return surgeUntil; }, get goldUntil() { return goldUntil; }, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+window.__rb = { get S() { return S; }, set S(v) { S = v; }, TL, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
+  rubberGain, fmt, step, vent, unfold, say, heatCap, startEvent, hitDecoy, LOGS, upCost, useTurbo, MATS, rubberProgress, get cutUntil() { return cutUntil; }, get surgeUntil() { return surgeUntil; }, get goldUntil() { return goldUntil; }, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
   get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
   get frenzyUntil() { return frenzyUntil; } };
 }
