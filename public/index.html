@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v2.4.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v2.5.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -125,15 +125,19 @@ footer b{color:var(--fg);font-weight:600}
 .log h3{margin:6px 16px 2px;font-size:14px}.log ul{margin:0 0 8px;padding:0 16px 0 34px;font-size:14px;opacity:.85}.log ul:last-child{padding-bottom:10px}
 .setver{margin:16px 0 0;color:var(--dim);font-size:13px;text-align:center}
 .err{color:var(--dim);text-align:center;padding:40px 0}
-/* prototype placeholders (Settings > Show unreleased games): blueprint stickers, dashed shells, red PROTO stamp */
+/* concept cartridges (Settings > Show unreleased games, from ideas.json): see-through shells, CONCEPT stamp, blueprint sticker when there is no art */
 .spine.proto{background:rgba(40,44,56,.55);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35);border-radius:5px 5px 2px 2px}
 .spine.proto::after{opacity:.4}
 .proto .sticker{background:linear-gradient(rgba(150,190,255,.18) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(150,190,255,.18) 1px,transparent 1px) 0 0/8px 8px,#1c3157;box-shadow:inset 0 0 0 1px rgba(160,190,255,.5)}
 .proto .sp-name{top:30px;font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;color:#dfe8ff;text-shadow:none;font-size:14px}
 .sp-stamp{position:absolute;top:6px;left:50%;transform:translateX(-50%) rotate(-8deg);padding:1px 3px;border:1.5px solid #ff6b5b;border-radius:3px;color:#ff6b5b;font-size:8px;font-weight:900;letter-spacing:.04em;background:rgba(28,49,87,.8)}
 .proto .sp-ver{color:#8fa3c9;font-style:italic}
-.label.bp{background:linear-gradient(rgba(150,190,255,.18) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.18) 1px,transparent 1px) 0 0/20px 20px,#1c3157;display:grid;place-items:center;font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;font-size:30px;color:#dfe8ff;text-align:center;padding:16px}
-.label.bp::before{content:"PROTOTYPE";position:absolute;top:16px;right:12px;transform:rotate(8deg);border:3px solid #ff6b5b;border-radius:6px;padding:2px 8px;color:#ff6b5b;font:900 16px/1.2 system-ui,sans-serif;letter-spacing:.08em}
+.proto .sticker.art{background:var(--art) center/cover no-repeat,#1c3157;filter:saturate(.75)}
+.proto .sticker.art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(150,190,255,.14) 1px,transparent 1px) 0 0/8px 8px}
+.label.bp.noart{background:linear-gradient(rgba(150,190,255,.18) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.18) 1px,transparent 1px) 0 0/20px 20px,#1c3157;display:grid;place-items:center;font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;font-size:30px;color:#dfe8ff;text-align:center;padding:16px}
+.label.bp::before{content:"CONCEPT";z-index:1;position:absolute;top:16px;right:12px;transform:rotate(8deg);border:3px solid #ff6b5b;border-radius:6px;padding:2px 8px;color:#ff6b5b;font:900 16px/1.2 system-ui,sans-serif;letter-spacing:.08em}
+.label.bp.art{background:var(--art) center/cover no-repeat,#1c3157}
+.label.bp.art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px}
 .cart.bp{background:rgba(60,66,80,.6);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35),0 22px 40px rgba(0,0,0,.45)}
 .chk{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:10px;padding:0 14px;border-radius:8px;background:rgba(0,0,0,.25);cursor:pointer;font-weight:700}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--gold);cursor:pointer}
@@ -152,7 +156,7 @@ footer b{color:var(--fg);font-weight:600}
 <button class="corner" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <header><h1 id="title">Claude Games</h1><p>Pick a cartridge</p></header>
 <main id="shelves" aria-label="Game shelf"></main>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.4.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.5.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -163,9 +167,10 @@ footer b{color:var(--fg);font-weight:600}
     <div class="how"><b>Easiest way to put it on your iPhone:</b>
       <ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
       The icon is picked up automatically, so you don't need to download it for this.</div>
-    <label class="chk"><input type="checkbox" id="tProto"> Show unreleased games <span>Fake placeholders</span></label>
+    <label class="chk"><input type="checkbox" id="tProto"> Show unreleased games <span id="protoNote">Concepts, not real yet</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v2.5.0</h3><ul><li>"Show unreleased games" now shows concept games from the idea generator, each with its own spine, art and description, clearly marked CONCEPT.</li><li>"Coming soon" cartridges removed.</li></ul>
       <h3>v2.4.0</h3><ul><li>Ready for lots of games: shelves fill to fit your screen and new shelves are added as needed.</li><li>New Settings tickbox "Show unreleased games" fills the shelves to 50 with fake prototype cartridges, so you can see how it grows.</li></ul>
       <h3>v2.3.0</h3><ul><li>The hub is a game shelf: each game is a cartridge spine. Tap one and its cartridge pulls out with the description underneath.</li><li>Each spine shows the game's version, and each game shows when it was last updated.</li><li>Original music and sound effects (start after your first tap). Toggles here, mute button top-left.</li><li>New cartridge app icon.</li></ul>
       <h3>v2.2.0</h3><ul><li>Cartridge look with animated background and hover/tap effects.</li><li>Changelog is now here in Settings.</li></ul>
@@ -173,17 +178,22 @@ footer b{color:var(--fg);font-weight:600}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v2.4.0</p>
+    <p class="setver">Hub v2.5.0</p>
   </div>
 </div>
 <script>
 /* Games come from games.json. To add a game, see HUB.md: drop a folder in games/ and add one entry to games.json. Nothing in this file needs to change. */
 (function(){
   var shelves=document.getElementById("shelves"),games=[],list=[],sel=-1;
-  /* placeholder cartridges for "Show unreleased games": not real games, just to show how the shelf grows to 50 */
-  var PN="Moon Mower,Pipe Dream,Tiny Tanks,Sky Ferry,Block Party,Dungeon Lite,Snail Rally,Laser Golf,Tower Tumble,Fish Stack,Neon Drift,Card Crawl,Pixel Farm,Rocket Mail,Gravity Bowl,Word Mine,Bee Line,Cloud Hop,Robot Repair,Ghost Kart,Paper Planes,Ice Slide,Bomb Squad,Space Diner,Train Jam,Rain Catcher,Turtle Tower,Hex Hunt,Blob Bounce,Magnet Maze,Lava Run,Crab Court,Star Forge,Ninja Nap,Dice Dash,Owl Post,Coin Canyon,Sock Sorter,Volcano Bake,Pinball Pond,Frog Ferry,Comet Cup,Mole Patrol,Quiet Heist,Orbit Snake,Glow Garden,Tile Trouble,Wind Rider".split(","),
-      PG="Puzzle,Arcade,Racing,Platformer,Strategy,Party,Rhythm,Sports,Adventure,Idle".split(",");
-  function protos(n){var a=[];for(var i=0;i<n;i++){var nm=PN[i%PN.length];a.push({proto:true,status:"proto",name:nm,tag:PG[(i*7)%PG.length]+" · rough idea",version:"0.0."+((i*3)%9+1),description:"Placeholder cartridge, not a real game. It is here to show how the shelf grows when there are lots of games."})}return a}
+  /* "Show unreleased games": concept cartridges from ideas.json (written by the idea generator thread). Missing or broken file = no concepts. */
+  var ideas=null,ideasLoading=false;
+  function loadIdeas(){
+    if(ideas||ideasLoading)return;ideasLoading=true;
+    fetch("ideas.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      ideas=((d&&d.ideas)||[]).filter(function(x){return x&&x.name}).slice(0,50).map(function(x){var o={};for(var k in x)o[k]=x[k];o.proto=true;o.status="concept";return o});
+    }).catch(function(){ideas=[]}).then(function(){ideasLoading=false;note();if(showProto)build()});
+  }
+  function note(){var n=document.getElementById("protoNote");if(n)n.textContent=ideas&&!ideas.length?"No ideas yet":"Concepts, not real yet"}
   var showProto=false;try{showProto=localStorage.getItem("hubProto")==="1"}catch(e){}
   var reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -265,13 +275,15 @@ footer b{color:var(--fg);font-weight:600}
   var lastPer=0;
   function build(){
     var per=perShelf();lastPer=per;shelves.innerHTML="";
-    list=showProto?games.concat(protos(Math.max(0,50-games.length))):games;
+    var real=games.filter(function(g){return g.status!=="soon"});
+    list=showProto&&ideas?real.concat(ideas):real;
     for(var k=0;k*per<list.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
       for(var i=k*per;i<Math.min(list.length,(k+1)*per);i++){
         var g=list[i],live=g.status==="live",nm=live?g.name:"Coming soon",st="--grad:"+grad(g)+";",v=live?ver(g):"",inner;
-        if(g.proto){h+='<button class="spine proto" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (placeholder, not a real game)"><span class="sticker"><span class="sp-stamp">PROTO</span><span class="sp-name">'+esc(g.name)+'</span></span><span class="sp-ver">v'+esc(g.version)+'</span></button>';continue}
+        if(g.proto){var pa=g.spine?'<span class="sticker art" style="--art:'+url(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
+          h+='<button class="spine proto" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (concept, not a real game yet)">'+pa+'<span class="sp-ver">concept</span></button>';continue}
         if(live&&g.spine){st+="--art:"+url(g.spine)+";";inner='<span class="sticker art"></span>'}
         else{if(live&&g.cover)st+="--cover:"+url(g.cover)+";";inner='<span class="sticker">'+(live?'<span class="sp-cover"></span>':'')+'<span class="sp-name">'+esc(nm)+'</span></span>'}
         inner+=(v?'<span class="sp-ver">'+esc(v)+'</span>':'')+(live&&fresh(g)?'<span class="sp-new">NEW</span>':'');
@@ -295,8 +307,9 @@ footer b{color:var(--fg);font-weight:600}
   /* one Tab stop for the whole shelf (arrow keys move along it), so Tab goes from a cartridge straight to its Play button */
   function rove(b){if(!b)return;shelves.querySelectorAll(".spine").forEach(function(x){x.tabIndex=x===b?0:-1})}
   function drawerHTML(g){
-    if(g.proto)return '<div class="dpad"><div class="cart bp"><span class="cart-top">CLAUDE GAMES</span><div class="label bp">'+esc(g.name)+'</div><span class="grip"></span></div>'+
-      '<p class="tag">'+esc(g.tag)+'</p><h2>'+esc(g.name)+'</h2><p class="meta">Placeholder · v'+esc(g.version)+'</p><p class="desc">'+esc(g.description)+'</p><span class="play off" aria-disabled="true">Not a real game</span></div>';
+    if(g.proto){var la=g.label||g.spine,c=Date.parse(g.created),when=isNaN(c)?"":" · added "+ago(g.created);
+      return '<div class="dpad"><div class="cart bp"><span class="cart-top">CLAUDE GAMES</span><div class="label bp '+(g.label?'art" style="--art:'+url(g.label)+'"':'noart"')+'>'+(g.label?'':esc(g.name))+'</div><span class="grip"></span></div>'+
+      '<p class="tag">'+esc(g.tag||"Game idea")+'</p><h2>'+esc(g.name)+'</h2><p class="meta">Concept, not a real game yet'+esc(when)+'</p><p class="desc">'+esc(g.description||"")+'</p><span class="play off" aria-disabled="true">Not built yet</span></div>'}
     var live=g.status==="live",nm=live?g.name:"Coming soon",art=live?(g.label||g.banner||g.cover):"",v=live?ver(g):"",u=live&&g.updated?ago(g.updated):"";
     var label=live?'<div class="label'+(g.label?"":" fallback")+'" data-name="'+(g.label?"":esc(nm))+'" style="--art:'+(art?url(art):"none")+';--grad:'+grad(g)+'"><span class="shine"></span></div>'
                   :'<div class="label soon-label">?</div>';
@@ -335,8 +348,8 @@ footer b{color:var(--fg);font-weight:600}
     if(sel>=0){var b=shelves.querySelector('.spine[data-i="'+sel+'"]');closeAll();sel=-1;play("close");if(b)b.focus()}
   });
   applySound();
-  var tp=document.getElementById("tProto");tp.checked=showProto;
-  tp.addEventListener("change",function(){showProto=tp.checked;try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}if(sel>=list.length||(!showProto&&sel>=games.length))sel=-1;play("tick");build()});
+  var tp=document.getElementById("tProto");tp.checked=showProto;if(showProto)loadIdeas();
+  tp.addEventListener("change",function(){showProto=tp.checked;if(showProto)loadIdeas();try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}if(sel>=list.length||(!showProto&&sel>=games.length))sel=-1;play("tick");build()});
 
   fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
     games=d.games||[];if(d.title)document.getElementById("title").textContent=d.title;

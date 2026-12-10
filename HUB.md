@@ -14,7 +14,7 @@ See GAMES_GUIDE.md for the compatibility rules and banner requirements every gam
 
 ## Add a game (any chat can do this)
 1. Put the game's built files in `public/games/<id>/` (entry point `index.html`, cover `cover.jpg`). Everything must use relative paths.
-2. In `public/games.json`, replace one `"status":"soon"` entry (or add a new one) with:
+2. In `public/games.json`, add a new entry (or replace a leftover `"status":"soon"` entry; the hub no longer shows those) with:
    `{"id":"<id>","name":"...","tag":"Genre · hook","status":"live","path":"games/<id>/","version":"1.0.0","updated":"2026-12-10T01:15:42Z","spine":"games/<id>/spine.jpg","label":"games/<id>/label.jpg","cover":"games/<id>/cover.jpg","banner":"games/<id>/banner.jpg","color":"#hex","color2":"#hex","description":"..."}`
 
    Fields: `version` is the game's current version (shown on the spine and the cartridge; no "v" needed). `updated` is when that version was finished, as an ISO 8601 time in UTC (e.g. `date -u +%Y-%m-%dT%H:%M:%SZ`); the hub shows "just now", "5m ago", "3h ago", "Yesterday" or the date. Update both on every version. `spine` and `label` are optional: without them the hub draws a spine from `name`, `color`, `color2` and `cover`, and uses `banner` (or `cover`) as the label.
@@ -27,3 +27,24 @@ Source is in `/home/claude/game-lab`. Its `tools/deploy.sh` rebuilds it and copi
 
 ## Repo
 GitHub: 261207w/Claude-Games (branch main). Layout: `public/` is the live site; `games-src/<id>/` holds each game's source code (Exo Core v1.7.2 is in `games-src/exo-core/`). Only `public/` is published. Netlify credits are limited, so avoid pushing many tiny commits: batch changes into one push per update.
+
+## Concept games (ideas.json)
+The idea generator thread owns `public/ideas.json` and `public/ideas/<id>/`. When someone ticks Settings > "Show unreleased games", the hub adds these concepts after the real games, marked IDEA / CONCEPT with see-through shells and a disabled "Not built yet" button. Missing, empty or broken `ideas.json` = no concepts ("No ideas yet"). Max 50 shown, in file order.
+
+```json
+{
+  "updated": "2026-12-10T02:00:00Z",
+  "ideas": [
+    {
+      "id": "moon-mower",
+      "name": "Moon Mower",
+      "tag": "Arcade · mow craters before sunrise",
+      "description": "One or two plain sentences: what you do and why it's fun.",
+      "spine": "ideas/moon-mower/spine.jpg",
+      "label": "ideas/moon-mower/label.jpg",
+      "created": "2026-12-10T02:00:00Z"
+    }
+  ]
+}
+```
+Required: `id` (lowercase-hyphen, unique), `name`. Optional but expected: `tag`, `description`, `spine` (160x800, same rules as a game spine), `label` (1000x800, same rules as a game label), `created` (ISO UTC, shown as "added 5m ago"/date). Without art the hub draws a blueprint sticker with the name. Paths are relative to `public/`. When an idea becomes a real game, remove it from `ideas.json` and add the game to `games.json`.

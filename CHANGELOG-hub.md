@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.5.0 (2026-12-10)
+- "Show unreleased games" now shows concept games from public/ideas.json (made by the idea generator thread): own spine, label art, tag and description, stamped IDEA/CONCEPT, see-through shells, "Not built yet". No ideas.json = "No ideas yet". Made-up placeholder names removed.
+- "Coming soon" cartridges are no longer shown (games.json entries with status "soon" are ignored).
+
 ## Hub v2.4.0 (2026-12-10)
 - Built for lots of games: each shelf holds as many cartridges as fit the screen width (6 on a phone, up to 15 on a laptop) and new shelves are added below as needed. Tapping a cartridge opens space under its own shelf.
 - Settings: "Show unreleased games" tickbox (remembered) fills the shelves to 50 with placeholder cartridges. They are clearly fake: blueprint-grid stickers, see-through shells, a red PROTO stamp, and "Not a real game" instead of Play.
