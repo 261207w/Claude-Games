@@ -2,6 +2,16 @@
 
 The game is a single file: `public/games/red-button/index.html` (no build step).
 
+## v0.6.0 "Surprise and story" (2026-12-10)
+- Maintenance log: 8 entries found as you press (Stats tab) reveal who installed the button in Room 9, what the cable under the floor powers, and why it must keep being pressed. The 7th lands right as the first rebuild unlocks; the 8th waits on the other side.
+- Rare events every 3–7 minutes (after 3 minutes of play): a runaway decoy button (catch it in 4 taps), a 20s gold rush (presses x4), and a power cut (helpers stop; press 15 times to restart them for a x5 surge, or wait 15s).
+- The button's voice now matches the story: new musings, melt and idle lines, reactions to every log entry.
+- 7 new achievements for odd behaviour: Patience (no press for a minute), Caught the decoy, Gold digger, Electrician, Archivist, Night shift (play after midnight), Speed demon (15 presses in 2s).
+- New "How this was made" page (title screen and Settings): the honest timeline of how the game was designed by AI.
+- Version is now a button: tap it to read this changelog in the game.
+- Phone portrait gives the button a bit more room.
+- Self-review. Fun: the log gives a real reason to reach the rebuild, and power cuts make idle players do something. Flat: the rebuild itself is still just "+3%, start again", which undercuts the story's promise. Next: v0.7 makes each rebuild change the button and unlock a new mechanic.
+
 ## v0.5.0 "First five minutes" (2026-12-10)
 - Heat is now opt-in danger: a built-in safety valve stops heat at 90%, so the button can't melt. After a few vents you can buy "Remove Safety Valve" to go past 90% (presses x1.5 more up there), with a pulsing warning and alarm from 85%. A normal tapper never melts in the first 5 minutes (fresh test at 7 taps/s: 0 melts, every tap counts; v0.4 had 4 melts in 25s).
 - The game unfolds: you start with just the button and the counter. Per-second, the heat bar, the VENT button, tabs and buy x10/Max appear as they become useful.

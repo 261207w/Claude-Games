@@ -40,7 +40,7 @@
   /* ---------- layout ---------- */
   #app {
     position: fixed; inset: 0; display: grid;
-    grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
     padding: 0 var(--sar) 0 var(--sal);
   }
   @media (orientation: landscape) {
@@ -53,7 +53,7 @@
   /* ---------- stage ---------- */
   #stage {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(4px, 1.1vh, 12px); padding: calc(var(--sat) + 62px) 12px 8px; touch-action: none; overflow: hidden;
+    gap: clamp(4px, 1vh, 12px); padding: calc(var(--sat) + 58px) 12px 6px; touch-action: none; overflow: hidden;
   }
   @media (orientation: landscape) { #stage { padding: calc(var(--sat) + 14px) 12px calc(var(--sab) + 12px); } } 
   #bank { font-size: clamp(34px, 8.5vmin, 76px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 4px 24px rgba(255,45,61,.35); white-space: nowrap; }
@@ -111,6 +111,15 @@
     animation: bob 1.2s ease-in-out infinite;
   }
   #lucky[hidden] { display: none; }
+  #decoy { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: none; cursor: pointer; z-index: 6;
+    background: radial-gradient(circle at 38% 30%, #ff8a8f, var(--red) 40%, var(--red-dark) 90%); box-shadow: 0 6px 0 #6e0911, 0 0 24px rgba(255,45,61,.6);
+    font-size: 11px; font-weight: 800; color: #fff; transition: left .18s ease-out, top .18s ease-out; }
+  #big.gold { background: radial-gradient(circle at 38% 30%, #fff6c8 0%, #ffc93c 35%, #a87400 88%); box-shadow: 0 10px 0 #6b4a00, 0 16px 30px rgba(0,0,0,.55), 0 0 50px 10px rgba(255,201,60,.55); }
+  #big.dark { background: radial-gradient(circle at 38% 30%, #5a4a4c 0%, #2e2224 40%, #160e0f 88%); color: rgba(255,255,255,.5); box-shadow: 0 10px 0 #0b0607, 0 16px 30px rgba(0,0,0,.55); }
+  body.cut #stage { filter: brightness(.55); }
+  .log { border-left: 3px solid rgba(255,201,60,.5); padding: 8px 12px; margin: 6px 4px; font-size: 13.5px; line-height: 1.45; color: var(--muted); background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; }
+  .log b { color: var(--ink); display: block; font-size: 12px; letter-spacing: .5px; margin-bottom: 2px; }
+  .log.locked { opacity: .35; font-style: italic; }
   @keyframes bob { 50% { transform: translateY(-6px) rotate(6deg); } }
 
   /* ---------- shop ---------- */
@@ -171,11 +180,30 @@
   .ghost { min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-weight: 700; }
   .ghost[aria-pressed="true"] { background: rgba(255,45,61,.25); border-color: rgba(255,45,61,.6); }
   .danger { color: #ff8a8f; }
+  #about, #changes { z-index: 35; }
+  .verBtn { margin: 14px auto 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; min-width: 160px; padding: 6px 18px; border: none; border-radius: 26px; cursor: pointer;
+    background: radial-gradient(circle at 38% 25%, #ff8a8f, var(--red) 45%, var(--red-dark) 95%); box-shadow: 0 4px 0 #6e0911, 0 8px 16px rgba(0,0,0,.4); color: #fff; }
+  .verBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6e0911; }
+  .verBtn .vb { font-weight: 800; font-size: 15px; }
+  .verBtn .vl { font-size: 11px; font-weight: 600; opacity: .85; }
+  .verBtn.small { margin: 0; min-width: 120px; min-height: 48px; }
+  .chlog { max-height: min(60vh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 6px; margin-bottom: 8px; touch-action: pan-y; }
+  .chlog h3 { font-size: 15.5px; margin: 14px 0 6px; color: var(--ink); }
+  .chlog h3:first-child { margin-top: 0; }
+  .chlog ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .about { width: min(560px, 100%); text-align: left; }
+  .about h2, .about .actions { text-align: center; }
+  .tl { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .tl b { display: block; color: var(--ink); font-size: 14.5px; }
+  .sub.small { font-size: 12.5px; }
+  button.hublink { width: 100%; font: inherit; font-weight: 700; }
   .hublink { display: flex; align-items: center; justify-content: center; margin-top: 12px; min-height: 48px; text-decoration: none; color: var(--ink); }
   .actions .primary { margin-top: 16px; }
   .keys { font-size: 12.5px; color: rgba(255,255,255,.45); margin-top: 12px; line-height: 1.5; }
   @media (hover: none) and (pointer: coarse) { .keys { display: none; } }
   @media (max-height: 520px) {
+    .verBtn { margin-top: 8px; min-height: 46px; }
+    .chlog { max-height: 52vh; }
     .panel { padding: 14px 20px; width: min(560px, 100%); }
     .logo { width: 50px; height: 50px; margin-bottom: 8px; box-shadow: 0 4px 0 #6e0911; }
     h1 { font-size: 28px; } .sub { margin-bottom: 10px; } h2 { font-size: 20px; margin-bottom: 4px; }
@@ -202,6 +230,7 @@
       <div id="heat" aria-label="Button heat"><span>Heat</span><div id="heatBar"><div id="heatFill"></div></div><span id="heatMult">x1.0</span><button id="vent" aria-label="Vent heat for a burst of presses (V)" disabled>VENT</button></div>
       <div id="ticker">Go on. Press it.</div>
       <button id="lucky" hidden aria-label="Lucky button! Tap it (or press G)">★</button>
+      <button id="decoy" hidden aria-label="A second button! Catch it (or press D)">PUSH?</button>
     </section>
 
     <section id="shop" aria-label="Shop">
@@ -223,9 +252,10 @@
       <h1>Red Button</h1>
       <p class="sub">Press the button. Buy things that press it for you.<br>Tap fast to heat it up, then vent the heat for a big burst. Just don't let it melt.</p>
       <div class="actions"><button class="primary" id="play">Play</button>
+      <button class="ghost hublink" id="aboutBtn1">How this was made</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
-      <div class="keys">Keyboard: Space presses · V vents · 1–0 buy pressers · G grabs the lucky button · Esc settings</div>
-      <div class="ver">Version <span class="v"></span></div>
+      <div class="keys">Keyboard: Space presses · V vents · 1–0 buy helpers · G grabs the lucky button · D catches the decoy · Esc settings</div>
+      <button class="verBtn" id="verBtn1"><span class="vb">Version <span class="v"></span></span><span class="vl">View changelog</span></button>
     </div>
   </div>
 
@@ -237,6 +267,102 @@
     </div>
   </div>
 
+
+  <div class="overlay" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="panel about">
+      <h2 id="aboutTitle">How this was made</h2>
+      <p class="sub">Wes asked for a test game, then handed Red Button over to AI completely. One Claude acts as director (sets goals, approves plans), another builds, tests and reports. Wes doesn't playtest until v0.8. This is the honest log of how it went.</p>
+      <ol class="tl">
+        <li><b>v0.1 · A red button</b> A one-screen test to prove the website workflow: press a button, count presses. Done in one go.</li>
+        <li><b>v0.2 · Brainstorm and pick</b> Problem: turn it into a clicker without copying anyone. Tried: listed 17 ideas, built the best 12 (helpers, heat, lucky button, rebuild, away earnings). Kept "heat" as this game's own twist. Rejected shaking the phone (needs a permission prompt).</li>
+        <li><b>v0.2 · Simulated players</b> Problem: is the pacing any good? Tried: a script that plays thousands of seconds in four play styles. Result: the first rebuild came at 22 minutes, far too early, so the formula was changed to land at about 40.</li>
+        <li><b>v0.2.1 · Wes's call</b> Away earnings were half speed (a trick other games use to sell ads). Wes said no ads, so full speed.</li>
+        <li><b>v0.3 · Feel first</b> Director's rule: the press itself must feel great before adding systems. Added squash, shockwave rings, heat-layered sounds, music. Honest miss reported: a 3–4 minute dead zone around 40–55 minutes.</li>
+        <li><b>v0.4 · Dead zone and choices</b> Problem: the dead zone. Tried: cheaper mid-game helpers and upgrades, then a new helper (Button Mime) right in the gap. Result: longest wait went from ~4 minutes to 95 seconds. Also added VENT and helper pairs, and merged 50 dull upgrades into 33 named ones.</li>
+        <li><b>Review · It was punishing people</b> Instead of adding features, five review "personas" played it. A scripted first-time iPhone player melted the button 4 times in 25 seconds; almost half the taps did nothing. Scored 4/10.</li>
+        <li><b>v0.5 · The safety valve</b> Fix: heat stops at 90% until you choose to remove the valve, so danger is opt-in. Result: 0 melts, every tap counts. The game now starts with just the button and reveals each feature when it's useful, with the button explaining.</li>
+        <li><b>v0.6 · Surprise and story</b> Added rare events (a runaway decoy, gold rush, power cut) and a maintenance log that slowly reveals who installed the button, written in the same voice as the button so they feel like one character.</li>
+      </ol>
+      <p class="sub small">Tools used each round: automated checks (30+), the economy simulator, a scripted touch player, screenshots at four screen sizes, and a written self-review in the changelog.</p>
+      <div class="actions"><button class="primary" id="aboutClose">Close</button></div>
+    </div>
+  </div>
+  <div class="overlay" id="changes" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
+    <div class="panel about">
+      <h2 id="chTitle">Changelog</h2>
+      <div class="chlog"><!--CHANGELOG--><h3>v0.6.0 &quot;Surprise and story&quot; (2026-12-10)</h3>
+<ul>
+<li>Maintenance log: 8 entries found as you press (Stats tab) reveal who installed the button in Room 9, what the cable under the floor powers, and why it must keep being pressed. The 7th lands right as the first rebuild unlocks; the 8th waits on the other side.</li>
+<li>Rare events every 3–7 minutes (after 3 minutes of play): a runaway decoy button (catch it in 4 taps), a 20s gold rush (presses x4), and a power cut (helpers stop; press 15 times to restart them for a x5 surge, or wait 15s).</li>
+<li>The button&#x27;s voice now matches the story: new musings, melt and idle lines, reactions to every log entry.</li>
+<li>7 new achievements for odd behaviour: Patience (no press for a minute), Caught the decoy, Gold digger, Electrician, Archivist, Night shift (play after midnight), Speed demon (15 presses in 2s).</li>
+<li>New &quot;How this was made&quot; page (title screen and Settings): the honest timeline of how the game was designed by AI.</li>
+<li>Version is now a button: tap it to read this changelog in the game.</li>
+<li>Phone portrait gives the button a bit more room.</li>
+<li>Self-review. Fun: the log gives a real reason to reach the rebuild, and power cuts make idle players do something. Flat: the rebuild itself is still just &quot;+3%, start again&quot;, which undercuts the story&#x27;s promise. Next: v0.7 makes each rebuild change the button and unlock a new mechanic.</li>
+</ul>
+<h3>v0.5.0 &quot;First five minutes&quot; (2026-12-10)</h3>
+<ul>
+<li>Heat is now opt-in danger: a built-in safety valve stops heat at 90%, so the button can&#x27;t melt. After a few vents you can buy &quot;Remove Safety Valve&quot; to go past 90% (presses x1.5 more up there), with a pulsing warning and alarm from 85%. A normal tapper never melts in the first 5 minutes (fresh test at 7 taps/s: 0 melts, every tap counts; v0.4 had 4 melts in 25s).</li>
+<li>The game unfolds: you start with just the button and the counter. Per-second, the heat bar, the VENT button, tabs and buy x10/Max appear as they become useful.</li>
+<li>The button talks. Its lines teach you each system as it appears and react to milestones, melting, lucky buttons and being ignored for a minute.</li>
+<li>&quot;Next: ...&quot; goal with a progress bar is always on screen.</li>
+<li>Return presents: every 2 minutes away leaves a lucky button (up to 3) that waits for you instead of vanishing.</li>
+<li>Polish: no yellow focus ring on touch, press numbers spread out instead of stacking, pop-ups moved to the top bar (and queue one at a time), lucky button avoids the heat bar and text.</li>
+<li>Self-review. Fun: the first minute now teaches itself and feels generous; tapping never feels punished. Flat: the voice is helpful but not yet funny or mysterious, and there&#x27;s no story pull toward the rebuild. Next: v0.6 adds rare surprise events, odd achievements and the slow reveal of who installed the button.</li>
+</ul>
+<h3>v0.4.0 &quot;Choices&quot; (2026-12-10)</h3>
+<ul>
+<li>VENT button (or V): cash in all your heat at once for a burst of presses. Higher heat = much bigger vent, but hit 100% and it melts first. Heat is now a gamble, not just &quot;tap fast&quot;.</li>
+<li>Risk-taker upgrades: Pressure Gauge (vents x2), Red Line (presses x2 above 90% heat), Meltdown Bonus (melting fires a free vent + 15s x3 afterglow), Steam Turbine (vents x3).</li>
+<li>Helper pairs: Cat Toys, Oil Change, Assembly Line, Lunar Chant, Event Horizon. Each one of A boosts B by 2% and vice versa, so buying them in step pays.</li>
+<li>Fewer, juicier upgrades: the 50 plain &quot;x2&quot; upgrades are now 33 named ones (x2, x3, x4 per helper, e.g. Catnip, V12, Many Worlds). Old saves get the old upgrades refunded.</li>
+<li>New mid-game helper: Button Mime (3.6M). Closes the 40–55 min dead zone.</li>
+<li>New achievements: Let off steam, Pressure cooker, Meltdown x10.</li>
+<li>Pacing (sim, realistic active player): longest wait for a good purchase in the first hour 95s (was ~4 min); first rebuild ready at ~38–44 min.</li>
+<li>Self-review. Fun: venting at 95% is a proper heart-in-mouth moment, and pairs make the shop feel like a puzzle. Flat: still no reason to care about the button as a character, and idle-only players still wait ~2 min around 45 min. Next: v0.5 gives the button a personality and adds rare surprise events.</li>
+</ul>
+<h3>v0.3.0 &quot;Feel&quot; (2026-12-10)</h3>
+<ul>
+<li>The button squashes, springs back and recoils on every press; the base flexes with it.</li>
+<li>Press sound has 4 heat tiers: thump + click when cool, then a tick, a sparkle and a sizzle layer as it heats up.</li>
+<li>Screen shake above 75% heat, big shake + orange flash + shockwave when it melts.</li>
+<li>Every press sends a shockwave ring and a soft flash (visual &quot;haptics&quot;, since iPhone web can&#x27;t vibrate). Press numbers pop in and grow with heat.</li>
+<li>Mega press: every 100th press is worth x10, with a gold flash, big burst and fanfare.</li>
+<li>Original music loop (A minor, 112 BPM): bass and kick to start, hats join at 5/s, arpeggio at 200/s, pad at 20K/s, claps while the button is hot. New Music on/off setting.</li>
+<li>Pacing: Button Factory, Order of the Press and Moon Piston are cheaper, so the mid-game arrives sooner (factory ~27 min, monks ~48 min).</li>
+<li>New cartridge art for the hub shelf: spine.jpg and label.jpg.</li>
+<li>Self-review. Fun: pressing now has real weight, and the heat tiers make you hear yourself getting hotter. Flat: around 40–55 min the best purchase is still a 3–4 minute save (there&#x27;s always something cheap to buy, but nothing exciting), and heat is still just &quot;tap fast&quot;. Next: v0.4 makes heat a real choice (vent it for a burst) and adds helper pairs.</li>
+</ul>
+<h3>v0.2.1 (2026-12-10)</h3>
+<ul>
+<li>Away earnings now run at full speed (was half), for up to 24 hours (was 8).</li>
+</ul>
+<h3>v0.2.0 (2026-12-10)</h3>
+<ul>
+<li>Now a clicker game. Presses are money: spend them on 10 kinds of &quot;pressers&quot; that press the button for you.</li>
+<li>Heat: tapping fast heats the button and multiplies every press up to x5. Hit 100% and it melts and locks for 3 seconds.</li>
+<li>Lucky gold button pops up every 1–2.5 minutes: frenzy (x7 income), jackpot, or click storm (x15 presses).</li>
+<li>62 upgrades (presser doublers, thumb, heat and lucky upgrades), unlocked as you play.</li>
+<li>Rebuild the Button: reset for rubber, +3% to everything per rubber, forever. First one is ready after about 40–45 minutes.</li>
+<li>20 achievements, +1% income each. Earnings while away at half speed, up to 8 hours (changed in v0.2.1).</li>
+<li>Buy x1 / x10 / Max. Stats tab. Silly news ticker.</li>
+<li>Keyboard: Space presses, 1–0 buy pressers, G grabs the lucky button, Esc settings.</li>
+<li>Progress saves on the device. Presses from v0.1 carry over.</li>
+<li>Balance tested with a simulation of four play styles; layout tested at 390x844, 844x390, 768x1024, 1280x720.</li>
+</ul>
+<h3>v0.1.0 (2026-12-10)</h3>
+<ul>
+<li>First version: a test game to prove the hub workflow.</li>
+<li>Big red button with press counter, best streak (presses within 0.6s), milestone messages and confetti.</li>
+<li>Title screen and settings both show the version and a &quot;Back to games hub&quot; button; a &quot;‹ Games hub&quot; button stays top-left during play.</li>
+<li>Settings: sound on/off, vibration on/off (Android only), reset presses.</li>
+<li>Controls: tap, click, or Space/Enter. Esc opens/closes settings.</li>
+<li>Cover and banner art.</li>
+</ul><!--/CHANGELOG--></div>
+      <div class="actions"><button class="primary" id="chClose">Close</button></div>
+    </div>
+  </div>
   <div class="overlay" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <div class="panel">
       <h2 id="setTitle">Settings</h2>
@@ -244,7 +370,8 @@
       <div class="row"><span>Music</span><button class="ghost" id="music" aria-pressed="true">On</button></div>
       <div class="row" id="buzzRow"><span>Vibration</span><button class="ghost" id="buzz" aria-pressed="true">On</button></div>
       <div class="row"><span>Wipe all progress</span><button class="ghost danger" id="reset">Wipe</button></div>
-      <div class="row"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
+      <div class="row"><span>How this game was made</span><button class="ghost" id="aboutBtn2">Read</button></div>
+      <div class="row"><span>Version</span><button class="verBtn small" id="verBtn2"><span class="vb"><span class="v"></span></span><span class="vl">View changelog</span></button></div>
       <div class="actions"><button class="primary" id="closeSet">Done</button>
       <a class="ghost hublink" href="../../">Back to games hub</a></div>
     </div>
@@ -252,7 +379,7 @@
 
 <script>
 {
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 
@@ -331,10 +458,29 @@ const ACHS = [
   ["Clicky", s => s.clicks >= 500], ["Very clicky", s => s.clicks >= 5000], ["Too hot", s => s.overheats >= 1],
   ["Lucky", s => s.luckies >= 1], ["Very lucky", s => s.luckies >= 15], ["Full set", s => GENS.every(g => s.owned[g.id] > 0)],
   ["Hundred fingers", s => (s.owned.finger || 0) >= 100], ["Rebuilt", s => s.rebuilds >= 1], ["Rebuilt x5", s => s.rebuilds >= 5],
+  ["Patience", s => s.patience], ["Caught the decoy", s => s.decoys >= 1], ["Gold digger", s => s.rushes >= 1], ["Electrician", s => s.fixes >= 1],
+  ["Archivist", s => s.logs >= 7], ["Night shift", s => s.night], ["Speed demon", s => s.speed],
   ["Let off steam", s => s.vents >= 1], ["Pressure cooker", s => s.vents >= 50], ["Meltdown x10", s => s.overheats >= 10],
   ["Thousand per second", s => pps(false) >= 1e3], ["Million per second", s => pps(false) >= 1e6],
 ];
 
+// the maintenance log: who installed the button, and why
+const LOGS = [
+  [100,   "Installed one (1) red button in Room 9. Purpose: classified. Instructions: press as needed. Note: it is warmer than a button should be.", "Room 9? I've been in a room this whole time?"],
+  [5e3,   "The button asked for a name. Told it buttons don't get names. It said 'then why do I have a voice?' Could not answer.", "I still don't have a name, by the way."],
+  [1e5,   "Each press sends a little jolt down a cable. The cable goes under the floor. The floor goes down further than floors should.", "Under the floor? What's under the floor?"],
+  [1e6,   "Followed the cable. Found a huge, dark machine humming very quietly. Every press makes the hum a little louder. A little happier.", "Something down there likes me. That's nice. Probably."],
+  [4e6,   "Found a note taped under the desk, old handwriting: 'Keep it pressed. While it's pressed, the quiet stays away.' Nobody knows what 'the quiet' is.", "I know what the quiet is. It's when you stop pressing."],
+  [1.2e7, "The button is wearing thin. You can see light through the plastic now. Something inside it is glowing, and waiting.", "I feel... thin. Like a sock with a hole in it."],
+  [2e7,   "Last page in the old handwriting: 'When it wears out, rebuild it. It will remember you. It always does. It has been rebuilt 1,000 times before.'", "A thousand times? Then I've met you before. I knew it."],
+  [-1,    "New hand: 'Rebuilt the button today. It said hello before I'd finished wiring it.' Under that, in red: 'IT REMEMBERS.'", "Hello again. Did you miss me? I missed you."],
+];
+const MUSINGS = [
+  [0, "Do other buttons have this much fun? Probably not."], [0, "Fun fact: I am the only button. That I know of."],
+  [100, "Room 9 has no windows. You're my window."], [1e5, "I can hear the floor humming. It hums in my key."],
+  [1e6, "The machine downstairs sends its regards. Well, it hummed. I think it was regards."], [4e6, "If the quiet ever comes, press me twice. For luck."],
+  [1.2e7, "I can see light through myself now. Very spooky. Very fashionable."],
+];
 const TICKER = [
   [0, "Go on. Press it."], [0, "It's right there."], [10, "The button seems pleased."],
   [100, "Local finger reports feeling 'used'."], [1e3, "Neighbours complain of constant clicking."],
@@ -346,7 +492,7 @@ const TICKER = [
 
 // ================= state =================
 const KEY = "redbutton.v2";
-const fresh = () => ({ v: 3, vents: 0, seen: {}, said: {}, presents: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
+const fresh = () => ({ v: 3, vents: 0, seen: {}, said: {}, presents: 0, logs: 0, decoys: 0, rushes: 0, fixes: 0, p: 0, runTotal: 0, allTotal: 0, clicks: 0, owned: {}, ups: [], rubber: 0, rebuilds: 0,
   ach: [], overheats: 0, luckies: 0, last: Date.now(), sound: true, music: true, buzz: true, buy: "1", played: 0 });
 let S = fresh();
 function load() {
@@ -383,13 +529,15 @@ function genMult(id) {
 const RUB = .03;
 const rubberMult = () => 1 + RUB * S.rubber;
 const achMult = () => 1 + .01 * S.ach.length;
-let frenzyUntil = 0, stormUntil = 0, glowUntil = 0;
+let frenzyUntil = 0, stormUntil = 0, glowUntil = 0, goldUntil = 0, cutUntil = 0, surgeUntil = 0, cutFix = 0;
 const now = () => performance.now();
 function pps(withBuffs = true) {
   let t = 0; for (const g of GENS) t += owned(g.id) * g.rate * genMult(g.id);
   t *= rubberMult() * achMult();
   if (withBuffs && now() < frenzyUntil) t *= 7;
   if (withBuffs && now() < glowUntil) t *= 3;
+  if (withBuffs && now() < surgeUntil) t *= 5;
+  if (withBuffs && now() < cutUntil) t = 0;      // power cut: helpers stop
   return t;
 }
 const maxHeatMult = () => has("hot2") ? 10 : has("hot1") ? 7 : 5;
@@ -401,7 +549,7 @@ function clickBase() {
   for (const id of S.ups) { const u = UP[id]; if (!u) continue; if (u.click) c *= u.click; if (u.pct) pct += u.pct; }
   return (c + pps(false) * pct) * rubberMult() * achMult();
 }
-function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1) * (heat > 90 && has("vt2") ? 2 : 1); }
+function clickValue() { return clickBase() * heatMult() * (now() < stormUntil ? 15 : 1) * (heat > 90 && has("vt2") ? 2 : 1) * (now() < goldUntil ? 4 : 1); }
 // venting cashes in all your heat at once: worth about (heat / 4) presses at the current multiplier
 function ventValue(h = heat) { return clickBase() * (1 + (h / 100) * (maxHeatMult() - 1)) * h / 4 * (has("vt1") ? 2 : 1) * (has("vt4") ? 3 : 1); }
 const unitCost = g => g.cost * 1.15 ** owned(g.id);
@@ -547,23 +695,28 @@ function nextToast() {
 }
 
 // ================= the button's voice =================
-let voiceUntil = 0;
-function say(text, key) {
-  if (key) { if (S.said[key]) return false; S.said[key] = 1; }
+let voiceUntil = 0, voiceBig = 0;
+function say(text, key, important) {
+  if (key && S.said[key]) return false;
+  if (!important && now() < voiceBig) return false;          // don't talk over an event
+  if (key) S.said[key] = 1;
+  if (important) voiceBig = now() + 5000;
   const tk = $("ticker"); tk.textContent = text; tk.classList.add("voice"); voiceUntil = now() + 7000;
   if (!reduceMotion && tk.animate) tk.animate([{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 250 });
   return true;
 }
-const MELT_LINES = ["I warned you.", "Sizzle.", "Hot hot hot!", "That's going to leave a mark.", "Ow. Again."];
-const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. Unpressed.", "I'm not lonely. You're lonely.", "Any time now."];
+const MELT_LINES = ["I warned you.", "Sizzle.", "Hot hot hot!", "That's going to leave a mark.", "Ow. Again.", "Smell that? That's me.", "The machine downstairs liked that. I did not."];
+const IDLE_LINES = ["...Hello? I'm still here.", "Just going to sit here then. Unpressed.", "I'm not lonely. You're lonely.", "Any time now.", "The quiet is getting closer. Just saying.", "I'll count to ten. One... two... are you coming back?"];
 
 // ================= actions =================
 const big = $("big");
 let dirty = true;
-const blocked = () => !$("title").hidden || !$("settings").hidden || !$("away").hidden;
+const blocked = () => !$("title").hidden || !$("settings").hidden || !$("away").hidden || !$("about").hidden || !$("changes").hidden;
 function press(x, y) {
   if (blocked()) return;
   const t = now(); lastPressT = t;
+  recent.push(t); while (recent.length && t - recent[0] > 2000) recent.shift(); if (recent.length >= 15) S.speed = true;
+  if (t < cutUntil) { pressFix(); }
   if (t < meltUntil) { tone(90, .15, "sawtooth", .12, .8); return; }
   heat = Math.min(heatCap(), heat + 6);
   S.clicks++;
@@ -589,6 +742,49 @@ function press(x, y) {
     if (!say("OW. OW. Too hot! Give me a second.", "melt")) say(MELT_LINES[S.overheats % MELT_LINES.length]);
   }
 }
+const recent = [];
+
+// ================= rare events =================
+let eventAt = 0;
+const scheduleEvent = () => { eventAt = now() + (180 + Math.random() * 240) * 1000; };
+function startEvent(kind) {
+  const t = now();
+  kind = kind || ["decoy", "gold", "cut"][Math.floor(Math.random() * 3)];
+  if (kind === "decoy") { decoyHits = 0; moveDecoy(); $("decoy").hidden = false; decoyGone = t + 10000; say("Wait. Who's that? That's not me. CATCH IT!", "", true); }
+  if (kind === "gold") { goldUntil = t + 20000; S.rushes++; big.classList.add("gold"); say("I've turned to GOLD. Press me while it lasts! Every press x4.", "", true); chord([988, 1319, 1568]); burst(80, 1.8); }
+  if (kind === "cut") { cutUntil = t + 15000; cutFix = 0; big.classList.add("dark"); document.body.classList.add("cut"); say("Power cut! The helpers stopped. Press me 15 times to restart the generator!", "", true); tone(200, .6, "sawtooth", .15, .3); }
+  scheduleEvent();
+}
+function pressFix() {
+  cutFix++;
+  if (cutFix >= 15) {
+    cutUntil = 0; S.fixes++; surgeUntil = now() + 15000; endCut();
+    say("Lights back on! The helpers are buzzing: x5 for 15 seconds.", "", true); chord([523, 784, 1047]); burst(70, 1.8); ring("#ffd166", 2.5);
+  } else floatText(`${15 - cutFix} more!`, ...center().slice(0, 2), "#ffd166", 20);
+}
+function endCut() { big.classList.remove("dark"); document.body.classList.remove("cut"); }
+let decoyHits = 0, decoyGone = 0;
+function moveDecoy() {
+  const st = $("stage").getBoundingClientRect(), d = $("decoy");
+  const avoid = [baseEl, $("heat"), $("bank")].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+  let x, y;
+  for (let i = 0; i < 40; i++) {
+    x = 10 + Math.random() * Math.max(10, st.width - 90); y = 60 + Math.random() * Math.max(10, st.height - 140);
+    if (avoid.every(b => st.left + x + 70 < b.left - 4 || st.left + x > b.right + 4 || st.top + y + 70 < b.top - 4 || st.top + y > b.bottom + 4)) break;
+  }
+  d.style.left = x + "px"; d.style.top = y + "px";
+}
+function hitDecoy() {
+  const d = $("decoy"); if (d.hidden || blocked()) return;
+  decoyHits++; tone(700 + decoyHits * 120, .08, "square", .08, 1.2);
+  if (decoyHits < 4) { moveDecoy(); d.textContent = ["HEY!", "NOPE", "ARGH"][decoyHits - 1]; decoyGone = now() + 6000; return; }
+  const r = d.getBoundingClientRect(), g = pps(false) * 90 + clickBase() * 200;
+  d.hidden = true; d.textContent = "PUSH?"; S.decoys++; earn(g);
+  toast("Caught the decoy! +" + fmt(g)); say("Got it! It was a decoy from downstairs. Cheeky machine.", "", true); chord([784, 988, 1175, 1568]); burst(70, 1.8, r.left + 35, r.top + 35);
+}
+$("decoy").addEventListener("pointerdown", e => { e.preventDefault(); hitDecoy(); });
+$("decoy").addEventListener("click", e => { if (e.detail === 0) hitDecoy(); });
+
 // juicy squash-and-recoil on every press
 function squash(mega) {
   if (reduceMotion || !big.animate) return;
@@ -629,7 +825,7 @@ function rebuild() {
   const g = rubberGain(); if (g < 1) return;
   S.rubber += g; S.rebuilds++;
   Object.assign(S, { p: 0, runTotal: 0, owned: {}, ups: [] });
-  heat = 0; frenzyUntil = stormUntil = glowUntil = 0; dirty = true; save();
+  heat = 0; frenzyUntil = stormUntil = glowUntil = goldUntil = surgeUntil = 0; cutUntil = 0; endCut(); big.classList.remove("gold"); dirty = true; save();
   chord([523, 659, 784, 1047, 1319]); burst(120, 2); toast(`Button rebuilt! +${g} rubber. Everything is now +${Math.round(S.rubber * RUB * 100)}%.`);
 }
 
@@ -692,6 +888,8 @@ function build() {
         <br><br>You have <b>${S.rubber}</b> rubber (+${Math.round(S.rubber * RUB * 100)}%). Rebuilding now gives <b>+${g}</b>.
         ${g < 1 ? `<br>Next rubber at ${fmt(RUB_AT * (S.rubber + 1) ** 2)} presses all time.` : ""}
         <button id="rebuildBtn" ${g < 1 ? "disabled" : ""}>${g < 1 ? "Not yet" : "Rebuild (+" + g + " rubber)"}</button></div>
+      <div class="sect">Maintenance log (${S.logs}/${LOGS.length})</div>
+      ${LOGS.map(([, txt], i) => i < S.logs ? `<div class="log"><b>LOG ${i + 1}</b>${txt}</div>` : i === S.logs ? `<div class="log locked"><b>LOG ${i + 1}</b>Not found yet. Keep pressing.</div>` : "").join("")}
       <div class="sect">Stats</div>
       <div class="stats" id="statGrid"></div>
       <div class="sect">Achievements (${S.ach.length}/${ACHS.length}, +${S.ach.length}% income)</div>
@@ -717,7 +915,7 @@ function refresh() {
     if (grid) grid.innerHTML = [
       ["Presses this run", fmt(S.runTotal)], ["Presses all time", fmt(S.allTotal)], ["Times you pressed", fmt(S.clicks)],
       ["Each press is worth", fmt(clickBase(), true) + " (before heat)"], ["Per second", fmt(pps(false), true)],
-      ["Overheats", S.overheats], ["Vents", S.vents], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Time played", fmtTime(S.played)],
+      ["Overheats", S.overheats], ["Vents", S.vents], ["Lucky buttons caught", S.luckies], ["Rebuilds", S.rebuilds], ["Decoys caught", S.decoys], ["Power cuts fixed", S.fixes], ["Time played", fmtTime(S.played)],
     ].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
   }
   const n = availUps().filter(u => S.p >= u.cost).length;
@@ -757,12 +955,22 @@ function unfold() {
   if (S.clicks >= 25 && !sn.heat) { sn.heat = 1; say("I'm warming up! The hotter I am, the more each press is worth.", "heat"); }
   if (sn.heat && heat >= 50 && !sn.vent) { sn.vent = 1; say("Getting steamy... tap VENT to cash in all my heat for one big burst.", "vent"); }
   if (ups && !sn.ups) { sn.ups = 1; say("Upgrades unlocked! Check the Upgrades tab.", "ups"); }
-  if (S.ach.length >= 3 && !sn.stats) { sn.stats = 1; }
+  if ((S.ach.length >= 3 || S.logs > 0) && !sn.stats) { sn.stats = 1; }
+  // maintenance log
+  while (S.logs < LOGS.length) {
+    const [at, , line] = LOGS[S.logs];
+    const ok = at < 0 ? S.rebuilds >= 1 : S.allTotal >= at;
+    if (!ok) break;
+    S.logs++; toast(`📜 Maintenance log ${S.logs} found (Stats tab)`); say(line); if (tab === "stats") dirty = true;
+  }
+  if (S.clicks >= 50 && now() - lastPressT > 60000 && $("title").hidden && !blocked()) S.patience = true;
+  { const h = new Date().getHours(); if (h >= 0 && h < 4 && S.clicks > 0) S.night = true; }
+  if (now() > voiceUntil + 40000 && Math.random() < .02) { const m = MUSINGS.filter(([a]) => S.allTotal >= a); say(m[Math.floor(Math.random() * m.length)][1]); }
   if (GENS.some(g => owned(g.id) >= 10) && !sn.buy) sn.buy = 1;
   if (availUps().some(u => u.id === "valve")) say("My safety valve stops me melting. Take it off and I get hotter... and dangerous.", "valve");
   if (S.allTotal >= 1e3) say("A thousand presses! Is that a lot? It feels like a lot.", "k1");
   if (S.allTotal >= 1e6) say("A MILLION. I feel so... pressed.", "m1");
-  if (rubberGain() >= 1) say("I feel worn out. Rebuild me in the Stats tab and I'll come back stronger.", "rebuild");
+  if (rubberGain() >= 1 && S.logs >= 7) say("I'm worn out. Rebuild me in the Stats tab. I'll remember you, I promise.", "rebuild");
   if (S.rebuilds) Object.assign(sn, { pps: 1, heat: 1, vent: 1, ups: 1, stats: 1, buy: 1 });
   // show what's been earned
   const show = (sel, on) => { const el = typeof sel === "string" ? document.querySelector(sel) : sel; if (on) showEl(el); else el.hidden = true; };
@@ -791,6 +999,11 @@ function step(dt) {
     heat = Math.max(0, heat - (has("sink") ? 18 : 28) * dt);
   } else heat = 100;
   if (lucky.hidden && t > luckyAt && S.allTotal > 50) showLucky();
+  if (!eventAt) scheduleEvent();
+  if (t > eventAt && S.allTotal > 2000 && S.played > 180 && !blocked()) startEvent();
+  if (goldUntil && t > goldUntil) { goldUntil = 0; big.classList.remove("gold"); say("Back to boring red. It was nice being rich."); }
+  if (cutUntil && t > cutUntil) { cutUntil = 0; endCut(); say("Power's back by itself. The helpers are grumbling but working."); }
+  if (!$("decoy").hidden && t > decoyGone) { $("decoy").hidden = true; $("decoy").textContent = "PUSH?"; say("It got away. It'll be back. They always come back."); }
   if (!lucky.hidden && t > luckyGone) { lucky.hidden = true; scheduleLucky(); }
 }
 function render() {
@@ -814,6 +1027,9 @@ function render() {
   if (danger && t - alarmT > 380) { alarmT = t; tone(1400, .07, "square", .05, 1); }
   const b = [];
   if (t < frenzyUntil) b.push(`<span class="buff">Frenzy x7 · ${Math.ceil((frenzyUntil - t) / 1000)}s</span>`);
+  if (t < goldUntil) b.push(`<span class="buff">Gold rush x4 · ${Math.ceil((goldUntil - t) / 1000)}s</span>`);
+  if (t < surgeUntil) b.push(`<span class="buff">Surge x5 · ${Math.ceil((surgeUntil - t) / 1000)}s</span>`);
+  if (t < cutUntil) b.push(`<span class="buff storm">Power cut · ${cutFix}/15</span>`);
   if (t < glowUntil) b.push(`<span class="buff">Afterglow x3 · ${Math.ceil((glowUntil - t) / 1000)}s</span>`);
   if (t < stormUntil) b.push(`<span class="buff storm">Storm x15 · ${Math.ceil((stormUntil - t) / 1000)}s</span>`);
   const bh = b.join(""); if ($("buffs").innerHTML !== bh) $("buffs").innerHTML = bh;
@@ -865,6 +1081,9 @@ let kbUser = false;
 addEventListener("keydown", () => { kbUser = true; }, true);
 addEventListener("pointerdown", () => { kbUser = false; }, true);
 addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("changes").hidden) { $("chClose").click(); return; }
+  if (e.key === "Escape" && !$("about").hidden) { $("aboutClose").click(); return; }
+  if (!$("about").hidden || !$("changes").hidden) return;
   if (e.key === "Escape") { if (!$("settings").hidden) closeSettings(); else if ($("title").hidden && $("away").hidden) openSettings(); return; }
   if (!$("title").hidden) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); start(); } return; }
   if (blocked()) return;
@@ -875,6 +1094,7 @@ addEventListener("keydown", e => {
   if (/^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10, vis = visibleGens(), g = vis[i]; if (g && revealed(g, i)) buyGen(g); return; }
   if (e.key === "g" || e.key === "G") grabLucky();
   if (e.key === "v" || e.key === "V") vent();
+  if (e.key === "d" || e.key === "D") hitDecoy();
 });
 addEventListener("keyup", e => { held.delete(e.code); if (e.key === " " || e.key === "Enter") up(); });
 document.addEventListener("gesturestart", e => e.preventDefault());
@@ -894,6 +1114,14 @@ $("play").addEventListener("click", start);
 function openSettings() { $("settings").hidden = false; $("sound").focus(); }
 function closeSettings() { $("settings").hidden = true; if (kbUser) ($("title").hidden ? big : $("play")).focus({ preventScroll: true }); }
 $("gear").addEventListener("click", openSettings);
+let aboutFrom = null;
+function openAbout(from) { aboutFrom = from; $("about").hidden = false; $("about").scrollTop = 0; if (kbUser) $("aboutClose").focus(); }
+$("aboutBtn1").addEventListener("click", () => openAbout($("title")));
+$("aboutBtn2").addEventListener("click", () => openAbout($("settings")));
+$("aboutClose").addEventListener("click", () => { $("about").hidden = true; });
+function openChanges() { $("changes").hidden = false; $("changes").querySelector(".chlog").scrollTop = 0; if (kbUser) $("chClose").focus(); }
+$("verBtn1").addEventListener("click", openChanges); $("verBtn2").addEventListener("click", openChanges);
+$("chClose").addEventListener("click", () => { $("changes").hidden = true; });
 $("closeSet").addEventListener("click", closeSettings);
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
 function syncToggles() { for (const k of ["sound", "music", "buzz"]) { const b = $(k); b.setAttribute("aria-pressed", S[k]); b.textContent = S[k] ? "On" : "Off"; } }
@@ -932,7 +1160,7 @@ requestAnimationFrame(frame);
 
 // test hooks (harmless in normal play)
 window.__rb = { get S() { return S; }, set S(v) { S = v; }, GENS, UPS, ACHS, pps, clickValue, clickBase, costFor, maxBuy, buyGen, buyUp, press, rebuild,
-  rubberGain, fmt, step, vent, unfold, say, heatCap, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
+  rubberGain, fmt, step, vent, unfold, say, heatCap, startEvent, hitDecoy, LOGS, get cutUntil() { return cutUntil; }, get surgeUntil() { return surgeUntil; }, get goldUntil() { return goldUntil; }, ventValue, genMult, heatMult, start, grabLucky, showLucky, availUps, checkAch, awayGain, build,
   get heat() { return heat; }, set heat(v) { heat = v; }, get meltUntil() { return meltUntil; }, set meltUntil(v) { meltUntil = v; },
   get frenzyUntil() { return frenzyUntil; } };
 }
