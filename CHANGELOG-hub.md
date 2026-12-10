@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.4.0 (2026-12-10)
+- Built for lots of games: each shelf holds as many cartridges as fit the screen width (6 on a phone, up to 15 on a laptop) and new shelves are added below as needed. Tapping a cartridge opens space under its own shelf.
+- Settings: "Show unreleased games" tickbox (remembered) fills the shelves to 50 with placeholder cartridges. They are clearly fake: blueprint-grid stickers, see-through shells, a red PROTO stamp, and "Not a real game" instead of Play.
+
 ## Hub v2.3.0 (2026-12-10)
 - The hub is a game shelf: each game is a cartridge standing on a wooden shelf, spine out. Tapping a spine lifts it and pulls the cartridge out below with its label art, and the description and Play button under it.
 - Each spine shows the game's version; the cartridge shows version and "Updated 5m ago / 3h ago / Yesterday / date". NEW tab on games updated in the last 48 hours.
