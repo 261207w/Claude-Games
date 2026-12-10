@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Hub v3.5.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.5.1 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -232,8 +232,12 @@ footer b{color:var(--fg);font-weight:600}
 #loader .lc{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#4a4d59,#2c2e36);padding:14px 10px 0;transform:translateY(-110vh)}
 #loader .lc i{display:block;height:100%;border-radius:6px 6px 0 0;background:var(--art,none) center/cover,var(--grad,#555)}
 #loader .lcw{left:0!important;right:0;width:auto!important;margin-left:0!important}
+/* Safari ignores overflow:hidden on 3D layers: clip with clip-path + mask too */
+#loader .lcw{-webkit-clip-path:inset(0);clip-path:inset(0);-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000);isolation:isolate}
+/* Safari draws children of a turned-away face anyway: hide them with the face */
+.bx *,.bx::after{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #loader .lc.is3d{left:50%;right:auto;width:calc(var(--dw) * .76 - 14px);margin-left:calc((var(--dw) * .76 - 14px) / -2);aspect-ratio:auto;background:none;padding:0;transform-origin:50% 100%;transform:translate(var(--sx),var(--sy)) scale(var(--ss0))}
-.lc3d{transform-origin:0 0;position:absolute;left:0;bottom:0}
+.lc3d{transform-origin:0 0;position:absolute;left:0;top:0}
 #loader.half .lc.is3d{animation:lc3Half 1.1s cubic-bezier(.5,0,.3,1) .35s forwards}
 #loader.full .lc.is3d{animation:lc3Full 1.2s cubic-bezier(.5,0,.3,1) .35s forwards}
 @keyframes lc3Half{0%{transform:translate(var(--sx),var(--sy)) scale(var(--ss0))}50%{transform:translate(0,-4px) scale(1)}60%{transform:translate(0,0) scale(1)}100%{transform:translate(0,50%) scale(1)}}
@@ -421,7 +425,7 @@ html:not(.capon) .capband{display:none}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.1</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -444,6 +448,7 @@ html:not(.capon) .capband{display:none}
       <label class="chk"><input type="checkbox" id="tCaps"> Player captures banner <span>Still rough</span></label>
     </details>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.5.1</h3><ul><li>Fixed: cartridges now really drop into the console slot (games halfway, ideas all the way) instead of stopping short and vanishing.</li><li>Fixed: Safari drew parts of the 3D cartridge sides over the front.</li></ul>
       <h3>v3.5.0</h3><ul><li>The console is now 3D: you see its top with the slot, and cartridges go down into the slot.</li><li>Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.</li><li>Smoother start when a cartridge heads for the console (no jump).</li></ul>
       <h3>v3.4.0</h3><ul><li>Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.</li><li>The 3D cartridge itself now slides into the console when you press Play.</li><li>Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.</li><li>NEW tags removed (they also left half a tag on the 3D cartridge's spine).</li><li>Demo cartridges are amber on every side of the 3D model.</li><li>The player captures banner moved to Settings > Experimental features (off by default).</li><li>Settings: the iPhone home-screen steps are folded away.</li><li>Smoother hand-off when a cartridge settles after sliding out of the shelf.</li><li>Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars.</li></ul>
       <h3>v3.3.1</h3><ul><li>Two new themes in Settings: Vaporwave and Forest.</li><li>Fixed: the DEMOS sign was missing on wide screens when the IDEAS sign was on the same shelf.</li><li>New sounds: a little chord when you change theme, a warning blip when you pick a DEMO cartridge, a buzz when a game can't run on this device, and a whoosh when you flip a cartridge.</li></ul>
@@ -466,7 +471,7 @@ html:not(.capon) .capband{display:none}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.5.0</p>
+    <p class="setver">Hub v3.5.1</p>
   </div>
 </div>
 <script>

@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.1 (2026-12-10)
+- Fixed: the 3D cartridge copy was drawn above its own box, so it never reached the slot (games looked like they did not go in, ideas stopped halfway then vanished).
+- Fixed for Safari: the slot clip now uses clip-path + mask (Safari ignores overflow:hidden on 3D layers), and cartridge side art hides with its face.
+
 ## Hub v3.5.0 (2026-12-10)
 - The console is now 3D: you see its top with the slot, and cartridges go down into the slot.
 - Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.
