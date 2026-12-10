@@ -1525,7 +1525,7 @@ window.GyreChangelog = "# Exo Core changelog\n\nGame versions are numbered MAJOR
     g.cells.forEach((c) => { const x = Math.sin(t * c.wx + c.px) * hw * c.ax * 1.1, y = Math.sin(t * c.wy + c.py) * hh * c.ay * 1.1; ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot + t * c.rw); ctx.scale(1, c.tl + 0.1 * Math.sin(t * c.tw + c.px)); drawCell(kk, c, 0, 0, c.r, 0.05 + 0.05 * ((c.r - 44) / 52), 0, ui, true); ctx.restore(); });
   }
   // back to the Claude Games hub (site root). Works from /games/exo-core/ or /games/exo-core/index.html.
-  function goHub() { let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
+  function goHub() { const h = location.hostname; if (!/netlify\.app$|^localhost$|^127\./.test(h)) { const a = document.createElement("a"); a.href = "https://exo-core-tidal.netlify.app/"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; } let p = location.pathname.replace(/games\/[^/]+\/?(index\.html)?$/, ""); if (!p.endsWith("/")) p += "/"; location.href = p; }
   function drawHubBtn(ctx, r, u, F) {
     rrect(ctx, r.x, r.y, r.w, r.h, r.h / 2); ctx.fillStyle = "rgba(12,16,34,.82)"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.font = F(900, r.h * 0.62); ctx.fillText("\u2039", r.x + r.h * 0.42, r.y + r.h * 0.68); ctx.font = F(800, Math.min(u * 0.8, r.h * 0.38)); ctx.fillText("ALL GAMES", r.x + r.h * 0.95, r.y + r.h * 0.63);
