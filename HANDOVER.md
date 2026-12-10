@@ -156,7 +156,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 3 | 2026-12-10 10:47 | b761104 | hub 2.6.1, Exo 2.1.0, RB 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
 | 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
 | 5 | 2026-12-10 16:22 | 04a9af8 | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
-| 6 | 2026-12-10 ~20:30 | (see git log) | hub 3.3.1: Vaporwave + Forest themes, new sounds (theme chord, demo blip, blocked buzz, flip whoosh), handover v2.2. |
+| 6 | 2026-12-10 20:32 | c7f8acc | hub 3.3.1: Vaporwave + Forest themes, new sounds (theme chord, demo blip, blocked buzz, flip whoosh), handover v2.2. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
