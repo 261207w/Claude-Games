@@ -45,13 +45,15 @@
 
     // ---------- small settings buttons (not gameplay input) ----------
     const bar = document.createElement("div");
-    bar.style.cssText = "position:fixed;right:0;bottom:0;display:flex;gap:10px;padding:12px;z-index:5"; ui.badge = /netlify\.app$/.test(location.hostname) ? 54 : 0; if (ui.badge) bar.style.bottom = ui.badge + "px"; // the host puts a "Powered by" badge bottom-right: keep our buttons above it
+    bar.style.cssText = "position:fixed;right:0;bottom:0;display:flex;gap:10px;padding:12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px;z-index:5;pointer-events:none"; ui.badge = /netlify\.app$/.test(location.hostname) ? 54 : 0; if (ui.badge) bar.style.bottom = ui.badge + "px"; // the host puts a "Powered by" badge bottom-right: keep our buttons above it
     const mk = (label, fn) => { const b = document.createElement("button"); b.tabIndex = -1; b.setAttribute("aria-label", label);
-      b.style.cssText = "width:68px;height:68px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,28,.55);color:#dfe6ff;font:600 30px system-ui;backdrop-filter:blur(6px);touch-action:manipulation;cursor:pointer";
+      b.style.cssText = "pointer-events:auto;width:60px;height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,28,.55);color:#dfe6ff;font:600 26px system-ui;backdrop-filter:blur(6px);touch-action:manipulation;cursor:pointer";
       b.addEventListener("pointerdown", (e) => e.stopPropagation()); b.addEventListener("click", (e) => { fn(); b.blur(); e.stopPropagation(); }); bar.appendChild(b); return b; };
     const bMenu = mk("Menu", () => toMenu()), bShop = null, bPause = mk("Pause", () => { if (ui.mode === "shop") openShop(); else if (!SCREENS.has(ui.mode)) togglePause(); }), bMute = mk("Sound", () => setMuted(!ui.muted));
     document.body.appendChild(bar);
-    function syncButtons() { bMenu.style.display = ["menu", "title", "play", "shop", "settings", "stats", "log", "codex", "replays", "bots"].includes(ui.mode) ? "none" : ""; bPause.style.display = ui.mode === "play" || ui.mode === "paused" ? "" : "none"; if (bShop) { bShop.textContent = "\u{1F6CD}"; bShop.style.opacity = ui.mode === "menu" || ui.mode === "over" || ui.mode === "shop" ? 1 : 0.35; } bMenu.textContent = "\u2630"; bMenu.style.opacity = ui.mode === "menu" || ui.mode === "title" ? 0.2 : ui.mode === "play" ? 0.35 : 1; bPause.textContent = ui.mode === "paused" ? "▶" : "❚❚"; bMute.textContent = ui.muted ? "\u{1F507}" : "\u{1F50A}"; bPause.style.opacity = ui.mode === "play" || ui.mode === "paused" ? 1 : 0.35; }
+    // where the corner buttons are, so screens can lay out around them
+    function measureBar() { let r = null; for (const b of bar.children) if (b.style.display !== "none") { const q = b.getBoundingClientRect(); r = r ? { x: Math.min(r.x, q.left), y: Math.min(r.y, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { x: q.left, y: q.top, r: q.right, b: q.bottom }; } ui.bar = r; }
+    function syncButtons() { requestAnimationFrame(measureBar); bMenu.style.display = ["menu", "title", "play", "shop", "settings", "stats", "log", "codex", "replays", "bots"].includes(ui.mode) ? "none" : ""; bPause.style.display = ui.mode === "play" || ui.mode === "paused" ? "" : "none"; if (bShop) { bShop.textContent = "\u{1F6CD}"; bShop.style.opacity = ui.mode === "menu" || ui.mode === "over" || ui.mode === "shop" ? 1 : 0.35; } bMenu.textContent = "\u2630"; bMenu.style.opacity = ui.mode === "menu" || ui.mode === "title" ? 0.2 : ui.mode === "play" ? 0.35 : 1; bPause.textContent = ui.mode === "paused" ? "▶" : "❚❚"; bMute.textContent = ui.muted ? "\u{1F507}" : "\u{1F50A}"; bPause.style.opacity = ui.mode === "play" || ui.mode === "paused" ? 1 : 0.35; }
     function openShop() {
       if (ui.mode === "menu" || ui.mode === "over") { ui.prev = ui.mode; ui.mode = "shop"; if (G.onShop) G.onShop(ui, true); }
       else if (ui.mode === "shop") { ui.mode = ui.prev || "menu"; if (G.onShop) G.onShop(ui, false); if (ui.mode === "over") ui.overAt = performance.now() + 400; }
@@ -77,6 +79,7 @@
     // ---------- layout ----------
     const probe = document.createElement("div"); probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; document.body.appendChild(probe);
     function resize() {
+      requestAnimationFrame(measureBar);
       const dpr = Math.min(devicePixelRatio || 1, 3), w = innerWidth, h = innerHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
       ui.dpr = dpr; ui.w = w; ui.h = h; ui.scale = Math.min(w / G.LW, h / G.LH); ui.ox = (w - G.LW * ui.scale) / 2; ui.oy = (h - G.LH * ui.scale) / 2;
@@ -87,6 +90,10 @@
     // ---------- loop ----------
     const DT = 1000 / 60; let acc = 0, last = performance.now();
     function frame(now) {
+      try { frameBody(now); } catch (e) { try { console.error(e); for (let i = 0; i < 16; i++) ctx.restore(); } catch (_) {} }
+      requestAnimationFrame(frame);
+    }
+    function frameBody(now) {
       const dtms = Math.min(100, now - last); acc += dtms; last = now; ui.time += dtms / 1000; let n = 0;
       ui.held = ui.mp && ui.mode === "play" ? false : isHeld();
       if (ui.mode !== "paused") while (acc >= DT && n < 6) {
@@ -113,9 +120,10 @@
       G.draw(ctx, state, ui, acc / DT);
       ctx.restore();
       if (G.drawHUD) G.drawHUD(ctx, state, ui);
-      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
+  // Safari < 16 has no roundRect: simple fallback so drawing never throws
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(typeof r === "number" ? r : (r && r[0]) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
   root.Shell = { boot, store };
 })(typeof window !== "undefined" ? window : globalThis);

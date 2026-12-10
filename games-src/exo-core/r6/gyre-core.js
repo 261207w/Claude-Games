@@ -354,7 +354,7 @@
     for (let i = 0; i < m.q.length;) { const e = m.q[i]; if (m.t >= e.at) { send(m[e.to], e.type, e.el, e.ang); m.q.splice(i, 1); } else i++; }
     m.score = m.a.score; if (m.a.over || m.b.over) { m.over = true; m.winner = m.a.over && m.b.over ? 0 : m.a.over ? 2 : 1; }
   }
-  const clone = (s) => ({ ...s, outbox: s.outbox ? [] : s.outbox, shots: s.shots.map((x) => ({ ...x })), sched: s.sched.map((x) => ({ ...x })), fx: [], pw: { ...s.pw }, bag: s.bag.slice(), ev: { ...s.ev, kBy: { ...s.ev.kBy }, hBy: { ...s.ev.hBy }, pBy: { ...s.ev.pBy } } });
+  const clone = (s) => ({ ...s, outbox: s.outbox ? [] : s.outbox, shots: s.shots.map((x) => ({ ...x })), sched: s.sched.map((x) => ({ ...x })), fx: [], pw: { ...s.pw }, sent: { ...s.sent }, bag: s.bag.slice(), ev: { ...s.ev, kBy: { ...s.ev.kBy }, hBy: { ...s.ev.hBy }, pBy: { ...s.ev.pBy } } });
   const api = { CV: 4, INTRO, UPG, mods, ELEMENTS, POWERS, PDUR, COINV, INV, LW, LH, CX, CY, P, TYPES, DT, TAU, init, step, clone, send, vsInit, vsStep, angDiff, isOver: (s) => s.over, score: (s) => s.score };
   if (typeof module !== "undefined") module.exports = api; else root.GyreCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

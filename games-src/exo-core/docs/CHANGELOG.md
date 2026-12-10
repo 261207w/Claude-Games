@@ -18,6 +18,21 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.7 | 12 (new link) | Tidal | 9 Dec |
 | 1.7.2 | Tidal link v6 | Finale fix, ring, bigger buttons | 10 Dec |
 | 1.7.3 | Netlify | Back to games hub button | 10 Dec |
+| 1.8.0 | Netlify | Review fixes, batch 1 | 10 Dec |
+
+## 1.8.0 "Tidal": review fixes, batch 1
+- No more freezes: fixed the crash when opening PLAY on a sideways phone, the game now carries on after any drawing error, and damaged save data is cleaned up on load. Older iPhones (iOS 15) no longer freeze on the game-over screen.
+- Fixed a bug where the AI partner's planning moved your real Sentinel, which broke co-op/versus-with-bot games and their replays.
+- Pause/mute buttons: slightly smaller, clear of the phone's rounded corners, the gap between them no longer swallows taps, and menu screens lay out around them.
+- First three runs: a "BLOCK THE ARROWS / protect the core" card at the start, and the hold/release hint stays visible (no longer hidden behind the buttons).
+- Tap to skip the death payout after a moment (it used to lock you out for 3.5 seconds).
+- After a run, the button says UPGRADE and opens the skill tree on a skill you can afford (otherwise STYLES). The two shop screens are now called SKILLS and STYLES. First runs explain: shards buy skills, coins buy styles. The payout now says BONUS COINS so the two coin numbers make sense.
+- A quick double-tap on PLAY no longer starts co-op by accident.
+- TAP TO PLAY on touch screens; key hints are hidden for touch players.
+- Sound mix: kills are louder and punchier, the background hum is much quieter (and audible on phones), danger warnings are louder, music sits lower and dips when you die, and audio pauses in background tabs.
+- Text fixes: Settings now uses full-size rows (with pages on short screens), DEV MODE needs a second tap, skill prices no longer hide under the next skill, coin and shard totals no longer overlap, the duplicate multiplier label by WAVE is gone, NEW-enemy messages no longer cover incoming enemies, and the title logo no longer shows a ghost copy.
+- Keyboard: Enter selects and the arrow keys move both ways in every menu (Space tap/hold still works).
+- Rewards: Zen pays half coins, capped at 60 per session. Quitting a run from pause now pays the shards you earned. Checkpoint runs pay half-rate shards for the waves you skipped past (they used to pay nothing until you beat your best).
 
 ## 1.7.3 "Tidal" (Netlify hub)
 - New ALL GAMES button on the title screen (top-left, under the version number) takes you back to the Claude Games hub. Esc on the title screen does the same, so it works keyboard-only too.
