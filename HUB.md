@@ -48,3 +48,12 @@ The idea generator thread owns `public/ideas.json` and `public/ideas/<id>/`. Whe
 }
 ```
 Required: `id` (lowercase-hyphen, unique), `name`. Also read if present: `back` (1000x800), `loop` (one-line core loop, shown as "Loop:"), `seed` (how the idea was generated, shown as "How it was made:"), `color`/`color2` (hex, tints the auto-drawn sticker when there is no art); `score` is ignored by the hub. Optional but expected: `tag`, `description`, `spine` (160x800, same rules as a game spine), `label` (1000x800, same rules as a game label), `created` (ISO UTC, shown as "added 5m ago"/date). Without art the hub draws a blueprint sticker with the name. Paths are relative to `public/`. When an idea becomes a real game, remove it from `ideas.json` and add the game to `games.json`.
+
+## Player captures (hub v3.1)
+Games let players save a screenshot or GIF, and (opt-in) share it to a public collection that fills the scrolling "Player captures" band on the hub.
+- Storage: a Google Apps Script web app that saves into Wes's Google Drive folder "Claude Games captures". Script: tools/captures/captures-apps-script.gs. Wes deploys it once (Execute as: Me, Who has access: Anyone) and its URL goes in games.json as a top-level `"captures": "<web app URL>"`.
+- Hub reads `GET <captures>?limit=120` -> `{items:[{game, url, type, created}]}`. No URL yet, or no captures: the band shows each game's own art marked "Sample".
+- Opening a game moves the band under its shelf and filters to `game === <id>`.
+- Removing a picture = delete it in Drive. Optional approval mode: set AUTO_APPROVE = false in the script; uploads wait in the "pending" subfolder until moved into the main folder.
+- Limits in the script: png/jpeg/gif/webp only, 2 MB each, 300 uploads a day for the whole site.
+- Risk: it's a public upload endpoint, so anyone who finds the URL could post an image. Limits stop floods; approval mode stops anything showing without Wes seeing it first.

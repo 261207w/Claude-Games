@@ -1,5 +1,11 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.1.0 (2026-12-10)
+- Player captures band under the title: a slow-scrolling strip of screenshots and GIFs shared from the games. It shows sample art from each game until real captures arrive.
+- Open a game and the strip glides down under its shelf and shows only that game's pictures.
+- Removed the Tilted games option.
+- Captures come from a Google Apps Script web app that saves into Wes's Google Drive (games.json "captures" = its URL). See HUB.md "Player captures".
+
 ## Hub v3.0.0 (2026-12-10)
 - 8 themes in Settings to celebrate 3.0: Classic, 80s Neon, Retro 70s, Modern, Arcade, Deep Space, Toybox and Noir.
 - Ideas now fill the rest of the shelf to suit your screen (at least 3), re-picked each visit.
