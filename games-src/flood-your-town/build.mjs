@@ -5,7 +5,8 @@ const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const cl = readFileSync('CHANGELOG.md', 'utf8').replace(/^# .*\n/, '');
 const clJs = 'window.FYT_CHANGELOG=' + JSON.stringify(cl).replace(/</g, '\\u003c') + ';';
-const tpl = readFileSync('src/template.html', 'utf8');
+const VERSION = readFileSync('src/main.js', 'utf8').match(/const VERSION = '([^']+)'/)[1];
+const tpl = readFileSync('src/template.html', 'utf8').replace(/__VERSION__/g, VERSION);
 mkdirSync('dist', { recursive: true });
 for (const art of [false, true]) {
   const thumb = art ? '<link rel="artifact-thumbnail" href="thumb.jpg">' : '';

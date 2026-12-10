@@ -9,7 +9,7 @@
     {
       "id": "exo-core",
       "name": "Exo Core",
-      "tag": "Arcade · one button",
+      "tag": "Arcade \u00b7 one button",
       "status": "live",
       "path": "games/exo-core/",
       "cover": "games/exo-core/cover.jpg",
@@ -31,7 +31,7 @@
     {
       "id": "red-button",
       "name": "Red Button",
-      "tag": "Clicker · keep it hot",
+      "tag": "Clicker \u00b7 keep it hot",
       "status": "live",
       "path": "games/red-button/",
       "cover": "games/red-button/cover.jpg",
@@ -53,7 +53,7 @@
     {
       "id": "prism-lab",
       "name": "Prism Lab",
-      "tag": "Puzzle · real light physics",
+      "tag": "Puzzle \u00b7 real light physics",
       "status": "live",
       "path": "games/prism-lab/",
       "cover": "games/prism-lab/cover.jpg",
@@ -75,7 +75,7 @@
     {
       "id": "echo",
       "name": "Echo",
-      "tag": "3D · fly by sound",
+      "tag": "3D \u00b7 fly by sound",
       "status": "live",
       "path": "games/echo/",
       "cover": "games/echo/cover.jpg",
@@ -97,7 +97,7 @@
     {
       "id": "glimmerkin",
       "name": "Glimmerkin",
-      "tag": "Adventure · catch & collect",
+      "tag": "Adventure \u00b7 catch & collect",
       "status": "live",
       "path": "games/glimmerkin/",
       "version": "0.1.2",
@@ -120,7 +120,7 @@
     {
       "id": "glasshouse",
       "name": "Glasshouse",
-      "tag": "Seek · wipe the fog",
+      "tag": "Seek \u00b7 wipe the fog",
       "status": "live",
       "path": "games/glasshouse/",
       "version": "0.2.1",
@@ -143,7 +143,7 @@
     {
       "id": "rattle",
       "name": "Rattle",
-      "tag": "3D toy · tilt to roll",
+      "tag": "3D toy \u00b7 tilt to roll",
       "status": "live",
       "path": "games/rattle/",
       "cover": "games/rattle/cover.jpg",
@@ -166,7 +166,7 @@
     {
       "id": "flood-your-town",
       "name": "Flood your town",
-      "tag": "Sandbox · real-map flood",
+      "tag": "Sandbox \u00b7 real-map flood",
       "status": "live",
       "path": "games/flood-your-town/",
       "cover": "games/flood-your-town/cover.jpg",
@@ -176,19 +176,19 @@
       "back": "games/flood-your-town/back.jpg",
       "color": "#3fd0ff",
       "color2": "#1a4f8a",
-      "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Then turn on the tap and watch the water run down the streets. Rain, drain, lava and lots of settings. PC only.",
-      "version": "0.1.1",
-      "updated": "2026-12-10T16:12:43Z",
+      "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Open the tap, call a storm or send a tsunami, and watch the water tear through the streets and knock buildings down. PC only.",
+      "version": "0.2.0",
+      "updated": "2026-12-10T20:40:46Z",
       "platforms": [
         "pc"
       ],
-      "iterations": 1,
+      "iterations": 2,
       "demo": true
     },
     {
       "id": "interference",
       "name": "Interference",
-      "tag": "Physics · make wave patterns",
+      "tag": "Physics \u00b7 make wave patterns",
       "status": "live",
       "path": "games/interference/",
       "version": "0.1.1",
@@ -211,7 +211,7 @@
     {
       "id": "afterimage",
       "name": "Afterimage",
-      "tag": "Illusion · your eyes paint it",
+      "tag": "Illusion \u00b7 your eyes paint it",
       "status": "live",
       "path": "games/afterimage/",
       "version": "0.1.1",
@@ -234,7 +234,7 @@
     {
       "id": "chladni",
       "name": "Chladni",
-      "tag": "Physics · sound makes patterns",
+      "tag": "Physics \u00b7 sound makes patterns",
       "status": "live",
       "path": "games/chladni/",
       "version": "0.1.1",
