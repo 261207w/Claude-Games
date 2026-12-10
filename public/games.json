@@ -20,8 +20,8 @@
       "spine": "games/exo-core/spine.jpg",
       "label": "games/exo-core/label.jpg",
       "back": "games/exo-core/back.jpg",
-      "version": "2.1.0",
-      "updated": "2026-12-10T05:32:05Z",
+      "version": "2.1.1",
+      "updated": "2026-12-10T15:21:50Z",
       "platforms": [
         "pc",
         "mobile"
