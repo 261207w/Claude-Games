@@ -180,6 +180,29 @@
         "pc"
       ],
       "iterations": 1
+    },
+    {
+      "id": "chladni",
+      "name": "Chladni",
+      "tag": "Physics · sound makes patterns",
+      "status": "live",
+      "path": "games/chladni/",
+      "version": "0.1.0",
+      "updated": "2026-12-10T16:16:39Z",
+      "spine": "games/chladni/spine.jpg",
+      "label": "games/chladni/label.jpg",
+      "back": "games/chladni/back.jpg",
+      "cover": "games/chladni/cover.jpg",
+      "banner": "games/chladni/banner.jpg",
+      "color": "#ffcf6b",
+      "color2": "#3b2a10",
+      "description": "Sand on a vibrating metal plate. Slide the note, find a resonance, and the sand leaps into the same patterns real physicists drew 200 years ago. Collect all 12 in your pattern book.",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1,
+      "demo": true
     }
   ]
 }

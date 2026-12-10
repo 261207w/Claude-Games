@@ -1,0 +1,9 @@
+<div id="ui">
+  <div id="readout"><b id="hz">220 Hz</b><span id="res">quiet</span></div>
+  <input type="range" id="freq" min="0" max="1000" value="80" aria-label="Note">
+  <div class="row" style="margin-top:6px">
+    <button id="dn" aria-label="Lower note">−</button><button id="up" aria-label="Higher note">+</button>
+    <button id="bReset">Reset sand</button><button id="bBook">Book <span id="cnt">0/12</span></button>
+  </div>
+</div>
+<div class="layer" id="book"><div class="card"><h2 style="margin:0">Pattern book</h2><p class="tag" style="margin:4px 0 10px">Hold a note on a resonance until the sand settles to collect it.</p><div id="pages"></div><div class="row"><button data-close>Close</button></div></div></div>
