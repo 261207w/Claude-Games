@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v2.8.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v2.9.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -153,7 +153,7 @@ footer b{color:var(--fg);font-weight:600}
 .bx.cr,.bx.cl{width:25.5px;height:var(--t);margin:calc(var(--t) / -2) 0 0 -12.75px;background:linear-gradient(90deg,#4f525e,#5d6170)}
 .bx.cr{transform:translate3d(calc(var(--W) / 2 - 9px),calc(var(--H) / -2 + 9px),0) rotateZ(45deg) rotateX(90deg)}
 .bx.cl{transform:translate3d(calc(var(--W) / -2 + 9px),calc(var(--H) / -2 + 9px),0) rotateZ(-45deg) rotateX(90deg);filter:brightness(.85)}
-.cart.bp~.bx{background:rgba(70,80,100,.85)}
+.cart.bp~.bx{background:linear-gradient(180deg,#2a9e98,#176a6d)}
 .cver{position:absolute;top:8px;left:26px;z-index:2;font:900 11px/1 system-ui,sans-serif;letter-spacing:.04em;color:var(--gold)}
 .drawer.open .pullwrap{animation:pull .55s var(--ease)}
 .drawer.open .cart{animation:none}
@@ -186,21 +186,21 @@ footer b{color:var(--fg);font-weight:600}
 #loader .dim{position:absolute;inset:0;background:rgba(10,8,6,.6);opacity:0;transition:opacity .35s;z-index:1}
 #loader.on .dim{opacity:1}
 /* the console: always peeking up from the bottom of the screen, rises when a cartridge goes in */
-#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -6px 24px rgba(0,0,0,.55);transform:translateY(calc(var(--hd) - 30px - env(safe-area-inset-bottom,0px)));transition:transform .5s cubic-bezier(.2,.9,.3,1.1)}
+#dock{position:absolute;left:50%;bottom:0;z-index:2;width:var(--dw);height:var(--hd);margin-left:calc(var(--dw) / -2);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#5a5e6b,#33353e 55%,#24252b);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -6px 24px rgba(0,0,0,.55);transform:translateY(calc(var(--hd) - 30px - env(safe-area-inset-bottom,0px)));transition:transform .42s cubic-bezier(.2,.8,.3,1)}
 #dock.up{transform:translateY(0)}
 #dock::before{content:"";position:absolute;left:12%;right:12%;top:14px;height:14px;border-radius:7px;background:#0c0c0f;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
 #dock::after{content:"CLAUDE GAMES";position:absolute;left:0;right:0;bottom:22%;text-align:center;font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.3)}
 #dock .led{position:absolute;right:18px;top:44px;width:10px;height:10px;border-radius:50%;background:#3a1512;transition:background .2s,box-shadow .2s}
 #dock.lit .led{background:#5dff7a;box-shadow:0 0 12px #5dff7a}
 /* the cartridge is clipped at the slot line, so it really goes INTO the slot */
-#loader .lcw{position:absolute;left:50%;top:0;bottom:calc(var(--hd) - 21px);width:calc(var(--dw) * .76 - 10px);margin-left:calc((var(--dw) * .76 - 10px) / -2);overflow:hidden;z-index:3}
+#loader .lcw{position:absolute;left:50%;top:0;bottom:calc(var(--hd) - 27px);width:calc(var(--dw) * .76 - 14px);margin-left:calc((var(--dw) * .76 - 14px) / -2);overflow:hidden;z-index:3}
 #loader .lc{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#4a4d59,#2c2e36);padding:14px 10px 0;transform:translateY(-110vh)}
 #loader .lc i{display:block;height:100%;border-radius:6px 6px 0 0;background:var(--art,none) center/cover,var(--grad,#555)}
 #loader.half .lc{animation:lcHalf 1s cubic-bezier(.5,0,.3,1) .45s forwards}
 #loader.full .lc{animation:lcFull 1.15s cubic-bezier(.5,0,.3,1) .45s forwards}
 #loader .blk{position:absolute;inset:0;background:#000;opacity:0;z-index:6;pointer-events:none}
 #loader.half .blk{animation:fadeIn .45s 1.5s forwards}
-#loader .cf{position:absolute;z-index:4;width:8px;height:12px;border-radius:2px;left:50%;bottom:calc(var(--hd) - 21px)}
+#loader .cf{position:absolute;z-index:4;width:8px;height:12px;border-radius:2px;left:50%;bottom:calc(var(--hd) - 24px)}
 #loader .ok{position:absolute;left:50%;bottom:calc(var(--hd) + 30px);z-index:5;transform:translateX(-50%) scale(.6);opacity:0;padding:12px 20px;border-radius:14px;background:var(--gold);color:#1b1c22;font:900 20px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
 #loader .ok.on{transform:translateX(-50%) scale(1);opacity:1}
 @keyframes fadeIn{to{opacity:1}}
@@ -227,8 +227,12 @@ footer b{color:var(--fg);font-weight:600}
 body.dragging{cursor:grabbing}
 .resetord{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;border-radius:8px;background:rgba(0,0,0,.25);font-weight:700;width:100%}
 .resetord:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* divider between real games and ideas */
+.divider{flex:0 0 var(--sw);width:var(--sw);height:calc(var(--sh) * .78);align-self:flex-end;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#6b4526,#8a5a32 40%,#5e3b20);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),2px 0 6px rgba(0,0,0,.4);display:grid;place-items:center}
+.divider b{writing-mode:vertical-rl;transform:rotate(180deg);font:900 13px/1 system-ui,sans-serif;letter-spacing:.3em;color:#f3d9a8;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+@media (min-width:700px){.divider b{font-size:16px}}
 /* concept cartridges (Settings > Show unreleased games, from ideas.json): see-through shells, CONCEPT stamp, blueprint sticker when there is no art */
-.spine.proto{background:rgba(40,44,56,.55);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35);border-radius:5px 5px 2px 2px}
+.spine.proto{background:linear-gradient(180deg,rgba(40,170,165,.75),rgba(20,110,115,.75));box-shadow:inset 0 0 0 2px rgba(150,255,235,.45);border-radius:5px 5px 2px 2px}
 .spine.proto::after{opacity:.4}
 .proto .sticker{background:linear-gradient(rgba(150,190,255,.18) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(150,190,255,.18) 1px,transparent 1px) 0 0/8px 8px,#1c3157;box-shadow:inset 0 0 0 1px rgba(160,190,255,.5)}
 .proto .sp-name{top:30px;font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;color:#dfe8ff;text-shadow:none;font-size:14px}
@@ -242,7 +246,7 @@ body.dragging{cursor:grabbing}
 .label.bp.art::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(150,190,255,.12) 1px,transparent 1px) 0 0/20px 20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .seed{margin:-8px 0 14px;color:var(--dim);font-size:13.5px}.seed b{color:#c9c1b2}
-.cart.bp{background:rgba(60,66,80,.6);box-shadow:inset 0 0 0 2px rgba(160,190,255,.35),0 22px 40px rgba(0,0,0,.45)}
+.cart.bp{background:linear-gradient(180deg,rgba(45,175,168,.92),rgba(22,112,116,.92));box-shadow:inset 0 0 0 2px rgba(150,255,235,.45),0 22px 40px rgba(0,0,0,.45)}
 .chk{display:flex;align-items:center;gap:12px;min-height:50px;margin-top:10px;padding:0 14px;border-radius:8px;background:rgba(0,0,0,.25);cursor:pointer;font-weight:700}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--gold);cursor:pointer}
 .chk span{font-weight:400;color:var(--dim);font-size:13px;margin-left:auto;text-align:right}
@@ -268,11 +272,11 @@ body.dragging{cursor:grabbing}
   <h2 id="sugTitle" style="margin:0">Suggest a game</h2>
   <label for="sugName">Game title</label><input id="sugName" maxlength="40" required autocomplete="off">
   <label for="sugDesc">What is it? How do you play?</label><textarea id="sugDesc" maxlength="300" required></textarea>
-  <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show unreleased games) that anyone can vouch for.</p>
+  <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
 <form name="interest" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="idea"><input name="when"><input name="bot-field"></form>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.8.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v2.9.0</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -283,10 +287,11 @@ body.dragging{cursor:grabbing}
     <div class="how"><b>Easiest way to put it on your iPhone:</b>
       <ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
       The icon is picked up automatically, so you don't need to download it for this.</div>
-    <label class="chk"><input type="checkbox" id="tProto"> Show unreleased games <span id="protoNote">Concepts, not real yet</span></label>
+    <label class="chk"><input type="checkbox" id="tProto"> Show ALL ideas <span id="protoNote">Off: 3 random ideas</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
     <button class="resetord" id="resetOrd">Reset shelf order</button>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v2.9.0</h3><ul><li>Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now &quot;Show ALL ideas&quot;.</li><li>Cartridges line up exactly with the console slot and slide into the opening.</li><li>A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.</li></ul>
       <h3>v2.8.0</h3><ul><li>Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).</li><li>Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.</li><li>Version number printed on the cartridge.</li><li>Cartridges tilt depending on where you hold them while turning, and tilt more on mouse hover.</li><li>The console now always peeks up from the bottom of the screen and rises when used. Cartridges go into the slot itself, not behind the console.</li><li>Real games go in halfway, then fade to black. Idea cartridges have a Vouch for this game button: the cartridge gets sucked all the way in, confetti pops out and you get a Vouched! message.</li><li>New + Suggest a game button: write a title and description and it appears on the shelf as an idea cartridge anyone can vouch for.</li></ul>
       <h3>v2.7.0</h3><ul><li>PC and mobile badges on each cartridge (from a new games.json &quot;platforms&quot; field).</li><li>Shelf now starts with the most worked-on games first. Dragging still sets your own order.</li><li>Game ideas get an &quot;I'm interested&quot; button, so Claude can see which ideas people want built.</li><li>3D flip rebuilt so it works on every browser. Tap or click the cartridge to flip it, or drag it sideways to turn it by hand; it snaps to the front or back when you let go. On a computer it tilts toward your mouse.</li><li>Pressing Play now drops the cartridge into a console that rises from the bottom, then fades to black before the game loads.</li><li>Removed the flip instruction text; the little gold flip symbol is the button now.</li></ul>
       <h3>v2.6.1</h3><ul><li>Cartridges are now solid 3D blocks: you see their thickness and side edges as they spin and flip, with light and shadow shifting as they turn.</li><li>No more text highlighting when tapping buttons and cartridges on iPhone.</li><li>Safety net: if the shelf ever fails to draw on a browser, the games show as a simple list instead of disappearing.</li></ul>
@@ -299,7 +304,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v2.8.0</p>
+    <p class="setver">Hub v2.9.0</p>
   </div>
 </div>
 <script>
@@ -308,13 +313,16 @@ body.dragging{cursor:grabbing}
   var shelves=document.getElementById("shelves"),games=[],list=[],sel=-1;
   /* "Show unreleased games": concept cartridges from ideas.json (written by the idea generator thread). Missing or broken file = no concepts. */
   var ideas=null,ideasLoading=false;
+  /* without "Show ALL ideas": 3 random ideas, picked fresh on every page load */
+  var pickIds=null;
+  function pick3(pool){if(!ideas)return[];if(!pickIds){var k=pool.map(key);for(var i=k.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=k[i];k[i]=k[j];k[j]=t}pickIds=k.slice(0,3)}return pool.filter(function(g){return pickIds.indexOf(key(g))>=0})}
   function loadIdeas(){
     if(ideas||ideasLoading)return;ideasLoading=true;
     fetch("ideas.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
       ideas=((d&&d.ideas)||[]).filter(function(x){return x&&x.name}).slice(0,50).map(function(x){var o={};for(var k in x)o[k]=x[k];o.proto=true;o.status="concept";return o});
-    }).catch(function(){ideas=[]}).then(function(){ideasLoading=false;note();if(showProto)safeBuild()});
+    }).catch(function(){ideas=[]}).then(function(){ideasLoading=false;note();safeBuild()});
   }
-  function note(){var n=document.getElementById("protoNote");if(n)n.textContent=ideas&&!ideas.length?"No ideas yet":"Concepts, not real yet"}
+  function note(){var n=document.getElementById("protoNote");if(n)n.textContent=ideas&&!ideas.length?"No ideas yet":"Off: 3 random ideas"}
   var showProto=false;try{showProto=localStorage.getItem("hubProto")==="1"}catch(e){}
   var reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -408,12 +416,17 @@ body.dragging{cursor:grabbing}
   function build(){
     var per=perShelf();lastPer=per;shelves.innerHTML="";
     var real=games.filter(function(g){return g.status!=="soon"});
-    list=applyOrder(showProto?real.concat(ideas||[],allSugs()):real);
+    var pool=(ideas||[]).concat(allSugs());
+    list=applyOrder(real.concat(showProto?pool:pick3(pool)));
     if(pendingKey){var pj=list.map(key).indexOf(pendingKey);if(pj>=0)sel=pj}
-    for(var k=0;k*per<list.length;k++){
+    /* rows: a wooden IDEAS divider separates real games from concepts (it takes one slot) */
+    var rows=[],cur=[],used=0;
+    for(var q=0;q<list.length;q++){var bd=list[q].proto&&q>0&&!list[q-1].proto,need=bd?2:1;if(used+need>per&&cur.length){rows.push(cur);cur=[];used=0}if(bd&&cur.length){cur.div=cur.length;used++}cur.push(q);used++}
+    if(cur.length)rows.push(cur);
+    for(var k=0;k<rows.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
-      for(var i=k*per;i<Math.min(list.length,(k+1)*per);i++){
+      for(var ri=0;ri<rows[k].length;ri++){var i=rows[k][ri];if(rows[k].div===ri)h+='<span class="divider" aria-hidden="true"><b>IDEAS</b></span>';
         var g=list[i],live=g.status==="live",nm=live?g.name:"Coming soon",st="--grad:"+grad(g)+";",v=live?ver(g):"",inner;
         if(g.proto){var pa=g.spine?'<span class="sticker art" style="--art:'+url(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"'+(g.color?' style="background-color:'+esc(g.color)+'"':'')+'><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
           h+='<button class="spine proto" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (concept, not a real game yet)">'+pa+'<span class="sp-ver">concept</span></button>';continue}
@@ -634,8 +647,8 @@ body.dragging{cursor:grabbing}
     if(sel>=0){var b=shelves.querySelector('.spine[data-i="'+sel+'"]');closeAll();sel=-1;play("close");if(b)b.focus()}
   });
   applySound();
-  var tp=document.getElementById("tProto");tp.checked=showProto;if(showProto)loadIdeas();
-  tp.addEventListener("change",function(){showProto=tp.checked;if(showProto)loadIdeas();try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}if(sel>=list.length||(!showProto&&sel>=games.length))sel=-1;play("tick");build()});
+  var tp=document.getElementById("tProto");tp.checked=showProto;loadIdeas();
+  tp.addEventListener("change",function(){showProto=tp.checked;if(showProto)loadIdeas();try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}sel=-1;play("tick");build()});
 
   fetch("games.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
     games=d.games||[];if(d.title)document.getElementById("title").textContent=d.title;

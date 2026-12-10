@@ -1,5 +1,10 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.9.0 (2026-12-10)
+- Three random ideas now always sit on the shelf, re-picked every time the page loads. The Settings tickbox is now "Show ALL ideas".
+- Cartridges line up exactly with the console slot and slide into the opening.
+- A wooden IDEAS divider separates real games from ideas, and idea cartridges are now see-through teal.
+
 ## Hub v2.8.0 (2026-12-10)
 - Fixed the crash after pressing Play on the test page (it now opens the game in a new tab there).
 - Cartridges are proper solid 3D boxes: all six sides face outward, so no more see-through near side, and the angled top corners have their own faces.
