@@ -238,7 +238,7 @@
 
 <script>
 {
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 
@@ -595,9 +595,9 @@ function frame() {
   requestAnimationFrame(frame);
 }
 function awayGain(sec) {
-  sec = Math.min(sec, 8 * 3600); const g = pps(false) * sec * .5;
+  sec = Math.min(sec, 24 * 3600); const g = pps(false) * sec;
   if (g < 1) return 0;
-  earn(g); $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your pressers kept going at half speed and made ${fmt(g)} presses.`;
+  earn(g); $("awayTxt").textContent = `You were gone ${fmtTime(sec)}. Your pressers kept pressing the whole time and made ${fmt(g)} presses.`;
   $("away").hidden = false; $("awayOk").focus();
   return g;
 }
