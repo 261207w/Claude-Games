@@ -9,6 +9,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 from pool import BATCH, POOL, SHELF  # noqa: E402
 from scenes3 import SCENES3  # noqa: E402
+from scenes4 import poster  # noqa: E402
+from pool import PLATFORMS, ART4  # noqa: E402
 
 FD = "/usr/share/fonts"
 def font(names, size):
@@ -406,6 +408,8 @@ SCENES = {"glasshouse": sc_glasshouse, "counterweight": sc_counterweight, "murmu
           "tumbler": sc_tumbler, "shepherds-whistle": sc_shepherd, "sleepwalker": sc_sleepwalker}
 for _k, _f in SCENES3.items():
     SCENES[_k] = (lambda f: lambda w, h, R: f(w // S, h // S, R).resize((w, h), Image.LANCZOS))(_f)
+for _k, _a in ART4.items():
+    SCENES[_k] = (lambda k, a: lambda w, h, R: poster(w, h, R, a, SHELF[k]['color'], SHELF[k]['color2']))(_k, _a)
 DARK_TEXT = {"bonsai", "paperhanger", "sundial", "thread", "avalanche-patrol", "tea-ceremony", "sandbar", "counterweight", "snowglobe-society"}
 
 def fit_font(names, text, maxw, start):
@@ -444,6 +448,13 @@ def make_label(i, info, R):
     tf = font(SMALL, 30 * S)
     d.text((W / 2, H - 92 * S), info["tag"].upper(), font=tf, fill=hexc(info["color"]) if not dark else hexc(info["color2"]), anchor="ms")
     concept_stamp(im, W - 170 * S, 120 * S, 30 * S, -8)
+    prim, plats = PLATFORMS.get(i, ("both", ["mobile", "pc"]))
+    txt = "MADE FOR PHONE" if prim == "mobile" else "MADE FOR PC" if prim == "pc" else "PHONE + PC"
+    if prim != "both" and len(plats) > 1: txt += " · WORKS ON BOTH"
+    pf = font(SMALL, 22 * S); bb = pf.getbbox(txt)
+    x0, y0 = 70 * S, 92 * S
+    d.rounded_rectangle([x0, y0, x0 + bb[2] - bb[0] + 36 * S, y0 + 44 * S], radius=22 * S, fill=(15, 15, 22, 210), outline=(255, 255, 255, 160), width=2 * S)
+    d.text((x0 + 18 * S, y0 + 22 * S), txt, font=pf, fill=(255, 255, 255, 255), anchor="lm")
     return im.resize((1000, 800), Image.LANCZOS).convert("RGB")
 
 def make_spine(i, info, label_hi, R):
@@ -497,6 +508,7 @@ def main():
         spine.save(os.path.join(out, i, "spine.jpg"), quality=88, optimize=True)
         ideas.append({"id": i, "name": name, "status": "idea", "tag": info["tag"], "seed": seed, "score": sum(sc),
                       "description": info["description"], "loop": info["loop"], "color": info["color"], "color2": info["color2"],
+                      "primary": PLATFORMS.get(i, ("both",))[0], "platforms": PLATFORMS.get(i, ("both", ["mobile", "pc"]))[1],
                       "spine": f"ideas/{i}/spine.jpg", "label": f"ideas/{i}/label.jpg",
                       "created": prev.get(i, {}).get("created", now)})
     json.dump({"batch": BATCH, "updated": now, "method": "games-src/ideas/IDEATION.md",
@@ -512,6 +524,9 @@ def main():
         L.append(f"| {name} | {seed} | " + " | ".join(map(str, sc)) + f" | {sum(sc)} | {'**Shelf**' if not note else 'Out: ' + note} |")
     if retired:
         L += ["", "## Retired from the shelf this batch", ""] + [f"- {p[1]}: {p[4]}" for p in retired]
+    if BATCH == 4:
+        L += ["", "Made mainly for phones: " + ", ".join(it["name"] for it in ideas if it["primary"] == "mobile"),
+              "", "Made mainly for PC: " + ", ".join(it["name"] for it in ideas if it["primary"] == "pc")]
     L += ["", "## On the shelf now", ""] + [f"- {it['name']} ({it['score']}): {it['seed']}" for it in ideas]
     open(os.path.join(HERE, "batches", f"batch-{BATCH}.md"), "w").write("\n".join(L) + "\n")
     print("ideas:", len(ideas))

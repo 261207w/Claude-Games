@@ -1,6 +1,6 @@
 # Batch pool: every seed drawn, its score (Novelty, Toy, Fit, Buildable, Pitch) and verdict.
 # build.py turns the kept ones into public/ideas.json + art, and writes batches/batch-N.md.
-BATCH = 3
+BATCH = 4
 
 POOL = [
  # id, name, seed, scores N T F B P, note (why kept/rejected)
@@ -160,3 +160,14 @@ SHELF = {
  "avalanche-patrol": dict(tag="Snow · make it safe", color="#e6f0ff", color2="#3a5a8a", description="Before the ski lifts open, you read the snow layers and set off small, safe avalanches so a big one never happens. Too careful and the slopes stay shut, too bold and you're in trouble.", loop="Seconds: probe and place a charge. Minutes: clear one mountain. Visits: storms bring new snow."),
  "crowd-conductor": dict(tag="Rhythm · lead the band", color="#c94a4a", color2="#1a1a2a", description="Conduct an orchestra with your taps or keys. Your tempo is theirs: speed up and the violins struggle, slow down and the tuba falls asleep. Get the audience on its feet.", loop="Seconds: keep the beat. Minutes: one concert. Visits: bigger halls, new pieces."),
 }
+
+# ---- batch 4 lives in pool4.py ----
+from pool4 import B4, OLD_PLATFORMS  # noqa: E402
+PLATFORMS = dict(OLD_PLATFORMS)
+ART4 = {}
+for r in B4:
+    POOL.append((r[0], r[1], r[2], r[3], r[4], 4))
+    PLATFORMS[r[0]] = (r[5], r[6])
+    if not r[4]:
+        SHELF[r[0]] = dict(tag=r[7], color=r[8], color2=r[9], description=r[11], loop=r[12])
+        ART4[r[0]] = r[10]
