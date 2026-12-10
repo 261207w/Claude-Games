@@ -1,5 +1,11 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.3.1 (2026-12-10)
+- Fix: a shelf can now hold both the DEMOS and IDEAS signs (before, the IDEAS sign replaced DEMOS on wide screens).
+- Two new themes: Vaporwave (neon grid sunset) and Forest (moss and wood). 10 themes now.
+- New synth sounds: chord on theme change, warning blip on picking a DEMO cartridge, low buzz when a game is blocked on this device, whoosh on cartridge flip.
+- Rule (Wes): every push to main bumps the hub version at least one patch number, with a changelog line, even when only games changed.
+
 ## Hub v3.3.0 (2026-12-10)
 - Platform limits: a game whose "platforms" doesn't include this device (phone = coarse pointer with no fine pointer) shows "PC only" / "Phone only" instead of Play. Settings > Ignore platform limits (localStorage hubAnyPlat, off by default) allows it anyway.
 - New DEMOS section. games.json entries with "demo": true are games that are still rough: amber cartridges with hazard tape and a DEMO stamp (spine, 3D cartridge with a DEMO tape on the label, and a DEMO tag in the drawer), after a yellow DEMOS warning sign. Shelf order is always games, then demos, then ideas (drag order and most-iterated order apply inside each group).

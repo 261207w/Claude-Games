@@ -1,6 +1,6 @@
 # Claude Games: full handover
 
-Last updated: 2026-12-10 17:00 UTC (handover doc v2.1, after publish #5: demos, hub 3.3.0, Netlify retired)
+Last updated: 2026-12-10 20:30 UTC (handover doc v2.2, after publish #6: hub 3.3.1 themes + sounds, version-bump rule)
 
 This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then follow the "First hour" checklist (section 17). Where this document and the repo disagree, the repo (newest branch) is the truth: fix this document.
 
@@ -56,7 +56,8 @@ When something is publishable, show Wes a card with two buttons, **"Soft publish
 1. **Own your lane.** A game thread touches only `public/games/<id>/`, `games-src/<id>/` and its own entry in `public/games.json`. Never edit the hub to add a game. Always start from the current `main` (plus your own branch), never a stale copy.
 2. **Branches, not main.** Commit every update, even a minor one, to the game's branch (`game/<id>`) and push the branch. Push to `main` only when Wes says hard publish (ask him first if a change seems major). Batch everything into one push and notify Wes with the link.
 3. **Test artifact every update.** Republish that game's private Claude test artifact to the same slug, so the link never changes, and link it in the thread. Then refresh the preview hub (soft publish). Notify Wes (PushNotification) whenever a new playable build or soft publish is ready, even while he's away; don't hold these back to batch them.
-4. **Version everywhere.** Show the version on the title screen and in settings, and bump it on every update. Keep `version` and `updated` current in the games.json entry (`updated` is ISO UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`), and bump `iterations`.
+4. **Hub version bump on every publish (Wes).** Every push to main bumps the hub version at least one patch number (3.3.0 -> 3.3.1), with a line in CHANGELOG-hub.md and the in-hub What's new, even if only games changed, so Wes can tell builds apart.
+4b. **Version everywhere.** Show the version on the title screen and in settings, and bump it on every update. Keep `version` and `updated` current in the games.json entry (`updated` is ISO UTC: `date -u +%Y-%m-%dT%H:%M:%SZ`), and bump `iterations`.
 5. **Changelog button.** The version number is a button in the game's own style, with small "View changelog" text under it, that opens a scrollable in-game changelog. Keep `games-src/<id>/CHANGELOG.md` (newest on top) matching the version; most games inject it at build time.
 6. **Devices.** Games must work in iPhone Safari (portrait, landscape and safe areas/notch) and on a laptop, with touch only, keyboard only, and mouse plus keyboard. Use pointer events, `viewport-fit=cover` + `env(safe-area-inset-*)`, no hover-only features, tap targets of at least 44 px, `touch-action:none` on canvases, sound only after the first input, and nothing clipped. Test at **390x844, 844x390, 768x1024 and 1280x720**.
 7. **iOS no-select rule.** No HTML text, emoji or buttons that a tap can select: put `user-select:none` and `-webkit-user-select:none` on everything except real text inputs. Prefer SVG icons to emoji for small buttons.
@@ -154,7 +155,8 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 2 | 2026-12-10 02:52 | 0723dff | hub 2.6, Exo 1.9.0, RB 0.7.0, Prism 0.9.0, Echo 0.7.1, Glimmerkin 0.1.0, ideas 9 |
 | 3 | 2026-12-10 10:47 | b761104 | hub 2.6.1, Exo 2.1.0, RB 0.8.0, Prism 0.9.1, Echo 0.8.0, Glimmerkin 0.1.1, Glasshouse 0.2.0, Rattle 0.1.0, ideas batch 2 |
 | 4 | 2026-12-10 ~15:50 | 722c798 | **Switch to GitHub Pages.** hub 3.2.2 (public/hub/), backend URLs in games.json, Pages workflow + zip, Exo 2.1.1, Flood your town 0.1.0, ideas batch 6 (200), HANDOVER v1.0. First Pages run 48584828463 failed only because the Pages source wasn't set yet; it was re-run and succeeded at 15:55. |
-| 5 | 2026-12-10 ~17:00 | (release merge; see git log) | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
+| 5 | 2026-12-10 16:22 | 04a9af8 | hub 3.3.0 (DEMOS section, platform limits), 3 new demos: Interference, Afterimage, Chladni (0.1.1, with the cg-kit capture & feedback kit), ideas 197, demo flags, Netlify retired (netlify.toml), handover v2.1, tools/preview builder merged. |
+| 6 | 2026-12-10 ~20:30 | (see git log) | hub 3.3.1: Vaporwave + Forest themes, new sounds (theme chord, demo blip, blocked buzz, flip whoosh), handover v2.2. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -167,7 +169,7 @@ Claude sessions clone the repo **shallow**: fetch other branches with explicit r
 
 | Branch | Head | State |
 |---|---|---|
-| `main` | publish #5 | LIVE = publish #5. Every branch below is merged into it, except where noted. |
+| `main` | publish #6 | LIVE = publish #6 (hub 3.3.1 came from `hub/themes`). Every branch below is merged into it, except where noted. |
 | `docs/handover` | 8ab08b2 | Merged in publish #5. Edit HANDOVER.md on a fresh `docs/*` branch off main next time. |
 | `hub/redesign` | 79e74bf | Stale (3.2.2). Hub work now continues from main; 3.3.0 came from `hub/demos`. |
 | `hub/demos` | | Hub 3.3.0, merged in publish #5. |
@@ -306,7 +308,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 
 ## 8. The hub
 
-- **v3.3.0**, live since publish #5 (`public/hub/index.html`, with `public/index.html` forwarding to it).
+- **v3.3.1**, live since publish #6 (`public/hub/index.html`, with `public/index.html` forwarding to it).
 - **Demos (3.3.0):** games.json `demo:true` games get amber cartridges with hazard tape and a DEMO stamp (spine, 3D cart label tape, drawer tag), after a yellow DEMOS warning-sign divider. Order is always games, demos, ideas (`grp()` in build; drag order applies within groups).
 - **Platform limits (3.3.0):** Play is replaced by "PC only / Phone only" when this device (phone = coarse pointer and no fine pointer) isn't in `platforms`. Settings > Ignore platform limits (`hubAnyPlat`) allows it.
 - **Shelf:** games stand on wooden shelves as cartridge spines, showing the version and a NEW tab if `updated` is under 48 h old.
@@ -472,6 +474,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.2 (2026-12-10 20:30): publish #6 (hub 3.3.1: Vaporwave + Forest themes, new sounds). New rule: hub version bumps on every push to main. Publish #5 main = 04a9af8.
 - v2.1 (2026-12-10 17:00): publish #5. Demo category + rule, hub 3.3.0 (DEMOS section, platform limits), 3 demo games (7.9), Netlify retired, branches updated.
 - v2.0 (2026-12-10 16:10): full rewrite after publish #4 and the GitHub Pages switch. New sections on hosting and how to update the live site, a publish history, an updated backend (live; account is backendclaude0), Drive copies, 200 ideas, Claude project specifics, and secrets moved to SECRETS.md.
 - v1.2 (2026-12-10): diagram + plain-English guide added (docs/).

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="hub/favicon.png">
 <meta name="apple-mobile-web-app-title" content="Claude Games">
 <style>
-/* Hub v3.3.0 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.3.1 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -341,6 +341,17 @@ body.dragging{cursor:grabbing}
 [data-theme=toybox] .shelf::before{background:#1f6fb8;border-radius:16px 16px 0 0}
 [data-theme=toybox] .plank{border-radius:8px;background:linear-gradient(#ff6b6b,#e03c3c)}
 [data-theme=toybox] .fx{display:none}
+[data-theme=vapor]{--bg:#1a0b2e;--fg:#fff0fb;--dim:#d6a9e6;--gold:#7dfbff}
+[data-theme=vapor] body{background:linear-gradient(transparent 60%,rgba(255,80,200,.25)),repeating-linear-gradient(0deg,rgba(125,251,255,.18) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(125,251,255,.12) 0 1px,transparent 1px 40px),linear-gradient(#2b0f4f,#7a1f6e 70%,#ff7ab8);background-attachment:fixed}
+[data-theme=vapor] h1{color:#7dfbff;text-shadow:3px 3px 0 #ff4fd8,6px 6px 0 #6b2fff,0 0 24px rgba(125,251,255,.6);font-style:italic}
+[data-theme=vapor] .shelf::before{background:linear-gradient(#2a1050,#1a0b2e);box-shadow:inset 0 0 0 2px rgba(255,79,216,.45)}
+[data-theme=vapor] .plank{background:linear-gradient(90deg,#ff4fd8,#7dfbff)}
+[data-theme=vapor] .fx{display:none}
+[data-theme=forest]{--bg:#0f1a10;--fg:#eef5e4;--dim:#a9bd98;--gold:#e8c86a}
+[data-theme=forest] body{background:radial-gradient(900px 600px at 50% -10%,rgba(232,200,106,.18),transparent 60%),radial-gradient(circle at 10% 90%,rgba(60,120,50,.35),transparent 40%),linear-gradient(#183018,#0b140b);background-attachment:fixed}
+[data-theme=forest] h1{color:#e8c86a;text-shadow:0 3px 0 #5a3a1a,0 6px 0 #2a1a0a,0 10px 18px rgba(0,0,0,.5)}
+[data-theme=forest] .shelf::before{background:linear-gradient(#1f3a1f,#122312);box-shadow:inset 0 0 0 2px rgba(120,170,90,.35)}
+[data-theme=forest] .plank{background:linear-gradient(#8a5a2b,#5e3a19 50%,#3b2410);border-radius:10px}
 [data-theme=noir]{--bg:#0a0a0a;--fg:#f2f2f2;--dim:#9a9a9a;--gold:#ffffff}
 [data-theme=noir] body{background:radial-gradient(700px 500px at 50% -10%,rgba(255,255,255,.12),transparent 60%),#0a0a0a;background-attachment:fixed}
 [data-theme=noir] h1{color:#fff;text-shadow:0 3px 0 #555,0 6px 0 #222}
@@ -381,7 +392,7 @@ body.dragging{cursor:grabbing}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.3.0</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.3.1</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -393,7 +404,7 @@ body.dragging{cursor:grabbing}
       <ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
       The icon is picked up automatically, so you don't need to download it for this.</div>
     <h3 class="sethead" style="margin:16px 0 0;font-size:15px">Theme <span style="color:var(--dim);font-weight:400;font-size:12.5px">new in 3.0</span></h3>
-    <div class="themes" role="group" aria-label="Theme"><button class="th" data-th="classic" aria-pressed="false"><i style="background:linear-gradient(#9a6a3e,#1d1814)"></i>Classic</button><button class="th" data-th="neon" aria-pressed="false"><i style="background:linear-gradient(135deg,#ff3cc8,#29f0ff)"></i>80s Neon</button><button class="th" data-th="retro" aria-pressed="false"><i style="background:repeating-linear-gradient(180deg,#5a2e10 0 6px,#f2a23a 6px 12px)"></i>Retro 70s</button><button class="th" data-th="modern" aria-pressed="false"><i style="background:linear-gradient(#fff,#d6dae2)"></i>Modern</button><button class="th" data-th="arcade" aria-pressed="false"><i style="background:linear-gradient(135deg,#ffe14a 50%,#ff2a7a 50%)"></i>Arcade</button><button class="th" data-th="space" aria-pressed="false"><i style="background:radial-gradient(circle at 70% 30%,#7f6bff,#030714 70%)"></i>Deep Space</button><button class="th" data-th="toybox" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff4b4b 33%,#ffd23a 33% 66%,#3aa2f0 66%)"></i>Toybox</button><button class="th" data-th="noir" aria-pressed="false"><i style="background:linear-gradient(135deg,#fff,#000)"></i>Noir</button></div>
+    <div class="themes" role="group" aria-label="Theme"><button class="th" data-th="classic" aria-pressed="false"><i style="background:linear-gradient(#9a6a3e,#1d1814)"></i>Classic</button><button class="th" data-th="neon" aria-pressed="false"><i style="background:linear-gradient(135deg,#ff3cc8,#29f0ff)"></i>80s Neon</button><button class="th" data-th="retro" aria-pressed="false"><i style="background:repeating-linear-gradient(180deg,#5a2e10 0 6px,#f2a23a 6px 12px)"></i>Retro 70s</button><button class="th" data-th="modern" aria-pressed="false"><i style="background:linear-gradient(#fff,#d6dae2)"></i>Modern</button><button class="th" data-th="arcade" aria-pressed="false"><i style="background:linear-gradient(135deg,#ffe14a 50%,#ff2a7a 50%)"></i>Arcade</button><button class="th" data-th="space" aria-pressed="false"><i style="background:radial-gradient(circle at 70% 30%,#7f6bff,#030714 70%)"></i>Deep Space</button><button class="th" data-th="toybox" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff4b4b 33%,#ffd23a 33% 66%,#3aa2f0 66%)"></i>Toybox</button><button class="th" data-th="noir" aria-pressed="false"><i style="background:linear-gradient(135deg,#fff,#000)"></i>Noir</button><button class="th" data-th="vapor" aria-pressed="false"><i style="background:linear-gradient(135deg,#ff4fd8,#7dfbff)"></i>Vaporwave</button><button class="th" data-th="forest" aria-pressed="false"><i style="background:linear-gradient(135deg,#e8c86a,#183018)"></i>Forest</button></div>
     <label class="chk"><input type="checkbox" id="tPlat"> Ignore platform limits <span>Play PC-only games on a phone, and phone-only games on a PC</span></label>
     <label class="chk"><input type="checkbox" id="tProto"> Show ALL ideas <span id="protoNote">Off: random ideas fill the shelf</span></label>
     <div class="row2"><button class="tog" id="tMusic" aria-pressed="true">Music</button><button class="tog" id="tSfx" aria-pressed="true">Sound effects</button></div>
@@ -401,6 +412,7 @@ body.dragging{cursor:grabbing}
     <label class="chk"><input type="checkbox" id="tUsage"> Help improve the games <span>Send anonymous play data</span></label>
     <a class="resetord" id="dlAll" aria-disabled="true">Download all games (zip): coming soon</a>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.3.1</h3><ul><li>Two new themes in Settings: Vaporwave and Forest.</li><li>Fixed: the DEMOS sign was missing on wide screens when the IDEAS sign was on the same shelf.</li><li>New sounds: a little chord when you change theme, a warning blip when you pick a DEMO cartridge, a buzz when a game can't run on this device, and a whoosh when you flip a cartridge.</li></ul>
       <h3>v3.3.0</h3><ul><li>Platform limits: PC-only games can't be started on a phone (and phone-only games on a PC); the Play button says why. Settings &gt; Ignore platform limits turns this off.</li><li>New DEMOS section: games that are still rough get amber cartridges with hazard tape and a DEMO stamp, after a yellow DEMOS sign. The shelf now goes games, then demos, then ideas.</li></ul>
       <h3>v3.2.2</h3><ul><li>Ready for the new backend: vouches, suggestions, captures and the opt-in play data go to the Claude Games backend (games.json &quot;backend&quot;); Netlify Forms removed. The play data switch is now &quot;Help improve the games&quot;.</li></ul>
       <h3>v3.2.1</h3><ul><li>Hub files moved into their own folder (hub/). The site's front page forwards there, so old links and every game's Back to hub button still work.</li></ul>
@@ -420,7 +432,7 @@ body.dragging{cursor:grabbing}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.3.0</p>
+    <p class="setver">Hub v3.3.1</p>
   </div>
 </div>
 <script>
@@ -476,6 +488,10 @@ body.dragging{cursor:grabbing}
   function noise(bus,t,d,v,fq){if(!nbuf){nbuf=A.createBuffer(1,A.sampleRate,A.sampleRate);var c=nbuf.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1}
     var s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=nbuf;f.type="bandpass";f.frequency.value=fq||1800;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5,d+.02)}
   var sfx={
+    theme:function(){var t=A.currentTime;[523,659,784,1046].forEach(function(f,i){tone(sfxBus,"triangle",f,t+i*.06,.25,.12)})},
+    demo:function(){var t=A.currentTime;tone(sfxBus,"square",880,t,.07,.05);tone(sfxBus,"square",660,t+.09,.07,.05);tone(sfxBus,"square",880,t+.18,.1,.05)},
+    nope:function(){var t=A.currentTime;tone(sfxBus,"sawtooth",180,t,.18,.08,120);tone(sfxBus,"sawtooth",140,t+.2,.22,.08,90)},
+    flip:function(){var t=A.currentTime;noise(sfxBus,t,.12,.2,3200);tone(sfxBus,"sine",600,t,.12,.06,900)},
     tick:function(){var t=A.currentTime;tone(sfxBus,"square",1400,t,.03,.05)},
     pick:function(){var t=A.currentTime;noise(sfxBus,t,.05,.35,2500);tone(sfxBus,"triangle",220,t,.12,.25,140)},
     pull:function(){var t=A.currentTime;noise(sfxBus,t,.22,.18,900);tone(sfxBus,"triangle",180,t+.18,.16,.35,90);tone(sfxBus,"square",660,t+.22,.07,.05);tone(sfxBus,"square",990,t+.29,.09,.05)},
@@ -546,12 +562,12 @@ body.dragging{cursor:grabbing}
     if(pendingKey){var pj=list.map(key).indexOf(pendingKey);if(pj>=0)sel=pj}
     /* rows: a wooden IDEAS divider separates real games from concepts (it takes one slot) */
     var rows=[],cur=[],used=0;
-    for(var q=0;q<list.length;q++){var bd=q>0&&grp(list[q])!==grp(list[q-1]),need=bd?2:1;if(used+need>per&&cur.length){rows.push(cur);cur=[];used=0}if(bd&&cur.length){cur.div=cur.length;cur.dk=grp(list[q]);used++}cur.push(q);used++}
+    for(var q=0;q<list.length;q++){var bd=q>0&&grp(list[q])!==grp(list[q-1]),need=bd?2:1;if(used+need>per&&cur.length){rows.push(cur);cur=[];used=0}if(bd&&cur.length){(cur.dv=cur.dv||{})[cur.length]=grp(list[q]);used++}cur.push(q);used++}
     if(cur.length)rows.push(cur);
     for(var k=0;k<rows.length;k++){
       var unit=document.createElement("section");unit.className="unit";
       var h='<div class="shelf"><div class="spines">';
-      for(var ri=0;ri<rows[k].length;ri++){var i=rows[k][ri];if(rows[k].div===ri&&rows[k].dk===1)h+='<span class="divider dv-demo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 22 20.5H2z" fill="#ffc93c" stroke="#1b1c22" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#1b1c22" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="#1b1c22"/></svg><b>DEMOS</b></span>';else if(rows[k].div===ri)h+='<span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#bff7ec" stroke-width="2" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffe680"/></svg><b>IDEAS</b></span>';
+      for(var ri=0;ri<rows[k].length;ri++){var i=rows[k][ri];var dvk=rows[k].dv&&rows[k].dv[ri];if(dvk===1)h+='<span class="divider dv-demo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 22 20.5H2z" fill="#ffc93c" stroke="#1b1c22" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#1b1c22" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="#1b1c22"/></svg><b>DEMOS</b></span>';else if(dvk===2)h+='<span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#bff7ec" stroke-width="2" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffe680"/></svg><b>IDEAS</b></span>';
         var g=list[i],tl=tilt?'--tilt:'+tiltOf(key(g))+'deg;':'',live=g.status==="live",nm=live?g.name:"Coming soon",st="--grad:"+grad(g)+";",v=live?ver(g):"",inner;
         if(g.proto){var pa=g.spine?'<span class="sticker art" data-art="'+esc(g.spine)+'"><span class="sp-stamp">IDEA</span></span>':'<span class="sticker"'+(g.color?' style="background-color:'+esc(g.color)+'"':'')+'><span class="sp-stamp">IDEA</span><span class="sp-name">'+esc(g.name)+'</span></span>';
           h+='<button class="spine proto" style="'+tl+'" data-i="'+i+'" aria-expanded="false" aria-controls="dr'+k+'" aria-label="'+esc(g.name)+' (concept, not a real game yet)">'+pa+'<span class="sp-ver">concept</span></button>';continue}
@@ -637,7 +653,7 @@ body.dragging{cursor:grabbing}
     function kick(){if(!loop)loop=requestAnimationFrame(tick)}
     function to(target,dur,ease,rx,done){if(reduced)dur=1;anim={from:a,to:target,t0:performance.now(),dur:dur,ease:ease||function(k){return 1-Math.pow(1-k,3)},rx:rx||0,done:done};kick()}
     function settle(){var on=Math.round(a/180)%2!==0;btn.setAttribute("aria-pressed",on?"true":"false")}
-    function flip(){var base=Math.round(a/180)*180;to(base+180,650,function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2},0,settle);play("tick")}
+    function flip(){var base=Math.round(a/180)*180;to(base+180,650,function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2},0,settle);play("flip")}
     btn.addEventListener("click",flip);
     w.addEventListener("pointerdown",function(e){if(e.button>0)return;var rr=w.getBoundingClientRect();pd={id:e.pointerId,x:e.clientX,y:e.clientY,ry:(e.clientY-rr.top)/rr.height,a0:a,moved:false,lx:e.clientX,lt:performance.now(),v:0,type:e.pointerType};anim=null});
     w.addEventListener("pointermove",function(e){
@@ -682,7 +698,7 @@ body.dragging{cursor:grabbing}
     sel=i;var b=shelves.querySelector('.spine[data-i="'+i+'"]'),unit=b.closest(".unit"),d=unit.querySelector(".drawer");rove(b);
     b.classList.add("on");b.setAttribute("aria-expanded","true");unit.querySelector(".spines").classList.add("picked");
     d.firstChild.innerHTML=drawerHTML(list[i]);if(list[i].status==="live"&&!list[i].proto)moveBand(d.firstChild.querySelector(".dpad"),list[i].id);else moveBand(capHome,null);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");wireFlip(d,!quiet,b);
-    if(!quiet){play("pick");setTimeout(function(){play("pull")},90);
+    if(!quiet){play("pick");setTimeout(function(){play("pull")},90);var gq=list[i];if(gq&&gq.demo)setTimeout(function(){play("demo")},420);if(gq&&!gq.proto&&blocked(gq))setTimeout(function(){play("nope")},650);
       setTimeout(function(){var r=d.getBoundingClientRect(),over=r.bottom-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},reduced?480:900)}
   }
   /* drag to rearrange: mouse drags after moving 6px; touch drags after holding still for 0.35s (so normal scrolling still works) */
@@ -835,7 +851,7 @@ body.dragging{cursor:grabbing}
      Sends small anonymous events to games.json "usage" when that URL exists. */
   var usageOn=false;try{usageOn=localStorage.getItem("cg:shareData")==="1"}catch(e){}
   var usageUrl="",sid=Math.random().toString(36).slice(2,10);
-  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"usage",game:"hub",version:"3.3.0",session:sid,platform:matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"phone"):"pc",data:{ev:ev,target:game||""}})}).catch(function(){})}catch(e){}}
+  function track(ev,game){if(!usageOn||!usageUrl)return;try{fetch(usageUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"usage",game:"hub",version:"3.3.1",session:sid,platform:matchMedia("(pointer:coarse)").matches?(Math.min(screen.width,screen.height)>=700?"tablet":"phone"):"pc",data:{ev:ev,target:game||""}})}).catch(function(){})}catch(e){}}
   function wireBackend(d){
     backendUrl=d.backend||"";usageUrl=d.usage||d.backend||"";if(d.download){var dl=document.getElementById("dlAll");dl.href=d.download;dl.removeAttribute("aria-disabled");dl.textContent="Download all games (zip)"}
     track("visit");
@@ -858,7 +874,7 @@ body.dragging{cursor:grabbing}
   var theme="classic";try{theme=localStorage.getItem("hubTheme")||"classic"}catch(e){}
   function setTheme(t){theme=t;if(t==="classic")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
     document.querySelectorAll(".th").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.th===t?"true":"false")});try{localStorage.setItem("hubTheme",t)}catch(e){}}
-  setTheme(theme);document.querySelectorAll(".th").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.th);play("tick")})});
+  setTheme(theme);document.querySelectorAll(".th").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.th);play("theme")})});
   var tpl=document.getElementById("tPlat");tpl.checked=anyPlat;tpl.addEventListener("change",function(){anyPlat=tpl.checked;try{localStorage.setItem("hubAnyPlat",anyPlat?"1":"0")}catch(e){}sel=-1;play("tick");build()});
   var tp=document.getElementById("tProto");tp.checked=showProto;loadIdeas();
   tp.addEventListener("change",function(){showProto=tp.checked;if(showProto)loadIdeas();try{localStorage.setItem("hubProto",showProto?"1":"0")}catch(e){}sel=-1;play("tick");build()});
