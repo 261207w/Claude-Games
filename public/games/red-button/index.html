@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="cg-kit.js" data-game="red-button" data-version="0.8.1" data-dy="56" data-capture="off"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#160b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -328,7 +329,11 @@
   <div class="overlay" id="changes" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
     <div class="panel about">
       <h2 id="chTitle">Changelog</h2>
-      <div class="chlog"><!--CHANGELOG--><h3>v0.8.0 &quot;Ready for humans&quot; (2026-12-10)</h3>
+      <div class="chlog"><!--CHANGELOG--><h3>v0.8.1 &quot;Feedback&quot; (2026-12-10)</h3>
+<ul>
+<li>New button in the corner: turn on anonymous play data and send feedback straight from the game.</li>
+</ul>
+<h3>v0.8.0 &quot;Ready for humans&quot; (2026-12-10)</h3>
 <ul>
 <li>The game has an ending. Once your button is Gold, a new section in the Stats tab shows the machine downstairs filling up with presses. Reach 100 B presses in one run and you can &quot;Wake the machine&quot;: a 150-press finale where the button glows, the screen shakes and the sound climbs, then an ending screen with the story&#x27;s conclusion, your lifetime stats and a short song. You can keep playing afterwards, and your button keeps a soft starlight glow.</li>
 <li>3 new maintenance log entries lead to the ending (15 in total), plus a new achievement: The last press.</li>
@@ -437,7 +442,7 @@
 
 <script>
 {
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 document.querySelectorAll(".v").forEach(e => e.textContent = "v" + VERSION);
 const $ = id => document.getElementById(id);
 const _w = new Map();   // only touch the DOM when a value actually changes (keeps phones cool)

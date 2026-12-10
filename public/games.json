@@ -20,8 +20,8 @@
       "spine": "games/exo-core/spine.jpg",
       "label": "games/exo-core/label.jpg",
       "back": "games/exo-core/back.jpg",
-      "version": "2.1.1",
-      "updated": "2026-12-10T15:21:50Z",
+      "version": "2.1.2",
+      "updated": "2026-12-10T16:12:43Z",
       "platforms": [
         "pc",
         "mobile"
@@ -42,8 +42,8 @@
       "spine": "games/red-button/spine.jpg",
       "label": "games/red-button/label.jpg",
       "back": "games/red-button/back.jpg",
-      "version": "0.8.0",
-      "updated": "2026-12-10T05:13:02Z",
+      "version": "0.8.1",
+      "updated": "2026-12-10T16:12:43Z",
       "platforms": [
         "pc",
         "mobile"
@@ -64,8 +64,8 @@
       "spine": "games/prism-lab/spine.jpg",
       "label": "games/prism-lab/label.jpg",
       "back": "games/prism-lab/back.jpg",
-      "version": "0.9.1",
-      "updated": "2026-12-10T05:15:24Z",
+      "version": "0.9.2",
+      "updated": "2026-12-10T16:12:43Z",
       "platforms": [
         "pc",
         "mobile"
@@ -83,8 +83,8 @@
       "color": "#7fe6ff",
       "color2": "#ff4a5a",
       "description": "You are a bat racing down a pitch-black cave. Click, and the cave answers in light for a moment, then you fly from memory. Find moths with your clicks, graze the rock, reach deeper zones and unlock dot styles. Best with headphones. Works on phone and laptop.",
-      "version": "0.8.0",
-      "updated": "2026-12-10T05:14:20Z",
+      "version": "0.8.1",
+      "updated": "2026-12-10T16:12:43Z",
       "spine": "games/echo/spine.jpg",
       "label": "games/echo/label.jpg",
       "back": "games/echo/back.jpg",
@@ -100,8 +100,8 @@
       "tag": "Adventure · catch & collect",
       "status": "live",
       "path": "games/glimmerkin/",
-      "version": "0.1.1",
-      "updated": "2026-12-10T05:13:52Z",
+      "version": "0.1.2",
+      "updated": "2026-12-10T16:12:43Z",
       "spine": "games/glimmerkin/spine.jpg",
       "label": "games/glimmerkin/label.jpg",
       "cover": "games/glimmerkin/cover.jpg",
@@ -122,8 +122,8 @@
       "tag": "Seek · wipe the fog",
       "status": "live",
       "path": "games/glasshouse/",
-      "version": "0.2.0",
-      "updated": "2026-12-10T05:20:59Z",
+      "version": "0.2.1",
+      "updated": "2026-12-10T16:12:43Z",
       "spine": "games/glasshouse/spine.jpg",
       "label": "games/glasshouse/label.jpg",
       "back": "games/glasshouse/back.jpg",
@@ -152,8 +152,8 @@
       "color": "#ff7a59",
       "color2": "#1a2236",
       "description": "Two real 3D dice trapped in a glass box the size of your screen. Tilt and shake your phone to roll them, or drag, flick and press Roll on a laptop. Clacky sounds, a running total, up to six dice. Works on phone and laptop.",
-      "version": "0.1.0",
-      "updated": "2026-12-10T10:40:00Z",
+      "version": "0.1.1",
+      "updated": "2026-12-10T16:12:43Z",
       "platforms": [
         "pc",
         "mobile"
@@ -174,8 +174,8 @@
       "color": "#3fd0ff",
       "color2": "#1a4f8a",
       "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Then turn on the tap and watch the water run down the streets. Rain, drain, lava and lots of settings. PC only.",
-      "version": "0.1.0",
-      "updated": "2026-12-10T11:39:43Z",
+      "version": "0.1.1",
+      "updated": "2026-12-10T16:12:43Z",
       "platforms": [
         "pc"
       ],
