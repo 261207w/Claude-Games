@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 from pool import BATCH, POOL, SHELF  # noqa: E402
+from scenes3 import SCENES3  # noqa: E402
 
 FD = "/usr/share/fonts"
 def font(names, size):
@@ -403,7 +404,9 @@ SCENES = {"glasshouse": sc_glasshouse, "counterweight": sc_counterweight, "murmu
           "gravity-choir": sc_gravity_choir, "the-last-lift": sc_the_last_lift, "continental": sc_continental,
           "snowglobe-society": sc_snowglobe, "magnet-fishing": sc_magnet_fishing,
           "tumbler": sc_tumbler, "shepherds-whistle": sc_shepherd, "sleepwalker": sc_sleepwalker}
-DARK_TEXT = {"counterweight", "snowglobe-society"}
+for _k, _f in SCENES3.items():
+    SCENES[_k] = (lambda f: lambda w, h, R: f(w // S, h // S, R).resize((w, h), Image.LANCZOS))(_f)
+DARK_TEXT = {"bonsai", "paperhanger", "sundial", "thread", "avalanche-patrol", "tea-ceremony", "sandbar", "counterweight", "snowglobe-society"}
 
 def fit_font(names, text, maxw, start):
     s = start
