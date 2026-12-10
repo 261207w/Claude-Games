@@ -76,6 +76,7 @@ if os.path.isdir(OUT):
 os.makedirs(OUT)
 
 used = ["main " + short("origin/main")]
+src = {}  # game id -> ref its files came from
 copy_from("origin/main", "public/", OUT)
 data = games_json("origin/main")
 
@@ -105,6 +106,7 @@ for b in sorted(x for x in branches if x.startswith("game/")):
         continue
     shutil.rmtree(os.path.join(OUT, "games", gid), ignore_errors=True)
     copy_from(ref, "public/games/%s/" % gid, OUT)
+    src[gid] = ref
     entry = next((g for g in (games_json(ref) or {}).get("games", []) if g.get("id") == gid), None)
     if entry:
         lst = data["games"]
@@ -116,6 +118,25 @@ for b in sorted(x for x in branches if x.startswith("game/")):
         else:
             lst[idx] = entry
     used.append("%s %s" % (b, short(ref)))
+
+# --- fill version / updated (hub v2.3+) when a game's entry doesn't give them ---
+for g in data["games"]:
+    gid = g.get("id")
+    if g.get("status") != "live" or not gid:
+        continue
+    ref = src.get(gid, "origin/main")
+    if not g.get("version"):
+        try:
+            html = open(os.path.join(OUT, "games", gid, "index.html"), encoding="utf-8").read()
+            m = re.search(r'\b(?:GAME_)?VERSION\s*=\s*["\']v?(\d+\.\d+(?:\.\d+)?)', html)
+            if m:
+                g["version"] = m.group(1)
+        except OSError:
+            pass
+    if not g.get("updated"):
+        t = git("log", "-1", "--format=%cI", ref, "--", "public/games/%s/" % gid).strip()
+        if t:
+            g["updated"] = datetime.datetime.fromisoformat(t).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 # --- make it work inside a Claude artifact ---
 for g in data["games"]:
