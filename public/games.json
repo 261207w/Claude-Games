@@ -180,6 +180,29 @@
         "pc"
       ],
       "iterations": 1
+    },
+    {
+      "id": "interference",
+      "name": "Interference",
+      "tag": "Physics · make wave patterns",
+      "status": "live",
+      "path": "games/interference/",
+      "version": "0.1.0",
+      "updated": "2026-12-10T16:16:39Z",
+      "spine": "games/interference/spine.jpg",
+      "label": "games/interference/label.jpg",
+      "back": "games/interference/back.jpg",
+      "cover": "games/interference/cover.jpg",
+      "banner": "games/interference/banner.jpg",
+      "color": "#5fe3ff",
+      "color2": "#0b2a55",
+      "description": "A ripple tank in your hands. Every finger drops a wave source and the waves add up into real interference patterns: two-slit fringes, rings, and a beam you can steer. No goal, just physics you can touch.",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1,
+      "demo": true
     }
   ]
 }
