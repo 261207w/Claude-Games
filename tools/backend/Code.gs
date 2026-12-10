@@ -13,7 +13,7 @@
  *   POST {action:"usage", game, version, session, platform, data:{...}}
  *   POST {action:"feedback", game, version, text, platform}
  *   POST {action:"suggest", name, text, platforms}
- *   POST {action:"vote", kind:"vouch"|"interest", id, session}
+ *   POST {action:"vote", kind:"vouch"|"interest"|"rate", id, session[, value: 2|1|-1|-2 for rate]}
  *   GET  ?action=captures[&game=<id>][&limit=N]   -> {items:[{game,url,type,created}]}   (default action)
  *   GET  ?action=votes                             -> {votes:{<id>:{vouch:n, interest:n}}}
  *   GET  ?action=ping                              -> {ok:true, version}
@@ -35,7 +35,7 @@ var TABS = {
   usage:       ['time', 'game', 'version', 'session', 'platform', 'data'],
   feedback:    ['time', 'game', 'version', 'platform', 'text', 'status'],
   suggestions: ['time', 'id', 'name', 'text', 'platforms', 'source', 'status'],
-  votes:       ['time', 'kind', 'id', 'session'],
+  votes:       ['time', 'kind', 'id', 'session', 'value'],
   captures:    ['time', 'game', 'version', 'type', 'bytes', 'fileId', 'status']
 };
 
@@ -173,13 +173,15 @@ function suggest_(b) {
 }
 
 function vote_(b) {
-  var kind = b.kind === 'vouch' ? 'vouch' : b.kind === 'interest' ? 'interest' : '';
+  var kind = b.kind === 'vouch' ? 'vouch' : b.kind === 'interest' ? 'interest' : b.kind === 'rate' ? 'rate' : '';
+  var value = kind === 'rate' ? Number(b.value) : '';
+  if (kind === 'rate' && [2, 1, -1, -2].indexOf(value) < 0) return { ok: false, error: 'bad rating' };
   var id = word_(b.id, 60), session = word_(b.session, 40);
   if (!kind || !id) return { ok: false, error: 'bad vote' };
-  var cache = CacheService.getScriptCache(), k = 'v_' + kind + id + session;
+  var cache = CacheService.getScriptCache(), k = 'v_' + kind + id + session + value;
   if (session && cache.get(k)) return { ok: true, repeat: true };   // same browser voting again within 6 h
   if (session) cache.put(k, '1', 21600);
-  tab_('votes').appendRow([now_(), kind, id, session]);
+  tab_('votes').appendRow([now_(), kind, id, session, value]);
   cache.remove('votes');
   return { ok: true };
 }
@@ -225,9 +227,14 @@ function votes_() {
   if (hit) return JSON.parse(hit);
   var rows = tab_('votes').getDataRange().getValues().slice(1), out = {};
   rows.forEach(function (r) {
-    var id = String(r[2]); out[id] = out[id] || { vouch: 0, interest: 0 };
+    var id = String(r[2]); out[id] = out[id] || { vouch: 0, interest: 0, rate: { '2': 0, '1': 0, '-1': 0, '-2': 0 }, score: 0 };
     if (r[1] === 'vouch' || r[1] === 'interest') out[id][r[1]]++;
   });
+  // ratings: only each browser session's latest rating per item counts; old vouches count as a thumbs up (+1)
+  var latest = {};
+  rows.forEach(function (r) { if (r[1] === 'rate') latest[String(r[2]) + '|' + String(r[3] || Math.random())] = Number(r[4]); });
+  Object.keys(latest).forEach(function (k) { var id = k.split('|')[0], v = latest[k]; if (out[id] && out[id].rate[String(v)] !== undefined) out[id].rate[String(v)]++; });
+  Object.keys(out).forEach(function (id) { var o = out[id]; o.rate['1'] += o.vouch; o.score = 2 * o.rate['2'] + o.rate['1'] - o.rate['-1'] - 2 * o.rate['-2']; });
   var res = { votes: out };
   cache.put('votes', JSON.stringify(res), 300);
   return res;

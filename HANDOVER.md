@@ -63,7 +63,7 @@ When something is publishable, show Wes a card with two buttons, **"Soft publish
 8. **Back to games hub** button in every game, with the relative link `../../`. That works on GitHub Pages under `/Claude-Games/`, on Netlify and in the offline zip. It must be reachable by touch, mouse and keyboard. Esc on the title screen going to the hub is a nice extra. **Never use absolute `/` paths**: they break on Pages.
 9. **Netlify badge.** No longer needed (Netlify retired), but keeping the bottom-right corner clear is still good practice.
 10. **Art.** Each game provides `spine.jpg` 160x800, `label.jpg` 1000x800, `back.jpg` 1000x800 (plain or a subtle pattern, readable under text, no text on it), `cover.jpg` 900x900 and `banner.jpg` 1200x630. Templates are in `games-src/_templates/`. Refresh the art only when the game has drifted noticeably from it.
-11. **Demos.** Every new game is a demo until Wes says it's polished: its games.json entry carries `"demo": true`, and the hub shows it as an amber DEMO cartridge in the DEMOS section (shelf order: games, demos, ideas). Polished (no flag): Exo Core, Red Button, Prism Lab. Claude may suggest promotions; Wes decides.
+11. **Demos.** Every new game is a demo until Wes says it's polished: its games.json entry carries `"demo": true`, and the hub shows it as an amber DEMO cartridge in the DEMOS section (shelf order: games, demos, ideas). Polished (no flag): Exo Core, Red Button, Prism Lab, Echo (promoted 2026-12-10 20:15). Claude may suggest promotions; Wes decides.
 12. **Platform tags.** The hub blocks Play when the device isn't in `platforms` (Settings > Ignore platform limits overrides). Each games.json entry carries `"platforms": ["pc","mobile"]` (or just one). Flood your town is `["pc"]`.
 13. **Gameplay data.** Every game collects relevant, anonymous play data, and its thread reviews that data before the next version (section 10).
 14. **Captures, usage and feedback** (BACKEND.md, GAMES_GUIDE.md): each game gets Save image (plus Make GIF where motion matters), an opt-in "Share captures with Claude Games" toggle (`<id>:shareCaps`), opt-in usage data via the hub-wide `cg:shareData`, and a Feedback box. **No game has these yet.** Plan: add them one game at a time.
@@ -472,6 +472,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.2 (2026-12-10 20:30): hub 3.4.0 on branch hub/redesign: 4-way rating (vote kind "rate", value 2/1/-1/-2) replaces Vouch; tools/backend/Code.gs updated for it and needs Wes to redeploy (until then ratings fall back to "[rating]" feedback rows). Captures banner now Settings > Experimental. Echo promoted out of demo.
 - v2.1 (2026-12-10 17:00): publish #5. Demo category + rule, hub 3.3.0 (DEMOS section, platform limits), 3 demo games (7.9), Netlify retired, branches updated.
 - v2.0 (2026-12-10 16:10): full rewrite after publish #4 and the GitHub Pages switch. New sections on hosting and how to update the live site, a publish history, an updated backend (live; account is backendclaude0), Drive copies, 200 ideas, Claude project specifics, and secrets moved to SECRETS.md.
 - v1.2 (2026-12-10): diagram + plain-English guide added (docs/).

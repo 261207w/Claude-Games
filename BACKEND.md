@@ -34,9 +34,9 @@ All three must keep the usual rules: 44 px targets, touch/keyboard/mouse, `user-
 
 ## What the hub sends and reads
 - `GET <backend>?limit=120[&game=<id>]` -> `{items:[{game,url,type,created}]}` for the captures banner (newest first, cached 5 min).
-- `GET <backend>?action=votes` -> `{votes:{"<idea-id>":{vouch:n, interest:n}}}`.
+- `GET <backend>?action=votes` -> `{votes:{"<id>":{vouch:n, interest:n, rate:{"2":n,"1":n,"-1":n,"-2":n}, score:n}}}`. Ratings count each browser's latest rating per item; old vouches count as +1.
 - `POST {action:"suggest", name, text, platforms:["pc","phone"]}` -> `{ok, id}` from "+ Suggest a game". Stored as a human-written suggestion.
-- `POST {action:"vote", kind:"vouch"|"interest", id:"<idea-id>", session}` from "Vouch for this game" / "I'm interested".
+- `POST {action:"vote", kind:"rate", value:2|1|-1|-2, id:"<game-or-idea-id>", target:"game"|"idea", session}` from the hub's 4-way rating under every cartridge (hub 3.4). Old kinds "vouch"/"interest" still accepted.
 - `POST {action:"feedback", game:"hub", ...}` if the hub has its own feedback box.
 - The `cg:shareData` toggle above.
 These replace the Netlify Forms (which don't work on GitHub Pages).

@@ -1,5 +1,17 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.4.0 (2026-12-10)
+- Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.
+- The 3D cartridge itself now slides into the console when you press Play.
+- Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.
+- NEW tags removed (they also left half a tag on the 3D cartridge's spine).
+- Demo cartridges are amber on every side of the 3D model.
+- The player captures banner moved to Settings > Experimental features (off by default).
+- Settings: the iPhone home-screen steps are folded away.
+- Smoother hand-off when a cartridge settles after sliding out of the shelf.
+- Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars (player feedback).
+- Backend: vote kind "rate" with value 2/1/-1/-2 (latest per session counts); votes GET adds rate tallies, old vouches count as +1. Falls back to a "[rating]" feedback row until the new Code.gs is deployed.
+
 ## Hub v3.3.0 (2026-12-10)
 - Platform limits: a game whose "platforms" doesn't include this device (phone = coarse pointer with no fine pointer) shows "PC only" / "Phone only" instead of Play. Settings > Ignore platform limits (localStorage hubAnyPlat, off by default) allows it anyway.
 - New DEMOS section. games.json entries with "demo": true are games that are still rough: amber cartridges with hazard tape and a DEMO stamp (spine, 3D cartridge with a DEMO tape on the label, and a DEMO tag in the drawer), after a yellow DEMOS warning sign. Shelf order is always games, then demos, then ideas (drag order and most-iterated order apply inside each group).
