@@ -1,5 +1,17 @@
 # Echo changelog
 
+## v0.8.0 (2026-12-10) — Night Flight (big rework)
+- **Echo is now a flying game.** You are a bat racing down an endless black cave. No more mazes.
+- Click to throw sound ahead: the cave answers in light, close rock first and far rock a beat later. The light fades fast, so you fly from memory.
+- You hold 3 clicks that refill slowly. Wingbeats light only the rock right around you.
+- Moths only show when a click hits them. Eat one for points and a click back. You can hear them flutter.
+- Graze rock (fly close without touching) for bonus points.
+- Five zones every 450 m: the Hollow, the Ribs (pillars), the Veils (red walls with one hole), the Teeth and the Deep. Then it loops, tighter.
+- The 21 dot styles are back with new unlocks (distance, moths, grazes, veils). Dev mode still unlocks all.
+- Play data (on this device only) now records flights: distance, zone, what you hit, clicks used.
+- iPhone: tapping no longer highlights text, the pause button is a drawn icon.
+- The old maze version is saved on the branch game/echo-maze.
+
 ## v0.7.1 (2026-12-10) — fresh art
 - New cover, banner, cartridge spine and label, rendered from the game: a chasm in front, a Listener waiting beyond it.
 
