@@ -34,6 +34,7 @@ REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=Tr
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 OUT = os.path.abspath(ARGS[0]) if ARGS else os.path.join(os.path.dirname(REPO), "claude-games-preview")
 # What was in the last soft publish, so changed games get a NEW badge. Shared project folder, so it survives threads.
+LIVE = "--live" in sys.argv  # build public/ for the real site: same content, no preview shims/notes
 STATE = os.environ.get("PREVIEW_STATE", "/mnt/project-files/preview/last-published.json")
 if "--published" in sys.argv:  # run right after publish_files succeeds
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
@@ -160,9 +161,11 @@ for g in data["games"]:
         continue
     ref = src.get(gid, "origin/main")
     cur[gid] = git("rev-parse", "%s:public/games/%s" % (ref, gid)).strip()
-    g["previewNew"] = prev is not None and prev.get(gid) != cur[gid]
-with open(os.path.join(OUT, "preview-state.json"), "w") as fh:
-    json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(), "games": cur}, fh, indent=1)
+    if not LIVE:
+        g["previewNew"] = prev is not None and prev.get(gid) != cur[gid]
+if not LIVE:
+    with open(os.path.join(OUT, "preview-state.json"), "w") as fh:
+        json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(), "games": cur}, fh, indent=1)
 new_ids = [k for k in cur if prev is not None and prev.get(k) != cur[k]]
 
 # --- fill version / updated (hub v2.3+) when a game's entry doesn't give them ---
@@ -183,6 +186,14 @@ for g in data["games"]:
         t = git("log", "-1", "--format=%cI", ref, "--", "public/games/%s/" % gid).strip()
         if t:
             g["updated"] = datetime.datetime.fromisoformat(t).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+if LIVE:
+    with open(os.path.join(OUT, "games.json"), "w") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    print("Built from: " + ", ".join(used))
+    print("LIVE build (no preview shims): " + OUT)
+    sys.exit(0)
 
 # --- make it work inside a Claude artifact ---
 for g in data["games"]:
