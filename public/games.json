@@ -39,8 +39,8 @@
       "description": "Split white light with prisms, bounce it with mirrors and mix colours to fill every dot. Built on real optics: refraction, dispersion and additive colour. Beta, works on phone and laptop.",
       "spine": "games/prism-lab/spine.jpg",
       "label": "games/prism-lab/label.jpg",
-      "version": "0.5.0",
-      "updated": "2026-12-10T02:11:03Z"
+      "version": "0.6.0",
+      "updated": "2026-12-10T02:19:30Z"
     },
     {
       "id": "soon-3",

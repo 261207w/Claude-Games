@@ -173,7 +173,8 @@ const PL = (() => {
         else {
           kids = CH.filter(c => r.mask & c.bit).map(c => ({ mask: c.bit, nm: c.nm, vb: 0, fan: 0, seq: 0 }));
           const fid = ++fans;
-          if (visual) BANDS.forEach(b => { if (b.bit & r.mask) kids.push({ mask: 0, nm: b.nm, vb: b.bit, fan: fid, seq: 0 }); });
+          const vstep = visual === true ? 1 : visual | 0; // draw every nth extra wavelength (graphics quality)
+          if (vstep) BANDS.forEach((b, k) => { if ((k % vstep === 0 || k === BANDS.length - 1) && (b.bit & r.mask)) kids.push({ mask: 0, nm: b.nm, vb: b.bit, fan: fid, seq: 0 }); });
         }
         for (const c of kids) {
           const n = nOfNm(c.nm);

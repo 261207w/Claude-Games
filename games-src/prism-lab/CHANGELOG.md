@@ -3,6 +3,13 @@
 Build: `python3 games-src/prism-lab/build.py` writes `public/games/prism-lab/index.html` from `src/`.
 Check levels are solvable: `node games-src/prism-lab/tools/solve.js`.
 
+## v0.6.0 (2026-12-10) — graphics settings, dial handles, new tray, live menu, glass buttons
+- Graphics setting: Auto, Low, Medium, High, Ultra. Controls screen sharpness, how many rainbow wavelengths are drawn, glow layers, sparks, particles, floating dust and (Ultra) bloom. Auto picks High on laptops and Medium on phones, and steps down by itself if the frame rate drops under 40.
+- New handles: the selected piece gets a dial ring with 15° ticks and a glowing knob; grab anywhere on the ring to turn. A grip with four arrows in the middle shows it can be moved. Angle shows in a pill. Tapping another piece inside the ring still selects it.
+- New tray: each piece shows a real picture of itself with a count badge. Drag a piece straight out of the tray onto the board, or tap to drop it in a free spot. Drag a piece back onto the tray to return it (the tray lights up).
+- Main menu: a live light show runs behind the title using the real physics (prisms, lens, splitter and mirror drifting). Touch or move the mouse to aim the light. Shimmering animated logo, buttons slide in.
+- Glass buttons everywhere: frosted blur, a highlight that follows your finger/mouse, slow sheen, slight 3D tilt and a jelly wobble when pressed. Low graphics turns the blur off.
+
 ## v0.5.0 (2026-12-10) — review round fixes
 Review of v0.4 (controls, feel, art, difficulty curve, onboarding). Top fixes:
 - Fixed: tapping empty board could nudge or snap the selected piece's angle. Turning by dragging the board now waits for an 8px move and ignores grabs right on the piece's centre.

@@ -1,14 +1,46 @@
 (() => {
-  const VERSION = "0.5.0";
+  const VERSION = "0.6.0";
   const D = Math.PI / 180;
   const $ = id => document.getElementById(id);
   document.querySelectorAll(".v").forEach(e => (e.textContent = "v" + VERSION));
 
   // ---------- Saved settings/progress ----------
   const KEY = "prismlab.v1";
-  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true, stars: {} };
+  let save = { done: [], sound: true, angles: true, last: 0, dev: false, sandbox: null, music: true, stars: {}, gfx: "auto" };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+  // ---------- Graphics quality ----------
+  const QUAL = {
+    low: { label: "Low", dpr: 1, bands: 0, glow: 1, parts: 8, sparks: false, bloom: false, glass: false, dust: 0 },
+    medium: { label: "Medium", dpr: 1.5, bands: 3, glow: 2, parts: 16, sparks: true, bloom: false, glass: true, dust: 18 },
+    high: { label: "High", dpr: 2, bands: 1, glow: 3, parts: 26, sparks: true, bloom: false, glass: true, dust: 36 },
+    ultra: { label: "Ultra", dpr: 3, bands: 1, glow: 3, parts: 40, sparks: true, bloom: true, glass: true, dust: 60 },
+  };
+  const QORDER = ["low", "medium", "high", "ultra"];
+  const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+  let autoQ = coarse ? "medium" : "high";
+  if (!QUAL[save.gfx] && save.gfx !== "auto") save.gfx = "auto";
+  const qName = () => (save.gfx === "auto" ? autoQ : save.gfx);
+  let Q = QUAL[qName()];
+  function applyQ() {
+    Q = QUAL[qName()];
+    document.body.classList.toggle("noglass", !Q.glass);
+    dirty = true;
+    if (screen === "game") layout();
+    menuResize();
+  }
+  // Auto mode steps down if the device can't keep up
+  let fpsT = 0, fpsN = 0;
+  function fpsWatch(dt) {
+    if (save.gfx !== "auto" || document.hidden) return;
+    fpsT += dt; fpsN++;
+    if (fpsT >= 2.5) {
+      const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
+      const i = QORDER.indexOf(autoQ);
+      if (fps < 40 && i > 0) { autoQ = QORDER[i - 1]; applyQ(); if ($("ovSet").classList.contains("on")) updSettings(); }
+    }
+  }
 
   // ---------- Hub link (falls back to the live site when opened outside it) ----------
   if (!/netlify\.app$|^localhost$|^127\./.test(location.hostname)) {
@@ -109,7 +141,8 @@
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
     screen = id;
     if (id === "game") layout();
-    if (id === "title") drawTitleArt();
+    $("menuBg").style.display = id === "game" ? "none" : "";
+    if (id === "title" || id === "levels") menuResize();
   }
   let screen = "title";
   function overlay(id, on) {
@@ -166,13 +199,57 @@
     if (!groups.size) { const s0 = document.createElement("span"); s0.className = "trayEmpty"; s0.textContent = "Tray empty"; tr.appendChild(s0); }
     for (const idx of groups.values()) {
       const p = pieces[idx[0]], b = document.createElement("button");
-      const col = p.color ? `rgb(${PL.MASK_RGB[PL.MASK[p.color]].join(",")})` : "#cfe6ff";
-      const ic = ICON[p.type === "lens" && p.concave ? "lensC" : p.type];
-      b.innerHTML = `<span class="ic" style="color:${col}">${ic}</span>${pieceName(p)}${idx.length > 1 ? ` <b>×${idx.length}</b>` : ""}`;
+      b.appendChild(pieceIcon(p));
+      b.appendChild(document.createTextNode(pieceName(p)));
+      if (idx.length > 1) { const n = document.createElement("b"); n.textContent = "×" + idx.length; b.appendChild(n); }
       b.setAttribute("aria-label", "Place " + pieceName(p));
-      b.onclick = () => placeFromTray(idx[0]);
+      b.onclick = () => { if (!b.dataset.carried) placeFromTray(idx[0]); delete b.dataset.carried; };
+      trayDrag(b, idx[0]);
       tr.appendChild(b);
     }
+  }
+  // Small picture of a piece for the tray, drawn with the same code as the board
+  function pieceIcon(p) {
+    const c = document.createElement("canvas"), d = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = c.height = 40 * d;
+    const ic = c.getContext("2d"), keep = ctx; ctx = ic;
+    const size = 128;
+    ic.setTransform(40 * d / size, 0, 0, 40 * d / size, 20 * d, 20 * d);
+    const q = { ...p, x: 0, y: 0, a: p.type === "prism" ? 0 : -Math.PI / 4, off: false, fixed: false, pinned: false };
+    try { drawPiece(q, 0, 0); } finally { ctx = keep; }
+    return c;
+  }
+  // Drag a piece straight out of the tray onto the board
+  function trayDrag(b, i) {
+    let st = null;
+    b.addEventListener("pointerdown", ev => {
+      if (won) return;
+      st = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, carry: false };
+      try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    b.addEventListener("pointermove", ev => {
+      if (!st || ev.pointerId !== st.id) return;
+      if (!st.carry) {
+        if (Math.hypot(ev.clientX - st.x, ev.clientY - st.y) < 10) return;
+        st.carry = true; b.dataset.carried = "1"; b.classList.add("carry");
+        snap(); const p = pieces[i]; p.off = false; [p.x, p.y] = findSpot(i); p.a = 0; sel = i; dirty = true; sfx.pick(); updSel(); tutor("placed");
+        st.lift = ev.pointerType === "touch" ? 60 : 0;
+      }
+      const r = cv.getBoundingClientRect();
+      const [wx, wy] = toWorld(ev.clientX - r.left, ev.clientY - r.top - st.lift);
+      tryMove(i, wx, wy);
+      $("tray").classList.toggle("drop", overTray(ev));
+    });
+    const end = ev => {
+      if (!st || ev.pointerId !== st.id) return;
+      const was = st.carry; st = null; b.classList.remove("carry"); $("tray").classList.remove("drop");
+      if (!was) return;
+      if (overTray(ev)) { pieces[i].off = true; hist.pop(); updUndo(); dirty = true; const m = movable(); sel = m.length ? m[0] : -1; }
+      else { sfx.drop(); tutor("moved"); }
+      updSel(); renderTray();
+    };
+    b.addEventListener("pointerup", end);
+    b.addEventListener("pointercancel", end);
   }
   function findSpot(i) { // somewhere free near the middle, with room around it
     for (const room of [140, 100, 0]) {
@@ -325,11 +402,12 @@
   function touch() { if (!touched) { touched = true; if (!tut) setHint(""); } }
 
   // ---------- Layout / view transform ----------
-  const cv = $("cv"), ctx = cv.getContext("2d");
+  const cv = $("cv"), gctx = cv.getContext("2d");
+  let ctx = gctx; // drawing helpers draw into ctx; swapped for tray icons and the menu background
   let dpr = 1, sc = 1, ox = 0, oy = 0, rot = false, cw = 0, ch = 0;
   function layout() {
     const r = $("stage").getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
     cw = r.width; ch = r.height;
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     rot = ch > cw * 1.1; // portrait: turn the board sideways to use the space
@@ -342,7 +420,7 @@
     return [(sy - oy) / sc, PL.H - (sx - ox) / sc];
   }
   function screenDelta(dx, dy) { return rot ? [dy, -dx] : [dx, dy]; } // screen-direction -> world-direction
-  window.addEventListener("resize", () => { if (screen === "game") layout(); if (screen === "title") drawTitleArt(); });
+  window.addEventListener("resize", () => { if (screen === "game") layout(); menuResize(); });
   if (window.ResizeObserver) new ResizeObserver(() => screen === "game" && layout()).observe($("stage"));
 
   // ---------- Pointer input ----------
@@ -350,8 +428,8 @@
   // selected piece; two fingers twist it; the jog strip under the board gives fine turning.
   let drag = null, dragBefore = null;
   const ptrs = new Map();
-  const HANDLE_D = 82;
-  function handlePos(p) { return [p.x + Math.cos(p.a) * HANDLE_D, p.y + Math.sin(p.a) * HANDLE_D]; }
+  const ringR = () => Math.max(84, 50 / sc);   // dial ring radius (world units), at least 50px on screen
+  const ringBand = () => Math.max(16, 15 / sc); // half-width of the grabbable ring
   const evWorld = ev => { const r = cv.getBoundingClientRect(); return toWorld(ev.clientX - r.left, ev.clientY - r.top); };
   let lastTick = 0;
   function tickCheck(oldDeg, newDeg) {
@@ -382,11 +460,15 @@
     if (ptrs.size > 1) return;
     const [wx, wy] = evWorld(ev);
     const tol = px => px / sc;
-    if (turnable(p)) {
-      const [hx, hy] = handlePos(p);
-      if (Math.hypot(wx - hx, wy - hy) < Math.max(30, tol(30))) { drag = { mode: "rot", id: ev.pointerId }; sfx.pick(); return; }
+    if (turnable(p)) { // grabbing the dial ring turns the piece
+      const d = Math.hypot(wx - p.x, wy - p.y);
+      const onOther = pieces.some((q, i) => i !== sel && !q.off && !q.fixed && Math.hypot(wx - q.x, wy - q.y) < 50);
+      if (Math.abs(d - ringR()) < ringBand() * 1.3 && !onOther) {
+        drag = { mode: "spin", id: ev.pointerId, start: Math.atan2(wy - p.y, wx - p.x), a0: p.a, sx: wx, sy: wy, live: true, ring: true };
+        sfx.pick(); tutor("turned"); return;
+      }
     }
-    let best = -1, bd = Math.max(58, tol(34));
+    let best = -1, bd = Math.min(ringR() - ringBand() * 1.3, Math.max(58, tol(34)));
     pieces.forEach((q, i) => {
       if (q.fixed || q.off) return;
       const d = Math.hypot(wx - q.x, wy - q.y);
@@ -425,6 +507,7 @@
       }
       const f = Math.min(1, (performance.now() - drag.t0) / 140);
       tryMove(sel, wx + drag.dx + drag.lift[0] * f, wy + drag.dy + drag.lift[1] * f);
+      if (pieces[sel].tray && !sandbox) $("tray").classList.toggle("drop", overTray(ev));
     } else if (drag.mode === "rot") setAngle(p, Math.atan2(wy - p.y, wx - p.x), true);
     else if (drag.mode === "spin") {
       if (!drag.live) { // ignore small wobbles so a tap never nudges the angle
@@ -435,9 +518,17 @@
       setAngle(p, drag.a0 + Math.atan2(wy - p.y, wx - p.x) - drag.start, true);
     }
   });
+  const overTray = ev => { const tr = $("tray"); if (tr.hidden) return false; const r = tr.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
   const endDrag = ev => {
     ptrs.delete(ev.pointerId);
+    $("tray").classList.remove("drop");
     if (!drag) return;
+    if (drag.mode === "move" && drag.moving && drag.id === ev.pointerId && !sandbox && pieces[sel] && pieces[sel].tray && overTray(ev)) {
+      if (dragBefore) { hist.push(dragBefore); updUndo(); }
+      pieces[sel].off = true; dirty = true; sfx.drop();
+      const m = movable(); sel = m.length ? m[0] : -1; updSel(); renderTray();
+      dragBefore = null; drag = null; return;
+    }
     if (drag.mode === "twist" || drag.id === ev.pointerId) {
       if ((drag.mode === "move" && drag.moving) || (drag.mode === "spin" && drag.live) || drag.mode === "rot" || drag.mode === "twist") sfx.drop();
       if (dragBefore && dragBefore !== state()) { hist.push(dragBefore); if (hist.length > 100) hist.shift(); lastSnap = { t: 0, k: "" }; updUndo(); }
@@ -512,11 +603,16 @@
     $("sMusic").textContent = save.music ? "On" : "Off";
     $("sAngles").textContent = save.angles ? "On" : "Off";
     $("sDev").textContent = save.dev ? "On" : "Off";
+    $("sGfx").textContent = save.gfx === "auto" ? `Auto (${QUAL[autoQ].label})` : QUAL[save.gfx].label;
     $("bSandbox").hidden = !save.dev;
   }
   $("sSound").onclick = () => { save.sound = !save.sound; store(); updSettings(); };
   $("sAngles").onclick = () => { save.angles = !save.angles; store(); updSettings(); };
   $("sMusic").onclick = () => { save.music = !save.music; store(); updSettings(); audio(); };
+  $("sGfx").onclick = () => {
+    const opts = ["auto", ...QORDER], i = opts.indexOf(save.gfx);
+    save.gfx = opts[(i + 1) % opts.length]; store(); applyQ(); updSettings();
+  };
   $("sDev").onclick = () => { save.dev = !save.dev; store(); updSettings(); };
   $("sWipe").onclick = () => { save.done = []; save.last = 0; store(); $("sWipe").textContent = "Done"; };
   $("sClose").onclick = () => overlay("ovSet", false);
@@ -559,7 +655,7 @@
   let parts = [];
   function burst(x, y, m) {
     const c = PL.MASK_RGB[m];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < Q.parts; i++) {
       const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 220;
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.5, max: 1.1, c });
     }
@@ -722,13 +818,13 @@
       ctx.strokeStyle = "#0b0d1a"; ctx.lineWidth = 2; ctx.stroke();
     }
   }
-  function drawBeams(px, t) {
+  function drawBeams(px, t, R = res) {
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     const flick = 0.92 + 0.08 * Math.sin(t / 90);
     // rainbow (visual only): neighbouring wavelengths are joined into filled strips with a colour
     // gradient across them, so the spectrum reads as one smooth band instead of separate lines
     const groups = new Map();
-    for (const b of res.beams) {
+    for (const b of R.beams) {
       if (!b.band) continue;
       const k = b.fan + "_" + b.seq;
       if (!groups.has(k)) groups.set(k, []);
@@ -738,8 +834,10 @@
       g.sort((a, b) => b.band - a.band);
       for (let i = 0; i < g.length; i++) {
         const a = g[i], c = BAND_RGB[a.band];
-        ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(a.x2, a.y2);
-        ctx.strokeStyle = crgba(c, a.inside ? 0.015 : 0.035); ctx.lineWidth = Math.max(26, 16 * px); ctx.stroke();
+        if (Q.glow >= 3) {
+          ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(a.x2, a.y2);
+          ctx.strokeStyle = crgba(c, a.inside ? 0.015 : 0.035); ctx.lineWidth = Math.max(26, 16 * px); ctx.stroke();
+        }
         const b = g[i + 1];
         if (b && a.s0 === b.s0 && a.s1 === b.s1) {
           const c2 = BAND_RGB[b.band], al = a.inside ? 0.16 : 0.5;
@@ -755,7 +853,8 @@
       }
     }
     for (const pass of [0, 1, 2]) {
-      for (const b of res.beams) {
+      if ((pass === 0 && Q.glow < 3) || (pass === 1 && Q.glow < 2)) continue;
+      for (const b of R.beams) {
         if (b.band) continue;
         ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2);
         if (pass === 0) { ctx.strokeStyle = rgba(b.mask, (b.inside ? 0.06 : 0.09) * flick); ctx.lineWidth = Math.max(26, 16 * px); }
@@ -765,7 +864,7 @@
       }
     }
     // little sparks where beams strike something
-    for (const b of res.beams) {
+    if (Q.sparks) for (const b of R.beams) {
       if (b.band || b.inside) continue;
       const gl = ctx.createRadialGradient(b.x2, b.y2, 0, b.x2, b.y2, 12);
       gl.addColorStop(0, rgba(b.mask, 0.6 * flick)); gl.addColorStop(1, rgba(b.mask, 0));
@@ -796,32 +895,67 @@
       }
       ctx.restore();
     }
-    // selection + handle
+    drawDust(dt, PL.W, PL.H);
+    if (Q.bloom) bloom(cv, ctx);
+    // selection: dial ring to turn, grip in the middle to move
     const p = pieces[sel];
     if (p && !p.off && !won) {
       ctx.save();
-      ctx.setLineDash([8, 8]); ctx.lineDashOffset = -t / 60;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
-      ctx.strokeStyle = "rgba(143,211,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.setLineDash([]);
-      if (drag && drag.mode === "spin" && drag.guide) { // show the lever you're turning with
+      const RR = ringR(), BW = ringBand();
+      if (turnable(p)) {
+        const spinning = drag && (drag.mode === "spin" || drag.mode === "twist") && drag.live !== false;
+        ctx.beginPath(); ctx.arc(p.x, p.y, RR, 0, 7);
+        ctx.strokeStyle = spinning ? "rgba(143,211,255,.22)" : "rgba(143,211,255,.12)"; ctx.lineWidth = BW * 1.4; ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, RR + BW * 0.7, 0, 7);
+        ctx.strokeStyle = "rgba(143,211,255,.35)"; ctx.lineWidth = 1.5 * px; ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, RR - BW * 0.7, 0, 7); ctx.stroke();
+        for (let k = 0; k < 24; k++) { // ticks every 15°, longer at 45° and 90°
+          const a = k * Math.PI / 12, big = k % 6 === 0 ? 1 : k % 3 === 0 ? 0.65 : 0.35;
+          const r1 = RR - BW * 0.55 * big, r2 = RR + BW * 0.55 * big;
+          ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); ctx.lineTo(p.x + Math.cos(a) * r2, p.y + Math.sin(a) * r2);
+          ctx.strokeStyle = `rgba(190,225,255,${0.25 + big * 0.35})`; ctx.lineWidth = (k % 6 === 0 ? 2.2 : 1.4) * px; ctx.stroke();
+        }
+        const kx = p.x + Math.cos(p.a) * RR, ky = p.y + Math.sin(p.a) * RR, kr = Math.max(14, 14 * px);
+        ctx.beginPath(); ctx.arc(p.x, p.y, RR, p.a - 0.35, p.a + 0.35);
+        ctx.strokeStyle = "rgba(143,211,255,.8)"; ctx.lineWidth = 3 * px; ctx.lineCap = "round"; ctx.stroke();
+        const kg = ctx.createRadialGradient(kx - kr * 0.3, ky - kr * 0.3, 1, kx, ky, kr);
+        kg.addColorStop(0, "#ffffff"); kg.addColorStop(0.5, "#9fdcff"); kg.addColorStop(1, "#3c8fd8");
+        ctx.beginPath(); ctx.arc(kx, ky, kr, 0, 7); ctx.fillStyle = kg; ctx.fill();
+        ctx.strokeStyle = "rgba(7,8,15,.8)"; ctx.lineWidth = 2 * px; ctx.stroke();
+        ctx.strokeStyle = "rgba(7,8,15,.75)"; ctx.lineWidth = 2 * px;
+        ctx.beginPath(); ctx.arc(kx, ky, kr * 0.5, p.a + 0.6, p.a + 2.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(kx, ky, kr * 0.5, p.a + 3.7, p.a + 5.6); ctx.stroke();
+        if (save.angles) {
+          const deg = ((Math.round(p.a / D * 10) / 10) % 360 + 360) % 360, txt = deg.toFixed(0) + "°";
+          const off = RR + BW + 18 * px, lx = p.x - Math.cos(p.a) * off, ly = p.y - Math.sin(p.a) * off;
+          ctx.save(); ctx.translate(lx, ly); if (rot) ctx.rotate(-Math.PI / 2);
+          const fs = Math.max(16, 13 * px); ctx.font = `800 ${fs}px -apple-system, Segoe UI, sans-serif`;
+          const tw = ctx.measureText(txt).width + fs;
+          ctx.fillStyle = "rgba(10,14,32,.8)"; rrect(-tw / 2, -fs * 0.75, tw, fs * 1.5, fs * 0.75); ctx.fill();
+          ctx.strokeStyle = "rgba(143,211,255,.5)"; ctx.lineWidth = 1 * px; ctx.stroke();
+          ctx.fillStyle = "#cfeaff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, 0, 1);
+          ctx.restore();
+        }
+      } else {
+        ctx.setLineDash([8, 8]); ctx.lineDashOffset = -t / 60;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 64, 0, 7);
+        ctx.strokeStyle = "rgba(143,211,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (!p.pinned && !p.fixed) { // move grip: four little arrows
+        const gr = Math.max(12, 11 * px);
+        ctx.fillStyle = "rgba(10,14,32,.55)"; ctx.beginPath(); ctx.arc(p.x, p.y, gr * 1.25, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(200,230,255,.9)";
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI / 2; ctx.save(); ctx.translate(p.x + Math.cos(a) * gr * 0.7, p.y + Math.sin(a) * gr * 0.7); ctx.rotate(a);
+          ctx.beginPath(); ctx.moveTo(gr * 0.35, 0); ctx.lineTo(-gr * 0.15, -gr * 0.3); ctx.lineTo(-gr * 0.15, gr * 0.3); ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+      }
+      if (drag && drag.mode === "spin" && drag.guide && !drag.ring) { // show the lever you're turning with
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(drag.guide[0], drag.guide[1]);
         ctx.strokeStyle = "rgba(143,211,255,.35)"; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
         ctx.beginPath(); ctx.arc(drag.guide[0], drag.guide[1], Math.max(10, 14 * px), 0, 7);
         ctx.strokeStyle = "rgba(143,211,255,.6)"; ctx.stroke();
-      }
-      if (!p.fixed && p.type !== "target") {
-        const [hx, hy] = handlePos(p);
-        ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.a) * 64, p.y + Math.sin(p.a) * 64); ctx.lineTo(hx, hy);
-        ctx.strokeStyle = "rgba(143,211,255,.7)"; ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx, hy, Math.max(13, 11 * px), 0, 7);
-        ctx.fillStyle = "#8fd3ff"; ctx.fill();
-        ctx.strokeStyle = "#07080f"; ctx.lineWidth = 3; ctx.stroke();
-        if (save.angles) {
-          const deg = ((Math.round(p.a / D * 10) / 10) % 360 + 360) % 360;
-          const lx = p.x - Math.cos(p.a) * 92, ly = p.y - Math.sin(p.a) * 92;
-          uprightText(deg.toFixed(0) + "°", lx, ly, Math.max(18, 13 * px), "rgba(143,211,255,.9)");
-        }
       }
       ctx.restore();
     }
@@ -830,9 +964,11 @@
   // ---------- Loop ----------
   let last = performance.now();
   function frame(t) {
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    const rawDt = (t - last) / 1000, dt = Math.min(0.05, rawDt); last = t;
+    if (rawDt < 0.5) fpsWatch(rawDt);
+    if (screen === "title" || screen === "levels") drawMenu(t, dt);
     if (screen === "game" && L) {
-      if (dirty || !res) { res = PL.trace(L, pieces, true); dirty = false; }
+      if (dirty || !res) { res = PL.trace(L, pieces, Q.bands); dirty = false; }
       while (charge.length < res.targets.length) { charge.push(0); wasOk.push(false); }
       charge.length = wasOk.length = res.targets.length;
       if (relit) { relit = false; res.targets.forEach((tg, i) => wasOk[i] && setLit(i, NOTE[tg.need], true)); }
@@ -872,16 +1008,122 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- Title art ----------
-  function drawTitleArt() {
-    const c = $("titleArt"); if (!c || screen !== "title") return;
-    const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5);
-    c.width = r.width * d; c.height = r.height * d;
-    window.PLArt(c.getContext("2d"), c.width, c.height, false);
+  // ---------- Effects shared by the board and the menu ----------
+  let bc1 = null, bc2 = null;
+  function bloom(src, c) { // Ultra: blurred bright copy added on top (cheap downscale blur)
+    const w = src.width, h = src.height;
+    if (!bc1) { bc1 = document.createElement("canvas"); bc2 = document.createElement("canvas"); }
+    bc1.width = Math.max(1, w >> 2); bc1.height = Math.max(1, h >> 2);
+    bc2.width = Math.max(1, w >> 3); bc2.height = Math.max(1, h >> 3);
+    const b1 = bc1.getContext("2d"), b2 = bc2.getContext("2d");
+    b1.drawImage(src, 0, 0, bc1.width, bc1.height);
+    b1.globalCompositeOperation = "multiply"; b1.drawImage(bc1, 0, 0); b1.drawImage(bc1, 0, 0); // keep only bright parts
+    b1.globalCompositeOperation = "source-over";
+    b2.drawImage(bc1, 0, 0, bc2.width, bc2.height);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.55; c.drawImage(bc1, 0, 0, w, h);
+    c.globalAlpha = 0.5; c.drawImage(bc2, 0, 0, w, h);
+    c.restore();
+  }
+  let dust = [];
+  function drawDust(dt, W, H) { // floating motes (High and Ultra)
+    const n = Q.dust;
+    while (dust.length < n) dust.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, r: 0.8 + Math.random() * 1.8, ph: Math.random() * 6 });
+    if (dust.length > n) dust.length = n;
+    if (!n) return;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const d of dust) {
+      d.x = (d.x + d.vx * dt + W) % W; d.y = (d.y + d.vy * dt + H) % H; d.ph += dt;
+      ctx.fillStyle = `rgba(190,210,255,${0.07 + 0.05 * Math.sin(d.ph)})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 2, 0, 7); ctx.fill();
+    }
+    ctx.restore();
   }
 
+  // ---------- Animated menu background: a live light show using the real physics ----------
+  const mc = $("menuBg"), mctx = mc.getContext("2d");
+  let mw = 0, mh = 0, mdpr = 1, aim = null, aimT = -99, menuTx = null;
+  const par = [0, 0];
+  const MENU = { sources: [{ x: 40, y: 330, a: 0, color: "W" }, { x: 960, y: 640, a: Math.PI * 1.12, color: "W" }], walls: [], targets: [] };
+  const menuPieces = [
+    { type: "prism", x: 330, y: 320, a: 0.2 }, { type: "prism", x: 640, y: 210, a: 1 }, { type: "prism", x: 720, y: 500, a: 2 },
+    { type: "mirror", x: 880, y: 150, a: 0.9 }, { type: "lens", x: 480, y: 470, a: 1.4 }, { type: "splitter", x: 170, y: 560, a: 0.6 },
+  ];
+  function menuResize() {
+    const r = mc.getBoundingClientRect(); mdpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
+    mw = r.width; mh = r.height; mc.width = Math.max(1, Math.round(mw * mdpr)); mc.height = Math.max(1, Math.round(mh * mdpr));
+  }
+  function drawMenu(t, dt) {
+    if (!mw) menuResize();
+    if (!mw) return;
+    const T = t / 1000, aiming = aim && T - aimT < 5;
+    menuPieces[0].a = 0.2 + Math.sin(T * 0.25) * 0.5;
+    menuPieces[1].a += dt * 0.12; menuPieces[2].a -= dt * 0.09;
+    menuPieces[3].a = 0.9 + Math.sin(T * 0.3) * 0.25; menuPieces[4].a = 1.4 + Math.sin(T * 0.2) * 0.4;
+    menuPieces[1].y = 210 + Math.sin(T * 0.4) * 30; menuPieces[2].x = 720 + Math.cos(T * 0.33) * 40;
+    const s0 = MENU.sources[0];
+    const want = aiming ? Math.atan2(aim[1] - s0.y, aim[0] - s0.x) : Math.sin(T * 0.21) * 0.25;
+    s0.a += (want - s0.a) * Math.min(1, dt * (aiming ? 8 : 2));
+    MENU.sources[1].a = Math.PI * 1.12 + Math.sin(T * 0.17) * 0.2;
+    const pt = aiming ? [aim[0] / 1000 - 0.5, aim[1] / 700 - 0.5] : [Math.sin(T * 0.1) * 0.3, Math.cos(T * 0.13) * 0.3];
+    par[0] += (pt[0] - par[0]) * Math.min(1, dt * 2); par[1] += (pt[1] - par[1]) * Math.min(1, dt * 2);
+    const R = PL.trace(MENU, menuPieces, Q.bands);
+    const scl = Math.max(mw / 1000, mh / 700) * 1.08;
+    const ox2 = (mw - 1000 * scl) / 2 - par[0] * 30, oy2 = (mh - 700 * scl) / 2 - par[1] * 20;
+    menuTx = { scl, ox2, oy2 };
+    const keep = ctx; ctx = mctx;
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const g = ctx.createRadialGradient(mc.width * 0.5, mc.height * 0.4, 10, mc.width * 0.5, mc.height * 0.5, Math.max(mc.width, mc.height) * 0.75);
+      g.addColorStop(0, "#151b40"); g.addColorStop(1, "#05060c"); ctx.fillStyle = g; ctx.fillRect(0, 0, mc.width, mc.height);
+      ctx.setTransform(mdpr * scl, 0, 0, mdpr * scl, mdpr * ox2, mdpr * oy2);
+      const px = 1 / scl;
+      ctx.fillStyle = "rgba(140,160,255,.10)";
+      for (let x = 50; x < 1000; x += 50) for (let y = 50; y < 700; y += 50) ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+      drawBeams(px, t, R);
+      menuPieces.forEach((p, i) => drawPiece(p, i, t));
+      MENU.sources.forEach(s => drawSource(s, t));
+      drawDust(dt, 1000, 700);
+      if (Q.bloom) bloom(mc, ctx);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); // soft dark pool behind the title so it reads
+      const v = ctx.createRadialGradient(mc.width / 2, mc.height * 0.45, 0, mc.width / 2, mc.height * 0.45, Math.max(mc.width, mc.height) * 0.5);
+      v.addColorStop(0, "rgba(5,6,12,.55)"); v.addColorStop(1, "rgba(5,6,12,0)"); ctx.fillStyle = v; ctx.fillRect(0, 0, mc.width, mc.height);
+    } finally { ctx = keep; }
+  }
+  function menuAim(ev) {
+    if (!menuTx) return;
+    const r = mc.getBoundingClientRect();
+    aim = [(ev.clientX - r.left - menuTx.ox2) / menuTx.scl, (ev.clientY - r.top - menuTx.oy2) / menuTx.scl]; aimT = performance.now() / 1000;
+  }
+  mc.addEventListener("pointerdown", ev => { menuAim(ev); try { mc.setPointerCapture(ev.pointerId); } catch (e) {} });
+  mc.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse" || ev.buttons) menuAim(ev); });
+
+  // ---------- Glass buttons: highlight follows the pointer, slight tilt, jelly wobble on press ----------
+  const btnOf = ev => ev.target && ev.target.closest && ev.target.closest("button, a.btn");
+  document.addEventListener("pointermove", ev => {
+    if (ev.pointerType !== "mouse") return;
+    const b = btnOf(ev); if (!b) return;
+    const r = b.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    b.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); b.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    b.style.setProperty("--rx", ((0.5 - y) * 10).toFixed(2) + "deg"); b.style.setProperty("--ry", ((x - 0.5) * 12).toFixed(2) + "deg");
+  });
+  document.addEventListener("pointerout", ev => {
+    const b = btnOf(ev);
+    if (b && !b.contains(ev.relatedTarget)) ["--rx", "--ry", "--mx", "--my"].forEach(k => b.style.removeProperty(k));
+  });
+  document.addEventListener("pointerdown", ev => {
+    const b = btnOf(ev); if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--mx", ((ev.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+    b.style.setProperty("--my", ((ev.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    b.classList.remove("wob"); void b.offsetWidth; b.classList.add("wob");
+  }, true);
+  document.addEventListener("animationend", ev => { if (ev.animationName === "jelly") ev.target.classList.remove("wob"); });
+  const stagger = root => root && root.querySelectorAll && root.querySelectorAll("button, a.btn").forEach(b => b.style.getPropertyValue("--sd") || b.style.setProperty("--sd", (Math.random() * 6).toFixed(2) + "s"));
+  stagger(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches("button, a.btn") ? stagger(n.parentNode) : stagger(n))))).observe(document.body, { childList: true, subtree: true });
+
   if (/[?&]debug/.test(location.search)) window.PLDebug = { load: loadLevel, pieces: () => pieces, set(i, x, y, a) { Object.assign(pieces[i], { x, y, a: a * D, off: false }); dirty = true; renderTray(); } };
+  applyQ();
   requestAnimationFrame(frame);
-  drawTitleArt();
-  setTimeout(drawTitleArt, 50);
 })();

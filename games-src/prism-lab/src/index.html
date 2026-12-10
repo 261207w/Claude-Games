@@ -13,18 +13,50 @@
   [hidden] { display:none !important; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-  button, a.btn { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:12px; min-height:44px; min-width:44px; padding:0 16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; touch-action:manipulation; }
+  /* Glass buttons: frosted, with a highlight that follows your finger/mouse, a slow sheen, a tilt, and a jelly wobble on press */
+  button, a.btn { font:inherit; color:var(--ink); position:relative; overflow:hidden; isolation:isolate;
+    background:linear-gradient(140deg, rgba(255,255,255,.13), rgba(255,255,255,.03) 55%, rgba(120,160,255,.08));
+    border:1px solid rgba(200,215,255,.22); border-radius:14px; min-height:44px; min-width:44px; padding:0 16px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; touch-action:manipulation;
+    -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    transition: transform .25s cubic-bezier(.2,.9,.3,1.4), box-shadow .2s, border-color .2s; transform: perspective(500px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+  button::before, a.btn::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background: radial-gradient(140px circle at var(--mx,50%) var(--my,-20%), rgba(255,255,255,.32), transparent 60%); }
+  button::after, a.btn::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; z-index:-1; pointer-events:none;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,.22), transparent); transform:skewX(-18deg); animation: sheen 6s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+  @keyframes sheen { 0%, 70% { left:-60%; } 100% { left:130%; } }
+  button:hover, a.btn:hover { border-color:rgba(200,225,255,.45); }
   button:focus-visible, a.btn:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
-  button.primary { background:linear-gradient(135deg,#ff4d6d,#ffd23f 35%,#3dffa0 65%,#4d8dff); color:#07080f; font-weight:700; border:none; }
-  button:active, a.btn:active { transform:scale(.97); }
+  button.primary { background:linear-gradient(135deg,rgba(255,77,109,.95),rgba(255,210,63,.95) 35%,rgba(61,255,160,.95) 65%,rgba(77,141,255,.95)); background-size:200% 200%; animation: flow 8s ease-in-out infinite; color:#07080f; font-weight:700; border-color:rgba(255,255,255,.5); }
+  @keyframes flow { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+  .wob { animation: jelly .55s cubic-bezier(.3,1.6,.5,1) !important; }
+  button.primary.wob { animation: jelly .55s cubic-bezier(.3,1.6,.5,1), flow 8s ease-in-out infinite !important; }
+  @keyframes jelly { 0% { transform:scale(1,1); } 25% { transform:scale(1.07,.9); } 50% { transform:scale(.95,1.06); } 75% { transform:scale(1.02,.98); } 100% { transform:scale(1,1); } }
+  body.noglass button, body.noglass a.btn { -webkit-backdrop-filter:none; backdrop-filter:none; background:#151935; }
+  body.noglass button.primary { background:linear-gradient(135deg,#ff4d6d,#ffd23f 35%,#3dffa0 65%,#4d8dff); }
+  body.noglass button::after, body.noglass a.btn::after { display:none; }
+  @media (prefers-reduced-motion: reduce) { button::after, a.btn::after { display:none; } button.primary { animation:none; } }
   .screen { position:fixed; inset:0; display:none; }
   .screen.on { display:flex; }
 
   /* Title */
   #title { flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl)); text-align:center; }
-  #titleArt { width:min(360px,80vw); height:min(170px,26vh); }
-  h1 { margin:0; font-size:clamp(34px,8vw,56px); letter-spacing:.04em; font-weight:800; }
-  h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #menuBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; touch-action:none; }
+  .screen { z-index:1; }
+  #title { pointer-events:none; } #title .menu { pointer-events:auto; }
+  #levels { background:rgba(6,7,14,.55); }
+  #title .head { pointer-events:none; }
+  h1 { margin:0; font-size:clamp(44px,11vw,84px); letter-spacing:.04em; font-weight:900; line-height:1; filter: drop-shadow(0 6px 24px rgba(0,0,0,.6)); }
+  h1 span { background:linear-gradient(90deg,#ff4d6d,#ffd23f,#3dffa0,#4dc3ff,#9d6bff,#ff4d6d); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation: shimmer 6s linear infinite; }
+  @keyframes shimmer { to { background-position:-200% 0; } }
+  h1 .l { display:inline-block; animation: float 4s ease-in-out infinite; animation-delay: calc(var(--i) * .15s); }
+  @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  .menu > * { animation: rise .6s cubic-bezier(.2,.9,.3,1.2) both; }
+  .menu > *:nth-child(2) { animation-delay:.07s; } .menu > *:nth-child(3) { animation-delay:.14s; } .menu > *:nth-child(4) { animation-delay:.21s; } .menu > *:nth-child(5) { animation-delay:.28s; }
+  @keyframes rise { from { opacity:0; transform:translateY(18px) scale(.96); } }
+  .sub, .ver { text-shadow:0 2px 10px rgba(0,0,0,.8); }
+  .tapnote { position:fixed; left:0; right:0; bottom:calc(10px + var(--sb)); text-align:center; color:rgba(200,210,255,.45); font-size:12px; pointer-events:none; z-index:1; }
   .sub { color:var(--muted); margin:0 0 6px; max-width:420px; font-size:15px; }
   .menu { display:flex; flex-direction:column; gap:10px; width:min(300px,100%); }
   .menu button, .menu a.btn { width:100%; min-height:50px; font-size:17px; }
@@ -32,7 +64,7 @@
   @media (max-height:500px) and (orientation:landscape) {
     #title { flex-direction:row; flex-wrap:wrap; gap:10px 28px; }
     #title .head { display:flex; flex-direction:column; align-items:center; }
-    #titleArt { height:110px; width:240px; }
+    h1 { font-size:clamp(36px,8vh,60px); }
     .menu button, .menu a.btn { min-height:44px; }
   }
 
@@ -62,9 +94,12 @@
   #jog.on { border-color:var(--acc); color:var(--ink); }
   #jog.off { opacity:.4; }
   #tray { display:flex; align-items:center; gap:6px; padding:6px calc(8px + var(--sr)) 0 calc(8px + var(--sl)); overflow-x:auto; min-height:52px; scrollbar-width:none; }
-  #tray button { flex:none; padding:0 12px; font-size:14px; gap:6px; border-color:#3a4280; background:linear-gradient(180deg,#1d2346,#121527); }
-  #tray .ic { font-weight:800; }
-  #tray b { color:var(--acc); }
+  #tray { position:relative; }
+  #tray.drop { outline:2px dashed var(--acc); outline-offset:-3px; border-radius:14px; background:rgba(143,211,255,.08); }
+  #tray button { flex:none; padding:0 12px 0 6px; font-size:14px; gap:8px; min-height:52px; touch-action:none; }
+  #tray button canvas { width:40px; height:40px; flex:none; }
+  #tray button b { position:absolute; top:3px; right:5px; font-size:11px; color:#07080f; background:var(--acc); border-radius:9px; padding:0 5px; line-height:16px; }
+  #tray button.carry { opacity:.45; }
   #tray .par { color:#ffd23f; font-size:13px; white-space:nowrap; padding:0 4px; flex:none; }
   button:disabled { opacity:.4; }
   .trayEmpty { color:var(--muted); font-size:13px; padding:0 4px; }
@@ -78,7 +113,7 @@
     #mid { flex-direction:row; }
     #tools { order:0; } #stage { order:1; }
     #tray { order:2; flex-direction:column; overflow-x:hidden; overflow-y:auto; padding:4px calc(6px + var(--sr)) calc(6px + var(--sb)) 6px; max-width:150px; justify-content:center; }
-    #tray button { width:100%; justify-content:flex-start; }
+    #tray button { width:100%; justify-content:flex-start; min-height:48px; }
     #tools { flex-direction:column; padding:4px 6px calc(6px + var(--sb)) calc(6px + var(--sl)); justify-content:center; }
     #selName { display:none; }
     #jog { flex:1 1 120px; width:44px; min-width:44px; max-width:none; max-height:200px; height:auto; min-height:90px; cursor:ns-resize;
@@ -109,10 +144,11 @@
 </head>
 <body>
 
+<canvas id="menuBg" aria-hidden="true"></canvas>
 <section id="title" class="screen on">
+  <div class="tapnote">Touch the background to aim the light</div>
   <div class="head">
-    <canvas id="titleArt" aria-hidden="true"></canvas>
-    <h1><span>PRISM</span> LAB</h1>
+    <h1><span class="l" style="--i:0">PRISM</span> <b class="l" style="--i:3;font-weight:inherit">LAB</b></h1>
     <p class="sub">Bend, split and mix real light. Fill every dot with the right colour.</p>
     <div class="ver">Version <span class="v"></span> · beta</div>
   </div>
@@ -177,11 +213,12 @@
     <h3>Settings</h3>
     <div class="setrow"><span>Sound effects</span><button id="sSound"></button></div>
     <div class="setrow"><span>Music</span><button id="sMusic"></button></div>
+    <div class="setrow"><span>Graphics</span><button id="sGfx"></button></div>
     <div class="setrow"><span>Show angles</span><button id="sAngles"></button></div>
     <div class="setrow"><span>Dev mode (sandbox)</span><button id="sDev"></button></div>
     <div class="setrow"><span>Reset progress</span><button id="sWipe">Reset</button></div>
     <div class="keys">
-      <b>Drag</b> a piece to move it (on a phone it lifts above your finger). To turn the selected piece: drag anywhere on empty board, twist with two fingers, drag its <b>●</b> handle, or slide the strip under the board for fine control.<br>
+      <b>Drag</b> a piece (or drag it out of the tray) to move it; drop it on the tray to put it back. To turn the selected piece: drag its dial ring, drag anywhere on empty board, twist with two fingers, or slide the strip under the board for fine control.<br>
       Keyboard: <b>N</b> next piece, <b>arrows</b> move, <b>Q</b>/<b>E</b> turn (hold <b>Shift</b> for 1°), <b>R</b> reset, <b>Z</b> undo, <b>Esc</b> back. <b>T</b> place a piece from the tray, <b>Delete</b> puts it back. Sandbox: <b>A</b> add.
     </div>
     <div class="setrow"><span>Version</span><span class="v" style="color:var(--muted)"></span></div>
