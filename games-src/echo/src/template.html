@@ -91,14 +91,14 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   <div id="joyRest"><b></b></div>
   <div id="joy"><b></b></div>
   <button id="toneBtn" aria-label="Change pulse note"><span>Mid</span><small>NOTE</small></button>
-  <button id="pulseBtn" aria-label="Pulse: tap for a ping, hold for a big pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(127,230,255,.9)" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="289" id="chargeRing"/></svg>PULSE</button>
+  <button id="pulseBtn" aria-label="Call: send a big pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(127,230,255,.9)" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="289" id="chargeRing"/></svg>PULSE</button>
   <div id="hint"></div>
 </div>
 
 <section class="screen on" id="title">
   <a class="btn small corner hubLink" href="../../" aria-label="Back to games hub">‹ Games hub</a>
   <h1>ECHO</h1>
-  <p class="sub">You can't see. Make a sound and the dark answers. Find the singing crystals and get out, quietly.</p>
+  <p class="sub">You can't see. Every step you take is a sound, and the dark answers in light. Find the singing crystals and get out.</p>
   <div id="proto"></div>
   <div class="row" id="mainBtns">
     <button class="btn big" id="playBtn">Play</button>
@@ -115,18 +115,18 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
   <div class="panel">
     <h2>How to play</h2>
     <ul>
-      <li><b>Pulse:</b> tap for a quiet ping that shows what's close. Hold, then let go, for a big pulse that shows far more but is loud.</li>
-      <li><b>Your pulse has a note:</b> low (purple), mid (blue) or high (green). Change it with the note button, <span class="k">1</span><span class="k">2</span><span class="k">3</span>, <span class="k">R</span> or the mouse wheel.</li>
-      <li><b>Crystals</b> hum. A pulse in their own colour makes them sing and shows them through walls. Walk into them to collect.</li>
-      <li><b>Tuned walls</b> block some corridors. Hit one with a pulse in its colour and it shatters.</li>
-      <li>Collect them all and the <b style="color:var(--gold)">exit</b> lights up. Reach it to go deeper.</li>
-      <li><b style="color:var(--red)">Listeners</b> are blind. They hunt by sound and click to find you, flashing red. Loud pulses bring them; corners hide you. Each has a coloured core: hit it with a <b>big pulse in the same colour</b> and it's stunned for a few seconds.</li>
+      <li><b>Walk to see.</b> Every footstep sends out a small pulse that lights up what's around you. Sneak (push the stick gently, or hold <span class="k">Shift</span>) for quieter, smaller steps.</li>
+      <li><b>Call</b> (the Pulse button, <span class="k">Space</span> or a click) sends one big pulse that shows far more. It's loud.</li>
+      <li><b>You're always on a note:</b> purple, blue or green. Your steps and calls take its colour.</li>
+      <li><b>Crystals</b> of your colour sing back and light up the area around them, and your call shows them through walls. Collect them all and the <b style="color:var(--gold)">exit</b> lights up.</li>
+      <li><b style="color:var(--red)">Listeners</b> are blind and hunt by sound. Each has a coloured core. <b>On its colour you're in tune:</b> it can't hear your steps, and your call stuns it. On the wrong colour your call brings it running.</li>
+      <li>So keep switching notes: tune to the crystal you're after, or to the Listener you need to slip past.</li>
     </ul>
     <h2 style="margin-top:16px">Controls</h2>
     <ul>
-      <li><b>Phone:</b> left thumb moves, right thumb drags to look. Tap the right side or the Pulse button to ping; hold it for a big pulse.</li>
-      <li><b>Keyboard:</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> or arrows to move and turn, <span class="k">Q</span>/<span class="k">E</span> turn, <span class="k">Space</span> pulse (hold for big), <span class="k">Esc</span> pause.</li>
-      <li><b>Mouse:</b> drag to look, click to ping, hold the button for a big pulse.</li>
+      <li><b>Phone:</b> left thumb moves, right thumb drags to look. Push gently to sneak. Tap the right side or the Pulse button to call; NOTE changes colour.</li>
+      <li><b>Keyboard:</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> or arrows to move and turn, <span class="k">Q</span>/<span class="k">E</span> turn, <span class="k">Shift</span> sneak, <span class="k">Space</span> call, <span class="k">1</span><span class="k">2</span><span class="k">3</span>/<span class="k">R</span> note, <span class="k">Esc</span> pause.</li>
+      <li><b>Mouse:</b> drag to look, click to call, wheel to change note.</li>
     </ul>
     <div class="row" style="margin-top:14px"><button class="btn" data-back>Back</button></div>
   </div>
@@ -137,8 +137,8 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer}
     <h2>Settings</h2>
     <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
     <label>Look speed <input type="range" id="sSens" min="0.4" max="2.2" step="0.1"></label>
-    <label>Particle amount <input type="range" id="sDens" min="0.5" max="3" step="0.25"></label>
-    <label>Particle size <input type="range" id="sSize" min="0.5" max="2" step="0.1"></label>
+    <label>Particle amount <input type="range" id="sDens" min="0.5" max="6" step="0.25"></label>
+    <label>Particle size <input type="range" id="sSize" min="0.5" max="3" step="0.1"></label>
     <p class="ver" style="margin:0 0 6px">Amount starts at 1x. Turn it up on fast devices; it applies from the next level or restart.</p>
     <label>Gentle flashes <input type="checkbox" id="sCalm"></label>
     <label>Show touch controls on laptop <input type="checkbox" id="sTouch"></label>

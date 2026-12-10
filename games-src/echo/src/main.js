@@ -4,7 +4,7 @@ import {
   AdditiveBlending, Vector3, Vector4, Color,
 } from 'three';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const PROTO = !!window.ECHO_PROTO; // prototype page: lets you pick mode A or B
 const DEBUG = /[?&]debug/.test(location.search);
 
@@ -15,7 +15,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const MODES = {
   hunt: { listeners: true, hum: false, memory: false, ping: false, steps: false, xray: false, music: false },
   calm: { listeners: false, hum: true, memory: true, ping: false, steps: false, xray: true, music: true },
-  echo: { listeners: true, hum: true, memory: false, ping: true, steps: true, xray: true, music: true, tones: true },
+  echo: { listeners: true, hum: true, memory: false, ping: false, steps: true, walkSight: true, xray: true, music: true, tones: true },
 };
 let MODE = 'echo';
 let M = MODES.echo;
@@ -55,7 +55,7 @@ function resize() {
   camera.aspect = w / h;
   camera.fov = w < h ? 88 : 70;
   camera.updateProjectionMatrix();
-  pointScale = h * pixelRatio * 0.03 * S.psize / Math.pow(S.dens, 0.25);
+  pointScale = h * pixelRatio * 0.044 * S.psize / Math.pow(S.dens, 0.25);
   for (const m of mats) m.uniforms.uScale.value = pointScale;
 }
 let pointScale = 30;
@@ -64,7 +64,7 @@ const mats = [];
 // ---------- world ----------
 const TS = 2;      // tile size (m)
 const WH = 2.6;    // wall height
-const NP = 8;      // pulse slots
+const NP = 12;     // pulse slots: 0-3 footsteps, 4-11 calls, echoes, listeners
 let W = 0, H = 0, grid = null;
 const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || grid[y * W + x] === 1;
 
@@ -114,7 +114,7 @@ function los(ax, az, bx, bz) {
 
 // ---------- point cloud ----------
 const VERT = `
-attribute vec3 color; attribute vec4 aHitA; attribute vec4 aHitB; attribute float aSeed; attribute float aMem;
+attribute vec3 color; attribute vec4 aHitA; attribute vec4 aHitB; attribute vec4 aHitC; attribute float aSeed; attribute float aMem;
 uniform float uTime; uniform float uScale; uniform float uMem; uniform float uFlash;
 uniform vec4 uP[${NP}]; uniform vec4 uQ[${NP}]; uniform vec3 uC[${NP}];
 varying vec3 vCol; varying float vB;
@@ -122,7 +122,7 @@ void main(){
   vec4 mv = modelViewMatrix*vec4(position,1.);
   vec3 col = vec3(0.); float tot = 0.; float fr = 0.;
   for(int i=0;i<${NP};i++){
-    float h = i<4 ? aHitA[i] : aHitB[i-4];
+    float h = i<4 ? aHitA[i] : (i<8 ? aHitB[i-4] : aHitC[i-8]);
     if(h<.5) continue;
     float d = distance(position, uP[i].xyz);
     if(d > uQ[i].x) continue;
@@ -225,12 +225,13 @@ function buildPoints(R) {
   geo.setAttribute('aSeed', new BufferAttribute(new Float32Array(SEED), 1));
   const hitA = new BufferAttribute(new Float32Array(n * 4), 4);
   const hitB = new BufferAttribute(new Float32Array(n * 4), 4);
+  const hitC = new BufferAttribute(new Float32Array(n * 4), 4);
   const mem = new BufferAttribute(new Float32Array(n), 1);
-  geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aMem', mem);
+  geo.setAttribute('aHitA', hitA); geo.setAttribute('aHitB', hitB); geo.setAttribute('aHitC', hitC); geo.setAttribute('aMem', mem);
   geo.computeBoundingSphere();
   const pts = new Points(geo, worldMat);
   pts.frustumCulled = false;
-  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, mem, tileStart, tileEnd, n };
+  return { geo, pts, pos: geo.attributes.position.array, chk: new Float32Array(K), hitA, hitB, hitC, mem, tileStart, tileEnd, n };
 }
 
 // ---------- tones ----------
@@ -248,18 +249,18 @@ function setTone(t) {
 
 // ---------- pulses ----------
 const pulses = []; // live pulses for entity reveal: {x,y,z,t0,r,speed,str,decay,col,slot}
-let slotBig = 2; // slots 0-1 footsteps, 2-7 pings/big/listener
+let slotBig = 4;
 function emitPulse(x, z, opts) {
   const { r, str, speed = 14, decay = 0.45, col = [0.5, 0.9, 1], kind = 'big', y = 1.4, tn = -1 } = opts;
   let slot;
-  if (kind === 'step') slot = (stepFlip ^= 1);
-  else { slot = slotBig; slotBig = slotBig >= NP - 1 ? 2 : slotBig + 1; }
+  if (kind === 'step') { slot = stepFlip; stepFlip = (stepFlip + 1) % 4; }
+  else { slot = slotBig; slotBig = slotBig >= NP - 1 ? 4 : slotBig + 1; }
   const t0 = now;
   sharedU.uP.value[slot].set(x, y, z, t0);
   sharedU.uQ.value[slot].set(r, str, speed, decay);
   sharedU.uC.value[slot].set(col[0], col[1], col[2]);
   // occlusion: which points this pulse can reach
-  const arr = slot < 4 ? world.hitA.array : world.hitB.array, off = slot & 3;
+  const hitAttr = [world.hitA, world.hitB, world.hitC][slot >> 2], arr = hitAttr.array, off = slot & 3;
   for (let i = off; i < arr.length; i += 4) arr[i] = 0;
   const tr = Math.ceil(r / TS) + 1, cx = Math.floor(x / TS), cz = Math.floor(z / TS);
   const memArr = world.mem.array, setMem = M.memory && kind !== 'listener';
@@ -274,7 +275,7 @@ function emitPulse(x, z, opts) {
         if (los(x, z, kx, kz)) { arr[p * 4 + off] = 1; if (setMem) memArr[p] = 1; }
       }
     }
-  (slot < 4 ? world.hitA : world.hitB).needsUpdate = true;
+  hitAttr.needsUpdate = true;
   if (setMem) world.mem.needsUpdate = true;
   const pu = { x, y, z, t0, r, speed, str, decay, col, kind, slot, tone: tn };
   pulses.push(pu);
@@ -287,13 +288,14 @@ let stepFlip = 0;
 function litBy(x, z, through, tFade = 0.6, tn = -1) {
   let b = 0;
   for (const p of pulses) {
-    if (p.kind === 'listener' || p.kind === 'step') continue;
+    if (p.kind === 'listener') continue;
+    if (p.kind === 'step' && !M.walkSight) continue;
     if (M.tones && tn >= 0 && p.tone >= 0) {
       // tuned objects: their own tone reaches them through walls and lingers; other tones barely touch them
       const d = Math.hypot(x - p.x, z - p.z); if (d > p.r) continue;
       const age = now - p.t0 - d / p.speed; if (age < 0) continue;
       const clear = los(p.x, p.z, x, z);
-      if (p.tone === tn) b += p.str * Math.pow(1 - d / p.r, 0.4) * Math.exp(-age * tFade * 0.6) * (clear ? 1.2 : 0.8);
+      if (p.tone === tn && (clear || p.kind === 'big')) b += p.str * Math.pow(1 - d / p.r, 0.4) * Math.exp(-age * tFade * 0.6) * (clear ? 1.2 : 0.8);
       else if (clear) b += p.str * 0.3 * Math.pow(1 - d / p.r, 0.5) * Math.exp(-age * tFade * 1.5);
       continue;
     }
@@ -420,9 +422,10 @@ function noise(sec) {
   const st = s.start.bind(s); s.start = (t = AC.currentTime) => { st(t, Math.random() * 1.5); s.stop(t + sec); };
   return s;
 }
-function sndStep() {
+function sndStep(soft) {
   if (!AC) return; const t = AC.currentTime, n = noise(0.08), f = AC.createBiquadFilter(), g = AC.createGain();
-  f.type = 'lowpass'; f.frequency.value = 500 + Math.random() * 200; env(g, t, 0.004, 0.08, 0.07);
+  f.type = 'lowpass'; f.frequency.value = (soft ? 300 : 500) + Math.random() * 200; env(g, t, 0.004, soft ? 0.03 : 0.08, 0.07);
+  if (M.tones && !soft) { const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = 330 * TONES[tone].f * (Math.random() < 0.5 ? 1 : 1.5); env(og, t, 0.005, 0.025, 0.25); o.connect(og); out(og, 0.6); o.start(t); o.stop(t + 0.35); }
   n.connect(f); f.connect(g); out(g, 0.3); n.start(t);
 }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
@@ -584,11 +587,11 @@ function startLevel(n) {
       listeners.push({ x, z, obj, core, tone: lt, stun: 0, lastHit: -9, path: [], mode: 'wander', target: null, nextClick: 2 + R() * 3, huntT: 0, spd: cfg.spd, glow: 0, face: 0 });
     }
   }
-  placeGates(cfg.gates || 0, R, fi);
+  placeGates(0, R, fi);
   renderGems();
   $('#lvl').textContent = MODE === 'echo' ? 'Depth ' + n : (MODE === 'hunt' ? 'Prototype A · Hunted' : 'Prototype B · Resonance');
   levelT = 0; lastPing = lastBig = -9;
-  say(n === 1 && MODE === 'echo' ? 'Tap to ping. Hold for a big pulse.' : need + ' crystals hum somewhere in the dark', 3.5);
+  say(n === 1 && MODE === 'echo' ? (showTouchUI() ? 'Walk to see. Push the stick gently to sneak.' : 'Walk to see. Hold Shift to sneak.') : need + ' crystals hum somewhere in the dark', 3.5);
   if (M.music) musicLayer(0);
 }
 let seedSalt = 0;
@@ -621,9 +624,9 @@ function doPing() {
   sndPulse(false); alert(player.x, player.z, 8, 'ping');
 }
 function doBig(charge) {
-  if (now - lastBig < (M.ping ? 1.6 : 1.2)) { if (M.ping) doPing(); return; }
+  if (now - lastBig < (M.ping ? 1.6 : M.walkSight ? 1.8 : 1.2)) { if (M.ping) doPing(); return; }
   lastBig = now;
-  const r = M.ping ? 12 + charge * 12 : 20;
+  const r = M.ping ? 12 + charge * 12 : M.walkSight ? 22 : 20;
   emitPulse(player.x, player.z, { r, str: 1.25, speed: 13, decay: M.memory ? 0.3 : 0.42, col: TONES[tone].col, kind: 'big', tn: tone });
   sndPulse(true, charge); alert(player.x, player.z, r + 4, 'big');
 }
@@ -708,7 +711,7 @@ function alert(x, z, range, kind) {
     if (d > range) continue;
     if (l.stun > 0) continue;
     if (M.tones && kind === 'big' && l.tone === tone) continue;
-    if (kind === 'step' && d > 2.6) continue;
+    if (kind === 'step' && M.tones && l.tone === tone) continue;
     l.mode = l.mode === 'hunt' ? 'hunt' : 'seek';
     l.target = [x, z]; l.path = pathTo(l, x, z);
     l.nextClick = Math.min(l.nextClick, 0.6);
@@ -880,7 +883,9 @@ function updatePlayer(dt) {
   if (keys.has('arrowright') || keys.has('e')) turn -= 1;
   player.yaw += turn * dt * 2.2 * S.sens;
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-  const spd = 2.7, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const sneak = M.walkSight && (keys.has('shift') || (l > 0.05 && l < 0.62 && (input.mx || input.mz)));
+  player.sneak = sneak;
+  const spd = sneak ? 1.35 : 2.7, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
   const vx = (fx * mz + -fz * mx) * spd, vz = (fz * mz + fx * mx) * spd;
   const ox = player.x, oz = player.z;
   const steps = 3;
@@ -888,10 +893,16 @@ function updatePlayer(dt) {
   const moved = Math.hypot(player.x - ox, player.z - oz);
   player.bob += moved * 3.2;
   player.stepAcc += moved;
-  if (player.stepAcc > 1.15) {
-    player.stepAcc = 0; sndStep();
-    if (M.steps) emitPulse(player.x, player.z, { r: 2.6, str: 0.55, speed: 9, decay: 1.4, col: [0.8, 0.9, 1], kind: 'step', y: 0.2 });
-    alert(player.x, player.z, 2.6, 'step');
+  if (player.stepAcc > (sneak ? 0.85 : 1.15)) {
+    player.stepAcc = 0; sndStep(sneak);
+    if (M.walkSight) {
+      // every footstep is a small pulse in your current note: walking is how you see
+      emitPulse(player.x, player.z, { r: sneak ? 2.8 : 5.5, str: sneak ? 0.85 : 1.2, speed: 11, decay: sneak ? 0.9 : 0.7, col: TONES[tone].col, kind: 'step', y: 0.5, tn: tone });
+      alert(player.x, player.z, sneak ? 1.6 : 5.5, 'step');
+    } else {
+      if (M.steps) emitPulse(player.x, player.z, { r: 2.6, str: 0.55, speed: 9, decay: 1.4, col: [0.8, 0.9, 1], kind: 'step', y: 0.2 });
+      alert(player.x, player.z, 2.6, 'step');
+    }
   }
   camera.position.set(player.x, 1.5 + Math.sin(player.bob) * 0.03, player.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
@@ -904,11 +915,20 @@ function updateCrystals(dt) {
     c.glow = Math.max(c.glow - dt * 0.4, Math.min(1.6, lit * 1.6));
     // ring when a pulse front reaches it
     for (const p of pulses) {
-      if (p.kind === 'listener' || p.kind === 'step' || p.t0 <= c.lastRing) continue;
+      if (p.kind === 'listener' || p.kind === 'echo' || p.t0 <= c.lastRing) continue;
+      if (p.kind === 'step' && (!M.tones || p.tone !== c.tone)) continue;
       const d = Math.hypot(c.x - p.x, c.z - p.z); if (d > p.r) continue;
       if (now - p.t0 >= d / p.speed) {
         c.lastRing = p.t0;
-        if (M.tones && c.tone >= 0) { if (p.tone === c.tone) sndChime(c.freq * 2, c.x, c.z, los(p.x, p.z, c.x, c.z) ? 0.2 : 0.11); }
+        if (M.tones && c.tone >= 0) {
+          if (p.tone === c.tone) {
+            const clear = los(p.x, p.z, c.x, c.z);
+            if (p.kind === 'step') { if (clear) sndChime(c.freq * 2, c.x, c.z, 0.07); }
+            else sndChime(c.freq * 2, c.x, c.z, clear ? 0.2 : 0.11);
+            // it sings back: a pulse of light from the crystal itself shows the way around it
+            if ((p.kind === 'big' || clear) && now - (c.lastEcho || -9) > 3) { c.lastEcho = now; emitPulse(c.x, c.z, { r: 6, str: 0.9, speed: 8, decay: 0.55, col: TONES[c.tone].col, kind: 'echo', y: 1.1, tn: c.tone }); }
+          }
+        }
         else if (M.hum || M.xray) { const clear = los(p.x, p.z, c.x, c.z); if (clear || p.kind === 'big') sndChime(c.freq * 2, c.x, c.z, clear ? 0.16 : 0.07); }
       }
     }
@@ -980,7 +1000,7 @@ function begin(n) {
   $('#joyRest').classList.toggle('on', showTouchUI());
   tb.classList.toggle('on', !!MODES[MODE].tones); tb.classList.toggle('desk', !showTouchUI());
   stunTold = false; gateTold = false; toneTold = false;
-  $('#hint').textContent = showTouchUI() ? 'Left thumb: move · Right thumb: look · Tap: ping · Hold: big pulse' : 'WASD / arrows move · drag or Q/E look · Space: tap ping, hold big pulse · 1 2 3 or R: change note';
+  $('#hint').textContent = showTouchUI() ? 'Left thumb: walk (push gently to sneak) · Right thumb: look · PULSE: call · NOTE: change colour' : 'WASD / arrows walk · Shift sneak · drag or Q/E look · Space or click: call · 1 2 3 or R: change note';
   $('#hint').style.opacity = 1; setTimeout(() => ($('#hint').style.opacity = 0), 7000);
   M = MODES[MODE]; setTone(1);
   startLevel(n);
@@ -1057,7 +1077,7 @@ function frame(t) {
     if (charging) {
       const f = clamp(((performance.now() - chargeStart) / 1000 - 0.28) / 0.5, 0, 1); setRing(M.ping ? f : 1);
     }
-    if (M.tones && level === 1 && !toneTold && levelT > 6) { toneTold = true; say('Crystals answer their own colour. Change your note with the note button.', 4.5); }
+    if (M.tones && level === 1 && !toneTold && levelT > 6) { toneTold = true; say('Match a crystal\'s colour and it sings back. Change note with ' + (showTouchUI() ? 'the NOTE button.' : '1, 2, 3 or R.'), 4.5); }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#msg').classList.remove('on'); }
   } else if (state === 'title' || state === 'over') {
     now += dt; idleDemo(dt);
@@ -1086,11 +1106,11 @@ requestAnimationFrame(frame);
 if (DEBUG) {
   window.EchoDebug = {
     get state() { return state; }, player, get listeners() { return listeners; }, get crystals() { return crystals; },
-    get door() { return door; }, get gates() { return gates; }, get grid() { return { W, H, grid }; },
+    get door() { return door; }, get gates() { return gates; }, get pulses() { return pulses; }, get world() { return world; }, emit: (o) => emitPulse(player.x, player.z, o), get U() { return sharedU; }, get grid() { return { W, H, grid }; },
     ping: () => doPing(), big: (c = 1) => doBig(c), begin: (n, m) => { if (m) { MODE = m; M = MODES[m]; } begin(n); },
     step: (s) => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; levelT += 1 / 60; updatePlayer(1 / 60); updateCrystals(1 / 60); updateGates(); updateListeners(1 / 60); } },
     points: () => world && world.n,
-    autoplay(maxT = 240, pulseEvery = 2.5, big = false) {
+    autoplay(maxT = 240, pulseEvery = 2.5, big = false, smart = false) {
       let t = 0, nextP = 1;
       while (state === 'play' && t < maxT) {
         const targets = crystals.filter((c) => !c.got).map((c) => [c.x, c.z]);
@@ -1104,7 +1124,11 @@ if (DEBUG) {
           if (bd > 0) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = ptx + dx, b = ptz + dy; if (!solid(a, b) && dist[b * W + a] === bd - 1) { [nx, nz] = tileCenter(a, b); break; } }
           player.yaw = Math.atan2(-(nx - player.x), -(nz - player.z)); input.mz = 1; input.mx = 0;
         }
-        if (t > nextP) { nextP = t + pulseEvery; if (M.tones) setTone(tone + 1); if (big) { lastBig = -9; doBig(1); } else doPing(); }
+        if (smart && M.tones) {
+          let nl = null, nd = 1e9; for (const l of listeners) { const d = Math.hypot(l.x - player.x, l.z - player.z); if (l.stun <= 0 && d < nd) { nd = d; nl = l; } }
+          if (nl && nd < 12) { setTone(nl.tone); if (nd < 9 && now - lastBig > 1.8 && nl.immune <= 0 && los(player.x, player.z, nl.x, nl.z)) { doBig(1); } }
+          else { const tc = crystals.find((c) => !c.got && best && c.x === best[0] && c.z === best[1]); if (tc) setTone(tc.tone); }
+        } else if (t > nextP) { nextP = t + pulseEvery; if (M.tones) setTone(tone + 1); if (big) { lastBig = -9; doBig(1); } else doPing(); }
         now += 1 / 30; levelT += 1 / 30; t += 1 / 30;
         updatePlayer(1 / 30); updateCrystals(1 / 30); updateGates(); updateListeners(1 / 30);
       }

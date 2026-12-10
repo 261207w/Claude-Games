@@ -44,9 +44,9 @@
       "banner": "games/echo/banner.jpg",
       "color": "#7fe6ff",
       "color2": "#ff4a5a",
-      "description": "You can't see, but every pulse you send has a note. The dark answers in glowing dots. Match the colour to make crystals sing, shatter tuned walls and stun the blind Listeners hunting you. Best with headphones. Works on phone and laptop.",
-      "version": "0.2.0",
-      "updated": "2026-12-10T02:13:18Z",
+      "description": "You can't see. Every footstep sends out a little pulse of light in your current colour. Tune to a crystal to make it sing and light the way, or tune to a blind Listener so it can't hear you. Best with headphones. Works on phone and laptop.",
+      "version": "0.3.0",
+      "updated": "2026-12-10T02:21:48Z",
       "spine": "games/echo/spine.jpg",
       "label": "games/echo/label.jpg"
     },

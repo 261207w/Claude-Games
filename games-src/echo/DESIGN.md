@@ -17,6 +17,10 @@
 - What they share: seeing costs noise, noise draws danger, nearly all horror.
 - Echo's distinct angle: tuning. Sound has a note; the world answers only to the right note. Stealth becomes a listening/matching puzzle, not just "be quiet". Colour-coded notes keep it readable without sound.
 
+## v0.3.0 notes rethink (Wes: notes felt like obstacles for their own sake; tapping felt menial)
+- Footsteps are the main sight; the call is the deliberate big moment.
+- Your note is a stance: tune to a Listener to be silent to it and able to stun it, or tune to a crystal to find it through walls and make it light the way. Several Listeners of different colours make the choice tense.
+
 ## Ideas backlog
 - Decoy stones to throw (make noise somewhere else).
 - Hiding alcoves; Listeners that patrol set routes.

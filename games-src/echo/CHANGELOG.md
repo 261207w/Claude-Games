@@ -1,5 +1,14 @@
 # Echo changelog
 
+## v0.3.0 (2026-12-10) — walk to see, not yet published
+- Footsteps now light the world: every step sends a small pulse in your current note colour. No more tapping all the time.
+- Sneak: push the stick gently (or hold Shift) for slower, smaller, quieter steps.
+- The Pulse button is now a single deliberate call: one big pulse with a short cooldown (no tap/hold).
+- Notes reworked into a real choice: being on a Listener's colour means it can't hear your steps and your call stuns it; on the wrong colour your steps and calls draw it in. Crystals of your colour sing back and light up the area around them, and your call shows them through walls. You trade off hunting a crystal vs hiding from a Listener.
+- Tuned walls removed (they were a lock-and-key chore).
+- Particle amount slider now goes up to 6x; particles are about 45% bigger by default and the size slider goes up to 3x.
+- Bot test: a bot that switches notes deliberately clears depths 5, 6 and 8 that a note-ignoring bot dies on.
+
 ## v0.2.0 (2026-12-10) — tuning, not yet published
 - New core idea: your pulse has a note. Low (purple), Mid (blue), High (green). Change it with the note button, 1/2/3, R or the mouse wheel.
 - Crystals have a colour: a pulse in their note makes them sing and shows them through walls; other notes barely touch them.
