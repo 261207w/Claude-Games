@@ -180,6 +180,29 @@
         "pc"
       ],
       "iterations": 1
+    },
+    {
+      "id": "afterimage",
+      "name": "Afterimage",
+      "tag": "Illusion · your eyes paint it",
+      "status": "live",
+      "path": "games/afterimage/",
+      "version": "0.1.0",
+      "updated": "2026-12-10T16:16:39Z",
+      "spine": "games/afterimage/spine.jpg",
+      "label": "games/afterimage/label.jpg",
+      "back": "games/afterimage/back.jpg",
+      "cover": "games/afterimage/cover.jpg",
+      "banner": "games/afterimage/banner.jpg",
+      "color": "#ff7ad9",
+      "color2": "#3a0d4a",
+      "description": "Stare at the dot on a colour-flipped picture for 20 seconds. Then it turns black and white, and your own eyes paint the real colours back in. Works on your own photos too.",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1,
+      "demo": true
     }
   ]
 }
