@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Hub v3.5.1 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.5.2 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -425,7 +425,7 @@ html:not(.capon) .capband{display:none}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.1</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.2</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -448,6 +448,7 @@ html:not(.capon) .capband{display:none}
       <label class="chk"><input type="checkbox" id="tCaps"> Player captures banner <span>Still rough</span></label>
     </details>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.5.2</h3><ul><li>The page now scrolls smoothly along with a cartridge as it pulls out, so it never drops off screen.</li><li>Flood your town and Rattle are full games now, not demos.</li></ul>
       <h3>v3.5.1</h3><ul><li>Fixed: cartridges now really drop into the console slot (games halfway, ideas all the way) instead of stopping short and vanishing.</li><li>Fixed: Safari drew parts of the 3D cartridge sides over the front.</li></ul>
       <h3>v3.5.0</h3><ul><li>The console is now 3D: you see its top with the slot, and cartridges go down into the slot.</li><li>Rate an idea and it sinks all the way into the console and leaves the shelf, with an Undo button for 10 seconds. Real games still go in halfway.</li><li>Smoother start when a cartridge heads for the console (no jump).</li></ul>
       <h3>v3.4.0</h3><ul><li>Rate every game and idea with 4 buttons (great, good, not good, bad) instead of Vouch.</li><li>The 3D cartridge itself now slides into the console when you press Play.</li><li>Less repetition: the name, tag and platform no longer repeat under the cartridge, and idea cartridges no longer get a second CONCEPT stamp or platform badge on top of their art.</li><li>NEW tags removed (they also left half a tag on the 3D cartridge's spine).</li><li>Demo cartridges are amber on every side of the 3D model.</li><li>The player captures banner moved to Settings > Experimental features (off by default).</li><li>Settings: the iPhone home-screen steps are folded away.</li><li>Smoother hand-off when a cartridge settles after sliding out of the shelf.</li><li>Opened from the iPhone home screen, the hub now runs full screen with a dark status bar instead of white bars.</li></ul>
@@ -471,7 +472,7 @@ html:not(.capon) .capband{display:none}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.5.1</p>
+    <p class="setver">Hub v3.5.2</p>
   </div>
 </div>
 <script>
@@ -748,7 +749,8 @@ html:not(.capon) .capband{display:none}
     b.classList.add("on");b.setAttribute("aria-expanded","true");unit.querySelector(".spines").classList.add("picked");
     d.firstChild.innerHTML=drawerHTML(list[i]);if(list[i].status==="live"&&!list[i].proto)moveBand(d.firstChild.querySelector(".dpad"),list[i].id);else moveBand(capHome,null);d.offsetWidth;d.classList.add("open");d.setAttribute("aria-hidden","false");wireFlip(d,!quiet,b);
     if(!quiet){play("pick");setTimeout(function(){play("pull")},90);var gq=list[i];if(gq&&gq.demo)setTimeout(function(){play("demo")},420);if(gq&&!gq.proto&&blocked(gq))setTimeout(function(){play("nope")},650);
-      setTimeout(function(){var r=d.getBoundingClientRect(),over=r.bottom-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},reduced?480:900)}
+      /* scroll WITH the pull-out so the cartridge never leaves the screen: aim at the drawer's final size, start right away */
+      setTimeout(function(){var r=d.getBoundingClientRect(),bot=r.top+Math.max(r.height,d.firstChild.scrollHeight),over=bot-(innerHeight-70);if(over>0)scrollBy({top:Math.min(over,unit.getBoundingClientRect().top-10),behavior:reduced?"auto":"smooth"})},reduced?480:60)}
   }
   /* drag to rearrange: mouse drags after moving 6px; touch drags after holding still for 0.35s (so normal scrolling still works) */
   var drag=null,dragJustEnded=false,mark=document.getElementById("dropmark");

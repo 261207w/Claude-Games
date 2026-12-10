@@ -1,5 +1,9 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.2 (2026-12-10)
+- Page scrolls smoothly with the pull-out (starts at once, aimed at the drawer's final size) so the cartridge never leaves the screen.
+- Flood your town and Rattle promoted out of demo (Wes).
+
 ## Hub v3.5.1 (2026-12-10)
 - Fixed: the 3D cartridge copy was drawn above its own box, so it never reached the slot (games looked like they did not go in, ideas stopped halfway then vanished).
 - Fixed for Safari: the slot clip now uses clip-path + mask (Safari ignores overflow:hidden on 3D layers), and cartridge side art hides with its face.
