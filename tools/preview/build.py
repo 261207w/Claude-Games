@@ -11,6 +11,8 @@ What it does:
   2. Starts from origin/main's public/ folder.
   3. If hub/* is ahead of main, takes the hub's own files from it (everything in
      public/ except games/ and the game entries in games.json).
+  3b. If an ideas/* branch is ahead of main, takes public/ideas.json and
+     public/ideas/ from it.
   4. For every game/<id> branch that is ahead of main, takes public/games/<id>/
      and that game's games.json entry from it (a new game replaces the first
      "coming soon" slot, same as the real hub rule).
@@ -93,6 +95,21 @@ for b in sorted(x for x in branches if x.startswith("hub/")):
     for k, v in hj.items():
         if k != "games":
             data[k] = v
+    # hub v2.5+: no "coming soon" placeholders; follow the hub branch's choice
+    if hj.get("games") and not any(g.get("status") == "soon" for g in hj["games"]):
+        data["games"] = [g for g in data["games"] if g.get("status") != "soon"]
+    used.append("%s %s" % (b, short(ref)))
+
+# ideas branch(es): public/ideas.json + public/ideas/ (unreleased-game placeholders)
+for b in sorted(x for x in branches if x.startswith("ideas/")):
+    ref = "origin/" + b
+    if ahead(b) == 0:
+        continue
+    if files_under(ref, "public/ideas/"):
+        shutil.rmtree(os.path.join(OUT, "ideas"), ignore_errors=True)
+        copy_from(ref, "public/ideas/", OUT)
+    if files_under(ref, "public/ideas.json"):
+        copy_from(ref, "public/ideas.json", OUT)
     used.append("%s %s" % (b, short(ref)))
 
 # game branches: own folder + own games.json entry
