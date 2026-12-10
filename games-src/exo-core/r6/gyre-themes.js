@@ -8,7 +8,7 @@
   function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   const PCOL = { wide: "#7dff8a", twin: "#ff7ad9", slow: "#7ad0ff", nova: "#ffffff", armour: "#9fd2ff", aim: "#ffb454", reach: "#c6ff5a", chain: "#ffe14d", gold: "#ffd24d", heart: "#ff6b7d", sword: "#ff9a5a", sentinel: "#6affd0", freeze: "#9fe8ff", magnet: "#ff6ad0", double: "#ffe14d" };
   const ELCOL = { fire: "#ff7a1a", acid: "#9cff3c", frost: "#8fe4ff", volt: "#ffe14d" }, ELNAME = { fire: "FLAMING", acid: "ACID", frost: "FROST", volt: "VOLT" };
-  const ELHELP = { fire: "faster, and a hit costs 2 lives", acid: "a catch eats your shield for 4 s", frost: "a catch freezes your spin for 2.5 s", volt: "a catch jams your stance for a moment" };
+  const ELHELP = { fire: "faster than normal", acid: "catch it far out, or it eats your shield for 4 s", frost: "catch it far out, or it halves your spin", volt: "catch it far out, or it jams your stance for a moment" };
   const ENEMY_INFO = {
     swift: ["SWIFT", "fast, and telegraphed"], drifter: ["DRIFTER", "spirals in"], splitter: ["SPLITTER", "breaks into three"], mine: ["MINE", "stops, then detonates"],
     bouncer: ["BOUNCER", "takes two hits, bounces back after the first"], zigzag: ["ZIGZAG", "weaves as it comes"], phantom: ["PHANTOM", "fades out and passes through the shield"],
@@ -93,13 +93,13 @@
       col: { dart: "#ffb3a8", swift: "#ffe0a0", drifter: "#d9c0ff", splitter: "#a8e0ff", mine: "#e0e0d0", star: "#fff3a0", bouncer: "#a8ffe8", zigzag: "#fff0a0", phantom: "#f0f0ff", orbiter: "#ffc0f0", hive: "#c8ffb0", brute: "#ffa8a8", shield: "#ffffff", core: "#fff3a0", coin: "#fff3a0" },
       bg: () => ["#2a3a34", "#141f1b"], ring: "230,235,225", shield: "line", core: "line", stars: "dust", dotRing: true },
     candy: { name: "Candy Shop", price: 240, blurb: "Sugar rush. Sprinkles everywhere.", font: '"Comic Sans MS","Marker Felt",cursive,system-ui', mode: "paper", light: true, fg: "#4a2140", dim: "110,50,100", veil: "255,236,246", candy: true,
-      col: { dart: "#ff5a8a", swift: "#ffa23a", drifter: "#b46aff", splitter: "#3aaeff", mine: "#9a8aa8", star: "#ffd23a", bouncer: "#2fd6b8", zigzag: "#ffd000", phantom: "#e8d8ff", orbiter: "#ff6ad0", hive: "#7ad83a", brute: "#e03a5a", shield: "#ff4d94", core: "#ffb02e", coin: "#ffb02e" },
+      col: { dart: "#ff5a8a", swift: "#ffa23a", drifter: "#b46aff", splitter: "#3aaeff", mine: "#9a8aa8", star: "#ffd23a", bouncer: "#2fd6b8", zigzag: "#ffd000", phantom: "#e8d8ff", orbiter: "#ff6ad0", hive: "#7ad83a", brute: "#e03a5a", shield: "#ff4d94", core: "#f06a00", coin: "#ffb02e" },
       bg: () => ["#ffe3f1", "#ffc3de"], ring: "200,90,150", shield: "paper", core: "paper", stars: "sprinkles" },
     abyss: { name: "Abyss", price: 280, blurb: "Bioluminescence, far below the light.", font: '"Trebuchet MS",system-ui,sans-serif', mode: "glow",
       col: { dart: "#ff7ad9", swift: "#ffe14d", drifter: "#9a8cff", splitter: "#4dffe0", mine: "#8aa0b8", star: "#fff27a", bouncer: "#4dd0ff", zigzag: "#d0ff4d", phantom: "#cfe6ff", orbiter: "#ff8a4d", hive: "#7dff9a", brute: "#ff4d8a", shield: "#6dffea", core: "#fff0a0", coin: "#fff0a0" },
       bg: () => ["#063a4a", "#010b14"], ring: "80,220,230", shield: "glow", core: "orb", stars: "bubbles", rays: true },
     ice: { name: "Permafrost", price: 300, blurb: "Crystal and snowfall.", font: '"Trebuchet MS",system-ui,sans-serif', mode: "ice", light: true, fg: "#10304a", dim: "40,90,130", veil: "226,244,255",
-      col: { dart: "#4aa8ff", swift: "#7ad8ff", drifter: "#9a8cff", splitter: "#2f7ad9", mine: "#7a8fa8", star: "#ffd23a", bouncer: "#2fc6c9", zigzag: "#3ad0ff", phantom: "#c8dcf0", orbiter: "#7a6aff", hive: "#3aa8a0", brute: "#1f5aa8", shield: "#1fa8c9", core: "#ffffff", coin: "#e8a21a" },
+      col: { dart: "#4aa8ff", swift: "#7ad8ff", drifter: "#9a8cff", splitter: "#2f7ad9", mine: "#7a8fa8", star: "#ffd23a", bouncer: "#2fc6c9", zigzag: "#3ad0ff", phantom: "#c8dcf0", orbiter: "#7a6aff", hive: "#3aa8a0", brute: "#1f5aa8", shield: "#1fa8c9", core: "#2a86d8", coin: "#e8a21a" },
       bg: () => ["#e9f7ff", "#a9d6f0"], ring: "70,130,180", shield: "ice", core: "ice", stars: "snow" },
     vapor: { name: "Vaporwave", price: 350, blurb: "Sunset, neon grid, a dolphin somewhere.", font: '"Trebuchet MS",system-ui,sans-serif', mode: "tube", sun: true,
       col: { dart: "#ff71ce", swift: "#fffb96", drifter: "#b967ff", splitter: "#01cdfe", mine: "#ffb3a7", star: "#fffb96", bouncer: "#05ffa1", zigzag: "#fffb96", phantom: "#d9e4ff", orbiter: "#ff71ce", hive: "#05ffa1", brute: "#ff5a8a", shield: "#01cdfe", core: "#fffb96", coin: "#fffb96" },

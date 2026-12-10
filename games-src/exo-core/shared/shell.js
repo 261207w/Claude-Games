@@ -80,7 +80,7 @@
     const probe = document.createElement("div"); probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; document.body.appendChild(probe);
     function resize() {
       requestAnimationFrame(measureBar);
-      const dpr = Math.min(devicePixelRatio || 1, 3), w = innerWidth, h = innerHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
       ui.dpr = dpr; ui.w = w; ui.h = h; ui.scale = Math.min(w / G.LW, h / G.LH); ui.ox = (w - G.LW * ui.scale) / 2; ui.oy = (h - G.LH * ui.scale) / 2;
       const cs = getComputedStyle(probe); ui.inset = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
@@ -125,5 +125,7 @@
   }
   // Safari < 16 has no roundRect: simple fallback so drawing never throws
   if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.max(0, Math.min(typeof r === "number" ? r : (r && r[0]) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
+  // ask the browser to keep our saves (Safari can otherwise clear site data after a week without a visit)
+  try { if (typeof navigator !== "undefined" && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
   root.Shell = { boot, store };
 })(typeof window !== "undefined" ? window : globalThis);
