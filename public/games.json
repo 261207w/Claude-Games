@@ -178,12 +178,11 @@
       "color2": "#1a4f8a",
       "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Open the tap, call a storm or send a tsunami, and watch the water tear through the streets and knock buildings down. PC only.",
       "version": "0.2.0",
-      "updated": "2026-12-10T20:40:46Z",
+      "updated": "2026-12-10T20:51:17Z",
       "platforms": [
         "pc"
       ],
-      "iterations": 2,
-      "demo": true
+      "iterations": 2
     },
     {
       "id": "interference",
