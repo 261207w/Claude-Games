@@ -15,8 +15,9 @@
       "banner": "games/exo-core/banner.jpg",
       "spine": "games/exo-core/spine.jpg",
       "label": "games/exo-core/label.jpg",
-      "version": "1.9.0",
-      "updated": "2026-12-10T02:37:59Z"
+      "back": "games/exo-core/back.jpg",
+      "version": "2.1.0",
+      "updated": "2026-12-10T05:32:05Z"
     },
     {
       "id": "red-button",

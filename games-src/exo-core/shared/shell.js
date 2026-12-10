@@ -12,7 +12,7 @@
     root.__lab = { heldLog: [], ui, get state() { return state; } };
 
     // ---------- input: everything collapses to one boolean ----------
-    const SCREENS = new Set(["title", "menu", "shop", "replays", "settings", "stats", "codex", "bots", "watch", "log"]); ui.SCREENS = SCREENS;
+    const SCREENS = new Set(["title", "menu", "shop", "replays", "settings", "stats", "codex", "bots", "watch", "log", "missions"]); ui.SCREENS = SCREENS;
     const keys = new Set(), pointers = new Set(), ptrPos = new Map(); let latch = false, latch2 = false;
     const isHeld = () => keys.size > 0 || pointers.size > 0;
     // two-player input: every key or touch belongs to one player. Split keyboard: left half of the keyboard is player 1, the rest player 2. Keyboard + mouse: keys are player 1, the mouse is player 2. Touch: top half (or left half) is player 1. Against an AI everything is player 1.
@@ -48,12 +48,12 @@
     bar.style.cssText = "position:fixed;right:0;bottom:0;display:flex;gap:10px;padding:12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px;z-index:5;pointer-events:none"; ui.badge = /netlify\.app$/.test(location.hostname) ? 54 : 0; if (ui.badge) bar.style.bottom = ui.badge + "px"; // the host puts a "Powered by" badge bottom-right: keep our buttons above it
     const mk = (label, fn) => { const b = document.createElement("button"); b.tabIndex = -1; b.setAttribute("aria-label", label);
       b.style.cssText = "pointer-events:auto;width:60px;height:60px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,28,.55);color:#dfe6ff;font:600 26px system-ui;backdrop-filter:blur(6px);touch-action:manipulation;cursor:pointer";
-      b.addEventListener("pointerdown", (e) => e.stopPropagation()); b.addEventListener("click", (e) => { fn(); b.blur(); e.stopPropagation(); }); bar.appendChild(b); return b; };
+      b.addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); }); b.addEventListener("click", (e) => { fn(); b.blur(); e.stopPropagation(); }); bar.appendChild(b); return b; };
     const bMenu = mk("Menu", () => toMenu()), bShop = null, bPause = mk("Pause", () => { if (ui.mode === "shop") openShop(); else if (!SCREENS.has(ui.mode)) togglePause(); }), bMute = mk("Sound", () => setMuted(!ui.muted));
     document.body.appendChild(bar);
     // where the corner buttons are, so screens can lay out around them
     function measureBar() { let r = null; for (const b of bar.children) if (b.style.display !== "none") { const q = b.getBoundingClientRect(); r = r ? { x: Math.min(r.x, q.left), y: Math.min(r.y, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { x: q.left, y: q.top, r: q.right, b: q.bottom }; } ui.bar = r; }
-    function syncButtons() { requestAnimationFrame(measureBar); bMenu.style.display = ["menu", "title", "play", "shop", "settings", "stats", "log", "codex", "replays", "bots"].includes(ui.mode) ? "none" : ""; bPause.style.display = ui.mode === "play" || ui.mode === "paused" ? "" : "none"; if (bShop) { bShop.textContent = "\u{1F6CD}"; bShop.style.opacity = ui.mode === "menu" || ui.mode === "over" || ui.mode === "shop" ? 1 : 0.35; } bMenu.textContent = "\u2630"; bMenu.style.opacity = ui.mode === "menu" || ui.mode === "title" ? 0.2 : ui.mode === "play" ? 0.35 : 1; bPause.textContent = ui.mode === "paused" ? "▶" : "❚❚"; bMute.textContent = ui.muted ? "\u{1F507}" : "\u{1F50A}"; bPause.style.opacity = ui.mode === "play" || ui.mode === "paused" ? 1 : 0.35; }
+    function syncButtons() { requestAnimationFrame(measureBar); bMenu.style.display = ["menu", "title", "play", "shop", "settings", "stats", "log", "codex", "replays", "bots", "missions"].includes(ui.mode) ? "none" : ""; bPause.style.display = ui.mode === "play" || ui.mode === "paused" ? "" : "none"; if (bShop) { bShop.textContent = "\u{1F6CD}"; bShop.style.opacity = ui.mode === "menu" || ui.mode === "over" || ui.mode === "shop" ? 1 : 0.35; } bMenu.textContent = "\u2630"; bMenu.style.opacity = ui.mode === "menu" || ui.mode === "title" ? 0.2 : ui.mode === "play" ? 0.35 : 1; bPause.textContent = ui.mode === "paused" ? "▶" : "❚❚"; bMute.textContent = ui.muted ? "\u{1F507}" : "\u{1F50A}"; bPause.style.opacity = ui.mode === "play" || ui.mode === "paused" ? 1 : 0.35; }
     function openShop() {
       if (ui.mode === "menu" || ui.mode === "over") { ui.prev = ui.mode; ui.mode = "shop"; if (G.onShop) G.onShop(ui, true); }
       else if (ui.mode === "shop") { ui.mode = ui.prev || "menu"; if (G.onShop) G.onShop(ui, false); if (ui.mode === "over") ui.overAt = performance.now() + 400; }
@@ -66,7 +66,7 @@
 
     let state = G.init(1, {});
     let seedCounter = (Date.now() & 0xffff) | 1; if (q.has("seed")) seedCounter = +q.get("seed") | 0;
-    function start() { state = G.init(seedCounter++, { zen: ui.gameMode === "zen", start: ui.startWave || 1, mp: ui.mp || null }); ui.log2 = ui.mp ? [] : null; latch2 = false; state.fxOn = true; ui.mode = "play"; ui.t = 0; ui.freeze = 0; ui.newBest = false; ui.runs++; ui.log = []; ui.inp = { key: 0, touch: 0, mouse: 0 }; ui.runId = "r" + Date.now(); if (G.onStart) G.onStart(state, ui); syncButtons(); }
+    function start() { const daily = ui.gameMode === "daily" && ui.dailySeed; state = G.init(daily ? ui.dailySeed : seedCounter++, { zen: ui.gameMode === "zen", start: daily ? 1 : ui.startWave || 1, mp: ui.mp || null, daily: !!daily }); ui.log2 = ui.mp ? [] : null; latch2 = false; state.fxOn = true; ui.mode = "play"; ui.t = 0; ui.freeze = 0; ui.newBest = false; ui.runs++; ui.log = []; ui.inp = { key: 0, touch: 0, mouse: 0 }; ui.runId = "r" + Date.now(); if (G.onStart) G.onStart(state, ui); syncButtons(); }
     function pause() { if (ui.mode === "play") { ui.mode = "paused"; if (G.onPause) G.onPause(ui); syncButtons(); } }
     function resume() { if (ui.mode === "paused") { ui.mode = "play"; if (G.onResume) G.onResume(ui); syncButtons(); } }
     function togglePause() { if (ui.mode === "play") pause(); else resume(); }

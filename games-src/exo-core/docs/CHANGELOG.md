@@ -20,6 +20,33 @@ Game versions are numbered MAJOR.MINOR. The "Artifact" column is the published v
 | 1.7.3 | Netlify | Back to games hub button | 10 Dec |
 | 1.8.0 | Netlify | Review fixes, batch 1 | 10 Dec |
 | 1.9.0 | Netlify | Review fixes, batch 2: balance | 10 Dec |
+| 2.0.0 | Netlify | Reasons to come back | 10 Dec |
+| 2.1.0 | Netlify | Bombs, laser, death screen | 10 Dec |
+
+## 2.1.0 "Tidal": bombs, laser and a better death screen
+- Carrier enemies: some enemies carry something, shown by a ring. Bombs (orange ring with a fuse, from wave 2, about 1 in 20) blow up the enemies around them when you block them. Coin carriers (gold ring) pay 5 bonus coins. Ward carriers (blue ring, rare, from wave 4) give you a layer of armour.
+- New CARRIERS skill lane: Demolition I and II (bombs up to 1 in 10), Big Bang (bigger blasts), Gold Rush (twice the coin carriers, double pay) and Chain Reaction (bombs set each other off).
+- New powerup, LASER: a beam from the core sweeps around on its own for about 6 seconds and destroys anything it touches.
+- New powerup, BUDDY: a small ghost shield opposite yours with no timer. Your next hit shrinks it, the one after removes it.
+- Wide Shield and Twin Shield last 25% longer.
+- The magnet now really pulls: enemies near your shield get dragged along the ring toward it, and anything that slipped inside is pulled back out, so it can't sneak past to the core. The shield is also a little more forgiving just inside the ring while it swings out.
+- Death screen: a KILLED BY card shows what got you, with a tiny looping replay of it and its codex line.
+- When you can afford a skill, the UPGRADE button on the death screen glows and a NEW SKILL READY! tag bounces above it.
+- iPhone: tapping fast no longer highlights the pause and sound buttons or the emoji as text.
+- The codex has a new CARRIERS section.
+
+## 2.0.0 "Tidal": reasons to come back (review batch 3)
+- Daily challenge: one run a day on the same seed for everyone, no upgrades, from wave 1. Your first daily run each day pays 10 bonus shards.
+- Missions: three goals at a time (kills, waves, flawless waves, multiplier, powerups and more). Finishing one pays shards and a new one replaces it. Find them under PLAY > MISSIONS.
+- Mastery: on the Missions screen, spare shards buy Mastery ranks, so shards stay useful after the skill tree is full. Each rank adds 5% to the bonus coins at the end of a run.
+- Shards now reward clean play: flawless waves pay more than scrappy ones.
+- The end-of-run tally counts up, with the coins flying into it, on a dark plate so it's easy to read. Leftover messages no longer cover it.
+- Music builds as your multiplier climbs: a beat comes in at x3, a counter-line at x4 and a shimmer at x5. Every song now loops over 8 chords instead of 4.
+- New players who keep holding the button get a flashing LET GO card that explains why letting go helps.
+- Save backup: Settings > SAVE BACKUP gives you a code to copy somewhere safe and paste back on a new phone or a cleared browser.
+- Every screen's back button is now in the same place, top left.
+- Co-op: shields are wider, and the first few seconds show which half of the screen (or which keys) each player uses.
+- New cover, banner and cartridge back art.
 
 ## 1.9.0 "Tidal": review fixes, batch 2 (balance and polish)
 - Version button: tap the version number on the title screen to read this changelog.
