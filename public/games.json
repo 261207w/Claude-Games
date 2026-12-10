@@ -15,12 +15,16 @@
       "banner": "games/exo-core/banner.jpg"
     },
     {
-      "id": "soon-1",
-      "name": "Coming soon",
-      "status": "soon",
-      "color": "#ff7a45",
-      "color2": "#ff3d81",
-      "description": "Something new is being built here."
+      "id": "red-button",
+      "name": "Red Button",
+      "tag": "Toy \u00b7 one big button",
+      "status": "live",
+      "path": "games/red-button/",
+      "cover": "games/red-button/cover.jpg",
+      "banner": "games/red-button/banner.jpg",
+      "color": "#ff2d3d",
+      "color2": "#b3121f",
+      "description": "There is a big red button. Press it. Count your presses, chase your best streak and unlock silly milestones. Works on phone and laptop."
     },
     {
       "id": "soon-2",
