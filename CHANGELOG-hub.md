@@ -1,5 +1,27 @@
 # Hub changelog (public/index.html)
 
+## Hub v2.5.0 (2026-12-10)
+- "Show unreleased games" now shows concept games from public/ideas.json (made by the idea generator thread): own spine, label art, tag and description, stamped IDEA/CONCEPT, see-through shells, "Not built yet". No ideas.json = "No ideas yet". Made-up placeholder names removed. Concepts also show their loop and "How it was made" (seed), and use their own colour when they have no art.
+- "Coming soon" cartridges are no longer shown (games.json entries with status "soon" are ignored).
+
+## Hub v2.4.0 (2026-12-10)
+- Built for lots of games: each shelf holds as many cartridges as fit the screen width (6 on a phone, up to 15 on a laptop) and new shelves are added below as needed. Tapping a cartridge opens space under its own shelf.
+- Settings: "Show unreleased games" tickbox (remembered) fills the shelves to 50 with placeholder cartridges. They are clearly fake: blueprint-grid stickers, see-through shells, a red PROTO stamp, and "Not a real game" instead of Play.
+
+## Hub v2.3.0 (2026-12-10)
+- The hub is a game shelf: each game is a cartridge standing on a wooden shelf, spine out. Tapping a spine lifts it and pulls the cartridge out below with its label art, and the description and Play button under it.
+- Each spine shows the game's version; the cartridge shows version and "Updated 5m ago / 3h ago / Yesterday / date". NEW tab on games updated in the last 48 hours.
+- New games.json fields: version, updated, spine, label (see HUB.md). Templates in games-src/_templates/. Games without art get an automatic spine and label.
+- Original synthesised music and sound effects (start after the first tap or key). Mute button top-left, Music and Sound effects toggles in Settings, remembered.
+- New cartridge-shaped app icon.
+- Keyboard: the shelf is one Tab stop, arrow keys move along it, Tab goes straight to Play, Esc closes.
+
+## Hub v2.2.0 (2026-12-10)
+- New "Cartridge shelf" look: every game is a game cartridge with a sticker label, grip ridges and a READY/SOON tab.
+- Animated background (slow warm light beams). Cartridges lift on hover and shine their label; on touch they press in and shine when opened.
+- Settings now has a "What's new in the hub" changelog. Version shown in the footer and Settings.
+- Animations switch off when the device asks for reduced motion.
+
 ## Hub v2.1.0 (2026-12-10)
 - New Claude Games app icon (claude-games-icon.png 1024px, apple-touch-icon.png 180px, favicon.png).
 - Settings button (top-right, clear of the Netlify badge) opens a panel with a Download icon button, plain steps for Add to Home Screen, and the hub version.
