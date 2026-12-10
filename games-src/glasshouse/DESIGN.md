@@ -16,3 +16,9 @@ Top deck of a night bus, fogged window. Wipe the glass to spot the things on you
 - Spotting: quick tap (<14px, <380ms) = spot attempt. Needs target box at least 50% clear. Decoys give a reason ("That umbrella is blue.").
 - Keyboard: arrows/WASD move a finger ring, hold Space to wipe, Enter to tap, Esc menu.
 - Art: python3 -I games-src/glasshouse/make_art.py renders spine/label/back/cover/banner from the real game.
+
+## v0.2 additions
+- Routes (ROUTES) are lists of [theme, weather]. Themes in THEMES (high, market, theatre, seafront). Targets in TARGETS with where (pave/window/sign/road/rail), ok(theme,wx), move speed, decoys. RARES are never on the ticket.
+- Flow: title -> startRoute -> beginStop (mode 'arriving', street slides in) -> 'play' -> leave() ('leaving') -> stopDone -> next stop or routeEnd.
+- Save (localStorage glasshouse.save): seen counts, rare counts, best per route, unlocked routes.
+- Play data: claude.use('db') collection 'runs', one doc per ride (id random). Only works in the Claude artifact (db capability declared there). Read it with the db_list tool on the test artifact slug for reviews.

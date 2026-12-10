@@ -13,7 +13,7 @@ def font(sz):
 async def shot(b,w,h,name,wipe):
   pg=await b.new_page(viewport={'width':w,'height':h})
   await pg.goto(GAME); await pg.wait_for_timeout(300)
-  await pg.evaluate("window.__gh.startStop()"); await pg.evaluate(HIDE)
+  await pg.evaluate("window.__gh.startRoute(0)"); await pg.evaluate(HIDE)
   await pg.wait_for_timeout(2500)
   await pg.evaluate(wipe); await pg.wait_for_timeout(700)
   await pg.screenshot(path=f'{TMP}/{name}.png'); await pg.close()

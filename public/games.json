@@ -32,8 +32,8 @@
       "tag": "Seek \u00b7 wipe the fog",
       "status": "live",
       "path": "games/glasshouse/",
-      "version": "0.1.1",
-      "updated": "2026-12-10T02:51:58Z",
+      "version": "0.2.0",
+      "updated": "2026-12-10T05:20:59Z",
       "spine": "games/glasshouse/spine.jpg",
       "label": "games/glasshouse/label.jpg",
       "back": "games/glasshouse/back.jpg",
@@ -41,7 +41,7 @@
       "banner": "games/glasshouse/banner.jpg",
       "color": "#7fb3c8",
       "color2": "#28465a",
-      "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below, before your breath fogs it over again and the bus pulls away. Works on phone and laptop."
+      "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below before the fog comes back and the bus pulls away. Ride routes through markets, theatres, the seafront and snow, and fill your sketchbook. Works on phone and laptop."
     },
     {
       "id": "soon-3",

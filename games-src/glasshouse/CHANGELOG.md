@@ -1,5 +1,15 @@
 # Glasshouse changelog (newest first)
 
+## 0.2.0 (10 Dec 2026)
+- Bus routes of 4-5 stops; ticket grows from 3 to 5 things. N1 unlocks N2 (Seafront), then N3 (First Snow).
+- Four streets: high street, night market (stalls, string lights), theatre row (marquee bulbs, posters), seafront (sea, moon, pier).
+- Weather: drizzle, rain, downpour, snow (snow on ledges, flakes on the glass).
+- New things to spot: fox, busker, phone, couple under one umbrella, taxi with light on, cyclist, seagull, snowman, newspaper reader. Some move.
+- Rare sightings (never on the ticket): owl, ghost, dancer, runaway balloon, dolphin, robin.
+- Sketchbook of everything spotted.
+- Smooth wipe edges; fog quicker at later stops; first-time hints; no text highlighting on iPhone taps (SVG icons for buttons).
+- Anonymous play data: one record per ride (stops, what was found, time, taps, wrong taps, wipe distance, input type, screen size) saved to the test artifact's database. Nothing is collected on the website.
+
 ## 0.1.1 (10 Dec 2026)
 - Drips now look like clear water instead of black specks, and there are fewer of them.
 - Things you need to find never sit right at the edge of the window or behind your ticket.
