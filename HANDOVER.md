@@ -1,6 +1,6 @@
 # Claude Games: full handover
 
-Last updated: 2026-12-10 15:40 UTC (handover doc v1.0)
+Last updated: 2026-12-10 15:40 UTC (handover doc v1.1)
 
 This document lets any AI or developer take over Wes's "Claude Games" website with no other context. Read it top to bottom once, then use the "First hour" checklist (section 16). Where this document and the repo disagree, the repo (newest branch) is the truth; fix this document.
 
@@ -8,7 +8,7 @@ This document lets any AI or developer take over Wes's "Claude Games" website wi
 1. `HANDOVER.md` in the repo root (branch `docs/handover` until Wes merges it to `main`; after that, on whichever branch you are working, merged with your next publish).
 2. `/mnt/project-files/HANDOVER.md` in the Claude project's shared folder (the failsafe, always current, never waits for a publish).
 
-Never write secrets (backend read key, tokens, passwords) into this file. Say *where* they are kept instead.
+Never write secrets (backend read key, tokens, passwords) into this file. **Keys, account names and private links live only in the Claude project's private files: `/mnt/project-files/SECRETS.md`** (never in the repo). If you can't reach that file, ask Wes.
 
 ---
 
@@ -261,7 +261,8 @@ Build to section 3 rules → `public/games/<id>/` with index.html + all art → 
 
 ## 10. Backend (Google Apps Script on account claudebackend0)
 
-- Status: **code written, NOT deployed.** Branch `infra/backend`. Wes must do `tools/backend/SETUP.md` signed in as the dedicated Google account **claudebackend0** (Claude can't sign in): paste `tools/backend/Code.gs` into a new Apps Script project, run `setup()` (logs a Drive folder, spreadsheet and a READ KEY), Deploy > Web app, Execute as Me, Access Anyone, send Claude the `/exec` URL and read key.
+- Status (2026-12-10 15:47 UTC): **Wes ran setup() and deployed the web app.** URL, deployment ID, Drive folder, spreadsheet and READ KEY are in `/mnt/project-files/SECRETS.md`. Next: put the URL into games.json (`backend`, `captures`, `usage`) on the release, then test each endpoint. Code on branch `infra/backend`.
+- Original setup steps, for a rebuild: Wes must do `tools/backend/SETUP.md` signed in as the dedicated Google account **claudebackend0** (Claude can't sign in): paste `tools/backend/Code.gs` into a new Apps Script project, run `setup()` (logs a Drive folder, spreadsheet and a READ KEY), Deploy > Web app, Execute as Me, Access Anyone, send Claude the `/exec` URL and read key.
 - After that: put the URL in games.json top-level `backend`, `captures`, `usage`; store URL + read key location in project memory (`/channel_private/backend.md`), **never in the repo or this file**.
 - Updating the script: paste, save, Deploy > Manage deployments > edit > New version (URL stays). Never "New deployment" (URL changes).
 - Endpoints (all POST `Content-Type: text/plain` JSON to avoid CORS preflight): `capture` {game, version, data:dataURL ≤2 MB}, `usage` {game, version, session, platform, data ≤40 KB}, `feedback` {game, version, platform, text ≤2000}, `suggest` {name, text, platforms}, `vote` {kind vouch|interest, id, session}. GETs: `?limit=120[&game=id]` captures list; `?action=votes`; export needs the read key.
@@ -296,7 +297,7 @@ Build to section 3 rules → `public/games/<id>/` with index.html + all art → 
 
 ## 14. Roadmap and open items (priority order as Wes set it)
 
-1. Wes: deploy the backend (SETUP.md) and send URL + read key; enable GitHub Pages after the workflow reaches main.
+1. Backend deployed (15:47 UTC); wire its URL into games.json. GitHub Pages switch in progress (Wes enables Settings > Pages after the workflow reaches main).
 2. Next hard publish (when Wes says): hub 3.2.2, infra/backend, Exo 2.1.1, Flood your town 0.1.0, ideas batch-5, this HANDOVER.md. Fix the preview builder for the new hub location first and soft publish to check.
 3. Per-game captures + usage + feedback, one game at a time (BACKEND.md).
 4. Exo Core wishlist (6.1). Exo is the main focus.
@@ -335,4 +336,5 @@ Build to section 3 rules → `public/games/<id>/` with index.html + all art → 
 ---
 
 ## 17. Changelog of this document
+- v1.1 (2026-12-10): backend deployed; secrets moved to private SECRETS.md.
 - v1.0 (2026-12-10): first full handover.
