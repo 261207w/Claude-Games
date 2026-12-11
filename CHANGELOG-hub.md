@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.15 (2026-12-11)
+- Flood your town 0.6.0 (night mode, giant duck). Version bump only.
+
 ## Hub v3.5.14 (2026-12-11)
 - Rattle 0.6.0 (Liar's Dice vs goblins). Version bump only.
 
