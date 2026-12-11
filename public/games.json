@@ -274,8 +274,7 @@
         "pc",
         "mobile"
       ],
-      "iterations": 1,
-      "demo": true
+      "iterations": 1
     }
   ]
 }

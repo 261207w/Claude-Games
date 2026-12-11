@@ -2,6 +2,7 @@
 
 ## Hub v3.5.4 (2026-12-11)
 - Rating fallback feedback rows now carry the live hub version (read from .setver) instead of a hard-coded "3.4.0".
+- Warhead 0.1.0 added as a full game (Wes wanted it out of demo).
 
 ## Hub v3.5.3 (2026-12-10)
 - Shared kit 1.0.1 in every game: the corner capture/feedback button is hidden by default (data-button="on" brings it back). Opt-in play data unchanged.
