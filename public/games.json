@@ -186,29 +186,6 @@
       "iterations": 5
     },
     {
-      "id": "interference",
-      "name": "Interference",
-      "tag": "Physics · make wave patterns",
-      "status": "live",
-      "path": "games/interference/",
-      "version": "0.1.1",
-      "updated": "2026-12-10T16:18:35Z",
-      "spine": "games/interference/spine.jpg",
-      "label": "games/interference/label.jpg",
-      "back": "games/interference/back.jpg",
-      "cover": "games/interference/cover.jpg",
-      "banner": "games/interference/banner.jpg",
-      "color": "#5fe3ff",
-      "color2": "#0b2a55",
-      "description": "A ripple tank in your hands. Every finger drops a wave source and the waves add up into real interference patterns: two-slit fringes, rings, and a beam you can steer. No goal, just physics you can touch.",
-      "platforms": [
-        "pc",
-        "mobile"
-      ],
-      "iterations": 2,
-      "demo": true
-    },
-    {
       "id": "afterimage",
       "name": "Afterimage",
       "tag": "Illusion · your eyes paint it",
@@ -224,29 +201,6 @@
       "color": "#ff7ad9",
       "color2": "#3a0d4a",
       "description": "Stare at the dot on a colour-flipped picture for 20 seconds. Then it turns black and white, and your own eyes paint the real colours back in. Works on your own photos too.",
-      "platforms": [
-        "pc",
-        "mobile"
-      ],
-      "iterations": 2,
-      "demo": true
-    },
-    {
-      "id": "chladni",
-      "name": "Chladni",
-      "tag": "Physics · sound makes patterns",
-      "status": "live",
-      "path": "games/chladni/",
-      "version": "0.1.1",
-      "updated": "2026-12-10T16:18:36Z",
-      "spine": "games/chladni/spine.jpg",
-      "label": "games/chladni/label.jpg",
-      "back": "games/chladni/back.jpg",
-      "cover": "games/chladni/cover.jpg",
-      "banner": "games/chladni/banner.jpg",
-      "color": "#ffcf6b",
-      "color2": "#3b2a10",
-      "description": "Sand on a vibrating metal plate. Slide the note, find a resonance, and the sand leaps into the same patterns real physicists drew 200 years ago. Collect all 12 in your pattern book.",
       "platforms": [
         "pc",
         "mobile"
@@ -277,27 +231,26 @@
       "iterations": 1
     },
     {
-      "id": "spectrogram",
-      "name": "Spectrogram",
-      "tag": "Music · draw a sound",
+      "id": "listening-post",
+      "name": "Listening Post",
+      "tag": "Radio telescope · aim, tune, decode",
       "status": "live",
-      "path": "games/spectrogram/",
+      "path": "games/listening-post/",
+      "cover": "games/listening-post/cover.jpg",
+      "banner": "games/listening-post/banner.jpg",
+      "spine": "games/listening-post/spine.jpg",
+      "label": "games/listening-post/label.jpg",
+      "back": "games/listening-post/back.jpg",
+      "color": "#ffc46b",
+      "color2": "#57e3d2",
+      "description": "Night shift at an old radio telescope. Swing the dishes onto a signal, tune the receiver until the sand dances into a pattern, then watch a real spectrum analyser pull a picture out of the sound. 25 real radio signals to log, a mystery told across nights, upgrades and styles. Made from three demos: Spectrogram, Chladni and Interference.",
       "version": "0.1.0",
-      "updated": "2026-12-11T01:27:20Z",
-      "spine": "games/spectrogram/spine.jpg",
-      "label": "games/spectrogram/label.jpg",
-      "back": "games/spectrogram/back.jpg",
-      "cover": "games/spectrogram/cover.jpg",
-      "banner": "games/spectrogram/banner.jpg",
-      "color": "#ffb347",
-      "color2": "#2a1340",
-      "description": "Paint a picture and press Play: you hear it, and a real spectrum analyser draws your picture back out of the sound. Hide a secret message in a link or a .wav and send it to a friend.",
+      "updated": "2026-12-11T15:45:15Z",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 1,
-      "demo": true
+      "iterations": 4
     }
   ]
 }

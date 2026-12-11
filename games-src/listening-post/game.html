@@ -1,0 +1,130 @@
+<div id="hud" aria-live="polite"><span id="hNight">Night 1</span><i class="sep"></i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a12 12 0 0 1 16 0M7 14.5a7.5 7.5 0 0 1 10 0M10 11a3 3 0 0 1 4 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg><b id="hData">0</b></div>
+<div id="steps" aria-hidden="true"><span data-s="sky">Aim</span><i></i><span data-s="tune">Tune</span><i></i><span data-s="dec">Decode</span></div>
+
+<div class="ui" id="skyUI">
+  <div id="meter"><div class="mlabel"><span id="mName">Drag across the sky to aim</span><b id="mPct"></b></div><div class="mbar"><i id="mFill"></i><i id="mLock"></i></div></div>
+  <div id="spreadRow" class="slrow" hidden><span>Spread</span><input type="range" id="spread" min="0" max="100" value="0" aria-label="Antenna spread"></div>
+  <div class="row tight">
+    <button id="bCat" aria-label="Catalogue"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Log</button>
+    <button id="bStation" aria-label="Station upgrades"><svg class="i" viewBox="0 0 24 24"><path d="M5 20l7-16 7 16M8 13h8M12 4v4"/></svg>Station</button>
+    <button id="bBench" aria-label="Test bench"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg>Bench</button>
+    <button id="bNext" hidden aria-label="Skip to next night"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg>Next night</button>
+  </div>
+</div>
+
+<div class="ui" id="tuneUI">
+  <div id="readout"><b id="hz">220 Hz</b><span id="hint"></span><span id="res">quiet</span></div>
+  <input type="range" id="freq" min="0" max="1000" value="80" aria-label="Receiver tuning">
+  <div class="mbar thin"><i id="tFill"></i></div>
+  <div class="row tight"><button id="tBack" aria-label="Back to the sky"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Sky</button><button id="dn" aria-label="Tune lower">−</button><button id="up" aria-label="Tune higher">+</button><button id="bBook" hidden>Plate book <span id="cnt"></span></button></div>
+</div>
+
+<div id="decUI">
+  <div class="panel" id="pDec"><div class="plabel"><b id="dTitle">Decoder</b><span id="dClar"></span></div></div>
+  <div class="row tight" id="decRow"><button id="dPlay" aria-label="Play again"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Replay</button><button id="dDone" class="pri" disabled>Log it</button></div>
+</div>
+
+<div id="txUI">
+  <div id="txMsg" hidden></div>
+  <div id="panels">
+    <div class="panel" id="pPaint"><div class="plabel"><b>Transmitter</b><span>time →  pitch ↑</span></div><div id="secret" hidden><div><b>A secret sound</b><span>Someone hid a picture in this sound. Press Play and watch the analyser.</span></div></div></div>
+    <div class="panel" id="pHear"><div class="plabel"><b>What the analyser hears</b><span id="clarity"></span></div></div>
+  </div>
+  <div id="bar" role="toolbar" aria-label="Transmitter tools">
+    <button class="tool" id="tExit" aria-label="Leave the transmitter"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><small>Back</small></button>
+    <button class="tool on" id="tBrush" aria-label="Brush (tap again to change size)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20c3 0 5-2 5-4.5S7 12 9 10l8-7 4 4-7 8c-2 2-2.5 0-5 0"/></svg><small id="bSize">Brush M</small></button>
+    <button class="tool" id="tErase" aria-label="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="M7 21h12M5 15l9-11 6 5-9 11H7z"/></svg><small>Erase</small></button>
+    <button class="tool" id="tStamp" aria-label="Stamps and text"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><small>Stamp</small></button>
+    <button class="tool" id="tUndo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><small>Undo</small></button>
+    <button class="tool" id="tClear" aria-label="Clear"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><small>Clear</small></button>
+    <button class="tool" id="tShare" aria-label="Share"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><small id="shareLbl">Share</small></button>
+    <button class="tool pri" id="tPlay" aria-label="Play"><svg class="i" id="playIco" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><small id="playLbl">Play</small></button>
+  </div>
+</div>
+
+<div class="ui" id="ripUI">
+  <div class="row tight">
+    <button id="rExit" aria-label="Leave the ripple tank"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <button id="rClear">Clear</button><button id="rPreset">Preset</button><button id="rWave">Wave: M</button><button id="rView">View: ripples</button>
+  </div>
+</div>
+<div id="rcur" aria-hidden="true"></div>
+<div id="coach" hidden></div>
+
+<div class="layer" id="resultL"><div class="card">
+  <div class="kick" id="rKick">NEW SIGNAL</div>
+  <h2 id="rName" style="margin:4px 0 2px">?</h2>
+  <div class="chip" id="rCat"></div>
+  <div class="rimg"><canvas id="rImg" width="256" height="128"></canvas></div>
+  <div class="stars" id="rStars"></div>
+  <p id="rLine" class="tag" style="margin:6px 0"></p>
+  <p id="rBlurb" class="blurb"></p>
+  <div class="row"><button class="pri" id="rGo">Back to the sky</button><button id="rReply" hidden>Paint a reply</button></div>
+</div></div>
+
+<div class="layer" id="catL"><div class="card wide">
+  <h2 style="margin:0">Signal log</h2>
+  <p class="tag" id="catSum" style="margin:4px 0 10px"></p>
+  <div class="tabs" role="tablist"><button data-tab="nature" class="on">Nature</button><button data-tab="human">Human</button><button data-tab="mystery">Mystery</button></div>
+  <div id="catGrid"></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+
+<div class="layer" id="entryL"><div class="card">
+  <div class="chip" id="eCat"></div>
+  <h2 id="eName" style="margin:6px 0 8px"></h2>
+  <div class="rimg"><canvas id="eImg" width="256" height="128"></canvas></div>
+  <div class="eRow"><canvas id="ePlate" width="96" height="96"></canvas><div id="eFacts"></div></div>
+  <p id="eBlurb" class="blurb"></p>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+
+<div class="layer" id="stationL"><div class="card wide">
+  <h2 style="margin:0">Station</h2>
+  <p class="tag" style="margin:4px 0 10px">Spend data on better kit. <b class="amber" id="stData"></b></p>
+  <div class="tabs" role="tablist"><button data-stab="up" class="on">Upgrades</button><button data-stab="style">Styles</button></div>
+  <div id="stBody"></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+
+<div class="layer" id="benchL"><div class="card">
+  <h2 style="margin:0">Test bench</h2>
+  <p class="tag" style="margin:4px 0 12px">The station's spare kit. No signals, no score, just toys.</p>
+  <div class="bench">
+    <button id="bTx"><svg class="i" viewBox="0 0 24 24"><path d="M4 20c3 0 5-2 5-4.5S7 12 9 10l8-7 4 4-7 8c-2 2-2.5 0-5 0"/></svg><span><b>Transmitter</b><small>Paint a picture into a sound. Send a secret link.</small></span></button>
+    <button id="bRip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/></svg><span><b>Ripple tank</b><small>Drop wave sources and watch them add up.</small></span></button>
+    <button id="bPlate"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12c4-4 12 4 16 0M12 4c-4 4 4 12 0 16"/></svg><span><b>Sand plate</b><small>Hunt the 12 resonances of the receiver plate.</small></span></button>
+  </div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+
+<div class="layer" id="nightL"><div class="card">
+  <div class="kick">DAWN</div>
+  <h2 id="nTitle" style="margin:4px 0 8px">Night 1 complete</h2>
+  <div id="nList"></div>
+  <p class="tag" id="nLine"></p>
+  <div class="row"><button id="nStation">Station</button><button class="pri" id="nGo">Start night 2</button></div>
+</div></div>
+
+<div class="layer" id="storyL"><div class="card">
+  <div class="kick" id="sKick">THE LISTENING POST</div>
+  <h2 id="sTitle" style="margin:6px 0 8px"></h2>
+  <p id="sText" class="blurb"></p>
+  <div class="row"><button class="pri" id="sGo" data-close>OK</button></div>
+</div></div>
+
+<div class="layer" id="bookL"><div class="card"><h2 style="margin:0">Plate book</h2><p class="tag" style="margin:4px 0 10px">Hold a note on a resonance until the sand settles to collect it.</p><div id="pages"></div><div class="row"><button data-close>Close</button></div></div></div>
+
+<div class="layer" id="stampL"><div class="card">
+  <h2 style="margin:0 0 6px">Stamps</h2>
+  <p class="tag" style="margin:0 0 10px">Hide words or shapes in the sound.</p>
+  <div class="txtrow"><input id="txt" maxlength="12" placeholder="Type a message" aria-label="Message to hide" autocomplete="off"><button class="pri" id="txtGo">Stamp</button></div>
+  <div id="stamps"></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+<div class="layer" id="shareL"><div class="card">
+  <h2 style="margin:0 0 6px">Share your sound</h2>
+  <p class="tag" style="margin:0 0 12px">A secret link hides your picture: your friend only sees it when they press Play. The .wav file works in any spectrogram app too.</p>
+  <div class="row col"><button class="pri" id="sLink">Copy secret link</button><button id="sWav">Save sound (.wav)</button><button id="sPng">Save picture</button></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>

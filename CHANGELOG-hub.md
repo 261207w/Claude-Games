@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.12 (2026-12-11)
+- Listening Post 0.1.0 replaces three demos (Spectrogram, Chladni, Interference merged into one game). Old demo links forward to it.
+
 ## Hub v3.5.11 (2026-12-11)
 - Rattle 0.5.0 (Yatzy score card, custom dice colours). Version bump only.
 
