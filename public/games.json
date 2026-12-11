@@ -253,6 +253,29 @@
       ],
       "iterations": 2,
       "demo": true
+    },
+    {
+      "id": "warhead",
+      "name": "Warhead",
+      "tag": "Sandbox · your face is an island",
+      "status": "live",
+      "path": "games/warhead/",
+      "cover": "games/warhead/cover.jpg",
+      "banner": "games/warhead/banner.jpg",
+      "spine": "games/warhead/spine.jpg",
+      "label": "games/warhead/label.jpg",
+      "back": "games/warhead/back.jpg",
+      "color": "#ff7a3d",
+      "color2": "#2ec4b6",
+      "description": "Turn your own face (scanned on your device, never uploaded) or a silly cartoon head into an island in the sea. Drop toy bombs that blast real craters, try to sink it in the Sink it! challenge, or plant a park with trees, paths, benches and lamps. Weather, day and night. Works on phone and laptop.",
+      "version": "0.1.0",
+      "updated": "2026-12-11T01:12:20Z",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1,
+      "demo": true
     }
   ]
 }

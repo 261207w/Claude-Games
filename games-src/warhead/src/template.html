@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Warhead">
+<meta name="theme-color" content="#0b2a3f">
+<link rel="apple-touch-icon" href="cover.jpg">
+<title>Warhead</title>
+<meta name="claude:search" content="Warhead is a cartoon island sandbox: your own face (scanned on your device) or a silly cartoon head becomes an island poking out of the sea. Drop toy bombs that carve craters, or plant a park with trees, paths, benches and lamps. Weather, day and night, and a Sink it challenge.">
+<!--THUMB-->
+<script src="cg-kit.js" data-game="warhead" data-version="__VERSION__" data-pos="tr"></script>
+<style>
+/* VOICE cheeky toy. IDEA a giant face-island in a bath-toy sea. COLOUR sea navy, coral orange, sunny yellow, teal. TYPE rounded heavy. */
+:root{--ink:#fff8ee;--dim:#bcd3e0;--panel:rgba(9,32,48,.78);--line:rgba(255,255,255,.14);--acc:#ff7a3d;--sun:#ffd23f;--teal:#2ec4b6;--bad:#ff5d6c;color-scheme:dark;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b2a3f;color:var(--ink);font:600 15px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button,.btn{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1.5px solid var(--line);border-radius:14px;min-height:44px;min-width:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .12s,background .15s}
+button:active,.btn:active{transform:scale(.96)}
+@media (hover:hover){button:hover,.btn:hover{background:rgba(255,255,255,.18)}}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#ff9a52,#f2551f)!important;border-color:#ffb27f!important;color:#fff;box-shadow:0 4px 0 #a8360f,0 10px 24px rgba(242,85,31,.35);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.pri:active{box-shadow:0 1px 0 #a8360f}
+.sec{background:linear-gradient(180deg,#3dd8c8,#1a9f93)!important;border-color:#7fece0!important;color:#062a27;box-shadow:0 4px 0 #0e6b62}
+.big{font-size:20px;min-height:58px;padding:10px 28px;border-radius:18px}
+.scr{position:fixed;inset:0;display:none;z-index:10}
+.scr.on{display:block}
+.glass{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+/* title */
+#title .wrap{position:absolute;left:0;right:0;top:calc(var(--st) + 4vh);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 16px}
+.logo{font-weight:900;font-size:clamp(52px,14vw,124px);letter-spacing:.02em;line-height:.95;transform:rotate(-4deg);display:flex;align-items:center;gap:.12em;
+  color:#ffd23f;background:linear-gradient(180deg,#fff27a 10%,#ffb02e 55%,#ff6a2a 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 0 #6b1d06) drop-shadow(0 0 2px #6b1d06) drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.logo svg{width:.8em;height:.8em;flex:none;-webkit-text-fill-color:initial;animation:wob 1.8s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(10deg) translateY(-3px)}}
+.spark{animation:spk .25s steps(2) infinite}@keyframes spk{50%{opacity:.3;transform:scale(.7)}}
+.tag{font-size:clamp(14px,3.6vw,18px);color:#eaf7ff;text-shadow:0 2px 6px rgba(0,0,0,.6);text-align:center;max-width:520px}
+#title .menu{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 22px);display:flex;flex-direction:column;gap:12px;align-items:center;width:min(360px,calc(100% - 32px))}
+#title .menu .row{display:flex;gap:10px;width:100%}
+#title .menu .row>*{flex:1}
+#title .menu .big{width:100%}
+.tapme{position:absolute;left:50%;transform:translateX(-50%);color:#fff;opacity:.75;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none;white-space:nowrap}
+.ver{flex-direction:column;gap:0;line-height:1.1;padding:6px 12px;background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.5)}
+.ver span:first-child{font-weight:900;color:var(--sun)}.ver span:last-child{font-size:11px;color:var(--dim)}
+/* top bar */
+.bar{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);display:flex;align-items:center;gap:8px;z-index:6;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar .sp{flex:1;pointer-events:none}
+.ico{width:48px;height:48px;padding:0;font-size:22px;border-radius:14px;background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs{display:flex;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:3px;gap:3px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs button{border:0;border-radius:12px;background:transparent;min-height:40px;padding:6px 12px;white-space:nowrap}
+.tabs button.on{background:linear-gradient(180deg,#ff9a52,#f2551f);color:#fff}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;font-size:14px}
+.meter{width:70px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#2ec4b6,#ffd23f);border-radius:6px;transition:width .4s}
+.meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ff5d6c}
+/* tray */
+.tray{position:absolute;left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);bottom:calc(var(--sb) + 10px);display:flex;justify-content:center;z-index:6;pointer-events:none}
+.tray .in{pointer-events:auto;display:flex;gap:6px;padding:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;border-radius:20px;scroll-snap-type:x proximity}
+.tray .in::-webkit-scrollbar{display:none}
+.tool{flex:none;width:66px;height:70px;flex-direction:column;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid transparent;scroll-snap-align:center}
+.tool .e{font-size:26px;line-height:1}.tool .n{font-size:11px;color:var(--dim);white-space:nowrap}.tool .c{font-size:10px;color:var(--sun)}
+.tool.on{border-color:var(--sun);background:rgba(255,210,63,.18)}.tool.on .n{color:#fff}
+.tool:disabled{opacity:.35}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 104px);z-index:7;padding:10px 16px;border-radius:14px;background:rgba(5,20,32,.86);border:1.5px solid var(--line);max-width:min(92vw,520px);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;font-size:14px}
+.toast.on{opacity:1}
+/* modals */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,12,20,.55);padding:calc(var(--st) + 12px) calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px)}
+.modal.on{display:flex}
+.card{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.card h2{margin:0;font-size:22px;font-weight:900;padding:16px 18px 8px;display:flex;align-items:center;gap:10px}
+.card .body{overflow:auto;padding:4px 18px 12px;flex:1;-webkit-overflow-scrolling:touch}
+.card .foot{display:flex;gap:8px;padding:12px 18px 16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.set>label,.set>span{color:#e9f3f8}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:40px;padding:6px 11px;font-size:14px;border-radius:11px}
+.seg button.on{background:var(--teal);color:#05221f;border-color:#7fece0}
+.sw{width:58px;height:34px;border-radius:20px;padding:0;background:rgba(255,255,255,.15);position:relative;min-height:34px}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--teal)}.sw.on::after{left:28px}
+input[type=range]{width:160px;accent-color:var(--acc);height:34px}
+.menuList{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.menuList>*{width:100%;min-height:52px;font-size:17px}
+.note{font-size:13px;color:var(--dim);font-weight:500}
+.cl h3{margin:14px 0 4px;color:var(--sun);font-size:16px}.cl ul{margin:0;padding-left:20px;font-weight:500;color:#dfeaf0}.cl li{margin:3px 0}
+/* picker */
+#pick .head{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);display:flex;align-items:center;gap:10px}
+#pick .head h1{margin:0;font-size:22px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#pick .info{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 196px);text-align:center;width:min(520px,92vw);text-shadow:0 2px 8px rgba(0,0,0,.7);pointer-events:none}
+#pick .info b{display:block;font-size:24px;font-weight:900}
+#pick .info span{color:#e6f4fb;font-weight:500}
+#pick .strip{position:absolute;left:calc(var(--sl));right:calc(var(--sr));bottom:calc(var(--sb) + 84px);display:flex;gap:10px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+#pick .strip::-webkit-scrollbar{display:none}
+.isl{flex:none;width:96px;height:100px;flex-direction:column;gap:4px;border-radius:18px;background:var(--panel);padding:6px;scroll-snap-align:center;font-size:12px;line-height:1.1;text-align:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.isl .e{font-size:34px;line-height:1}
+.isl.on{border-color:var(--sun);background:rgba(60,45,10,.85);box-shadow:0 0 0 2px var(--sun)}
+#pick .go{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 16px);display:flex;gap:10px;width:min(520px,calc(100% - 24px))}
+#pick .go>*{flex:1;white-space:nowrap}
+/* scan */
+#scan .card{width:min(640px,100%)}
+.cam{position:relative;width:100%;aspect-ratio:4/3;max-height:52vh;background:#071a26;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .msg{position:relative;z-index:2;padding:16px;text-align:center;color:#dfeaf0;font-weight:600}
+.oval{position:absolute;left:50%;top:50%;width:46%;height:78%;transform:translate(-50%,-50%);border:3px dashed rgba(255,210,63,.8);border-radius:50%;z-index:2;pointer-events:none;display:none}
+.priv{display:flex;gap:10px;align-items:flex-start;background:rgba(46,196,182,.12);border:1px solid rgba(46,196,182,.4);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:13px;font-weight:500}
+.stars{font-size:40px;letter-spacing:4px;color:var(--sun);text-align:center;text-shadow:0 3px 0 #8a5a00}
+.bigstat{font-size:44px;font-weight:900;text-align:center;margin:4px 0}
+#loading{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#16557a,#0b2a3f);transition:opacity .5s}
+#loading .logo{font-size:64px}
+#loading.off{opacity:0;pointer-events:none}
+.spin{width:36px;height:36px;border:4px solid rgba(255,255,255,.2);border-top-color:var(--sun);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+@media (max-height:500px){
+  #title .wrap{top:calc(var(--st) + 8px)} .logo{font-size:54px} .tag{display:none}
+  #title .menu{left:auto;right:calc(var(--sr) + 16px);transform:none;bottom:calc(var(--sb) + 12px);width:300px;gap:8px}
+  #title .menu .big{min-height:50px;font-size:18px}
+  #pick .info{bottom:auto;top:calc(var(--st) + 64px);left:calc(var(--sl) + 16px);transform:none;text-align:left;width:40vw}
+  #pick .strip{bottom:calc(var(--sb) + 76px)} #pick .go{bottom:calc(var(--sb) + 10px)}
+  .toast{bottom:calc(var(--sb) + 96px)}
+  .cam{max-height:44vh}
+  .isl{width:82px;height:74px;font-size:11px}.isl .e{font-size:24px}
+  #pick .info b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Island view"></canvas>
+<div id="loading"><div class="logo">WARHEAD</div><div class="spin"></div><div class="note" id="loadMsg">Building the sea…</div></div>
+
+<section class="scr" id="title">
+  <div class="wrap">
+    <div class="logo" aria-label="Warhead"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="38" r="22" fill="#1d2430"/><circle cx="20" cy="30" r="6" fill="#4a5568"/><rect x="34" y="12" width="12" height="10" rx="2" transform="rotate(35 40 17)" fill="#4a5568"/><path d="M44 12 q6 -8 12 -4" stroke="#c9a06a" stroke-width="3" fill="none"/><g class="spark" style="transform-origin:57px 8px"><circle cx="57" cy="8" r="5" fill="#ffd23f"/><circle cx="57" cy="8" r="2.5" fill="#fff"/></g></svg>WARHEAD</div>
+    <div class="tag">Your face becomes an island. Blow it up with toy bombs, or turn it into a park.</div>
+  </div>
+  <div class="menu">
+    <div class="tapme" style="bottom:calc(100% + 10px)">Tap the island to drop a bomb</div>
+    <button class="pri big" id="bPlay">Play</button>
+    <div class="row"><button class="sec" id="bScan">📷 My face</button><button id="bSet">⚙️ Settings</button></div>
+    <div class="row"><button class="ver" id="verT"><span>v__VERSION__</span><span>View changelog</span></button><a class="btn" id="hubT" href="../../">← Games hub</a></div>
+  </div>
+</section>
+
+<section class="scr" id="pick">
+  <div class="head"><button class="ico" id="pkBack" aria-label="Back">←</button><h1>Choose an island</h1></div>
+  <div class="info"><b id="pkName">Big Nose Bertie</b><span id="pkBlurb"></span></div>
+  <div class="strip" id="strip"></div>
+  <div class="go"><button class="sec big" id="goSand">🏝️ Sandbox</button><button class="pri big" id="goSink">🎯 Sink it!</button></div>
+</section>
+
+<section class="scr" id="game">
+  <div class="bar">
+    <button class="ico" id="gMenu" aria-label="Menu">☰</button>
+    <button class="ico" id="gUndo" aria-label="Undo">↶</button>
+    <span class="sp"></span>
+    <div class="tabs" id="tabs"><button id="tBomb" class="on">💣 Bombs</button><button id="tGard">🌱 Garden</button></div>
+    <div class="chip" id="sink" style="display:none"><span id="sLeft">Land 100%</span><span class="meter"><i id="sBar"></i><b id="sGoal"></b></span><span id="sCoins">💰 40</span></div>
+    <span class="sp"></span>
+  </div>
+  <div class="chip" id="park" style="position:absolute;top:calc(var(--st) + 66px);left:50%;transform:translateX(-50%);display:none;z-index:5;font-size:13px"></div>
+  <div class="tray"><div class="in glass" id="tray"></div></div>
+  <div class="toast" id="toast"></div>
+</section>
+
+<section class="scr" id="scan">
+  <div class="modal on" style="background:rgba(2,12,20,.4)"><div class="card glass">
+    <h2>📷 Make an island of your face</h2>
+    <div class="body">
+      <div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><div class="oval" id="oval"></div><div class="msg" id="camMsg">Look straight at the camera, chin level, in good light.</div></div>
+      <div class="priv"><span>🔒</span><span>Everything happens on this device. Your camera picture is never uploaded or shared, and face islands are never sent to Claude Games. You can forget your face any time in Settings.</span></div>
+    </div>
+    <div class="foot"><button id="scBack">Back</button><span style="flex:1"></span><button id="scPhoto">🖼️ Pick a photo</button><button class="pri" id="scCam">Use camera</button><button class="pri" id="scSnap" style="display:none">📸 Scan now</button></div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div></div>
+</section>
+
+<div class="modal" id="mMenu"><div class="card glass" style="width:min(380px,100%)">
+  <h2>Paused</h2>
+  <div class="body"><div class="menuList">
+    <button class="pri" id="mResume">Resume</button>
+    <button id="mIsland">🏝️ Change island</button>
+    <button id="mReset">🔄 Reset this island</button>
+    <button id="mSet">⚙️ Settings</button>
+    <button id="mKit">📸 Save picture / feedback</button>
+    <button id="mTitle">Title screen</button>
+    <a class="btn hubL" href="../../">← Back to games hub</a>
+  </div></div>
+</div></div>
+
+<div class="modal" id="mSettings"><div class="card glass">
+  <h2>⚙️ Settings</h2>
+  <div class="body">
+    <div class="set"><span>Island look</span><div class="seg" data-k="look"><button data-v="land">Land</button><button data-v="mix">Mix</button><button data-v="photo">Face picture</button></div></div>
+    <div class="set"><span>Time of day</span><div class="seg" data-k="time"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div></div>
+    <div class="set"><span>Weather</span><div class="seg" data-k="weather"><button data-v="clear">Clear</button><button data-v="cloudy">Cloudy</button><button data-v="rain">Rain</button><button data-v="storm">Storm</button><button data-v="snow">Snow</button></div></div>
+    <div class="set"><span>Lightning can hit the island</span><button class="sw" data-sw="zap" aria-label="Lightning hits"></button></div>
+    <div class="set"><span>Face height</span><input type="range" id="sHeight" min="0.5" max="1.8" step="0.1"></div>
+    <div class="set"><span>Eyes become lakes</span><button class="sw" data-sw="eyeLakes" aria-label="Eye lakes"></button></div>
+    <div class="set"><span>Detail</span><div class="seg" data-k="quality"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
+    <div class="set"><span>Sound effects</span><button class="sw" data-sw="sfx" aria-label="Sound effects"></button></div>
+    <div class="set"><span>Music</span><button class="sw" data-sw="music" aria-label="Music"></button></div>
+    <div class="set"><span>Camera shake</span><button class="sw" data-sw="shake" aria-label="Camera shake"></button></div>
+    <div class="set"><span>My face</span><button id="forget">Forget my face</button></div>
+    <p class="note">Face height, eye lakes and detail rebuild the island (your bombing and garden on it are cleared).</p>
+  </div>
+  <div class="foot"><button class="ver" id="verS"><span>v__VERSION__</span><span>View changelog</span></button><a class="btn hubL" href="../../">← Games hub</a><span style="flex:1"></span><button class="pri" id="setDone">Done</button></div>
+</div></div>
+
+<div class="modal" id="mLog"><div class="card glass"><h2>What's new</h2><div class="body cl" id="logBody"></div><div class="foot"><span style="flex:1"></span><button class="pri" id="logDone">Close</button></div></div></div>
+
+<div class="modal" id="mResult"><div class="card glass" style="width:min(420px,100%)">
+  <h2 id="rTitle">Island sunk!</h2>
+  <div class="body"><div class="stars" id="rStars">★★★</div><div class="bigstat" id="rPct">80%</div><p class="note" style="text-align:center" id="rNote"></p></div>
+  <div class="foot"><button id="rSand">Keep playing (sandbox)</button><span style="flex:1"></span><button id="rNext">Next island</button><button class="pri" id="rAgain">Try again</button></div>
+</div></div>
+
+<!--SCRIPT-->
+</body>
+</html>
