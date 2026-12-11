@@ -8,7 +8,7 @@ import { polyInfo, numberAtlas } from './poly.js';
 import { SKINS, STICKERS, todaysChallenges, dayKey } from './meta.js';
 import { Glitter, GLITTERS } from './glitter.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 const $ = id => document.getElementById(id);
 const DEV = /[?&]dev\b/.test(location.search);
 const SHOT = (location.search.match(/[?&]shot=(\w+)/) || [])[1] || '';
@@ -53,6 +53,13 @@ const TYPES = [
   { id: 'block', name: 'Wood blocks', m: 0.6, r: 0.45, b: 1.7, f: 0.6, e: 0.4, snd: 'wood', dot: ['#c98d52'] },
   { id: 'coin', name: 'Coins', m: 0.3, r: 0.4, b: 0.15, f: 0.4, e: 0.3, snd: 'coin', dot: ['#f2c14e'] },
   { id: 'duck', name: 'Rubber ducks', m: 0.3, r: 0.45, b: 2.5, f: 0.7, e: 0.5, snd: 'duck', dot: ['#ffd23f'] },
+  // toy box pack: low-poly toys modelled right here in code (no downloads, no licences to worry about)
+  { id: 'pawn', name: 'Chess pawns', m: 0.4, r: 0.35, b: 1.2, f: 0.5, e: 0.45, snd: 'wood', dot: ['#f1e4cc', '#2b2522'], toy: true },
+  { id: 'car', name: 'Toy cars', m: 0.5, r: 0.4, b: 0.9, f: 0.35, e: 0.4, snd: 'plastic', dot: ['#ff4f6d', '#3fb6ff'], toy: true },
+  { id: 'crayon', name: 'Crayons', m: 0.15, r: 0.3, b: 1.1, f: 0.5, e: 0.3, snd: 'wood', dot: ['#7ae06b', '#b27dff'], toy: true },
+  { id: 'gummy', name: 'Gummy bears', m: 0.12, r: 0.25, b: 0.8, f: 0.9, e: 0.25, snd: 'rubber', dot: ['#ff6b6b', '#ffd23f'], toy: true },
+  { id: 'domino', name: 'Dominoes', m: 0.3, r: 0.3, b: 0.7, f: 0.3, e: 0.35, snd: 'plastic', dot: ['#f4efe3'], toy: true },
+  { id: 'brick', name: 'Toy bricks', m: 0.2, r: 0.35, b: 1.5, f: 0.5, e: 0.4, snd: 'plastic', dot: ['#ffd23f', '#3fb6ff'], toy: true },
 ];
 const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const PRESETS = [
@@ -63,6 +70,7 @@ const PRESETS = [
   { id: 'adv', name: 'Adventurer', sub: 'd6, d8, d12 and d20', c: { die: 2, d8: 1, d12: 1, d20: 1 } },
   { id: 'pond', name: 'Duck pond', sub: 'Liquid on, ducks float', c: { duck: 4, pong: 3, coin: 4 }, liquid: true },
   { id: 'globe', name: 'Snow globe', sub: 'Shake the snow', c: { duck: 1, marble: 4, coin: 2 }, liquid: true, glitter: 'snow' },
+  { id: 'toys', name: 'Toy box', sub: 'Pawns, cars, crayons', c: { pawn: 3, car: 2, crayon: 4, gummy: 4, domino: 3, brick: 3 } },
   { id: 'goblin', name: 'Dice goblin', sub: 'A hoard of dice', c: { die: 8, d8: 3, d12: 3, d20: 4 } },
 ];
 const MAX_OBJ = 40;
@@ -191,6 +199,17 @@ const GEO = {
   ball: new THREE.SphereGeometry(1, 28, 20),
   block: new RoundedBoxGeometry(0.9, 0.44, 0.3, 2, 0.04),
   coin: new THREE.CylinderGeometry(0.4, 0.4, 0.08, 40),
+  pawn: new THREE.LatheGeometry([[0, -0.34], [0.3, -0.34], [0.3, -0.27], [0.22, -0.22], [0.15, -0.12], [0.11, 0.06], [0.17, 0.09], [0.1, 0.12], [0.17, 0.18], [0.18, 0.25], [0.15, 0.32], [0.08, 0.36], [0, 0.37]].map(([x, y]) => new THREE.Vector2(x, y)), 14),
+  carBody: new RoundedBoxGeometry(0.8, 0.2, 0.42, 1, 0.05),
+  carCab: new RoundedBoxGeometry(0.42, 0.16, 0.36, 1, 0.05),
+  wheel: new THREE.CylinderGeometry(0.11, 0.11, 0.08, 10),
+  crayon: new THREE.CylinderGeometry(0.09, 0.09, 0.66, 6),
+  crayonTip: new THREE.ConeGeometry(0.09, 0.12, 6),
+  crayonBand: new THREE.CylinderGeometry(0.094, 0.094, 0.36, 6),
+  lowBall: new THREE.IcosahedronGeometry(1, 1),
+  domino: new THREE.BoxGeometry(0.28, 0.54, 0.1),
+  brick: new RoundedBoxGeometry(0.62, 0.24, 0.42, 1, 0.02),
+  stud: new THREE.CylinderGeometry(0.065, 0.065, 0.07, 12),
 };
 let dieMats = [], polyMats = {};
 const objs = [];
@@ -250,7 +269,21 @@ const MAT = {
   duck: new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.45 }),
   beak: new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 }),
   eye: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }),
+  glassy: new THREE.MeshStandardMaterial({ color: 0x9fd6ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.7, flatShading: true }),
+  tyre: new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.8, flatShading: true }),
+  paper: new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.9, flatShading: true }),
 };
+// domino faces: two random halves (0-6 pips each); sides plain ivory
+function dominoMats() {
+  const halfPips = { 0: [], 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: PIPS[6] };
+  const a = Math.floor(Math.random() * 7), b = Math.floor(Math.random() * 7);
+  const face = canvasTex(128, 256, (g, w, h) => {
+    g.fillStyle = '#f4efe3'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3f4b'; g.fillRect(14, h / 2 - 2, w - 28, 4);
+    g.fillStyle = '#1b1d24'; [[a, 0], [b, h / 2]].forEach(([n, oy]) => halfPips[n].forEach(([x, y]) => { g.beginPath(); g.arc(x * w, oy + y * h / 2, 11, 0, 7); g.fill(); }));
+  });
+  const fm = new THREE.MeshStandardMaterial({ map: face, roughness: 0.35 }), side = new THREE.MeshStandardMaterial({ color: 0xece5d6, roughness: 0.4 });
+  return [side, side, side, side, fm, fm];
+}
 const HUES = ['#ff4f6d', '#ffd23f', '#3fb6ff', '#7ae06b', '#b27dff', '#ff8a3d'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function makeMesh(type) {
@@ -275,6 +308,31 @@ function makeMesh(type) {
     add(GEO.ball, MAT.eye, 0.035, [0.36, 0.12, 0.33]); add(GEO.ball, MAT.eye, 0.035, [0.36, -0.12, 0.33]);
     add(GEO.ball, MAT.duck, 0.12, [-0.38, 0, 0.12]);
   }
+  if (type === 'pawn') {
+    const dark = Math.random() < 0.5, m = new THREE.MeshStandardMaterial({ color: dark ? 0x2b2522 : 0xf1e4cc, roughness: 0.35, flatShading: true });
+    add(GEO.pawn, m);
+  }
+  if (type === 'car') {
+    const paint = new THREE.MeshStandardMaterial({ color: pick(HUES), roughness: 0.25, metalness: 0.2, flatShading: true });
+    add(GEO.carBody, paint, 1, [0, -0.02, 0]); add(GEO.carCab, MAT.glassy, 1, [-0.03, 0.15, 0]);
+    for (const [x, z] of [[0.25, 0.2], [0.25, -0.2], [-0.25, 0.2], [-0.25, -0.2]]) { const w = add(GEO.wheel, MAT.tyre, 1, [x, -0.1, z]); w.rotation.x = Math.PI / 2; }
+  }
+  if (type === 'crayon') {
+    const c = pick(HUES), wax = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, flatShading: true });
+    const band = new THREE.MeshStandardMaterial({ map: stripeTex(new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.35).getStyle(), new THREE.Color(c).multiplyScalar(0.45).getStyle()), roughness: 0.85, flatShading: true });
+    add(GEO.crayon, wax); add(GEO.crayonTip, wax, 1, [0, 0.39, 0]); add(GEO.crayonBand, band, 1, [0, -0.04, 0]);
+  }
+  if (type === 'gummy') {
+    const col = new THREE.Color(pick(['#ff4f4f', '#ff9a2e', '#ffd84a', '#6fe06b', '#ffeccc', '#ff6fae'])), m = new THREE.MeshStandardMaterial({ color: col, emissive: col.clone().multiplyScalar(0.35), roughness: 0.18, transparent: true, opacity: 0.88, flatShading: true });
+    add(GEO.lowBall, m).scale.set(0.2, 0.25, 0.16); add(GEO.lowBall, m, 0.15, [0, 0.33, 0]);
+    for (const [x, y, s] of [[0.11, 0.45, 0.06], [-0.11, 0.45, 0.06], [0.19, 0.08, 0.08], [-0.19, 0.08, 0.08], [0.11, -0.22, 0.09], [-0.11, -0.22, 0.09]]) add(GEO.lowBall, m, s, [x, y, 0.02]);
+  }
+  if (type === 'domino') add(GEO.domino, dominoMats());
+  if (type === 'brick') {
+    const m = new THREE.MeshStandardMaterial({ color: pick(HUES), roughness: 0.3 });
+    add(GEO.brick, m);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) add(GEO.stud, m, 1, [(i - 1) * 0.2, 0.15, (j - 0.5) * 0.2]);
+  }
   scene.add(g); return g;
 }
 
@@ -294,13 +352,19 @@ for (const [k, n, m] of [['floor', [0, 0, 1], mFloor], ['ceil', [0, 0, -1], mWal
   world.addBody(b); planes[k] = b;
 }
 function makeBody(type) {
-  const t = TYPE[type], b = new CANNON.Body({ mass: t.m * (t.dice ? skinOf().mass || 1 : 1), material: TMAT[type], linearDamping: 0.01, angularDamping: type === 'die' || type === 'block' ? 0.03 : 0.08 });
+  const t = TYPE[type], b = new CANNON.Body({ mass: t.m * (t.dice ? skinOf().mass || 1 : 1), material: TMAT[type], linearDamping: 0.01, angularDamping: type === 'die' || type === 'block' ? 0.03 : type === 'gummy' ? 0.3 : 0.08 });
   const V = (x, y, z) => new CANNON.Vec3(x, y, z);
   if (type === 'die') b.addShape(new CANNON.Box(V(0.5, 0.5, 0.5)));
   else if (type === 'block') b.addShape(new CANNON.Box(V(0.45, 0.22, 0.15)));
   else if (t.dice) b.addShape(polyInfo(type).shape());
   else if (type === 'coin') b.addShape(new CANNON.Cylinder(0.4, 0.4, 0.08, 14));
   else if (type === 'duck') { b.addShape(new CANNON.Sphere(0.33), V(0, 0, 0)); b.addShape(new CANNON.Sphere(0.22), V(0.24, 0, 0.26)); }
+  else if (type === 'pawn') { b.addShape(new CANNON.Cylinder(0.3, 0.3, 0.12, 10), V(0, -0.28, 0)); b.addShape(new CANNON.Cylinder(0.12, 0.2, 0.3, 8), V(0, -0.07, 0)); b.addShape(new CANNON.Sphere(0.17), V(0, 0.22, 0)); }
+  else if (type === 'car') { b.addShape(new CANNON.Box(V(0.4, 0.1, 0.21)), V(0, -0.02, 0)); b.addShape(new CANNON.Box(V(0.21, 0.08, 0.18)), V(-0.03, 0.15, 0)); for (const [x, z] of [[0.25, 0.2], [0.25, -0.2], [-0.25, 0.2], [-0.25, -0.2]]) b.addShape(new CANNON.Sphere(0.11), V(x, -0.1, z)); }
+  else if (type === 'crayon') b.addShape(new CANNON.Cylinder(0.09, 0.09, 0.8, 6), V(0, 0.04, 0));
+  else if (type === 'gummy') { b.addShape(new CANNON.Sphere(0.2), V(0, 0, 0)); b.addShape(new CANNON.Sphere(0.15), V(0, 0.33, 0)); }
+  else if (type === 'domino') b.addShape(new CANNON.Box(V(0.14, 0.27, 0.05)));
+  else if (type === 'brick') { b.addShape(new CANNON.Box(V(0.31, 0.12, 0.21))); b.addShape(new CANNON.Box(V(0.27, 0.035, 0.17)), V(0, 0.15, 0)); }
   else b.addShape(new CANNON.Sphere({ marble: 0.22, bouncy: 0.36, pong: 0.32, bearing: 0.18 }[type]));
   b.kind = type;
   return b;
@@ -1086,7 +1150,7 @@ function frame(now) {
     objs.forEach((o, idx) => {
       const p = o.body.position, d = liquid.depthOf(idx), r = o.t.r;
       const sub = clamp((d - (p.z - r)) / (2 * r), 0, 1);
-      if (sub > 0.3 && o.sub <= 0.3 && o.body.velocity.length() > 4) (bump('splashes'), award('splash'), snd.splash)(clamp(p.x / (W / 2), -1, 1), Math.min(1, o.body.velocity.length() / 25));
+      if (sub > 0.3 && o.sub <= 0.3 && o.body.velocity.length() > 4) { bump('splashes'); award('splash'); snd.splash(clamp(p.x / (W / 2), -1, 1), Math.min(1, o.body.velocity.length() / 25)); }
       o.sub = sub;
       if (sub > 0) {
         const f = o.t.m * Math.min(o.t.b * sub, 4);

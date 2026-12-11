@@ -1,5 +1,9 @@
 # Rattle changelog
 
+## v0.7.0 (2026-12-11)
+- Toy box pack: six new low-poly toys, all made in code: chess pawns, toy cars (they roll on their wheels), crayons, gummy bears, dominoes (random pips) and toy bricks. Add them from the Tray, or pick the new Toy box preset.
+- Fixed a crash when something splashed hard into the liquid.
+
 ## v0.6.0 (2026-12-11)
 - New dice game: Liar's Dice against two goblins, Snag (bold) and Mudge (careful). Everyone rolls in secret. Your dice are the real ones in the tray, and theirs stay hidden. Bid on how many of a face are on the table across all dice (ones are wild), or call Liar. Whoever is wrong loses a die, and the last one with dice wins.
 - Bid with the stepper and face buttons, or on a keyboard: 2-6 picks the face, + and - change the number, Enter bids, L calls Liar.
