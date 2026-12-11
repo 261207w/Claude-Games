@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.14 (2026-12-11)
+- Rattle 0.6.0 (Liar's Dice vs goblins). Version bump only.
+
 ## Hub v3.5.13 (2026-12-11)
 - Glasshouse 0.4.0 (moments, passing buses, passenger requests). Version bump only.
 
