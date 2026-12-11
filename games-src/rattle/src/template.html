@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #tr{top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px)}
 #bc{bottom:calc(var(--sb) + 18px);left:50%;transform:translateX(-50%);align-items:center}
 #motPill{white-space:nowrap}
-#roll{height:58px;padding:0 34px;border-radius:29px;background:linear-gradient(180deg,var(--acc2),var(--acc) 55%);color:#1b0f0a;border:0;font-size:18px;font-weight:850;
+#roll{white-space:nowrap;height:58px;padding:0 34px;border-radius:29px;background:linear-gradient(180deg,var(--acc2),var(--acc) 55%);color:#1b0f0a;border:0;font-size:18px;font-weight:850;
   box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35)}
 #total{position:fixed;z-index:4;top:calc(var(--st) + 14px);left:50%;transform:translateX(-50%) translateY(-8px) scale(.9);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1);
   pointer-events:none;text-align:center;background:rgba(17,21,31,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:4px 16px 6px;min-width:64px}
@@ -50,6 +50,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   background:rgba(17,21,31,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 14px;font-size:14px;color:var(--ink);opacity:0;transition:opacity .4s;pointer-events:none}
 #toast.on{opacity:1}
 body.intro .hud,body.intro #total{display:none}
+#yzCard,#yzBar{display:none}
+body.yz #yzCard{display:inline-flex;height:58px;border-radius:29px;padding:0 20px}
+body.yz #trayBtn,body.yz #total{display:none}
+body.yz #yzBar{display:flex}
+#yzBar{position:fixed;z-index:5;top:calc(var(--st) + 66px);left:50%;transform:translateX(-50%);align-items:center;gap:10px;background:rgba(17,21,31,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 8px;width:max-content;max-width:calc(100vw - 20px)}
+#yzInfo{font-size:13px;max-width:46vw}
+#yzQuit{min-width:44px;padding:0}
+#yzSheet{position:fixed;z-index:9;left:50%;bottom:calc(var(--sb) + 10px);transform:translateX(-50%);width:min(460px,calc(100vw - 20px));max-height:calc(100% - var(--st) - var(--sb) - 140px);overflow:auto;touch-action:pan-y;background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:rise .25s}
+#yzRows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yzup{grid-column:1/-1;font-size:12px;color:var(--acc2);padding:6px 2px 0}
+.yzrow{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:0 12px;font-size:14px;text-align:left}
+.yzrow b{font-size:16px;font-variant-numeric:tabular-nums}
+.yzrow.good{border-color:var(--acc);background:rgba(255,122,89,.14)}
+.yzrow.done{opacity:.55}.yzrow.done b{color:var(--acc2)}
+.yzrow:disabled{cursor:default}
+.cpick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.cpick input{width:44px;height:44px;border:2px solid rgba(255,255,255,.2);border-radius:12px;background:none;padding:2px}
+@media (max-width:380px){#yzRows{grid-template-columns:1fr}}
 #hold,#pigBar{display:none}
 body.pig #hold{display:inline-flex;height:58px;border-radius:29px;padding:0 26px;font-size:17px}
 body.pig #trayBtn,body.pig #total{display:none}
@@ -168,6 +186,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div id="glass"></div>
 <div id="total" aria-live="polite"><b id="totN">7</b><small id="totF">3 + 4</small></div>
 <div id="toast"></div>
+<div id="yzBar"><div class="pgmid"><small>Yatzy</small><b id="yzScore">0</b></div><span id="yzInfo"></span><button class="btn" id="yzQuit" aria-label="Quit Yatzy">✕</button></div>
+<div id="yzSheet" hidden><div class="phead"><h2>Score card</h2><span class="note" style="width:auto">Total <b id="yzTot">0</b> · best <b id="yzBest">0</b></span><button class="btn" id="yzClose">Back to dice</button></div><div id="yzRows"></div></div>
 <div id="pigBar"><div id="pgYouW" class="pgs"><small>You</small><b id="pgYou">0</b></div><div class="pgmid"><small>Pot</small><b id="pgPot">0</b><span id="pgMsg"></span></div><div id="pgBotW" class="pgs"><small>Goblin</small><b id="pgBot">0</b></div><button class="btn" id="pgQuit" aria-label="Quit Pig">✕</button></div>
 <div id="cele" aria-live="polite"><b></b><small></small></div>
 <div id="confetti" aria-hidden="true"></div>
@@ -178,6 +198,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <button class="btn" id="trayBtn" aria-label="Change what's in the tray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Tray</button>
   <button id="roll">Roll</button>
   <button class="btn" id="hold">Hold</button>
+  <button class="btn" id="yzCard">Score card</button>
 </div>
 
 <div class="ov" id="title">
@@ -187,7 +208,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <p class="plabel">Pick a tray</p>
     <div class="presets" id="homePresets"></div>
     <button id="start">Play</button>
-    <button class="btn" id="pigBtnT">Play Pig against the Goblin</button>
+    <div class="hrow"><button class="btn" id="yzBtnT">Play Yatzy</button><button class="btn" id="pigBtnT">Pig vs the Goblin</button></div>
     <div class="hrow">
       <button class="btn" id="trayBtnT">Customise tray</button>
       <button class="btn" id="collBtnT">Collection</button>
@@ -222,7 +243,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <h3 class="sec">Look</h3>
     <div class="row"><span>Floor <small id="floorName"></small></span><div class="seg" id="sFloor"></div></div>
     <div class="row"><span>Dice style</span><div class="seg" id="sSkin"></div><p class="note">Buy more styles with pips in the Collection.</p></div>
-    <div class="row"><span>Dice colour</span><div class="seg" id="sColor"></div></div>
+    <div class="row"><span>Dice colour</span><div class="seg" id="sColor"></div><label class="cpick">Custom <input type="color" id="cBody" aria-label="Custom dice colour"><input type="color" id="cPip" aria-label="Custom pip colour"></label></div>
     <div class="row"><span>Tilt the view</span><div class="seg" id="sPar"></div></div>
     <div class="row"><span>Box depth</span><div class="rng" id="sDepth"></div></div>
     <h3 class="sec">Physics</h3>

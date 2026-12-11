@@ -37,6 +37,8 @@ export const STICKERS = [
   { id: 'stylist', name: 'Stylist', desc: 'Buy a dice style.', pips: 20, ev: 'buy', t: (c) => c.bought >= 1 },
   { id: 'pig', name: 'Pig champion', desc: 'Beat the Goblin at Pig.', pips: 80, ev: 'pig', t: (c) => (c.pigWins || 0) >= 1 },
   { id: 'hog', name: 'Road hog', desc: 'Bank 25 or more in one Pig turn.', pips: 40, ev: 'pig', t: (c) => (c.pigBest || 0) >= 25 },
+  { id: 'yatzy', name: 'Score card', desc: 'Finish a game of Yatzy.', pips: 40, ev: 'yatzy', t: (c) => (c.yzGames || 0) >= 1 },
+  { id: 'yatzy200', name: 'Two hundred club', desc: 'Score 200 or more in Yatzy.', pips: 100, ev: 'yatzy', t: (c) => (c.yzBest || 0) >= 200 },
   { id: 'daily', name: 'Daily roller', desc: 'Finish all three of a day\'s challenges.', pips: 50, ev: 'chal', t: (c) => c.dailyDone >= 3 },
 ];
 

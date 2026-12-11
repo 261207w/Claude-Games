@@ -8,7 +8,7 @@ import { polyInfo, numberAtlas } from './poly.js';
 import { SKINS, STICKERS, todaysChallenges, dayKey } from './meta.js';
 import { Glitter, GLITTERS } from './glitter.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const $ = id => document.getElementById(id);
 const DEV = /[?&]dev\b/.test(location.search);
 const SHOT = (location.search.match(/[?&]shot=(\w+)/) || [])[1] || '';
@@ -17,6 +17,7 @@ const clamp = THREE.MathUtils.clamp;
 
 // ---------- options ----------
 const COLORS = [
+  { id: 'custom', body: '#7fb6ff', pip: '#13213a', one: '#13213a' },
   { id: 'ivory', body: '#f4efe3', pip: '#1d2230', one: '#d8402b' },
   { id: 'coral', body: '#ff7a59', pip: '#fff7ee', one: '#fff7ee' },
   { id: 'ink', body: '#1f2433', pip: '#f4efe3', one: '#ff7a59' },
@@ -71,6 +72,7 @@ if (!S.contents) S.contents = { die: S.count || 2 };
 const saveS = () => { try { localStorage.setItem('rattle.settings', JSON.stringify(S)); } catch (e) {} };
 const nObj = () => TYPES.reduce((a, t) => a + (S.contents[t.id] || 0), 0);
 const nDice = () => TYPES.reduce((a, t) => a + (t.dice ? S.contents[t.id] || 0 : 0), 0);
+function customColour() { const c = COLORS[0]; c.body = S.cBody || c.body; c.pip = S.cPip || c.pip; c.one = S.cPip || c.one; }
 const skinOf = () => SKINS.find(k => k.id === S.skin) || SKINS[0];
 const bump = (k, n = 1) => { S.cnt[k] = (S.cnt[k] || 0) + n; };
 
@@ -204,6 +206,7 @@ function skinLook(c) { // base painter + ink colour + material settings for the 
   return { paint: (g, w, h) => { g.fillStyle = c.body; g.fillRect(0, 0, w, h); }, ink: c.pip, one: c.one, mat: { roughness: c.id === 'ink' ? 0.35 : 0.42, envMapIntensity: 0.5 } };
 }
 function makeDieMats() {
+  customColour();
   const c = COLORS.find(x => x.id === S.color) || COLORS[0], L = skinLook(c);
   dieMats.forEach(m => { m.map.dispose(); m.bumpMap && m.bumpMap.dispose(); m.emissiveMap && m.emissiveMap.dispose(); m.dispose(); });
   Object.values(polyMats).forEach(m => { m.map.dispose(); m.emissiveMap && m.emissiveMap.dispose(); m.dispose(); });
@@ -449,6 +452,7 @@ canvas.addEventListener('pointerdown', e => {
   if (hits.length) { // pick up the object under the finger
     let m = hits[0].object; while (m.parent && m.parent !== scene) m = m.parent;
     const o = objs.find(x => x.mesh === m);
+    if (o && yz.on && o.type === 'die') { if (!yz.rolling && yz.rolls > 0 && yz.rolls < 3) { yzHold(o, !o.held); snd.tick(o.held ? 1.4 : 0.9); } return; }
     if (o) {
       const z = clamp(Math.max(hits[0].point.z, o.t.r + 0.25), 0.3, Math.max(0.4, DEPTH - o.t.r - 0.05));
       grab = { id: e.pointerId, o, z, target: new THREE.Vector3().copy(o.body.position), hist: [] };
@@ -503,12 +507,15 @@ function keyTilt() { let x = 0, y = 0; keys.forEach(k => { const m = KEYMAP[k]; 
 const anyPanel = () => !$('changes').hidden || !$('settings').hidden || !$('tray').hidden || !$('coll').hidden;
 addEventListener('keydown', e => {
   snd.init(S.sound);
+  if (e.key === 'Escape' && !$('yzSheet').hidden) { $('yzSheet').hidden = true; return; }
   if (e.key === 'Escape') { if (!$('changes').hidden) closeChanges(); else if (!$('tray').hidden) closePanel('tray'); else if (!$('coll').hidden) closePanel('coll'); else if (!$('settings').hidden) closePanel('settings'); else if ($('title').hidden) openPanel('settings'); return; }
   if (anyPanel()) return;
   const ae = document.activeElement, onBtn = ae && ae.matches('button,a,input');
   if (!$('title').hidden) { if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); start(); } return; }
+  if (yz.on && /^[1-5]$/.test(e.key)) { const d = yzDice()[+e.key - 1]; if (d && !yz.rolling && yz.rolls > 0 && yz.rolls < 3) { yzHold(d, !d.held); snd.tick(); } return; }
+  if (yz.on && (e.key === 's' || e.key === 'S')) { openSheet(); return; }
   if (KEYMAP[e.key]) { e.preventDefault(); if (!keys.has(e.key)) TL.d.tiltKeys++; keys.add(e.key); keyTilt(); hideHint(); return; }
-  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { if (!pig.on) roll(); else if (pig.turn === 'you' && !pig.busy) pigRoll(); } }
+  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { if (yz.on) yzRoll(); else if (!pig.on) roll(); else if (pig.turn === 'you' && !pig.busy) pigRoll(); } }
   if (pig.on && (e.key === 'h' || e.key === 'H')) pigHold();
   if (e.key === 't' || e.key === 'T') openPanel('tray');
   if (e.key === 'c' || e.key === 'C') openPanel('coll');
@@ -517,10 +524,11 @@ addEventListener('keyup', e => { if (keys.delete(e.key)) keyTilt(); });
 addEventListener('blur', () => { keys.clear(); keyTilt(); });
 
 function spin(b, s) { b.angularVelocity.set(rnd(-s, s), rnd(-s, s), rnd(-s, s)); }
-function roll() {
+function roll(filter) {
   snd.init(S.sound); hideHint();
   const gv = gravityVec(new THREE.Vector3()).normalize();
   for (const o of objs) {
+    if (filter && !filter(o)) continue;
     const b = o.body, k = Math.min(1.4, 1 / Math.sqrt(Math.max(0.3, o.t.m)));
     const hop = Math.sqrt(2 * Gnow() * Math.max(0.4, DEPTH - 1) * rnd(0.55, 0.95));
     b.velocity.set(rnd(-14, 14) * k, rnd(-14, 14) * k, 0);
@@ -564,7 +572,7 @@ function checkSettle(dt) {
     for (const o of dice) { const v = dieValue(o, upv); r[o.type === 'die' ? 'd6' : o.type].push(v); r.all.push([o.type, v, o]); }
     const sum = r.all.reduce((a, x) => a + x[1], 0);
     TL.d.settles++; TL.d.totals[sum] = (TL.d.totals[sum] || 0) + 1; r.d6.forEach(v => TL.d.faces[v - 1]++);
-    if (S.total && $('title').hidden && !pig.on) {
+    if (S.total && $('title').hidden && !pig.on && !yz.on) {
       $('totN').textContent = sum;
       const parts = [...r.d6.map(String), ...r.d8.map(v => 'd8:' + v), ...r.d12.map(v => 'd12:' + v), ...r.d20.map(v => 'd20:' + v)];
       $('totF').textContent = r.all.length === 1 ? (r.d6.length ? 'one die' : parts[0].replace(':', ' ')) : parts.length > 6 ? parts.length + ' dice' : parts.join(' + ').replace(/:/g, ' ');
@@ -596,6 +604,7 @@ function chalState() { const k = dayKey(); if (!S.chal || S.chal.day !== k) S.ch
 function onResult(r) {
   addPips(r.all.length);
   if (pig.on) pigResult(r);
+  if (yz.on) yzResult(r);
   // crits
   if (r.d20.includes(20)) { celebrate('Natural 20!', 'Critical hit', 'crit'); snd.fanfare(); }
   else if (r.d20.includes(1)) { celebrate('Critical fail', 'Rolled a 1', 'fail'); snd.womp(); }
@@ -647,6 +656,81 @@ function pigHold() {
 }
 function pigNext() { pig.turn = pig.turn === 'you' ? 'bot' : 'you'; pigUI(); if (pig.turn === 'bot') setTimeout(pigRoll, 1200); }
 
+// ---------- Yatzy: five dice, three rolls a turn, tap dice to hold them, fill the score card ----------
+const CATS = [
+  ['ones', 'Ones', d => d.filter(v => v === 1).length * 1], ['twos', 'Twos', d => d.filter(v => v === 2).length * 2], ['threes', 'Threes', d => d.filter(v => v === 3).length * 3],
+  ['fours', 'Fours', d => d.filter(v => v === 4).length * 4], ['fives', 'Fives', d => d.filter(v => v === 5).length * 5], ['sixes', 'Sixes', d => d.filter(v => v === 6).length * 6],
+  ['k3', 'Three of a kind', d => counts(d).some(n => n >= 3) ? sum(d) : 0], ['k4', 'Four of a kind', d => counts(d).some(n => n >= 4) ? sum(d) : 0],
+  ['fh', 'Full house', d => { const c = counts(d).filter(n => n).sort(); return c.length === 2 && c[0] === 2 ? 25 : 0; }],
+  ['ss', 'Small straight', d => { const u = new Set(d); return [[1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6]].some(r => r.every(v => u.has(v))) ? 30 : 0; }],
+  ['ls', 'Large straight', d => { const u = [...new Set(d)].sort().join(''); return u === '12345' || u === '23456' ? 40 : 0; }],
+  ['yz', 'Yatzy', d => counts(d).some(n => n === 5) ? 50 : 0], ['ch', 'Chance', d => sum(d)],
+];
+const sum = d => d.reduce((a, b) => a + b, 0), counts = d => [1, 2, 3, 4, 5, 6].map(v => d.filter(x => x === v).length);
+const yz = { on: false, card: {}, rolls: 0, vals: null, saved: null, rolling: false };
+const yzUpper = () => CATS.slice(0, 6).reduce((a, c) => a + (yz.card[c[0]] || 0), 0);
+const yzTotal = () => Object.values(yz.card).reduce((a, b) => a + b, 0) + (yzUpper() >= 63 ? 35 : 0);
+function yzStart() {
+  if (pig.on) pigQuit();
+  yz.saved = { contents: S.contents, preset: S.preset }; S.contents = { die: 5 }; syncContents();
+  Object.assign(yz, { on: true, card: {}, rolls: 0, vals: null, rolling: false }); yzUI();
+  toast('Yatzy: up to three rolls a turn. Tap dice to hold them, then pick a box on the score card.', 5500);
+}
+function yzQuit() { yzRelease(); yz.on = false; if (yz.saved) { S.contents = yz.saved.contents; S.preset = yz.saved.preset; } syncContents(); yzUI(); $('yzSheet').hidden = true; }
+function yzDice() { return objs.filter(o => o.type === 'die'); }
+function yzHold(o, on) {
+  o.held = on; const b = o.body;
+  if (on) { b.type = CANNON.Body.STATIC; b.mass = 0; b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); }
+  else { b.type = CANNON.Body.DYNAMIC; b.mass = o.t.m * (skinOf().mass || 1); }
+  b.updateMassProperties(); b.wakeUp && b.wakeUp();
+  if (!o.ring) { o.ring = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.12, 1.12, 1.12)), new THREE.LineBasicMaterial({ color: 0xff7a59 })); o.mesh.add(o.ring); }
+  o.ring.visible = on;
+}
+function yzRelease() { yzDice().forEach(o => { if (o.held) yzHold(o, false); }); }
+function yzRoll() {
+  if (!yz.on || yz.rolling || yz.rolls >= 3) return;
+  if (yzDice().every(o => o.held)) { toast('All five dice are held. Tap one to free it, or pick a box.'); return; }
+  yz.rolling = true; yz.rolls++; yz.vals = null; yzUI(); $('yzSheet').hidden = true;
+  roll(o => !o.held); setTimeout(() => { if (yz.rolling && !settleArmed) armSettle(); }, 1500);
+}
+function yzResult(r) {
+  if (!yz.rolling) return;
+  yz.rolling = false; yz.vals = r.d6.slice(); yzUI();
+  if (yz.rolls >= 3) openSheet();
+}
+function yzPick(id) {
+  if (!yz.vals || yz.card[id] != null) return;
+  const c = CATS.find(x => x[0] === id); yz.card[id] = c[2](yz.vals);
+  if (id === 'yz' && yz.card[id]) { celebrate('YATZY!', '+50', 'crit'); snd.fanfare(); } else snd.sparkle();
+  yzRelease(); yz.rolls = 0; yz.vals = null; $('yzSheet').hidden = true;
+  if (CATS.every(c => yz.card[c[0]] != null)) {
+    const t = yzTotal(), best = S.cnt.yzBest || 0; S.cnt.yzBest = Math.max(best, t); bump('yzGames'); addPips(Math.round(t / 5));
+    celebrate(t > best ? `New best: ${t}!` : `Game over: ${t}`, `+${Math.round(t / 5)} pips`, t > best ? 'crit' : 'sticker'); award('yatzy'); saveS();
+    setTimeout(() => { if (yz.on) { yz.card = {}; yzUI(); toast('New game. Roll!'); } }, 3500);
+  }
+  yzUI(); canvas.focus({ preventScroll: true });
+}
+function openSheet() { buildSheet(); $('yzSheet').hidden = false; const f = $('yzSheet').querySelector('button:not([disabled])'); if (f) f.focus(); }
+function buildSheet() {
+  const box = $('yzRows'); box.innerHTML = '';
+  CATS.forEach(([id, name, f], i) => {
+    if (i === 6) { const u = document.createElement('div'); u.className = 'yzup'; u.textContent = `Upper total ${yzUpper()} / 63 for +35 bonus`; box.appendChild(u); }
+    const done = yz.card[id] != null, val = done ? yz.card[id] : yz.vals ? f(yz.vals) : '';
+    const b = document.createElement('button'); b.className = 'yzrow' + (done ? ' done' : '') + (!done && val ? ' good' : '');
+    b.innerHTML = '<span></span><b></b>'; b.firstChild.textContent = name; b.lastChild.textContent = val === '' ? '–' : val;
+    b.disabled = done || !yz.vals; b.onclick = () => yzPick(id); box.appendChild(b);
+  });
+  $('yzTot').textContent = yzTotal(); $('yzBest').textContent = S.cnt.yzBest || 0;
+}
+function yzUI() {
+  document.body.classList.toggle('yz', yz.on);
+  if (!yz.on) return;
+  $('yzInfo').textContent = yz.rolling ? 'Rolling…' : yz.rolls === 0 ? 'Roll to start your turn' : yz.rolls < 3 ? `Roll ${yz.rolls} of 3 · tap dice to hold` : 'Pick a box on the score card';
+  $('yzScore').textContent = yzTotal();
+  $('roll').disabled = yz.rolling || yz.rolls >= 3; $('roll').textContent = yz.rolls ? 'Roll again' : 'Roll';
+  $('yzCard').disabled = !yz.vals && yz.rolls === 0 ? false : yz.rolling;
+}
+
 // confetti + banner (DOM, cheap)
 function celebrate(title, sub, kind) {
   const el = $('cele'); el.querySelector('b').textContent = title; el.querySelector('small').textContent = sub;
@@ -685,7 +769,9 @@ function slider(el, min, max, step, val, fmt, onInput) {
   i.onchange = () => { TL.d.settings++; saveS(); };
 }
 function buildSettings() {
-  seg($('sColor'), COLORS.map(c => ({ swatch: c.body, label: c.id, value: c.id })), S.color, v => { S.color = v; makeDieMats(); });
+  seg($('sColor'), COLORS.filter(c => c.id !== 'custom').map(c => ({ swatch: c.body, label: c.id, value: c.id })), S.color, v => { S.color = v; makeDieMats(); });
+  const cb = $('cBody'), cp = $('cPip'); customColour(); cb.value = COLORS[0].body; cp.value = COLORS[0].pip;
+  cb.oninput = cp.oninput = () => { S.cBody = cb.value; S.cPip = cp.value; S.color = 'custom'; clearTimeout(cb.t); cb.t = setTimeout(() => { makeDieMats(); saveS(); }, 120); [...$('sColor').children].forEach(b => b.setAttribute('aria-pressed', 'false')); };
   seg($('sFloor'), BGS.map(f => ({ swatch: f.base, label: f.name, value: f.id })), S.floor, v => { S.floor = v; if (!S.floorsTried.includes(v)) S.floorsTried.push(v); paintFloor(); award('set'); });
   $('floorName').textContent = bgOf().name;
   slider($('sDepth'), 1.2, 6, 0.1, S.depth, v => v.toFixed(1) + ' dice', v => { S.depth = v; layout(); award('set'); });
@@ -828,10 +914,12 @@ function closeChanges() { $('changes').hidden = true; if (chReturn && chReturn.f
 $('verT').onclick = openChanges; $('verS').onclick = openChanges; $('chClose').onclick = closeChanges;
 $('changes').addEventListener('pointerdown', e => { if (e.target === $('changes')) closeChanges(); });
 $('verT').firstElementChild.textContent = 'v' + VERSION; $('verS').firstElementChild.textContent = 'v' + VERSION;
-$('roll').onclick = () => pig.on ? pigRoll() : roll();
+$('roll').onclick = () => pig.on ? pigRoll() : yz.on ? yzRoll() : roll();
+$('yzCard').onclick = () => openSheet(); $('yzQuit').onclick = () => yzQuit(); $('yzClose').onclick = () => { $('yzSheet').hidden = true; };
+$('yzBtnT').onclick = () => { start(); yzStart(); };
 $('hold').onclick = () => pigHold();
 $('pgQuit').onclick = () => pigQuit();
-$('pigBtnT').onclick = () => { start(); pigStart(); };
+$('pigBtnT').onclick = () => { start(); if (yz.on) yzQuit(); pigStart(); };
 
 function start() {
   snd.init(S.sound); snd.start(); TL.begin();

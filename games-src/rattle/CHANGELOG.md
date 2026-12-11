@@ -1,5 +1,10 @@
 # Rattle changelog
 
+## v0.5.0 (11 Dec 2026) - Yatzy
+- New dice game: Yatzy. Five dice, up to three rolls a turn. Tap dice (or press 1-5) to hold them, and held dice stay put while the rest fly. Fill all 13 boxes on the score card, including the upper bonus. Your best score is saved.
+- Custom dice colours: pick any body and pip colour in Settings.
+- Two new stickers: Score card and Two hundred club.
+
 ## v0.4.0 (11 Dec 2026) - Pig
 - New dice game: Pig, against the Goblin. Roll the real physics die to build up a pot, then Hold to bank it, but roll a 1 and the pot is gone. First to 50 wins. The Goblin plays with the same die and gets braver when it's losing.
 - Start it from the home screen. Space or R rolls, H holds.
