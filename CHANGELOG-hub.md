@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.6 (2026-12-11)
+- Rattle 0.3.0 (polyhedral dice, styles, stickers, challenges, glitter). Version bump only.
+
 ## Hub v3.5.5 (2026-12-11)
 - Spectrogram 0.1.0 added as a demo (its idea cartridge removed).
 

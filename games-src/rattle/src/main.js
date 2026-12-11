@@ -4,8 +4,11 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import * as CANNON from 'cannon-es';
 import { Liquid } from './liquid.js';
 import { Sound } from './sound.js';
+import { polyInfo, numberAtlas } from './poly.js';
+import { SKINS, STICKERS, todaysChallenges, dayKey } from './meta.js';
+import { Glitter, GLITTERS } from './glitter.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const $ = id => document.getElementById(id);
 const DEV = /[?&]dev\b/.test(location.search);
 const SHOT = (location.search.match(/[?&]shot=(\w+)/) || [])[1] || '';
@@ -38,7 +41,10 @@ const LIQS = [
 ];
 // objects: r = rough radius (for buoyancy), b = float factor (>1 floats)
 const TYPES = [
-  { id: 'die', name: 'Dice', m: 1, r: 0.55, b: 0.85, f: 0.22, e: 0.5, snd: 'plastic', dot: ['#f4efe3'] },
+  { id: 'die', name: 'Dice (d6)', m: 1, r: 0.55, b: 0.85, f: 0.22, e: 0.5, snd: 'plastic', dot: ['#f4efe3'], dice: true },
+  { id: 'd8', name: 'd8', m: 0.8, r: 0.5, b: 0.85, f: 0.22, e: 0.5, snd: 'plastic', dot: ['#9fc8ff'], dice: true },
+  { id: 'd12', name: 'd12', m: 0.9, r: 0.55, b: 0.85, f: 0.22, e: 0.5, snd: 'plastic', dot: ['#c9a7ff'], dice: true },
+  { id: 'd20', name: 'd20', m: 1, r: 0.6, b: 0.85, f: 0.22, e: 0.5, snd: 'plastic', dot: ['#ff9f8a'], dice: true },
   { id: 'marble', name: 'Marbles', m: 0.35, r: 0.22, b: 0.4, f: 0.25, e: 0.6, snd: 'glass', dot: ['#7fd0ff', '#ff8fb0'] },
   { id: 'bouncy', name: 'Bouncy balls', m: 0.5, r: 0.36, b: 1.4, f: 0.9, e: 0.95, snd: 'rubber', dot: ['#ff4f6d', '#ffd23f'] },
   { id: 'pong', name: 'Ping-pong balls', m: 0.06, r: 0.32, b: 10, f: 0.4, e: 0.9, snd: 'pong', dot: ['#ffffff', '#ff9a3c'] },
@@ -53,14 +59,20 @@ const PRESETS = [
   { id: 'marbles', name: 'Marble run', sub: 'Glass and steel', c: { marble: 14, bearing: 6 } },
   { id: 'pit', name: 'Ball pit', sub: 'Bouncy chaos', c: { bouncy: 10, pong: 8 } },
   { id: 'junk', name: 'Junk drawer', sub: 'A bit of everything', c: { die: 2, marble: 4, coin: 5, block: 3, bouncy: 2, bearing: 3, duck: 1 } },
+  { id: 'adv', name: 'Adventurer', sub: 'd6, d8, d12 and d20', c: { die: 2, d8: 1, d12: 1, d20: 1 } },
   { id: 'pond', name: 'Duck pond', sub: 'Liquid on, ducks float', c: { duck: 4, pong: 3, coin: 4 }, liquid: true },
+  { id: 'globe', name: 'Snow globe', sub: 'Shake the snow', c: { duck: 1, marble: 4, coin: 2 }, liquid: true, glitter: 'snow' },
+  { id: 'goblin', name: 'Dice goblin', sub: 'A hoard of dice', c: { die: 8, d8: 3, d12: 3, d20: 4 } },
 ];
 const MAX_OBJ = 40;
-const S = Object.assign({ contents: null, color: 'ivory', floor: 'night', grav: 'Normal', sound: true, total: true, depth: 2.6, liquid: false, liqAmt: 0.6, liqCol: 'water', preset: 'classic' },
+const S = Object.assign({ contents: null, color: 'ivory', floor: 'night', grav: 'Normal', sound: true, total: true, depth: 2.6, liquid: false, liqAmt: 0.6, liqCol: 'water', preset: 'classic', skin: 'classic', pips: 0, owned: ['classic'], stickers: {}, chal: null, glitter: 'off', floorsTried: [], cnt: {}, parallax: true },
   (() => { try { return JSON.parse(localStorage.getItem('rattle.settings')) || {}; } catch (e) { return {}; } })());
 if (!S.contents) S.contents = { die: S.count || 2 };
 const saveS = () => { try { localStorage.setItem('rattle.settings', JSON.stringify(S)); } catch (e) {} };
 const nObj = () => TYPES.reduce((a, t) => a + (S.contents[t.id] || 0), 0);
+const nDice = () => TYPES.reduce((a, t) => a + (t.dice ? S.contents[t.id] || 0 : 0), 0);
+const skinOf = () => SKINS.find(k => k.id === S.skin) || SKINS[0];
+const bump = (k, n = 1) => { S.cnt[k] = (S.cnt[k] || 0) + n; };
 
 // ---------- telemetry (anonymous, Claude artifact db only) ----------
 const TL = (() => {
@@ -78,7 +90,7 @@ const TL = (() => {
       try {
         const db = await getDb(); if (!db) return;
         await db.collection(DEV ? 'sessions-dev' : 'sessions').doc(id).set({
-          ver: VERSION, at: Date.now(), secs: sec(), final: !!final, ...d, inp, contents: S.contents, depth: S.depth, liquid: S.liquid,
+          ver: VERSION, at: Date.now(), secs: sec(), final: !!final, ...d, inp, skin: S.skin, pips: S.pips, nStickers: Object.keys(S.stickers).length, glitter: S.glitter, contents: S.contents, depth: S.depth, liquid: S.liquid,
           color: S.color, floor: S.floor, grav: S.grav, sound: S.sound, w: innerWidth, h: innerHeight,
           coarse: matchMedia('(pointer: coarse)').matches, framed: window.top !== window });
       } catch (e) {}
@@ -178,29 +190,51 @@ const GEO = {
   block: new RoundedBoxGeometry(0.9, 0.44, 0.3, 2, 0.04),
   coin: new THREE.CylinderGeometry(0.4, 0.4, 0.08, 40),
 };
-let dieMats = [];
+let dieMats = [], polyMats = {};
 const objs = [];
+function skinLook(c) { // base painter + ink colour + material settings for the current style
+  const k = S.skin;
+  const speck = (g, w, h, n, col, rmax) => { for (let i = 0; i < n; i++) { g.fillStyle = col(); g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * rmax, 0, 7); g.fill(); } };
+  if (k === 'glass') return { paint: (g, w, h) => { g.globalAlpha = 0.42; g.fillStyle = c.body; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }, ink: c.id === 'ivory' ? '#1d2230' : c.pip, one: c.one, mat: { transparent: true, roughness: 0.05, metalness: 0, envMapIntensity: 1.6, depthWrite: false } };
+  if (k === 'wood') return { paint: (g, w, h) => { g.fillStyle = '#c48a4e'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,48,18,.35)'; for (let i = 0; i < 40; i++) { g.lineWidth = 1 + Math.random() * 3; g.beginPath(); const y0 = Math.random() * h; for (let x = 0; x <= w; x += 12) g.lineTo(x, y0 + Math.sin(x / 50 + i) * 6); g.stroke(); } }, ink: '#3a1f0c', one: '#3a1f0c', mat: { roughness: 0.75 } };
+  if (k === 'glow') return { paint: (g, w, h) => { g.fillStyle = '#151824'; g.fillRect(0, 0, w, h); }, ink: '#7dffb6', one: '#7dffb6', glow: true, mat: { roughness: 0.5 } };
+  if (k === 'metal') return { paint: (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#d9dee4'); gr.addColorStop(0.5, '#9aa3ad'); gr.addColorStop(1, '#e6eaee'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalAlpha = 0.12; for (let y = 0; y < h; y += 2) { g.fillStyle = Math.random() < 0.5 ? '#fff' : '#000'; g.fillRect(0, y, w, 1); } g.globalAlpha = 1; }, ink: '#15171c', one: '#b3261e', mat: { metalness: 0.9, roughness: 0.28, envMapIntensity: 1.5 } };
+  if (k === 'gold') return { paint: (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffe08a'); gr.addColorStop(0.5, '#d4a02c'); gr.addColorStop(1, '#ffe6a0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, ink: '#4a2c00', one: '#4a2c00', mat: { metalness: 1, roughness: 0.22, envMapIntensity: 1.8 } };
+  if (k === 'galaxy') return { paint: (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1b0f3a'); gr.addColorStop(0.5, '#3a1462'); gr.addColorStop(1, '#0d2a5c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { const r = g.createRadialGradient(Math.random() * w, Math.random() * h, 0, Math.random() * w, Math.random() * h, w * 0.4); r.addColorStop(0, ['rgba(255,80,200,.35)', 'rgba(80,200,255,.3)'][i % 2]); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); } speck(g, w, h, w * h / 600, () => `rgba(255,255,255,${Math.random()})`, 1.6); }, ink: '#ffd36b', one: '#ffd36b', mat: { roughness: 0.25, envMapIntensity: 1.2 } };
+  return { paint: (g, w, h) => { g.fillStyle = c.body; g.fillRect(0, 0, w, h); }, ink: c.pip, one: c.one, mat: { roughness: c.id === 'ink' ? 0.35 : 0.42, envMapIntensity: 0.5 } };
+}
 function makeDieMats() {
-  const c = COLORS.find(x => x.id === S.color) || COLORS[0];
-  dieMats.forEach(m => { m.map.dispose(); m.bumpMap.dispose(); m.dispose(); });
+  const c = COLORS.find(x => x.id === S.color) || COLORS[0], L = skinLook(c);
+  dieMats.forEach(m => { m.map.dispose(); m.bumpMap && m.bumpMap.dispose(); m.emissiveMap && m.emissiveMap.dispose(); m.dispose(); });
+  Object.values(polyMats).forEach(m => { m.map.dispose(); m.emissiveMap && m.emissiveMap.dispose(); m.dispose(); });
   dieMats = FACE_VAL.map(v => {
     const pts = PIPS[v], R = 256, pr = v === 1 ? 30 : 22;
-    const map = canvasTex(R, R, (g) => {
-      g.fillStyle = c.body; g.fillRect(0, 0, R, R);
-      for (const [x, y] of pts) {
-        const gr = g.createRadialGradient(x * R - 4, y * R - 5, 1, x * R, y * R, pr), col = v === 1 ? c.one : c.pip;
-        gr.addColorStop(0, col); gr.addColorStop(0.75, col); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
-        g.fillStyle = gr; g.beginPath(); g.arc(x * R, y * R, pr, 0, 7); g.fill();
-      }
-    });
+    const pip = (g, col, glow) => { for (const [x, y] of pts) {
+      if (glow) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x * R, y * R, pr, 0, 7); g.fill(); continue; }
+      const gr = g.createRadialGradient(x * R - 4, y * R - 5, 1, x * R, y * R, pr); gr.addColorStop(0, col); gr.addColorStop(0.75, col); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x * R, y * R, pr, 0, 7); g.fill(); } };
+    const map = canvasTex(R, R, (g) => { L.paint(g, R, R); pip(g, v === 1 ? L.one : L.ink); });
     const bump = canvasTex(R, R, (g) => {
       g.fillStyle = '#fff'; g.fillRect(0, 0, R, R);
       for (const [x, y] of pts) { const gr = g.createRadialGradient(x * R, y * R, 0, x * R, y * R, pr + 2); gr.addColorStop(0, '#000'); gr.addColorStop(0.8, '#222'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.beginPath(); g.arc(x * R, y * R, pr + 2, 0, 7); g.fill(); }
     });
     bump.colorSpace = THREE.NoColorSpace;
-    return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.5, roughness: c.id === 'ink' ? 0.35 : 0.42, metalness: 0, envMapIntensity: 0.5 });
+    const m = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.5, metalness: 0, ...L.mat });
+    if (L.glow) { const e = canvasTex(R, R, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, R, R); pip(g, 0, true); }); e.colorSpace = THREE.NoColorSpace; m.emissiveMap = e; m.emissive.set(L.ink); m.emissiveIntensity = 1.6; }
+    return m;
   });
-  objs.forEach(o => { if (o.type === 'die') o.mesh.children[0].material = dieMats; });
+  for (const t of ['d8', 'd12', 'd20']) {
+    const { map, inkMask } = numberAtlas(t, L.paint, L.ink);
+    const m = new THREE.MeshStandardMaterial({ map, metalness: 0, flatShading: true, ...L.mat });
+    if (L.glow) { m.emissiveMap = inkMask; m.emissive.set(L.ink); m.emissiveIntensity = 1.6; }
+    polyMats[t] = m;
+  }
+  const sk = skinOf();
+  objs.forEach(o => {
+    if (o.type === 'die') o.mesh.children[0].material = dieMats;
+    else if (polyMats[o.type]) o.mesh.children[0].material = polyMats[o.type];
+    if (o.t.dice) { o.body.mass = o.t.m * (sk.mass || 1); o.body.updateMassProperties(); }
+  });
 }
 const woodTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#c98d52'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,50,20,.35)'; for (let k = 0; k < 18; k++) { g.lineWidth = rnd(0.5, 2); g.beginPath(); const y0 = rnd(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / 30 + k) * 3); g.stroke(); } });
 const stripeTex = (a, b) => canvasTex(128, 64, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; g.fillRect(0, h * 0.38, w, h * 0.24); });
@@ -220,6 +254,7 @@ function makeMesh(type) {
   const g = new THREE.Group();
   const add = (geo, mat, s = 1, pos) => { const k = new THREE.Mesh(geo, mat); k.scale.setScalar(s); if (pos) k.position.set(...pos); k.castShadow = true; g.add(k); return k; };
   if (type === 'die') add(GEO.die, dieMats);
+  if (polyMats[type]) add(polyInfo(type).geo, polyMats[type]);
   if (type === 'marble') {
     add(GEO.ball, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, roughness: 0.04, metalness: 0.1, envMapIntensity: 2.2, depthWrite: false }), 0.22);
     const core = add(GEO.ball, new THREE.MeshStandardMaterial({ map: stripeTex('rgba(255,255,255,0)', pick(HUES)), transparent: true, roughness: 0.3 }), 0.17);
@@ -256,10 +291,11 @@ for (const [k, n, m] of [['floor', [0, 0, 1], mFloor], ['ceil', [0, 0, -1], mWal
   world.addBody(b); planes[k] = b;
 }
 function makeBody(type) {
-  const t = TYPE[type], b = new CANNON.Body({ mass: t.m, material: TMAT[type], linearDamping: 0.01, angularDamping: type === 'die' || type === 'block' ? 0.03 : 0.08 });
+  const t = TYPE[type], b = new CANNON.Body({ mass: t.m * (t.dice ? skinOf().mass || 1 : 1), material: TMAT[type], linearDamping: 0.01, angularDamping: type === 'die' || type === 'block' ? 0.03 : 0.08 });
   const V = (x, y, z) => new CANNON.Vec3(x, y, z);
   if (type === 'die') b.addShape(new CANNON.Box(V(0.5, 0.5, 0.5)));
   else if (type === 'block') b.addShape(new CANNON.Box(V(0.45, 0.22, 0.15)));
+  else if (t.dice) b.addShape(polyInfo(type).shape());
   else if (type === 'coin') b.addShape(new CANNON.Cylinder(0.4, 0.4, 0.08, 14));
   else if (type === 'duck') { b.addShape(new CANNON.Sphere(0.33), V(0, 0, 0)); b.addShape(new CANNON.Sphere(0.22), V(0.24, 0, 0.26)); }
   else b.addShape(new CANNON.Sphere({ marble: 0.22, bouncy: 0.36, pong: 0.32, bearing: 0.18 }[type]));
@@ -277,7 +313,7 @@ function addObj(type) {
     const other = e.body === body ? e.target : e.body, now = performance.now();
     if (now - (lastHit.get(body) || 0) < 40) return; lastHit.set(body, now);
     const surf = other.kind === 'floor' ? 'floor' : other.kind === 'wall' ? 'wall' : TYPE[other.kind] ? TYPE[other.kind].snd : 'wall';
-    snd.hit(t.snd, surf, v, clamp(body.position.x / (W / 2), -1, 1), (body.obj && body.obj.sub > 0.5), bgOf().soft);
+    snd.hit(t.dice ? (skinOf().snd || 'plastic') : t.snd, surf, v, clamp(body.position.x / (W / 2), -1, 1), (body.obj && body.obj.sub > 0.5), bgOf().soft);
   });
   world.addBody(body);
   const o = { type, body, mesh: makeMesh(type), t, sub: 0 }; body.obj = o;
@@ -293,7 +329,11 @@ function syncContents() {
 
 // ---------- sound + liquid ----------
 const snd = new Sound();
-let liquid = null;
+let liquid = null, glitter = null;
+function syncGlitter() {
+  if (!glitter) glitter = new Glitter(scene);
+  glitter.set(liquid && S.glitter !== 'off' ? S.glitter : 'off', W, H, S.liqAmt);
+}
 
 // ---------- layout ----------
 function layout() {
@@ -318,12 +358,14 @@ function layout() {
   }
   paintFloor();
   if (liquid) liquid.resize(W, H, DEPTH);
+  if (glitter && glitter.kind !== 'off') syncGlitter();
 }
 function setLiquid(on) {
   if (on && !liquid) {
     try { liquid = new Liquid(renderer, scene, W, H, DEPTH); liquid.setLook(LIQS.find(l => l.id === S.liqCol) || LIQS[0]); liquid.fill(S.liqAmt); TL.d.liquidOn++; }
     catch (e) { liquid = null; S.liquid = false; toast("Liquid didn't start on this device: " + e.message, 5000); }
   } else if (!on && liquid) { liquid.dispose(); liquid = null; }
+  syncGlitter();
 }
 
 // ---------- gravity: accelerometer (with gyro backup) or manual tilt ----------
@@ -360,7 +402,7 @@ function onMotion(e) {
   sens.shake.copy(sens.raw).sub(sens.slow);
   sens.g.copy(sens.slow).addScaledVector(sens.shake, 2.6);
   const m = tmpA.copy(sens.shake).length();
-  if (m > 1.2 && performance.now() > shakeCool) { TL.d.shakes++; shakeCool = performance.now() + 600; armSettle(); }
+  if (m > 1.2 && performance.now() > shakeCool) { TL.d.shakes++; bump('shakes'); award('shake'); if (glitter) glitter.stir(m * 2.5); shakeCool = performance.now() + 600; armSettle(); }
 }
 let motionState = 'off';
 function setMotion(st) { motionState = st; TL.d.motion = st; updateMotUI(); $('motPill').hidden = st !== 'needtap'; }
@@ -410,7 +452,7 @@ canvas.addEventListener('pointerdown', e => {
     if (o) {
       const z = clamp(Math.max(hits[0].point.z, o.t.r + 0.25), 0.3, Math.max(0.4, DEPTH - o.t.r - 0.05));
       grab = { id: e.pointerId, o, z, target: new THREE.Vector3().copy(o.body.position), hist: [] };
-      grab.target.z = z; TL.d.grabs = (TL.d.grabs || 0) + 1; armSettle(); snd.tick(1.3); return;
+      grab.target.z = z; TL.d.grabs = (TL.d.grabs || 0) + 1; bump('grabs'); award('grab'); armSettle(); snd.tick(1.3); return;
     }
   }
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, hist: [[e.clientX, e.clientY, performance.now()]] };
@@ -440,7 +482,7 @@ function endDrag(e) {
       const k = Math.min(sp, 4000) / Math.min(innerWidth, innerHeight) * 1.6;
       for (const o of objs) { const v = o.body.velocity; v.x += vx / sp * k * rnd(0.8, 1.2); v.y += vy / sp * k * rnd(0.8, 1.2); v.z += 3; spin(o.body, 14); }
       if (liquid) liquid.kick(vx / sp, vy / sp, k);
-      TL.d.flicks++; armSettle();
+      TL.d.flicks++; bump('shakes'); award('shake'); if (glitter) glitter.stir(k * 0.25); armSettle();
     }
   }
   drag = null; tilt.tx = 0; tilt.ty = 0;
@@ -458,16 +500,17 @@ function holdGrab(dt) { // spring the held object towards the finger
 const keys = new Set();
 const KEYMAP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], a: [-1, 0], d: [1, 0], w: [0, 1], s: [0, -1], A: [-1, 0], D: [1, 0], W: [0, 1], S: [0, -1] };
 function keyTilt() { let x = 0, y = 0; keys.forEach(k => { const m = KEYMAP[k]; if (m) { x += m[0]; y += m[1]; } }); if (!drag) { tilt.tx = clamp(x, -1, 1) * 0.85; tilt.ty = clamp(y, -1, 1) * 0.85; } }
-const anyPanel = () => !$('changes').hidden || !$('settings').hidden || !$('tray').hidden;
+const anyPanel = () => !$('changes').hidden || !$('settings').hidden || !$('tray').hidden || !$('coll').hidden;
 addEventListener('keydown', e => {
   snd.init(S.sound);
-  if (e.key === 'Escape') { if (!$('changes').hidden) closeChanges(); else if (!$('tray').hidden) closePanel('tray'); else if (!$('settings').hidden) closePanel('settings'); else if ($('title').hidden) openPanel('settings'); return; }
+  if (e.key === 'Escape') { if (!$('changes').hidden) closeChanges(); else if (!$('tray').hidden) closePanel('tray'); else if (!$('coll').hidden) closePanel('coll'); else if (!$('settings').hidden) closePanel('settings'); else if ($('title').hidden) openPanel('settings'); return; }
   if (anyPanel()) return;
   const ae = document.activeElement, onBtn = ae && ae.matches('button,a,input');
   if (!$('title').hidden) { if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); start(); } return; }
   if (KEYMAP[e.key]) { e.preventDefault(); if (!keys.has(e.key)) TL.d.tiltKeys++; keys.add(e.key); keyTilt(); hideHint(); return; }
   if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) roll(); }
   if (e.key === 't' || e.key === 'T') openPanel('tray');
+  if (e.key === 'c' || e.key === 'C') openPanel('coll');
 });
 addEventListener('keyup', e => { if (keys.delete(e.key)) keyTilt(); });
 addEventListener('blur', () => { keys.clear(); keyTilt(); });
@@ -485,7 +528,7 @@ function roll() {
   }
   if (liquid) liquid.kick(rnd(-1, 1), rnd(-1, 1), 6);
   snd.whoosh();
-  TL.d.rolls++; armSettle();
+  TL.d.rolls++; bump('rolls'); award('roll'); if (glitter) glitter.stir(2.5); armSettle();
 }
 
 // ---------- settle + total (dice only) ----------
@@ -498,20 +541,81 @@ function topFace(b, upv) {
   FACE_N.forEach((n, i) => { const dot = tmpV.copy(n).applyQuaternion(tmpQ).dot(upv); if (dot > best) { best = dot; val = FACE_VAL[i]; } });
   return val;
 }
+function dieValue(o, upv) {
+  if (o.type === 'die') return topFace(o.body, upv);
+  const info = polyInfo(o.type), q = o.body.quaternion; tmpQ.set(q.x, q.y, q.z, q.w);
+  let best = -2, val = 1;
+  info.normals.forEach((n, i) => { const d = tmpV.copy(n).applyQuaternion(tmpQ).dot(upv); if (d > best) { best = d; val = info.values[i]; } });
+  return val;
+}
 function checkSettle(dt) {
-  const dice = objs.filter(o => o.type === 'die');
+  const dice = objs.filter(o => o.t.dice);
   if (!dice.length) { $('total').classList.remove('on'); return; }
   let maxV = 0;
-  for (const o of dice) maxV = Math.max(maxV, o.body.velocity.length(), o.body.angularVelocity.length() * 0.5);
+  for (const o of dice) if (!grab || grab.o !== o) maxV = Math.max(maxV, o.body.velocity.length(), o.body.angularVelocity.length() * 0.5);
   if (maxV > 3 && !settleArmed) armSettle();
-  if (!settleArmed) return;
+  if (!settleArmed || grab) return;
   if (maxV < (liquid ? 0.35 : 0.15)) calmT += dt; else calmT = 0;
   if (calmT > 0.35) {
     settleArmed = false;
     const upv = gravityVec(new THREE.Vector3()).normalize().negate();
-    const vals = dice.map(o => topFace(o.body, upv)), sum = vals.reduce((a, b) => a + b, 0);
-    TL.d.settles++; TL.d.totals[sum] = (TL.d.totals[sum] || 0) + 1; vals.forEach(v => TL.d.faces[v - 1]++);
-    if (S.total && $('title').hidden) { $('totN').textContent = sum; $('totF').textContent = vals.length > 1 ? (vals.length > 6 ? vals.length + ' dice' : vals.join(' + ')) : 'one die'; $('total').classList.add('on'); snd.tick(1.6); }
+    const r = { d6: [], d8: [], d12: [], d20: [], all: [] };
+    for (const o of dice) { const v = dieValue(o, upv); r[o.type === 'die' ? 'd6' : o.type].push(v); r.all.push([o.type, v, o]); }
+    const sum = r.all.reduce((a, x) => a + x[1], 0);
+    TL.d.settles++; TL.d.totals[sum] = (TL.d.totals[sum] || 0) + 1; r.d6.forEach(v => TL.d.faces[v - 1]++);
+    if (S.total && $('title').hidden) {
+      $('totN').textContent = sum;
+      const parts = [...r.d6.map(String), ...r.d8.map(v => 'd8:' + v), ...r.d12.map(v => 'd12:' + v), ...r.d20.map(v => 'd20:' + v)];
+      $('totF').textContent = r.all.length === 1 ? (r.d6.length ? 'one die' : parts[0].replace(':', ' ')) : parts.length > 6 ? parts.length + ' dice' : parts.join(' + ').replace(/:/g, ' ');
+      $('total').classList.add('on'); snd.tick(1.6);
+    }
+    onResult(r);
+  }
+}
+
+// ---------- collection: pips, stickers, daily challenges ----------
+function ctx() {
+  return { ...S.cnt, rolls: S.cnt.rolls || 0, shakes: S.cnt.shakes || 0, grabs: S.cnt.grabs || 0, splashes: S.cnt.splashes || 0, bought: S.cnt.bought || 0,
+    dice: nDice(), objects: nObj(), glitter: S.glitter !== 'off', liquid: S.liquid, floorsTried: S.floorsTried.length, depth: S.depth, grav: S.grav,
+    ducksFloating: objs.filter(o => o.type === 'duck' && o.sub > 0.2).length, dailyDone: chalState().done.length };
+}
+function addPips(n) { S.pips += n; $('pipN').textContent = S.pips; const c = $('pipChip'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+function award(ev, r) {
+  if (!$('title').hidden && ev !== 'tray') return;
+  const c = ctx(); let got = 0;
+  for (const st of STICKERS) {
+    if (S.stickers[st.id]) continue;
+    if (r ? st.ev : st.ev !== ev) continue;
+    let ok = false; try { ok = st.t(c, r || {}); } catch (e) {}
+    if (ok) { S.stickers[st.id] = Date.now(); addPips(st.pips); got++; celebrate(`Sticker: ${st.name}`, `+${st.pips} pips`, 'sticker'); TL.d.stickers = (TL.d.stickers || 0) + 1; }
+  }
+  if (got) saveS();
+}
+function chalState() { const k = dayKey(); if (!S.chal || S.chal.day !== k) S.chal = { day: k, done: [] }; return S.chal; }
+function onResult(r) {
+  addPips(r.all.length);
+  // crits
+  if (r.d20.includes(20)) { celebrate('Natural 20!', 'Critical hit', 'crit'); snd.fanfare(); }
+  else if (r.d20.includes(1)) { celebrate('Critical fail', 'Rolled a 1', 'fail'); snd.womp(); }
+  else if (r.d6.length >= 2 && r.d6.every(v => v === r.d6[0])) { celebrate(r.d6.length === 2 ? 'Doubles!' : r.d6.length + ' of a kind!', '', 'small'); snd.sparkle(); }
+  const cs = chalState();
+  for (const ch of todaysChallenges()) if (!cs.done.includes(ch.id) && ch.t(r)) { cs.done.push(ch.id); addPips(ch.pips); celebrate(`Challenge done: ${ch.name}`, `+${ch.pips} pips`, 'sticker'); award('chal'); }
+  award('result', r); saveS();
+}
+
+// confetti + banner (DOM, cheap)
+function celebrate(title, sub, kind) {
+  const el = $('cele'); el.querySelector('b').textContent = title; el.querySelector('small').textContent = sub;
+  el.className = 'on ' + kind; clearTimeout(celebrate.t); celebrate.t = setTimeout(() => el.className = '', 2600);
+  if (kind === 'small' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = kind === 'fail' ? ['#7a8396', '#4a5263'] : kind === 'crit' ? ['#ffd36b', '#ff7a59', '#fff3c4', '#ff4f6d'] : ['#ff7a59', '#7fd0ff', '#ffd23f', '#9fe3c6', '#c9a7ff'];
+  const box = $('confetti');
+  for (let i = 0; i < (kind === 'crit' ? 70 : 36); i++) {
+    const d = document.createElement('i'); d.style.background = cols[i % cols.length];
+    d.style.left = (50 + (Math.random() - 0.5) * 30) + '%'; d.style.setProperty('--dx', (Math.random() - 0.5) * 120 + 'vw'); d.style.setProperty('--dy', (40 + Math.random() * 70) + 'vh');
+    d.style.setProperty('--r', (Math.random() * 1440 - 720) + 'deg'); d.style.animationDuration = (1.4 + Math.random()) + 's';
+    if (kind === 'fail') { d.style.setProperty('--dx', (Math.random() - 0.5) * 30 + 'vw'); }
+    box.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
 }
 
@@ -538,16 +642,19 @@ function slider(el, min, max, step, val, fmt, onInput) {
 }
 function buildSettings() {
   seg($('sColor'), COLORS.map(c => ({ swatch: c.body, label: c.id, value: c.id })), S.color, v => { S.color = v; makeDieMats(); });
-  seg($('sFloor'), BGS.map(f => ({ swatch: f.base, label: f.name, value: f.id })), S.floor, v => { S.floor = v; paintFloor(); });
+  seg($('sFloor'), BGS.map(f => ({ swatch: f.base, label: f.name, value: f.id })), S.floor, v => { S.floor = v; if (!S.floorsTried.includes(v)) S.floorsTried.push(v); paintFloor(); award('set'); });
   $('floorName').textContent = bgOf().name;
-  slider($('sDepth'), 1.2, 6, 0.1, S.depth, v => v.toFixed(1) + ' dice', v => { S.depth = v; layout(); });
+  slider($('sDepth'), 1.2, 6, 0.1, S.depth, v => v.toFixed(1) + ' dice', v => { S.depth = v; layout(); award('set'); });
   seg($('sGrav'), GRAVS.map(g => ({ label: g.id, value: g.id })), S.grav, v => { S.grav = v; });
   seg($('sSound'), [{ label: 'On', value: true }, { label: 'Off', value: false }], S.sound, v => { S.sound = v; snd.setOn(v); });
   seg($('sTotal'), [{ label: 'On', value: true }, { label: 'Off', value: false }], S.total, v => { S.total = v; if (!v) $('total').classList.remove('on'); });
   seg($('sLiq'), [{ label: 'On', value: true }, { label: 'Off', value: false }], S.liquid, v => { S.liquid = v; setLiquid(v); });
   $('liqRows').hidden = !S.liquid;
-  slider($('sLiqAmt'), 0.15, 1.6, 0.05, S.liqAmt, v => v.toFixed(2) + ' dice deep', v => { S.liqAmt = v; if (liquid) liquid.fill(v); });
+  slider($('sLiqAmt'), 0.15, 1.6, 0.05, S.liqAmt, v => v.toFixed(2) + ' dice deep', v => { S.liqAmt = v; if (liquid) liquid.fill(v); if (glitter && glitter.kind !== 'off') syncGlitter(); });
   seg($('sLiqCol'), LIQS.map(l => ({ label: l.name, value: l.id })), S.liqCol, v => { S.liqCol = v; if (liquid) liquid.setLook(LIQS.find(l => l.id === v)); });
+  seg($('sGlit'), GLITTERS.map(g => ({ label: g.name, value: g.id })), S.glitter, v => { S.glitter = v; syncGlitter(); if (v !== 'off') award('shake'); });
+  seg($('sSkin'), SKINS.filter(k => S.owned.includes(k.id)).map(k => ({ label: k.name, value: k.id })), S.skin, v => { S.skin = v; makeDieMats(); });
+  seg($('sPar'), [{ label: 'On', value: true }, { label: 'Off', value: false }], S.parallax, v => { S.parallax = v; });
   updateMotUI();
 }
 const MOT_NOTE = {
@@ -586,12 +693,13 @@ function buildTray(focusIdx, focusBtn) {
   buildPresets($('trayPresets'));
   if (focusIdx != null) { const b = list.children[focusIdx].querySelectorAll('button')[focusBtn]; (b.disabled ? list.children[focusIdx].querySelectorAll('button')[1 - focusBtn] : b).focus(); }
 }
-function afterTray(idx, btn) { S.preset = ''; syncContents(); saveS(); TL.d.settings++; snd.tick(); buildTray(idx, btn); armSettle(); }
+function afterTray(idx, btn) { S.preset = ''; syncContents(); award('tray'); saveS(); TL.d.settings++; snd.tick(); buildTray(idx, btn); armSettle(); }
 function applyPreset(p) {
   S.preset = p.id; S.contents = Object.assign({}, p.c);
-  if (p.liquid && !S.liquid) { S.liquid = true; setLiquid(true); }
+  if (p.glitter) S.glitter = p.glitter;
+  if (p.liquid && !S.liquid) { S.liquid = true; setLiquid(true); } else syncGlitter();
   TL.d.presets[p.id] = (TL.d.presets[p.id] || 0) + 1;
-  syncContents(); saveS(); snd.tick(); armSettle();
+  syncContents(); saveS(); snd.tick(); armSettle(); award('tray');
 }
 function buildPresets(el) {
   el.innerHTML = '';
@@ -608,11 +716,54 @@ function buildPresets(el) {
 }
 
 let panelReturn = null;
-function openPanel(id) { panelReturn = document.activeElement; if (id === 'settings') buildSettings(); if (id === 'tray') buildTray(); $(id).hidden = false; $(id).querySelector('.close').focus(); snd.tick(); }
+function openPanel(id) { panelReturn = document.activeElement; if (id === 'coll') buildColl(); if (id === 'settings') buildSettings(); if (id === 'tray') buildTray(); $(id).hidden = false; $(id).querySelector('.close').focus(); snd.tick(); }
 function closePanel(id) { $(id).hidden = true; snd.tick(0.8); if (panelReturn && panelReturn.focus && !panelReturn.closest('[hidden]')) panelReturn.focus(); else canvas.focus({ preventScroll: true }); if (id === 'tray' && $('title').hidden === false) buildPresets($('homePresets')); }
-for (const id of ['settings', 'tray']) {
+for (const id of ['settings', 'tray', 'coll']) {
   $(id).querySelector('.close').onclick = () => closePanel(id);
   $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closePanel(id); });
+}
+$('pipChip').onclick = () => openPanel('coll'); $('collBtnT').onclick = () => openPanel('coll');
+let collTab = 'chal';
+function buildColl() {
+  $('collPips').textContent = S.pips;
+  document.querySelectorAll('#collTabs button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.t === collTab)); b.onclick = () => { collTab = b.dataset.t; snd.tick(); buildColl(); $('collTabs').querySelector(`[data-t=${collTab}]`).focus(); }; });
+  const box = $('collBody'); box.innerHTML = '';
+  const row = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; box.appendChild(d); return d; };
+  if (collTab === 'chal') {
+    const cs = chalState();
+    row('cnote', '');
+    box.lastChild.textContent = `Today's challenges. New ones every day. ${cs.done.length} of 3 done.`;
+    for (const ch of todaysChallenges()) {
+      const done = cs.done.includes(ch.id), d = row('citem' + (done ? ' done' : ''), '<span class="cico"></span><div class="ctxt"><b></b><small></small></div><button class="btn"></button>');
+      d.querySelector('b').textContent = ch.name; d.querySelector('small').textContent = ch.desc + ` · +${ch.pips} pips`;
+      const b = d.querySelector('button'); b.textContent = done ? 'Done' : 'Try it'; b.disabled = done;
+      b.onclick = () => { S.contents = Object.assign({}, ch.tray); S.preset = ''; syncContents(); saveS(); closePanel('coll'); if (!$('title').hidden) start(); else setTimeout(roll, 200); };
+    }
+  } else if (collTab === 'stick') {
+    const n = Object.keys(S.stickers).length; row('cnote', ''); box.lastChild.textContent = `${n} of ${STICKERS.length} stickers.`;
+    const grid = row('sgrid', '');
+    STICKERS.forEach((st, i) => {
+      const got = !!S.stickers[st.id], d = document.createElement('div'); d.className = 'stk' + (got ? ' got' : '');
+      d.innerHTML = '<span class="badge"></span><b></b><small></small>'; d.style.setProperty('--h', (i * 47) % 360);
+      d.querySelector('.badge').textContent = got ? '★' : '?'; d.querySelector('b').textContent = got ? st.name : '???'; d.querySelector('small').textContent = st.desc;
+      grid.appendChild(d);
+    });
+  } else {
+    row('cnote', ''); box.lastChild.textContent = 'Dice styles change every die in the tray. Earn pips by rolling, stickers and challenges.';
+    for (const k of SKINS) {
+      const own = S.owned.includes(k.id), d = row('citem', '<span class="cico skin"></span><div class="ctxt"><b></b><small></small></div><button class="btn"></button>');
+      d.querySelector('.skin').classList.add('sk-' + k.id);
+      d.querySelector('b').textContent = k.name; d.querySelector('small').textContent = k.sub;
+      const b = d.querySelector('button');
+      if (S.skin === k.id) { b.textContent = 'Using'; b.disabled = true; }
+      else if (own) b.textContent = 'Use';
+      else { b.textContent = k.price + ' pips'; b.disabled = S.pips < k.price; b.classList.add('buy'); }
+      b.onclick = () => {
+        if (!own) { if (S.pips < k.price) return; S.pips -= k.price; S.owned.push(k.id); bump('bought'); $('pipN').textContent = S.pips; snd.fanfare(); award('buy'); }
+        S.skin = k.id; makeDieMats(); saveS(); buildColl(); roll();
+      };
+    }
+  }
 }
 $('setBtn').onclick = () => openPanel('settings'); $('setBtnT').onclick = () => openPanel('settings');
 $('trayBtn').onclick = () => openPanel('tray'); $('trayBtnT').onclick = () => openPanel('tray');
@@ -649,6 +800,18 @@ function start() {
 }
 $('start').onclick = start;
 
+// ---------- tilt parallax: the camera leans with gravity, but the lid stays glued to the screen ----------
+const par = { x: 0, y: 0 };
+function parallax(dt) {
+  const G = Gnow(), on = S.parallax && !SHOT;
+  const tx = on ? clamp(-gTmp.x / G, -0.8, 0.8) * H * 0.07 : 0, ty = on ? clamp(-gTmp.y / G, -0.8, 0.8) * H * 0.07 : 0;
+  const k = 1 - Math.exp(-dt * 5); par.x += (tx - par.x) * k; par.y += (ty - par.y) * k;
+  const Z = DEPTH + (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), d = Z - DEPTH, n = camera.near;
+  camera.position.set(par.x, par.y, Z); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld();
+  camera.projectionMatrix.makePerspective((-W / 2 - par.x) * n / d, (W / 2 - par.x) * n / d, (H / 2 - par.y) * n / d, (-H / 2 - par.y) * n / d, n, camera.far);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
 // ---------- loop ----------
 const gTmp = new THREE.Vector3(), upw = new THREE.Vector3(), fv = new CANNON.Vec3();
 let lastT = performance.now(), demoT = 0, fps = 60, lowQ = false;
@@ -665,7 +828,7 @@ function frame(now) {
     objs.forEach((o, idx) => {
       const p = o.body.position, d = liquid.depthOf(idx), r = o.t.r;
       const sub = clamp((d - (p.z - r)) / (2 * r), 0, 1);
-      if (sub > 0.3 && o.sub <= 0.3 && o.body.velocity.length() > 4) snd.splash(clamp(p.x / (W / 2), -1, 1), Math.min(1, o.body.velocity.length() / 25));
+      if (sub > 0.3 && o.sub <= 0.3 && o.body.velocity.length() > 4) (bump('splashes'), award('splash'), snd.splash)(clamp(p.x / (W / 2), -1, 1), Math.min(1, o.body.velocity.length() / 25));
       o.sub = sub;
       if (sub > 0) {
         const f = o.t.m * Math.min(o.t.b * sub, 4);
@@ -684,6 +847,8 @@ function frame(now) {
     o.mesh.position.copy(p); o.mesh.quaternion.copy(b.quaternion);
   }
   if (liquid) liquid.step(dt, gTmp, objs);
+  if (glitter && glitter.kind !== 'off') { const G = gTmp.length() || 1; const push = { x: (sens.shake.x || 0) * 60, y: (sens.shake.y || 0) * 60 }; if (liquid) { push.x += liquid.kickV.x * 0.05; push.y += liquid.kickV.y * 0.05; } glitter.step(dt, now / 1000, W, H, Math.min(DEPTH, S.liqAmt * 1.15), gTmp, G, push, objs); }
+  parallax(dt);
   checkSettle(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -695,6 +860,8 @@ makeDieMats();
 syncContents();
 if (S.liquid) setLiquid(true);
 buildPresets($('homePresets'));
+$('pipN').textContent = S.pips;
+syncGlitter();
 addEventListener('resize', layout);
 if (screen.orientation) screen.orientation.addEventListener('change', () => setTimeout(layout, 100));
 if (SHOT) {

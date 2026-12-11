@@ -1,5 +1,16 @@
 # Rattle changelog
 
+## v0.3.0 (11 Dec 2026) - Dice goblin update
+- New polyhedral dice: d8, d12 and d20, with sharp edges and proper numbering (opposite faces add up like real dice). They count towards the total.
+- Natural 20 sets off a confetti fanfare, a 1 on a d20 gets a sad trombone, and doubles sparkle.
+- Collection (tap the pip counter, top right, or press C): every die that lands earns a pip.
+  - Three daily challenges (like "Roll a 7" or "No sixes with six dice"), with a Try it button that sets up the tray for you.
+  - A sticker book with 23 stickers to find, from Snake eyes and Boxcars to Dice goblin and Big splash.
+  - Dice styles to buy with pips: Resin glass, Oak, Glow, Heavy metal, Galaxy and Solid gold. Metal and gold dice are heavier and ring when they hit; oak ones knock.
+- Snow globe glitter: with liquid on, add Silver, Gold, Rainbow or Snow glitter that swirls when you shake and slowly settles, like a calm-down jar. Moving things drag it along.
+- New trays: Adventurer, Snow globe and Dice goblin.
+- The view now leans as you tilt, so the box looks deeper (switch it off in Settings).
+
 ## v0.2.0 (10 Dec 2026)
 - Lots more things to put in the box: marbles, bouncy balls, ping-pong balls, ball bearings, wood blocks, coins and rubber ducks, as well as dice. Up to 40 at once.
 - New Tray button: pick a ready-made tray (Two dice, Marble run, Ball pit, Junk drawer, Duck pond) or set how many of each thing you want.

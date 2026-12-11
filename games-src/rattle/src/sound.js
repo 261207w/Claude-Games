@@ -87,5 +87,8 @@ export class Sound {
     if (!this.ac || !this.on) return;
     const t = this.ac.currentTime; this.tone(this.master, t, 1400 * pitch, 0.045, 0.06, 'triangle'); this.tone(this.master, t, 2100 * pitch, 0.03, 0.025);
   }
+  fanfare() { if (!this.ac || !this.on) return; const t = this.ac.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(this.master, t + i * 0.08, f, 0.5, 0.07, 'triangle'); this.tone(this.master, t + i * 0.08, f * 2, 0.3, 0.02); }); }
+  womp() { if (!this.ac || !this.on) return; const t = this.ac.currentTime; [[311, 293], [293, 277], [277, 262], [262, 196]].forEach(([a, b], i) => this.tone(this.master, t + i * 0.28, a, i === 3 ? 0.9 : 0.26, 0.07, 'sawtooth', b)); }
+  sparkle() { if (!this.ac || !this.on) return; const t = this.ac.currentTime; for (let i = 0; i < 6; i++) this.tone(this.master, t + i * 0.045, 1800 + Math.random() * 2400, 0.18, 0.03); }
   start() { if (!this.ac || !this.on) return; const t = this.ac.currentTime; [523, 659, 784].forEach((f, i) => this.tone(this.master, t + i * 0.07, f, 0.25, 0.05, 'triangle')); }
 }
