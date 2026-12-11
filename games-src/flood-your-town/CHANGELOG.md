@@ -1,5 +1,16 @@
 # Flood your town changelog
 
+## v0.4.0 (2026-12-11) — Arcade mode
+- New Arcade style (the default) and a Realistic toggle, on the title screen and in Settings.
+- Arcade: buildings are weaker, tsunamis are more than twice as big, and buildings topple over sideways instead of just sinking.
+- Damage bill: every building that falls adds to a running dollar total, with pop-up amounts and COMBO counters for chain reactions.
+- Missions for every town (knock down 10 buildings, topple the tallest, $1 billion of damage and more), with confetti and a chime.
+- New tools: Ice comet (click anywhere: it smashes everything nearby and splashes a ring of meltwater) and Sinkhole (a whirlpool that swallows water).
+- Giant rubber ducks pop out of the tap and ride the current; collapsed buildings leave floating crates.
+- Sound: rushing water, rain, rolling thunder, crumbling buildings, comet booms, duck squeaks. Sound button top right.
+- Screen shake on big hits (can be turned off).
+- Phone layout: smaller tool bar, icon-only top buttons, so more of the town is visible.
+
 ## v0.3.0 (2026-12-10) — Phone version
 - Now plays on phones. Phones get lighter defaults so it runs smoothly: 1.2 km map, 256 water grid, fewer rain drops, normal sharpness. Everything can still be raised in Settings.
 - Touch controls: tap the map to move the tap, drag to spin, pinch to zoom, two fingers to pan.

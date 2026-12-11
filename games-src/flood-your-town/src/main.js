@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const $ = (id) => document.getElementById(id);
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -18,6 +18,11 @@ const LIQUIDS = {
   lava: { name: 'Lava', sh: [1.0, 0.75, 0.2], dp: [0.8, 0.12, 0.02], murk: 2.0, glow: 0.9 },
 };
 const SETS = [
+  { g: 'Game' },
+  { k: 'mode', lab: 'Style', sub: 'Arcade: weak buildings, giant waves, comets, ducks, damage bill and missions. Realistic: real strengths, no extras.', type: 'select', opts: [['arcade', 'Arcade (big and silly)'], ['real', 'Realistic']], def: 'arcade' },
+  { k: 'sound', lab: 'Sound', type: 'check', def: true },
+  { k: 'vol', lab: 'Volume', type: 'range', min: 0, max: 1, step: 0.05, def: 0.6, fmt: (v) => Math.round(v * 100) + '%' },
+  { k: 'shake', lab: 'Screen shake', type: 'check', def: true },
   { g: 'Map (rebuild to apply)' },
   { k: 'area', lab: 'Area size', sub: 'Width of the square that gets built. 1 mile is about 1.6 km.', type: 'range', min: 400, max: 3200, devMax: 10000, step: 100, def: 1600, fmt: (v) => fmtDist(v), fetch: 1 },
   { k: 'img', lab: 'Satellite detail', type: 'select', opts: [[16, 'Low'], [17, 'Medium'], [18, 'High']], dev: [[19, 'Max (dev)']], def: 18, fetch: 1 },
@@ -183,7 +188,7 @@ function onSettingsClosed() {
   else if (needBuild) rebuild(false);
 }
 function liveApply() {
-  saveSettings();
+  saveSettings(); SND.vol(); if (typeof U !== 'undefined') U.topple.value = S.mode !== 'real' ? 1 : 0;
   if (renderer) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.pr));
   if (world) {
     if (world.glass) world.glass.visible = S.glass;
@@ -507,7 +512,7 @@ const U = {
   sunDir: { value: SUN }, storm: { value: 0 }, flash: { value: 0 }, time: { value: 0 }, dark: { value: 0 },
   cS: { value: new THREE.Vector3(0.1, 0.6, 0.8) }, cD: { value: new THREE.Vector3(0.01, 0.05, 0.2) }, murk: { value: 0.5 },
   tW: { value: null }, tG: { value: null }, px: { value: new THREE.Vector2(1 / 512, 1 / 512) }, hasW: { value: 0 }, causOn: { value: 1 },
-  bstate: { value: null }, bP: { value: 1 },
+  bstate: { value: null }, bP: { value: 1 }, topple: { value: 1 },
 };
 const SKY_GLSL = `
 vec3 skyCol(vec3 d){ float y=d.y;
@@ -521,9 +526,12 @@ float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float caus(vec2 p,float t){ vec2 q=p*0.11; float c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.7+t*0.7),cos(q.x*1.5-t*0.6))*0.7; c+=abs(sin(q.x+q.y)); } return pow(clamp(1.-c/3.,0.,1.),3.)*4.; }
 ${SKY_GLSL}`;
-const COLLAPSE_GLSL = `attribute vec2 bb; uniform sampler2D bstate; uniform float bP; varying float vC;
-vec3 collapse(vec3 p){ vC=0.; if(bb.x<0.5) return p; float id=bb.x-1.; vec2 tc=(vec2(mod(id,bP),floor(id/bP))+0.5)/bP; float c=texture2D(bstate,tc).r; vC=c;
-  if(c<=0.) return p; float hgt=max(p.y-bb.y,0.); p.y=bb.y+hgt*(1.-0.93*c); p.x+=c*hgt*0.1*sin(id*12.99); p.z+=c*hgt*0.1*cos(id*4.13); return p; }`;
+const COLLAPSE_GLSL = `attribute vec2 bb; attribute vec2 bc; uniform sampler2D bstate; uniform float bP, topple; varying float vC;
+vec3 collapse(vec3 p){ vC=0.; if(bb.x<0.5) return p; float id=bb.x-1.; vec2 tc=(vec2(mod(id,bP),floor(id/bP))+0.5)/bP; vec4 st=texture2D(bstate,tc); float c=st.r; vC=c;
+  if(c<=0.) return p; float hgt=max(p.y-bb.y,0.);
+  if(topple>0.5 && dot(st.gb,st.gb)>0.01){ vec2 dir=normalize(st.gb); float a=c*c*1.5; vec2 rel=p.xz-bc; float al=dot(rel,dir); vec2 side=rel-dir*al;
+    float ca=cos(a), sa=sin(a); float na=al*ca+hgt*sa, nh=-al*sa+hgt*ca; p.xz=bc+side+dir*na; p.y=bb.y+max(nh,0.)*(1.-0.45*c); return p; }
+  p.y=bb.y+hgt*(1.-0.93*c); p.x+=c*hgt*0.1*sin(id*12.99); p.z+=c*hgt*0.1*cos(id*4.13); return p; }`;
 
 function initRenderer() {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
@@ -619,7 +627,7 @@ async function buildWorld(ab, bg) {
   floor.rotation.x = -PI / 2; floor.position.y = baseY - H * 0.05; group.add(floor);
   // buildings
   LS.step('w', `Building 3D model: ${blds.length.toLocaleString()} buildings…`); await tick();
-  const P = [], N = [], Wa = [], BB = [], info = [];
+  const P = [], N = [], Wa = [], BB = [], BC = [], info = [];
   let t0 = performance.now(), tallest = 0;
   for (let bi = 0; bi < blds.length; bi++) {
     if (performance.now() - t0 > 40) { await tick(); if (ab.cancelled) return; LS.bar(0.75 + 0.15 * (bi / blds.length)); t0 = performance.now(); }
@@ -629,15 +637,15 @@ async function buildWorld(ab, bg) {
     const h = blds[bi].h * S.bscale, y0 = lo - 1, y1 = hi + h; tallest = Math.max(tallest, y1);
     const contour = p.map((q) => new THREE.Vector2(q[0], q[1]));
     let tris; try { tris = THREE.ShapeUtils.triangulateShape(contour, []); } catch (e) { continue; }
-    const id = info.length + 1;
+    const id = info.length + 1, bcx = (mine + maxe) / 2, bcz = -(minn + maxn) / 2;
     info.push({ h, y0, y1, cx: (mine + maxe) / 2, cz: -(minn + maxn) / 2, u0: (mine + H) / (2 * H), u1: (maxe + H) / (2 * H), v0: (minn + H) / (2 * H), v1: (maxn + H) / (2 * H), area: Math.abs(polyArea(p)) });
-    for (const t of tris) for (const k of [t[0], t[2], t[1]]) { P.push(p[k][0], y1, -p[k][1]); N.push(0, 1, 0); Wa.push(0, 99); BB.push(id, y0); }
+    for (const t of tris) for (const k of [t[0], t[2], t[1]]) { P.push(p[k][0], y1, -p[k][1]); N.push(0, 1, 0); Wa.push(0, 99); BB.push(id, y0); BC.push(bcx, bcz); }
     let along = 0;
     for (let i = 0; i < p.length; i++) {
       const a = p[i], b = p[(i + 1) % p.length]; const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn); if (L < 0.01) continue;
       const nx = dn / L, nz = de / L, hh = y1 - y0;
       P.push(a[0], y0, -a[1], b[0], y0, -b[1], b[0], y1, -b[1], a[0], y0, -a[1], b[0], y1, -b[1], a[0], y1, -a[1]);
-      for (let k = 0; k < 6; k++) { N.push(nx, 0, nz); BB.push(id, y0); }
+      for (let k = 0; k < 6; k++) { N.push(nx, 0, nz); BB.push(id, y0); BC.push(bcx, bcz); }
       Wa.push(along, 0, along + L, 0, along + L, hh, along, 0, along + L, hh, along, hh);
       along += L;
     }
@@ -650,7 +658,7 @@ async function buildWorld(ab, bg) {
   if (P.length) {
     const bg2 = new THREE.BufferGeometry();
     bg2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg2.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-    bg2.setAttribute('aw', new THREE.Float32BufferAttribute(Wa, 2)); bg2.setAttribute('bb', new THREE.Float32BufferAttribute(BB, 2));
+    bg2.setAttribute('aw', new THREE.Float32BufferAttribute(Wa, 2)); bg2.setAttribute('bb', new THREE.Float32BufferAttribute(BB, 2)); bg2.setAttribute('bc', new THREE.Float32BufferAttribute(BC, 2));
     const bMat = satMat(true); bMat.uniforms.sat.value = satTex; bMat.uniforms.H.value = H; bMat.side = THREE.DoubleSide;
     bld = new THREE.Mesh(bg2, bMat); bld.visible = S.bld; bld.frustumCulled = false; group.add(bld);
   }
@@ -718,12 +726,21 @@ async function buildWorld(ab, bg) {
     fragmentShader: 'varying vec3 vc; void main(){ vec2 d=gl_PointCoord-0.5; float r=dot(d,d); if(r>0.25) discard; gl_FragColor=vec4(vc,0.8*(1.-r*4.)); }',
   }));
   parts.frustumCulled = false; group.add(parts);
+  const flo = makeFloaters(group);
+  const sinkMesh = new THREE.Mesh(new THREE.CircleGeometry(H * 0.035, 48), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U,
+    vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'uniform float time; varying vec2 vU; void main(){ float r=length(vU); float a=atan(vU.y,vU.x); float sp=sin(a*3.+r*14.-time*6.); float k=smoothstep(1.,0.2,r); gl_FragColor=vec4(mix(vec3(0.02,0.05,0.08),vec3(0.6,0.85,1.),0.35*(sp*0.5+0.5)*r),k*0.85); }' }));
+  sinkMesh.rotation.x = -PI / 2; sinkMesh.visible = false; sinkMesh.renderOrder = 3; group.add(sinkMesh);
+  const cometMesh = new THREE.Mesh(new THREE.SphereGeometry(Math.max(3, H * 0.012), 20, 14), new THREE.MeshBasicMaterial({ color: '#e8fbff' }));
+  cometMesh.visible = false; group.add(cometMesh);
+  let tallId = -1, tallH = 0; info.forEach((b, i) => { if (b.h > tallH) { tallH = b.h; tallId = i; } });
   scene.add(group);
   world = {
     group, H, baseY, wallTop, gMax, tallest, terrain, bld, glass, rig, trolley, stream, satTex, beamY, beamR, elev, name: raw.name,
     tap: { x: 0, z: 0, on: false }, weather: 'clear', drain: false, poured: 0, rain, bolt, boltT: 0, nextBolt: 4, wave: null,
     parts: { pos: pp, col: pc, vel: new Float32Array(PMAX * 3), life: new Float32Array(PMAX), n: PMAX, head: 0, geo: pg },
     info, NB, BPs, bdata, bstate, dmg: new Float32Array(NB), down: 0, collapsing: new Set(), dirtyBake: false,
+    flo, sinkMesh, cometMesh, tallId, tool: 'tap', sink: null, cometFx: null, damage: 0, combo: 0, comboT: 0, bestCombo: 0, cometHits: 0, bestComet: 0, mDone: new Set(), ducks: 0, duckT: 2,
   };
   const d = H * 2.6; camera.near = Math.max(0.5, H / 400); camera.far = H * 80; camera.updateProjectionMatrix();
   skyMesh.scale.setScalar(H * 30);
@@ -732,7 +749,7 @@ async function buildWorld(ab, bg) {
   try { sim = new Sim(S.res); } catch (e) { TL.err('sim ' + e.message); LS.step('s', 'Water simulation failed: ' + e.message, 'err'); return; }
   LS.step('s', 'Water ready', 'ok'); LS.bar(1);
   setLiquid(); moveTap(...startSpot()); setWeather('clear', true); setTap(false); setDrain(false);
-  $('place').textContent = raw.name;
+  $('place').textContent = raw.name; setTool('tap'); $('hint').style.display = 'none'; drawMissions();
   if (bg) { attract = true; controls.autoRotate = true; setTap(true); setWeather('rain', true); return; }
   show('game'); $('gl').focus();
   toast(PHONE ? 'Tap the map to move the tap, then press Open tap. Drag to spin, pinch to zoom.' : 'Click the map to move the tap, then press Open tap (or Space).');
@@ -769,9 +786,9 @@ class Sim {
           float s=f.x+f.y+f.z+f.w; float K=s>0.?min(1.,d*A/(s*dt)):0.; gl_FragColor=f*K; }`,
     });
     this.depth = new THREE.ShaderMaterial({
-      uniforms: { tW: { value: null }, tF: { value: null }, tG: { value: this.G.texture }, px, dt: { value: this.dt }, A: { value: this.A }, l: { value: this.l }, tap: { value: new THREE.Vector4() }, rain: { value: 0 }, drain: { value: 0 }, wallTop: { value: w.wallTop }, wave: { value: new THREE.Vector3() } },
+      uniforms: { tW: { value: null }, tF: { value: null }, tG: { value: this.G.texture }, px, dt: { value: this.dt }, A: { value: this.A }, l: { value: this.l }, tap: { value: new THREE.Vector4() }, rain: { value: 0 }, drain: { value: 0 }, wallTop: { value: w.wallTop }, wave: { value: new THREE.Vector3() }, sink: { value: new THREE.Vector4() }, boom: { value: new THREE.Vector4() } },
       vertexShader: VS_Q,
-      fragmentShader: `uniform sampler2D tW,tF,tG; uniform vec2 px; uniform float dt,A,l,rain,drain,wallTop; uniform vec4 tap; uniform vec3 wave; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tW,tF,tG; uniform vec2 px; uniform float dt,A,l,rain,drain,wallTop; uniform vec4 tap, sink, boom; uniform vec3 wave; varying vec2 vUv;
         void main(){ vec4 w=texture2D(tW,vUv), f=texture2D(tF,vUv);
           float fl = vUv.x<px.x?0.:texture2D(tF,vUv-vec2(px.x,0.)).y;
           float fr = vUv.x>1.-px.x?0.:texture2D(tF,vUv+vec2(px.x,0.)).x;
@@ -781,6 +798,8 @@ class Sim {
           float d = d0 + dt*((fl+fr+fu+fd)-(f.x+f.y+f.z+f.w))/A;
           vec2 q=(vUv-tap.xy)/tap.z; d += dt*tap.w*exp(-0.5*dot(q,q));
           if(wave.y>0.){ float e = wave.x<0.5?1.-vUv.y : wave.x<1.5?vUv.x : wave.x<2.5?vUv.y : 1.-vUv.x; d += dt*wave.y*exp(-e/wave.z); }
+          if(sink.w>0.){ vec2 q2=(vUv-sink.xy)/sink.z; d=max(0.,d-dt*sink.w*exp(-0.5*dot(q2,q2))); }
+          if(boom.w>0.){ float r=length(vUv-boom.xy); d+=boom.w*exp(-pow((r-boom.z*0.6)/(boom.z*0.35),2.)); }
           d += dt*rain; d = max(0., d-dt*drain);
           float b=texture2D(tG,vUv).r;
           if(vUv.x<px.x||vUv.x>1.-px.x||vUv.y<px.y||vUv.y>1.-px.y) d=min(d,max(0.,wallTop-b));
@@ -805,6 +824,10 @@ class Sim {
           for(int i=0;i<8;i++){ vec4 w=texture2D(tW,clamp(pts[i],0.,1.)); md=max(md,w.r); ms=max(ms,w.r*dot(w.gb,w.gb)*step(0.5,w.r)); }
           gl_FragColor=vec4(md,ms,0.,1.); }`,
     });
+    this.floIn = new THREE.DataTexture(new Float32Array(256 * 4), 256, 1, THREE.RGBAFormat, THREE.FloatType); this.floIn.needsUpdate = true;
+    this.FT = new THREE.WebGLRenderTarget(256, 1, opt); this.floOut = new Float32Array(256 * 4);
+    this.fprobe = new THREE.ShaderMaterial({ uniforms: { tW: { value: null }, tG: { value: this.G.texture }, tI: { value: this.floIn } }, vertexShader: VS_Q,
+      fragmentShader: 'uniform sampler2D tW,tG,tI; varying vec2 vUv; void main(){ vec2 uv=clamp(texelFetch(tI,ivec2(gl_FragCoord.xy),0).xy,0.,1.); vec4 w=texture2D(tW,uv); gl_FragColor=vec4(w.r,w.g,w.b,texture2D(tG,uv).r); }' });
     this.mkWater();
     this.stats = { vol: 0, wet: 0, max: 0 }; this.frame = 0; this.tapBuf = new Float32Array(4); this.simT = 0; this.probeT = 0;
   }
@@ -837,8 +860,10 @@ class Sim {
     const rainK = w.weather === 'storm' ? 3 : w.weather === 'rain' ? 1 : 0;
     d.rain.value = rainK * S.rain / 1000 / 60 * 2; // x2 game-time boost
     d.drain.value = w.drain ? S.drain / 60 * 5 : 0;
+    d.sink.value.set(w.sink ? (w.sink.x + w.H) / (2 * w.H) : 0, w.sink ? 1 - (w.sink.z + w.H) / (2 * w.H) : 0, 0.012, w.sink ? (ARC() ? 40 : 15) : 0);
     for (let i = 0; i < n; i++) {
-      if (w.wave) { w.wave.t += this.dt; d.wave.value.set(w.wave.edge, w.wave.t < w.wave.dur ? 5 * S.wave : 0, 0.02); if (w.wave.t > w.wave.dur) { w.wave = null; d.wave.value.set(0, 0, 0.02); } }
+      if (this.boom && i === 0) { d.boom.value.set(this.boom.u, this.boom.v, this.boom.r, this.boom.amt); this.boom = null; } else if (i === 1 || n === 1) d.boom.value.w = 0;
+      if (w.wave) { w.wave.t += this.dt; d.wave.value.set(w.wave.edge, w.wave.t < w.wave.dur ? 5 * S.wave * (ARC() ? 2.2 : 1) : 0, ARC() ? 0.03 : 0.02); if (w.wave.t > w.wave.dur) { w.wave = null; d.wave.value.set(0, 0, 0.02); } }
       f.tW.value = this.W[0].texture; f.tF.value = this.F[0].texture; this.pass(this.flux, this.F[1]); this.F.reverse();
       d.tW.value = this.W[0].texture; d.tF.value = this.F[0].texture; this.pass(this.depth, this.W[1]); this.W.reverse();
     }
@@ -863,11 +888,12 @@ class Sim {
     const i = clamp(Math.floor(u * N), 0, N - 1), j = clamp(Math.floor(v * N), 0, N - 1);
     renderer.readRenderTargetPixels(this.W[0], i, j, 1, 1, this.tapBuf); this.tapDepth = this.tapBuf[0] || 0;
   }
+  readFloaters() { this.fprobe.uniforms.tW.value = this.W[0].texture; this.pass(this.fprobe, this.FT); renderer.setRenderTarget(null); renderer.readRenderTargetPixels(this.FT, 0, 0, 256, 1, this.floOut); }
   readProbe() {
     const w = world, BP = w.BPs, dt = this.probeT; this.probeT = 0;
     this.probe.uniforms.tW.value = this.W[0].texture; this.pass(this.probe, this.PT); renderer.setRenderTarget(null);
     renderer.readRenderTargetPixels(this.PT, 0, 0, BP, BP, this.pbuf);
-    const str = S.bstr;
+    const str = S.bstr * (ARC() ? 0.4 : 1);
     for (let i = 0; i < w.NB; i++) {
       if (w.bdata[i * 4] > 0) continue;
       const md = this.pbuf[i * 4], ms = this.pbuf[i * 4 + 1]; if (md < 0.3) continue;
@@ -919,7 +945,7 @@ class Sim {
   }
   dispose() {
     for (const rt of [this.G, ...this.W, ...this.F, this.RT, this.PT]) rt.dispose();
-    for (const m of [this.flux, this.depth, this.reduce, this.probe, this.bmat]) m.dispose();
+    for (const m of [this.flux, this.depth, this.reduce, this.probe, this.bmat, this.fprobe]) m.dispose(); this.FT.dispose(); this.floIn.dispose();
     this.bbTex.dispose(); this.quad.geometry.dispose();
     if (this.water) { this.water.geometry.dispose(); this.water.material.dispose(); world && world.group.remove(this.water); }
   }
@@ -933,9 +959,10 @@ function setLiquid() {
 }
 
 // ---------------------------------------------------------------- destruction + particles
-function startCollapse(i) {
+function startCollapse(i, why, dx, dz) {
   const w = world; if (w.bdata[i * 4] > 0) return;
-  w.bdata[i * 4] = 0.001; w.collapsing.add(i); w.down++; TL.d.collapsed++;
+  if (dx === undefined) { const a = Math.random() * PI * 2; dx = Math.cos(a); dz = Math.sin(a); }
+  w.bdata[i * 4] = 0.001; w.bdata[i * 4 + 1] = dx; w.bdata[i * 4 + 2] = dz; onCollapse(i, why); w.collapsing.add(i); w.down++; TL.d.collapsed++;
   const b = w.info[i]; const r = Math.sqrt(b.area) * 0.5;
   for (let k = 0; k < Math.min(140, 20 + b.h * 2); k++) {
     const a = Math.random() * PI * 2, rr = Math.random() * r;
@@ -967,6 +994,169 @@ function updateCollapse(dt) {
   w.bstate.needsUpdate = true; w.dirtyBake = true;
 }
 
+// ---------------------------------------------------------------- arcade: damage, combos, missions, comet, sinkhole, floaters, shake
+const ARC = () => S.mode !== 'real';
+const fmtMoney = (v) => v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'k';
+let shake = 0;
+function addShake(a) { if (ARC() && S.shake) shake = Math.min(1.5, shake + a); }
+function popup(x, y, z, text, cls) {
+  if (!ARC() || screen !== 'game') return;
+  const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) return;
+  if (cls === 'big') document.querySelectorAll('#pops .big').forEach((e) => e.remove());
+  else { const t = performance.now(); if (t - (popup.last || 0) < 180) return; popup.last = t; }
+  const el = document.createElement('div'); el.className = 'pop ' + (cls || ''); el.textContent = text;
+  el.style.left = ((v.x * 0.5 + 0.5) * innerWidth) + 'px'; el.style.top = ((-v.y * 0.5 + 0.5) * innerHeight) + 'px';
+  $('pops').appendChild(el); setTimeout(() => el.remove(), 1600);
+}
+function onCollapse(i, why) {
+  const w = world, b = w.info[i];
+  const val = b.area * Math.max(1, b.h / 3.2) * 2600; w.damage += val;
+  const now = performance.now();
+  if (now - w.comboT < 1400) w.combo++; else w.combo = 1; w.comboT = now;
+  popup(b.cx, b.y1, b.cz, '+' + fmtMoney(val));
+  if (w.combo >= 3 && w.combo % 3 === 0) popup(b.cx, b.y1 + w.H * 0.05, b.cz, 'COMBO ×' + w.combo + '!', 'big');
+  w.bestCombo = Math.max(w.bestCombo, w.combo);
+  addShake(Math.min(0.35, 0.05 + b.h / 200));
+  SND.crumble(Math.min(1, 0.3 + b.h / 60));
+  if (ARC()) for (let k = 0; k < 2; k++) addFloater(b.cx + (Math.random() - 0.5) * 10, b.cz + (Math.random() - 0.5) * 10, 1);
+  if (why === 'comet') w.cometHits++;
+}
+// missions
+const MISSIONS = [
+  { t: 'Knock down 10 buildings', ok: (w) => w.down >= 10 },
+  { t: 'Flood a quarter of the town', ok: (w) => sim && sim.stats.wet >= 0.25 },
+  { t: 'Topple the tallest building', ok: (w) => w.tallId >= 0 && w.bdata[w.tallId * 4] > 0 },
+  { t: 'Cause $100M of damage', ok: (w) => w.damage >= 1e8 },
+  { t: 'Get a 6× combo', ok: (w) => w.bestCombo >= 6 },
+  { t: 'Flatten 5 buildings with one comet', ok: (w) => w.bestComet >= 5 },
+  { t: 'Release 29 rubber ducks', ok: (w) => w.ducks >= 29 },
+  { t: 'Knock down 100 buildings', ok: (w) => w.down >= 100 },
+  { t: 'Flood half the town', ok: (w) => sim && sim.stats.wet >= 0.5 },
+  { t: 'Cause $1 billion of damage', ok: (w) => w.damage >= 1e9 },
+  { t: 'Wipe out half the buildings', ok: (w) => w.NB > 0 && w.down >= w.NB / 2 },
+];
+function drawMissions() {
+  const w = world, el = $('missions'); if (!w || !ARC()) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const open = MISSIONS.map((m, i) => i).filter((i) => !w.mDone.has(i)).slice(0, 3);
+  el.innerHTML = '<div class="mh">Missions <span>' + w.mDone.size + '/' + MISSIONS.length + '</span></div>' + open.map((i) => '<div class="m"><i></i>' + MISSIONS[i].t + '</div>').join('') + (open.length ? '' : '<div class="m done"><i></i>All done. Town destroyed!</div>');
+  $('dmg').style.display = ''; $('dmg').innerHTML = 'Damage <b>' + fmtMoney(w.damage) + '</b>';
+}
+function checkMissions() {
+  const w = world; if (!w || !ARC()) return; let changed = false;
+  MISSIONS.forEach((m, i) => { if (!w.mDone.has(i) && m.ok(w)) { w.mDone.add(i); changed = true; toast('Mission done: ' + m.t); SND.chime(); TL.d.missions = (TL.d.missions || 0) + 1; for (let k = 0; k < 60; k++) spawn(w.tap.x, w.wallTop, w.tap.z, (Math.random() - 0.5) * 40, 10 + Math.random() * 30, (Math.random() - 0.5) * 40, Math.random(), Math.random(), Math.random(), 2.5); } });
+  if (changed || sim.frame % 30 === 0) drawMissions();
+}
+// tools
+function setTool(t) { world.tool = t; for (const [id, k] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink']]) $(id).classList.toggle('on', t === k); toast(t === 'tap' ? 'Click the map to move the tap.' : t === 'comet' ? 'Click anywhere to drop an ice comet.' : 'Click to open a sinkhole that swallows water. Click it again to close.'); }
+function useTool(x, z) {
+  const w = world;
+  if (w.tool === 'tap') { moveTap(x, z); TL.d.tapMoves++; }
+  else if (w.tool === 'comet') comet(x, z);
+  else if (w.tool === 'sink') { if (w.sink && Math.hypot(w.sink.x - x, w.sink.z - z) < w.H * 0.06) { w.sink = null; w.sinkMesh.visible = false; } else { w.sink = { x, z }; w.sinkMesh.visible = true; w.sinkMesh.position.set(x, sim.groundAt((x + w.H) / (2 * w.H), 1 - (z + w.H) / (2 * w.H)) + 1, z); TL.d.sinks = (TL.d.sinks || 0) + 1; } }
+}
+function comet(x, z) {
+  const w = world; if (w.cometFx) return;
+  const g = sim.groundAt((x + w.H) / (2 * w.H), 1 - (z + w.H) / (2 * w.H));
+  w.cometFx = { x, z, g, t: 0, sx: x - w.H * 0.6, sy: w.wallTop + w.H * 1.2, sz: z - w.H * 0.4 }; w.cometMesh.visible = true; TL.d.comets = (TL.d.comets || 0) + 1; SND.whoosh();
+}
+function updateComet(dt) {
+  const w = world, c = w.cometFx; if (!c) return;
+  c.t += dt / 0.9; const k = Math.min(1, c.t);
+  w.cometMesh.position.set(c.sx + (c.x - c.sx) * k, c.sy + (c.g - c.sy) * k, c.sz + (c.z - c.sz) * k);
+  for (let i = 0; i < 4; i++) spawn(w.cometMesh.position.x, w.cometMesh.position.y, w.cometMesh.position.z, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, 0.7, 0.9, 1, 0.7);
+  if (k < 1) return;
+  // impact
+  w.cometFx = null; w.cometMesh.visible = false;
+  const R = w.H * (ARC() ? 0.12 : 0.05);
+  sim.boom = { u: (c.x + w.H) / (2 * w.H), v: 1 - (c.z + w.H) / (2 * w.H), r: R / (2 * w.H), amt: ARC() ? 14 : 6 };
+  let hits = 0;
+  w.info.forEach((b, i) => { const d = Math.hypot(b.cx - c.x, b.cz - c.z); if (d < R * 1.1 && w.bdata[i * 4] <= 0) { startCollapse(i, 'comet', (b.cx - c.x) / (d || 1), (b.cz - c.z) / (d || 1)); hits++; } });
+  w.bestComet = Math.max(w.bestComet, hits);
+  U.flash.value = Math.max(U.flash.value, 0.6); addShake(1.2); SND.boom();
+  for (let i = 0; i < 260; i++) { const a = Math.random() * PI * 2, s = 10 + Math.random() * 50; spawn(c.x, c.g + 2, c.z, Math.cos(a) * s, 15 + Math.random() * 50, Math.sin(a) * s, 0.85 + Math.random() * 0.15, 0.95, 1, 2.2); }
+  if (hits > 1) popup(c.x, c.g + w.H * 0.08, c.z, hits + ' buildings!', 'big');
+}
+// floaters: giant rubber ducks + crates that ride the current
+function addFloater(x, z, kind) {
+  const F = world.flo; const i = F.head; F.head = (F.head + 1) % F.n;
+  F.x[i] = x; F.z[i] = z; F.vx[i] = 0; F.vz[i] = 0; F.y[i] = -1e5; F.kind[i] = kind; F.alive[i] = 1; F.yaw[i] = Math.random() * 6.28;
+}
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+function updateFloaters(dt, simDt, t) {
+  const w = world, F = w.flo; if (!sim) return;
+  const show = ARC();
+  F.ducks.visible = show; F.crates.visible = show; if (!show) return;
+  const data = sim.floIn.image.data;
+  for (let i = 0; i < F.n; i++) { data[i * 4] = (F.x[i] + w.H) / (2 * w.H); data[i * 4 + 1] = 1 - (F.z[i] + w.H) / (2 * w.H); }
+  sim.floIn.needsUpdate = true;
+  if (sim.frame % 2 === 0) sim.readFloaters();
+  const o = sim.floOut; let nd = 0, nc = 0; const sc = Math.max(4, w.H * 0.008);
+  for (let i = 0; i < F.n; i++) {
+    if (!F.alive[i]) continue;
+    const d = o[i * 4], vx = o[i * 4 + 1], vz = -o[i * 4 + 2], g = o[i * 4 + 3];
+    if (d > 0.3) { const k = Math.min(1, dt * 2); F.vx[i] += (vx * 1.3 - F.vx[i]) * k; F.vz[i] += (vz * 1.3 - F.vz[i]) * k; }
+    else { F.vx[i] *= 0.9; F.vz[i] *= 0.9; }
+    F.x[i] = clamp(F.x[i] + F.vx[i] * simDt, -w.H + sc, w.H - sc); F.z[i] = clamp(F.z[i] + F.vz[i] * simDt, -w.H + sc, w.H - sc);
+    const ty = g + Math.max(d, 0) + (F.kind[i] ? 0 : sc * 0.15);
+    F.y[i] = F.y[i] < -1e4 ? ty : F.y[i] + (ty - F.y[i]) * Math.min(1, dt * 5);
+    const sp = Math.hypot(F.vx[i], F.vz[i]); if (sp > 0.3) F.yaw[i] += (Math.atan2(F.vx[i], F.vz[i]) - F.yaw[i]) * Math.min(1, dt * 1.5);
+    _e.set(Math.sin(t * 2 + i) * 0.12, F.yaw[i], Math.cos(t * 1.7 + i) * 0.12); _q.setFromEuler(_e);
+    _m4.compose(_v.set(F.x[i], F.y[i], F.z[i]), _q, _s.setScalar(F.kind[i] ? sc * 0.8 : sc));
+    if (F.kind[i]) F.crates.setMatrixAt(nc++, _m4); else F.ducks.setMatrixAt(nd++, _m4);
+  }
+  F.ducks.count = nd; F.crates.count = nc; F.ducks.instanceMatrix.needsUpdate = true; F.crates.instanceMatrix.needsUpdate = true;
+}
+function makeFloaters(group) {
+  const n = 256;
+  const body = new THREE.SphereGeometry(0.5, 14, 10); body.scale(1, 0.7, 1.3); body.translate(0, 0.3, 0);
+  const head = new THREE.SphereGeometry(0.3, 12, 8); head.translate(0, 0.85, 0.45);
+  const beak = new THREE.ConeGeometry(0.12, 0.3, 8); beak.rotateX(PI / 2); beak.translate(0, 0.8, 0.82);
+  const col = (g, c) => { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) a.set(c, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
+  const parts = [col(body, [1, 0.85, 0.1]), col(head, [1, 0.85, 0.1]), col(beak, [1, 0.45, 0.05])].map((g) => g.index ? g.toNonIndexed() : g);
+  const merged = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'color']) { const arrs = parts.map((g) => g.attributes[a].array); const tot = arrs.reduce((s, x) => s + x.length, 0); const out = new Float32Array(tot); let o = 0; for (const x of arrs) { out.set(x, o); o += x.length; } merged.setAttribute(a, new THREE.BufferAttribute(out, 3)); }
+  const ducks = new THREE.InstancedMesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }), n);
+  const crates = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.6, 1.4), new THREE.MeshStandardMaterial({ color: '#9a6b3c', roughness: 0.8 }), n);
+  ducks.count = 0; crates.count = 0; ducks.frustumCulled = false; crates.frustumCulled = false; group.add(ducks, crates);
+  return { n, head: 0, x: new Float32Array(n), z: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vz: new Float32Array(n), yaw: new Float32Array(n), kind: new Uint8Array(n), alive: new Uint8Array(n), ducks, crates };
+}
+function setMode(m) {
+  S.mode = m; saveSettings();
+  for (const [id, k] of [['modeArc', 'arcade'], ['modeReal', 'real'], ['gArc', 'arcade'], ['gReal', 'real']]) { const e = $(id); if (e) e.classList.toggle('on', S.mode === k); }
+  U.topple.value = ARC() ? 1 : 0;
+  if (world) { drawMissions(); if (!ARC()) { $('dmg').style.display = 'none'; } }
+}
+
+// ---------------------------------------------------------------- sound (synthesised, starts after first input)
+const SND = {
+  ctx: null, out: null, nb: null, rush: null, rain: null,
+  init() {
+    if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const c = this.ctx; this.out = c.createGain(); this.out.connect(c.destination); this.vol();
+    const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = nb;
+    const loop = (type, f, q) => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.out); s.start(); return { g, fl }; };
+    this.rush = loop('bandpass', 500, 0.7); this.rain = loop('highpass', 2500, 0.5); this.deep = loop('lowpass', 160, 0.8);
+  },
+  vol() { if (this.out) this.out.gain.value = S.sound ? S.vol : 0; },
+  set(node, v) { if (node) node.g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3); },
+  burst(f, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const s = c.createBufferSource(); s.buffer = this.nb; const fl = c.createBiquadFilter(); fl.type = type || 'lowpass'; fl.frequency.value = f; const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + dur); },
+  tone(f0, f1, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const o = c.createOscillator(); o.type = type || 'sine'; const g = c.createGain(); const t = c.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur); },
+  crumble(s) { this.burst(300 + Math.random() * 300, 0.5 + s, 0.25 * s); this.burst(1200, 0.2, 0.05 * s, 'bandpass'); },
+  boom() { this.tone(90, 25, 1.6, 0.6); this.burst(500, 1.8, 0.6); },
+  whoosh() { this.burst(2000, 0.9, 0.12, 'bandpass'); },
+  thunder() { setTimeout(() => { this.burst(180, 3.2, 0.5); this.burst(90, 2.5, 0.4); }, 300 + Math.random() * 900); },
+  squeak() { this.tone(1300, 1900, 0.12, 0.08, 'square'); setTimeout(() => this.tone(1500, 1100, 0.1, 0.06, 'square'), 120); },
+  chime() { this.tone(880, 880, 0.5, 0.12); setTimeout(() => this.tone(1320, 1320, 0.6, 0.1), 110); },
+  update() {
+    if (!this.ctx || !world) return; const w = world;
+    const fl = sim ? sim.stats.wet : 0, onTap = w.tap.on ? 0.12 + 0.18 * S.flow : 0;
+    this.set(this.rush, (screen === 'game' ? 1 : 0.3) * (onTap + Math.min(0.15, fl * 0.4) + (w.wave ? 0.35 : 0)));
+    this.set(this.rain, w.weather === 'storm' ? 0.22 : w.weather === 'rain' ? 0.1 : 0);
+    this.set(this.deep, w.wave ? 0.5 : w.weather === 'storm' ? 0.12 : 0);
+  },
+};
+['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { SND.init(); if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume(); }, { once: false, passive: true }));
+
 // ---------------------------------------------------------------- weather
 function setWeather(kind, quiet) {
   const w = world; if (!w) return; w.weather = kind || 'clear';
@@ -979,7 +1169,7 @@ function tsunami() {
   // the wave starts at the far wall from the camera so it rolls towards you
   const v = camera.position.clone().sub(controls.target); let edge;
   if (Math.abs(v.x) > Math.abs(v.z)) edge = v.x > 0 ? 1 : 3; else edge = v.z > 0 ? 0 : 2;
-  w.wave = { t: 0, dur: 5, edge }; TL.d.waves++; toast('Tsunami incoming!');
+  w.wave = { t: 0, dur: 5, edge }; TL.d.waves++; toast('Tsunami incoming!'); addShake(0.6); SND.boom();
 }
 function updateWeather(dt, t) {
   const w = world; const target = w.weather === 'storm' ? 1 : w.weather === 'rain' ? 0.45 : 0;
@@ -991,7 +1181,7 @@ function updateWeather(dt, t) {
   if (w.weather === 'storm' && S.lightning) {
     w.nextBolt -= dt;
     if (w.nextBolt <= 0) {
-      w.nextBolt = 2.5 + Math.random() * 6; U.flash.value = 1; w.boltT = 0.25;
+      w.nextBolt = 2.5 + Math.random() * 6; U.flash.value = 1; w.boltT = 0.25; SND.thunder(); addShake(0.15);
       const H = w.H, pts = []; let x = (Math.random() * 2 - 1) * H * 0.9, z = (Math.random() * 2 - 1) * H * 0.9, y = w.wallTop + H * 0.6;
       const ground = sim ? sim.groundAt((x + H) / (2 * H), 1 - (z + H) / (2 * H)) : 0;
       while (y > ground) { const ny = y - H * 0.04, nx = x + (Math.random() - 0.5) * H * 0.05, nz = z + (Math.random() - 0.5) * H * 0.05; pts.push(x, y, z, nx, Math.max(ny, ground), nz); x = nx; y = ny; z = nz; }
@@ -1061,7 +1251,7 @@ function initInput() {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
       const objs = [world.terrain]; if (world.bld) objs.push(world.bld);
       const hit = ray.intersectObjects(objs, false)[0];
-      if (hit) { moveTap(hit.point.x, hit.point.z); TL.d.tapMoves++; }
+      if (hit) useTool(hit.point.x, hit.point.z);
     }
     down = null;
   });
@@ -1071,7 +1261,7 @@ function initInput() {
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); setTap(!world.tap.on); }
     else if (k === '1') setWeather('clear'); else if (k === '2' || k === 'r') setWeather(world.weather === 'rain' && k === 'r' ? 'clear' : 'rain'); else if (k === '3') setWeather('storm');
-    else if (k === 't') tsunami(); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
+    else if (k === 't') tsunami(); else if (k === 'z') setTool('tap'); else if (k === 'c') setTool('comet'); else if (k === 'v') setTool('sink'); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
     keys[k] = true; if (k.startsWith('arrow')) e.preventDefault();
   });
   addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -1100,10 +1290,13 @@ function loop(now) {
   if (screen === 'game') keyControls(dt);
   controls.update(); skyMesh.position.copy(camera.position);
   const w = world, t = now / 1000; U.time.value = t;
-  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt);
+  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt); updateComet(dt); SND.update();
   if (sim && !modalOpen) {
     sim.step(screen === 'title' ? Math.min(S.speed, 6) : S.speed);
     if (w.dirtyBake && sim.frame % 15 === 0) { sim.bake(false); w.dirtyBake = false; }
+    updateFloaters(dt, sim.dt * (screen === 'title' ? Math.min(S.speed, 6) : S.speed), t);
+    if (screen === 'game') checkMissions();
+    if (ARC() && w.tap.on) { w.duckT -= dt; if (w.duckT <= 0) { w.duckT = 2.5; addFloater(w.tap.x, w.tap.z, 0); w.ducks++; if (screen === 'game') { SND.squeak(); if (w.ducks === 29) toast('29 ducks! In 1992 a ship lost 28,800 bath toys and they floated the oceans for years.'); } } }
   }
   if (sim) {
     const u = sim.water.material.uniforms;
@@ -1122,7 +1315,10 @@ function loop(now) {
       TL.d.poured = Math.round(w.poured);
     }
   }
+  let off = null;
+  if (shake > 0.001) { off = new THREE.Vector3((Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5)).multiplyScalar(shake * w.H * 0.012); camera.position.add(off); shake *= Math.exp(-dt * 5); }
   renderer.render(scene, camera);
+  if (off) camera.position.sub(off);
 }
 
 // ---------------------------------------------------------------- boot
@@ -1141,4 +1337,9 @@ if (!initRenderer()) {
   $('startBtn').disabled = true; $('demoBtn').disabled = true;
 } else { initInput(); requestAnimationFrame(loop); setTimeout(() => startDemo(true), 50); }
 TL.init();
-window.__fyt = { S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, get camera() { return camera; }, get controls() { return controls; } };
+for (const [id, t] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink']]) $(id).onclick = () => setTool(t);
+$('modeArc').onclick = () => setMode('arcade'); $('modeReal').onclick = () => setMode('real');
+$('sndBtn').onclick = () => { S.sound = !S.sound; saveSettings(); SND.init(); SND.vol(); $('sndBtn').classList.toggle('off', !S.sound); };
+$('sndBtn').classList.toggle('off', !S.sound);
+setMode(S.mode);
+window.__fyt = { S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, comet, setTool, setMode, get camera() { return camera; }, get controls() { return controls; } };
