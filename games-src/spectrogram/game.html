@@ -1,0 +1,26 @@
+<div id="panels">
+  <div class="panel" id="pPaint"><div class="plabel"><b>Paint</b><span>time →  pitch ↑</span></div><div id="secret" hidden><div><b>🔒 A secret sound</b><span>Someone hid a picture in this sound. Press Play and watch the analyser.</span></div></div></div>
+  <div class="panel" id="pHear"><div class="plabel"><b>What the analyser hears</b><span id="clarity"></span></div></div>
+</div>
+<div id="bar" role="toolbar" aria-label="Tools">
+  <button class="tool on" id="tBrush" aria-label="Brush (tap again to change size)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20c3 0 5-2 5-4.5S7 12 9 10l8-7 4 4-7 8c-2 2-2.5 0-5 0"/></svg><small id="bSize">Brush M</small></button>
+  <button class="tool" id="tErase" aria-label="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="M7 21h12M5 15l9-11 6 5-9 11H7z"/></svg><small>Erase</small></button>
+  <button class="tool" id="tStamp" aria-label="Stamps and text"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><small>Stamp</small></button>
+  <button class="tool" id="tUndo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><small>Undo</small></button>
+  <button class="tool" id="tClear" aria-label="Clear"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><small>Clear</small></button>
+  <button class="tool" id="tShare" aria-label="Share"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><small>Share</small></button>
+  <button class="tool pri" id="tPlay" aria-label="Play"><svg class="i" id="playIco" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><small id="playLbl">Play</small></button>
+</div>
+<div class="layer" id="stampL"><div class="card">
+  <h2 style="margin:0 0 6px">Stamps</h2>
+  <p class="tag" style="margin:0 0 10px">Hide words or shapes in the sound.</p>
+  <div class="txtrow"><input id="txt" maxlength="12" placeholder="Type a message" aria-label="Message to hide" autocomplete="off"><button class="pri" id="txtGo">Stamp</button></div>
+  <div id="stamps"></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>
+<div class="layer" id="shareL"><div class="card">
+  <h2 style="margin:0 0 6px">Share your sound</h2>
+  <p class="tag" style="margin:0 0 12px">A secret link hides your picture: your friend only sees it when they press Play. The .wav file works in any spectrogram app too.</p>
+  <div class="row col"><button class="pri" id="sLink">Copy secret link</button><button id="sWav">Save sound (.wav)</button><button id="sPng">Save picture</button></div>
+  <div class="row"><button data-close>Close</button></div>
+</div></div>

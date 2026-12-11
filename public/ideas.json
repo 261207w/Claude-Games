@@ -440,27 +440,6 @@
       "created": "2026-12-10T15:27:38Z"
     },
     {
-      "id": "spectrogram",
-      "name": "Spectrogram",
-      "status": "idea",
-      "tag": "Music · draw a sound",
-      "seed": "draw + sound: pictures that you can hear",
-      "score": 27,
-      "description": "Draw a picture and play it as sound. Then see it again in a spectrogram, the way musicians hide pictures inside their songs. Hide a secret message for a friend.",
-      "loop": "",
-      "color": "#00e5ff",
-      "color2": "#000000",
-      "primary": "pc",
-      "platforms": [
-        "pc",
-        "mobile"
-      ],
-      "round": 2,
-      "spine": "ideas/spectrogram/spine.jpg",
-      "label": "ideas/spectrogram/label.jpg",
-      "created": "2026-12-10T15:27:38Z"
-    },
-    {
       "id": "window-box",
       "name": "Window Box",
       "status": "idea",
