@@ -154,5 +154,5 @@ B6 = [
 ]
 
 # became real (demo) games 2026-12-10; the build skips rows with a "became a real game" note
-_BUILT = {"interference", "afterimage", "chladni"}
+_BUILT = {"interference", "afterimage", "chladni", "spectrogram"}  # spectrogram: 2026-12-11
 B6 = [r[:4] + ("became a real game (2026-12-10)",) + r[5:] if r[0] in _BUILT else r for r in B6]

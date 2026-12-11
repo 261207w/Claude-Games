@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Prototype lab · 3 tiny demos</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;color:#eef;font:15px system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;z-index:2;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(8,10,16,.7)}
+button{all:unset;cursor:pointer;min-height:44px;padding:0 14px;border-radius:10px;background:#1c2330;font-weight:700;display:inline-flex;align-items:center}
+button.on{background:#ffcf6b;color:#111}button:focus-visible{outline:3px solid #ffcf6b}
+#info{position:fixed;z-index:2;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);text-align:center;color:#aab;font-size:14px;pointer-events:none}
+#tools{position:fixed;z-index:2;right:10px;bottom:calc(env(safe-area-inset-bottom) + 36px);display:flex;gap:8px}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="bar"><button data-d="A">A · Paint a sound</button><button data-d="B">B · Hot air</button><button data-d="C">C · Jelly carry</button></div>
+<div id="tools"></div><div id="info"></div>
+<script>
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W,H,dpr,cur=null,ac=null,keys={},down=false,ptr={x:0,y:0};
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(cur&&cur.size)cur.size()}
+addEventListener("resize",size);
+function audio(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function tools(list){var t=document.getElementById("tools");t.innerHTML="";list.forEach(function(b){var e=document.createElement("button");e.textContent=b[0];e.onclick=b[1];t.appendChild(e)})}
+function info(s){document.getElementById("info").textContent=s}
+cv.addEventListener("pointerdown",function(e){down=true;ptr.x=e.clientX;ptr.y=e.clientY;cv.setPointerCapture(e.pointerId);audio();cur.down&&cur.down()});
+cv.addEventListener("pointermove",function(e){ptr.x=e.clientX;ptr.y=e.clientY});
+addEventListener("pointerup",function(){down=false;cur.up&&cur.up()});
+addEventListener("keydown",function(e){keys[e.key]=1;audio();if(e.key===" ")e.preventDefault()});addEventListener("keyup",function(e){keys[e.key]=0});
+
+/* ---------- A: paint a sound. Paint on a time x pitch grid; play turns it into real sound (one sine per row);
+   a real FFT analyser listens to that sound and draws what it hears underneath. ---------- */
+var A=(function(){
+  var C=96,R=48,F0=300,F1=4000,DUR=3,g=new Float32Array(C*R),box,box2,col=0,src=null,an=null,spec,playing=false,t0=0,stats={paints:0,plays:0,match:0};
+  function size(){var top=70,h=(H-top-90)/2;box={x:12,y:top,w:W-24,h:h-6};box2={x:12,y:top+h+6,w:W-24,h:h-6};spec=null}
+  function paint(){if(!down||!box)return;var c=(ptr.x-box.x)/box.w*C,r=(1-(ptr.y-box.y)/box.h)*R;if(c<0||c>=C||r<0||r>=R)return;stats.paints++;
+    for(var dc=-1;dc<=1;dc++)for(var dr=-1;dr<=1;dr++){var cc=Math.floor(c)+dc,rr=Math.floor(r)+dr;if(cc>=0&&cc<C&&rr>=0&&rr<R){var k=rr*C+cc;g[k]=Math.min(1,g[k]+(dc||dr?.25:.6))}}}
+  function text(s){var o=document.createElement("canvas");o.width=C;o.height=R;var x=o.getContext("2d");x.fillStyle="#fff";x.font="bold 34px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(s,C/2,R/2+2);var d=x.getImageData(0,0,C,R).data;for(var r=0;r<R;r++)for(var c=0;c<C;c++)g[(R-1-r)*C+c]=d[(r*C+c)*4]/255}
+  function synth(){var a=audio(),sr=a.sampleRate,n=Math.floor(sr*DUR),buf=a.createBuffer(1,n,sr),o=buf.getChannelData(0);
+    for(var r=0;r<R;r++){var f=F0+(F1-F0)*r/(R-1),w=2*Math.PI*f/sr,any=0;for(var c=0;c<C;c++)any+=g[r*C+c];if(!any)continue;var ph=Math.random()*6.28;
+      for(var i=0;i<n;i++){var u=i/n*C-.5,c0=Math.max(0,Math.floor(u)),c1=Math.min(C-1,c0+1),t=Math.max(0,Math.min(1,u-c0)),amp=g[r*C+c0]*(1-t)+g[r*C+c1]*t;if(amp)o[i]+=amp*Math.sin(ph+w*i)}}
+    var m=0;for(var i=0;i<n;i++)m=Math.max(m,Math.abs(o[i]));if(m)for(i=0;i<n;i++)o[i]*=.8/m;return buf}
+  function play(){var a=audio();if(src)src.stop();src=a.createBufferSource();src.buffer=synth();an=a.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;src.connect(an);an.connect(a.destination);src.start();t0=a.currentTime;playing=true;stats.plays++;spec=new Float32Array(C*R);src.onended=function(){playing=false;score()}}
+  function score(){/* how much the heard picture matches the painted one (correlation) */var sa=0,sb=0,sab=0,saa=0,sbb=0,n=C*R;for(var k=0;k<n;k++){sa+=g[k];sb+=spec[k]}var ma=sa/n,mb=sb/n;for(k=0;k<n;k++){var x=g[k]-ma,y=spec[k]-mb;sab+=x*y;saa+=x*x;sbb+=y*y}stats.match=saa&&sbb?sab/Math.sqrt(saa*sbb):0;info("Played. The sound's picture matches your painting "+Math.round(stats.match*100)+"%.")}
+  function frame(){paint();if(playing&&an){var a=audio(),c=Math.floor((a.currentTime-t0)/DUR*C);if(c>=0&&c<C){var d=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(d);var bw=a.sampleRate/an.fftSize;for(var r=0;r<R;r++){var f=F0+(F1-F0)*r/(R-1),v=d[Math.round(f/bw)];spec[r*C+c]=Math.max(spec[r*C+c],Math.max(0,Math.min(1,(v+70)/45)))}}}
+    ctx.fillStyle="#0b0e14";ctx.fillRect(0,0,W,H);draw(box,g,"#ffcf6b","Paint here (time →, pitch ↑)");draw(box2,spec,"#6be3ff","What the sound looks like to a spectrum analyser");
+    if(playing){var x=box.x+(audio().currentTime-t0)/DUR*box.w;ctx.fillStyle="#fff";ctx.fillRect(x,box.y,2,box.h);ctx.fillRect(x,box2.y,2,box2.h)}}
+  function draw(b,arr,colr,label){ctx.fillStyle="#141a26";ctx.fillRect(b.x,b.y,b.w,b.h);var cw=b.w/C,rh=b.h/R;if(arr){ctx.fillStyle=colr;for(var r=0;r<R;r++)for(var c=0;c<C;c++){var v=arr[r*C+c];if(v>.02){ctx.globalAlpha=v;ctx.fillRect(b.x+c*cw,b.y+(R-1-r)*rh,cw+.5,rh+.5)}}ctx.globalAlpha=1}ctx.fillStyle="#889";ctx.font="13px system-ui";ctx.fillText(label,b.x+8,b.y+18)}
+  return {name:"A",stats:stats,g:g,size:size,frame:frame,play:play,text:text,enter:function(){size();tools([["Clear",function(){g.fill(0);spec=null}],["Type",function(){text(prompt("Text to hide in a sound","HI")||"HI")}],["Play ▶",play]]);info("Paint, then Play. The bottom picture is drawn only from the sound you hear.")}};
+})();
+
+/* ---------- B: hot air. Hold (or Space) to burn: heat builds slowly and fades slowly. Each height has its own wind. ---------- */
+var B=(function(){
+  var b,pad,stats={burnSecs:0,secs:0,landings:0,won:0},msg="";
+  function wind(y){/* 4 layers, alternate direction, smooth */return 55*Math.sin(y/95+.6)}
+  function reset(){b={x:150,y:0,vx:0,vy:0,heat:.3,landed:true,t:0};pad={x:1500+Math.random()*900,w:90};msg="";stats.secs=0}
+  function step(dt){var burn=down||keys[" "]||keys.ArrowUp;b.heat+=((burn?1:0)-b.heat)*dt*(burn?.55:.35);if(burn)stats.burnSecs+=dt;stats.secs+=dt;
+    var lift=(b.heat-.42)*120;b.vy+=(lift-b.vy*.6)*dt;if(b.landed&&b.vy<=0){b.vy=0;b.vx*=.9;return}b.landed=false;b.y+=b.vy*dt;b.vx+=(wind(b.y)-b.vx)*dt*.8;b.x+=b.vx*dt;
+    if(b.y>520){b.y=520;b.vy=Math.min(b.vy,0)}
+    if(b.y<=0){b.y=0;var soft=b.vy>-28,on=Math.abs(b.x-pad.x)<pad.w/2;stats.landings++;b.landed=true;
+      if(on&&soft){stats.won++;msg="Landed on the green in "+stats.secs.toFixed(0)+" s!";setTimeout(reset,1800)}else msg=on?"Too hard. Burn to lift off again.":"Off target. Burn to take off.";b.vy=0}}
+  function frame(dt){step(dt);var cam=b.x-W/2,sc=Math.min(1,(H-120)/600),gy=H-40;
+    var gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#253a6b");gr.addColorStop(1,"#f2a65a");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+    /* wind ribbons */for(var yy=20;yy<560;yy+=26){var w=wind(yy),sy=gy-yy*sc;ctx.strokeStyle="rgba(255,255,255,"+(.08+Math.abs(w)/55*.18)+")";ctx.lineWidth=2;for(var k=0;k<8;k++){var ph=((performance.now()/1000*w+k*260)%2080+2080)%2080,sx=((k*260+ph-cam)%W+W)%W;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-w*.9,sy);ctx.stroke()}}
+    ctx.fillStyle="#3c5a2e";ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle="#9be36b";ctx.fillRect(pad.x-pad.w/2-cam,gy-4,pad.w,8);ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.fillText("LAND",pad.x-cam-16,gy+22);
+    var bx=W/2,by=gy-b.y*sc-30;ctx.fillStyle="#e2483c";ctx.beginPath();ctx.ellipse(bx,by-26,24,30,0,0,7);ctx.fill();ctx.fillStyle="#7a4b22";ctx.fillRect(bx-8,by+8,16,12);ctx.strokeStyle="#333";ctx.beginPath();ctx.moveTo(bx-18,by-8);ctx.lineTo(bx-8,by+8);ctx.moveTo(bx+18,by-8);ctx.lineTo(bx+8,by+8);ctx.stroke();
+    if(down||keys[" "]||keys.ArrowUp){ctx.fillStyle="#ffcf6b";ctx.beginPath();ctx.arc(bx,by+4,4+Math.random()*3,0,7);ctx.fill()}
+    ctx.fillStyle="#fff";ctx.fillRect(14,80,10,120);ctx.fillStyle="#ff7a3c";ctx.fillRect(14,80+120*(1-b.heat),10,120*b.heat);
+    var arrow=pad.x>b.x?"→":"←";info((msg||"Hold to burn, let go to sink. Ride a wind going "+arrow+". Target "+Math.round(Math.abs(pad.x-b.x)/10)+" m "+arrow));}
+  return {name:"B",stats:stats,get b(){return b},get pad(){return pad},wind:wind,frame:frame,enter:function(){reset();tools([["New target",reset]])}};
+})();
+
+/* ---------- C: jelly carry. Three soft jellies (rings of particles held to their shape by shape matching) on a plate. Drag the plate to the table. ---------- */
+var C=(function(){
+  var P=[],bodies=[],plate,table,stats={spills:0,wins:0,secs:0},state="",r=6,tries=0;
+  function body(cx,cy,w,h,col){var pts=[],n=0,b={i0:P.length,col:col,rest:[]};var per=2*(w+h),N=Math.round(per/(r*1.9));for(var k=0;k<N;k++){var d=k/N*per,x,y;if(d<w){x=d-w/2;y=-h/2}else if(d<w+h){x=w/2;y=d-w-h/2}else if(d<2*w+h){x=w/2-(d-w-h);y=h/2}else{x=-w/2;y=h/2-(d-2*w-h)}P.push({x:cx+x,y:cy+y,px:cx+x,py:cy+y,b:bodies.length});b.rest.push([x,y])}b.n=N;bodies.push(b)}
+  function reset(){P=[];bodies=[];var x=Math.max(110,W*.15),py=H*.62;plate={x:x,px:x,y:py,w:150,tx:x};table={x:W-Math.max(90,W*.12)};
+    body(x,py-26,96,40,"#ff4f7b");body(x+4,py-70,76,40,"#ffc93c");body(x-2,py-110,56,36,"#59e38f");state="";stats.secs=0;tries++}
+  function step(dt){var k=.06;/* wobbliness: lower = wobblier */
+    plate.px=plate.x;var target=down?ptr.x:plate.tx+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*320*dt;if(!down)plate.tx=target;else plate.tx=ptr.x;plate.x+=(target-plate.x)*Math.min(1,dt*14);var pv=plate.x-plate.px;
+    P.forEach(function(p){var vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+900*dt*dt});
+    for(var it=0;it<4;it++){
+      bodies.forEach(function(b){var cx=0,cy=0;for(var i=0;i<b.n;i++){cx+=P[b.i0+i].x;cy+=P[b.i0+i].y}cx/=b.n;cy/=b.n;var s=0,c=0;for(i=0;i<b.n;i++){var q=b.rest[i],p=P[b.i0+i],ox=p.x-cx,oy=p.y-cy;c+=q[0]*ox+q[1]*oy;s+=q[0]*oy-q[1]*ox}var a=Math.atan2(s,c),co=Math.cos(a),si=Math.sin(a);
+        for(i=0;i<b.n;i++){q=b.rest[i];p=P[b.i0+i];var gx=cx+co*q[0]-si*q[1],gy=cy+si*q[0]+co*q[1];p.x+=(gx-p.x)*k*2;p.y+=(gy-p.y)*k*2}});
+      for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){var a=P[i],c2=P[j];if(a.b===c2.b)continue;var dx=c2.x-a.x,dy=c2.y-a.y,d2=dx*dx+dy*dy;if(d2<6.2*r*r&&d2>1e-6){var d=Math.sqrt(d2),m=Math.max(0,2*r-d)/d*.5;a.x-=dx*m;a.y-=dy*m;c2.x+=dx*m;c2.y+=dy*m;/* sticky friction: touching jelly drags its neighbour along */var rvx=((a.x-a.px)-(c2.x-c2.px))*.5,rvy=((a.y-a.py)-(c2.y-c2.py))*.5;a.x-=rvx;a.y-=rvy;c2.x+=rvx;c2.y+=rvy}}
+      P.forEach(function(p){if(p.y>plate.y-r-1.5&&p.y<plate.y+14&&Math.abs(p.x-plate.x)<plate.w/2){p.y=plate.y-r;p.x+=(pv-(p.x-p.px))*1;p.py=p.y}if(p.y>H-r){p.y=H-r}})}
+    stats.secs+=dt;if(!state){if(P.some(function(p){return p.y>plate.y+30})){state="spill";stats.spills++;setTimeout(reset,1500)}else if(plate.x>table.x-20){state="win";stats.wins++;setTimeout(reset,2000)}}}
+  function frame(dt){var n=2;for(var s=0;s<n;s++)step(dt/n);ctx.fillStyle="#1b1420";ctx.fillRect(0,0,W,H);ctx.fillStyle="#3a2a3e";ctx.fillRect(table.x-10,plate.y,W-table.x+10,H);ctx.fillStyle="#fff";ctx.font="bold 14px system-ui";ctx.fillText("PARTY",table.x+6,plate.y+24);
+    ctx.fillStyle="#dfe6ee";ctx.fillRect(plate.x-plate.w/2,plate.y,plate.w,6);ctx.fillRect(plate.x-6,plate.y+6,12,H);
+    bodies.forEach(function(b){ctx.fillStyle=b.col;ctx.globalAlpha=.85;ctx.beginPath();for(var i=0;i<b.n;i++){var p=P[b.i0+i];i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;ctx.stroke()});
+    info(state==="win"?"Delivered! 🎉 ("+stats.secs.toFixed(1)+" s)":state==="spill"?"Splat. Try smoother hands.":"Drag the plate (or ←/→) to the party table without spilling.")}
+  return {name:"C",stats:stats,get P(){return P},get plate(){return plate},size:function(){reset()},frame:frame,enter:function(){reset();tools([["Restart",reset]])}};
+})();
+
+var demos={A:A,B:B,C:C};
+function go(n){cur=demos[n];document.querySelectorAll("#bar button").forEach(function(b){b.classList.toggle("on",b.dataset.d===n)});size();cur.enter()}
+document.querySelectorAll("#bar button").forEach(function(b){b.onclick=function(){go(b.dataset.d)}});
+var last=performance.now();function loop(t){var dt=Math.min(.033,(t-last)/1000);last=t;cur.frame(dt);requestAnimationFrame(loop)}
+go((location.hash||"#A").slice(1)||"A");requestAnimationFrame(loop);
+window.LAB={demos:demos,go:go,ptr:ptr,keys:keys,setDown:function(v){down=v}};
+</script></body></html>

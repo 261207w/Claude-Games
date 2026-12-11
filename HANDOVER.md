@@ -161,6 +161,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 8 | 2026-12-10 ~20:58 | (release merge; see git log) | hub 3.5.2: 3D console with slot, voted ideas sink in + Undo, scroll with pull-out, version at top, bookcase Classic, tactile sounds. Flood your town 0.2.0 and Rattle 0.2.0, both out of demo. |
 | 9 | 2026-12-10 ~21:00 | (release merge; see git log) | hub 3.5.3, shared kit 1.0.1 (corner capture/feedback button hidden in all games; data-button="on" restores it), Flood your town 0.3.0 (phone support). |
 | 10 | 2026-12-11 ~01:20 | (release merge; see git log) | hub 3.5.4 (ratings carry live hub version), Warhead 0.1.0 (new, not demo; 15 MB incl. on-device face scanner in games/warhead/mp/). |
+| 11 | 2026-12-11 ~03:55 | (release merge; see git log) | hub 3.5.5, Spectrogram 0.1.0 (demo; first cartridge from the idea-to-cartridge process, games-src/_templates/CARTRIDGE-PROCESS.md). |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.
@@ -478,6 +479,7 @@ Artifacts that collect play data must have the `db` capability declared (`declar
 ---
 
 ## 18. Changelog of this document
+- v2.7 (2026-12-11 03:55): publish #11, Spectrogram 0.1.0 demo; cartridge process template in games-src/_templates/CARTRIDGE-PROCESS.md.
 - v2.6 (2026-12-11 01:20): publish #10, Warhead 0.1.0 live (out of demo per Wes), hub 3.5.4. Backend Code.gs still not redeployed (ratings land as "[rating]" feedback rows).
 - v2.5 (2026-12-10 21:00): publish #9, kit 1.0.1 hides the capture/feedback corner button everywhere (Wes: in the way); game threads must copy games-src/_kit/cg-kit.js 1.0.1, not older copies. Flood 0.3.0 on phone.
 - v2.4 (2026-12-10 20:58): publish #8, hub 3.5.2 (3D console slot, voted ideas leave shelf with Undo, localStorage hubVoted), Flood your town 0.2.0 + Rattle 0.2.0 promoted out of demo. Warhead next.

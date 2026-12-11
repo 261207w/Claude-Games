@@ -275,6 +275,29 @@
         "mobile"
       ],
       "iterations": 1
+    },
+    {
+      "id": "spectrogram",
+      "name": "Spectrogram",
+      "tag": "Music · draw a sound",
+      "status": "live",
+      "path": "games/spectrogram/",
+      "version": "0.1.0",
+      "updated": "2026-12-11T01:27:20Z",
+      "spine": "games/spectrogram/spine.jpg",
+      "label": "games/spectrogram/label.jpg",
+      "back": "games/spectrogram/back.jpg",
+      "cover": "games/spectrogram/cover.jpg",
+      "banner": "games/spectrogram/banner.jpg",
+      "color": "#ffb347",
+      "color2": "#2a1340",
+      "description": "Paint a picture and press Play: you hear it, and a real spectrum analyser draws your picture back out of the sound. Hide a secret message in a link or a .wav and send it to a friend.",
+      "platforms": [
+        "pc",
+        "mobile"
+      ],
+      "iterations": 1,
+      "demo": true
     }
   ]
 }
