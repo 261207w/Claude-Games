@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Hub v3.5.3 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
+/* Hub v3.5.4 "Game shelf". Games stand on wooden shelves as cartridges: you see each spine;
    tap one and it lifts while its cartridge body (label art) pulls out below, with the description under it.
    Art per game: spine.jpg (160x800) and label.jpg (1000x800), see GAMES_GUIDE.md. Missing art falls back to name + colours + cover.
    The version on the spine and "Updated ..." come from games.json (version, updated), so art never needs redoing for a new version. */
@@ -407,7 +407,7 @@ html:not(.capon) .capband{display:none}
 <div class="fx" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b></div>
 <button class="corner" id="snd" aria-label="Sound on" aria-pressed="true"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <button class="corner" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-<header><span class="hver">Hub v3.5.3</span><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
+<header><span class="hver">Hub v3.5.4</span><h1 id="title">Claude Games</h1><p>Pick a cartridge · hold and drag to rearrange</p></header>
 <div class="dropmark" id="dropmark"></div>
 <div id="capHome"><div class="capband" id="capband" aria-label="Player captures"><div class="captrack" id="captrack"></div><span class="caplabel" id="caplabel">Player captures</span></div></div>
 <main id="shelves" aria-label="Game shelf"></main>
@@ -433,7 +433,7 @@ html:not(.capon) .capband{display:none}
   <p class="fine">It goes on the shelf as an idea cartridge (Settings &gt; Show ALL ideas) that anyone can vouch for.</p>
   <div class="row"><button type="button" id="sugCancel">Cancel</button><button type="submit" class="go">Add to the shelf</button></div>
 </form></div></div>
-<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.3</span></footer>
+<footer><b id="footText">This is all my games I made with Claude.</b><span class="ver">Hub v3.5.4</span></footer>
 <div class="badge-room"></div>
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -456,6 +456,7 @@ html:not(.capon) .capband{display:none}
       <label class="chk"><input type="checkbox" id="tCaps"> Player captures banner <span>Still rough</span></label>
     </details>
     <details class="log"><summary>What's new in the hub</summary>
+      <h3>v3.5.4</h3><ul><li>Ratings now report the real hub version (they all said 3.4.0).</li></ul>
       <h3>v3.5.3</h3><ul><li>The camera / feedback button is gone from every game for now, so it stops getting in the way.</li></ul>
       <h3>v3.5.2</h3><ul><li>The page now scrolls smoothly along with a cartridge as it pulls out, so it never drops off screen.</li><li>Flood your town and Rattle are full games now, not demos.</li><li>Hub version shown at the top.</li><li>Classic theme looks like a real wooden bookcase.</li><li>New tactile sounds: plastic clicks, slides and a chunky slot-in.</li><li>Fixed: CLAUDE GAMES on the cartridge was off-centre during the spin.</li></ul>
       <h3>v3.5.1</h3><ul><li>Fixed: cartridges now really drop into the console slot (games halfway, ideas all the way) instead of stopping short and vanishing.</li><li>Fixed: Safari drew parts of the 3D cartridge sides over the front.</li></ul>
@@ -481,7 +482,7 @@ html:not(.capon) .capband{display:none}
       <h3>v2.0.0</h3><ul><li>Games are rectangles that slide open to show the banner, description and Play.</li></ul>
       <h3>v1</h3><ul><li>Original square icon grid.</li></ul>
     </details>
-    <p class="setver">Hub v3.5.3</p>
+    <p class="setver">Hub v3.5.4</p>
   </div>
 </div>
 <script>
@@ -861,7 +862,7 @@ html:not(.capon) .capband{display:none}
       box.querySelectorAll(".rbtn").forEach(function(x){x.setAttribute("aria-pressed",x===rb?"true":"false")});try{localStorage.setItem("hubRate:"+key(g),String(v))}catch(_){}
       play(v>0?"pick":"tick");th.textContent="Sending...";
       var rec={action:"vote",kind:"rate",value:v,id:g.id||g.name,target:g.proto?"idea":"game",session:SID};
-      (typeof window.hubRate==="function"?Promise.resolve(window.hubRate(rec)):post(rec).then(function(r){if(r&&r.ok===false)return post({action:"feedback",game:g.proto?"hub":(g.id||"hub"),version:"3.4.0",platform:"",text:"[rating] "+(g.proto?"idea ":"game ")+(g.id||g.name)+" "+v})}))
+      (typeof window.hubRate==="function"?Promise.resolve(window.hubRate(rec)):post(rec).then(function(r){if(r&&r.ok===false)return post({action:"feedback",game:g.proto?"hub":(g.id||"hub"),version:((document.querySelector(".setver")||{}).textContent||"").replace("Hub v",""),platform:"",text:"[rating] "+(g.proto?"idea ":"game ")+(g.id||g.name)+" "+v})}))
         .then(function(){th.textContent="Thanks, you can change it any time"},function(){th.textContent="Saved here, couldn't send right now"});
       if(g.proto){/* rated ideas sink all the way into the console and leave the shelf (Undo brings them back) */
         var kk=key(g);if(reduced){voted.push(kk);saveVoted();closeAll();sel=-1;safeBuild();showUndo(kk)}
