@@ -22,3 +22,12 @@ Top deck of a night bus, fogged window. Wipe the glass to spot the things on you
 - Flow: title -> startRoute -> beginStop (mode 'arriving', street slides in) -> 'play' -> leave() ('leaving') -> stopDone -> next stop or routeEnd.
 - Save (localStorage glasshouse.save): seen counts, rare counts, best per route, unlocked routes.
 - Play data: claude.use('db') collection 'runs', one doc per ride (id random). Only works in the Claude artifact (db capability declared there). Read it with the db_list tool on the test artifact slug for reviews.
+
+
+## v0.3 (moving bus bingo)
+- World: one long street per route (world.js). Legs = [theme, weather, segments]; each segment is SEGW = clamp(W,420,1500) wide and painted once to its own canvas. Stops at the middle of each leg (6 s wait).
+- Card: 9 keys picked to fit the route's legs; each key is scheduled into 2 segments (never segment 0). The sign target is the first shop in its segment.
+- Bus: cruise SEGW/6.5 per s (slower with Chatty driver and Gentle fog), eases into stops.
+- Fog grid CELL = max(3, round(R/7.5)), capped at 150k cells. Fog layer drawn at device pixels with a DPR speckle pattern. Drip spawn scaled by (CELL/6)^3 so finer grids don't flood with drips.
+- Save (glasshouse.save): seen, rare, routes{sq,lines}, unlocked, fares, upg, styles, style, rides.
+- Play data: one doc per ride in artifact db collection runs (marks with times, wrong/foggy taps, wipe distance, reacts, rares, upgrades, style) + cgKit.usage on the website.

@@ -1,5 +1,14 @@
 # Glasshouse changelog (newest first)
 
+## 0.3.0 (11 Dec 2026)
+- The bus keeps moving. The street slides past, so you wipe ahead to see what's coming. It slows and waits at each bus stop.
+- Ticket is now a 3x3 bingo card. Each thing turns up twice along the route. Lines (+3) and full house (+10).
+- Fares from squares, lines, full houses and rare sightings. New Depot: 5 kit upgrades (woolly sleeve, hand warmer, flask of tea, chatty driver, lucky ticket) and 4 window styles (Night bus, Heritage red, Old tram, Neon liner).
+- Much sharper glass: fog grid about twice as fine, crisp wipe edges and drips at phone resolution.
+- Tap people and animals to say hello; they react.
+- Routes are one long ride through several streets with a stop on each. Results show the stamped card and a fares tally.
+- Source now in games-src/glasshouse/parts (build.sh assembles index.html).
+
 ## 0.2.0 (10 Dec 2026)
 - Bus routes of 4-5 stops; ticket grows from 3 to 5 things. N1 unlocks N2 (Seafront), then N3 (First Snow).
 - Four streets: high street, night market (stalls, string lights), theatre row (marquee bulbs, posters), seafront (sea, moon, pier).

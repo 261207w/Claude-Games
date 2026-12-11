@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en" data-style="night">
+<head>
+<meta charset="utf-8">
+<script src="cg-kit.js" data-game="glasshouse" data-version="0.3.0"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b121a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Glasshouse</title>
+<meta name="claude:search" content="Glasshouse is a small seek-and-find game set on the top deck of a night bus. The street slides past a fogged, rain-streaked window; wipe the glass with your finger to spot the things on your bingo card before they go by. Lines and full houses earn fares to spend on upgrades and window styles. Moody neon street at night, drips and condensation.">
+<style>
+:root{
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+  --ink:#e9f4f8;--dim:#9fb9c6;--glass:rgba(14,26,36,.72);--edge:rgba(190,225,240,.28);
+  --accent:#7fb3c8;--warm:#ffd27a;--good:#8ff0b0;--bad:#ff8f8f;
+  --paper:#efe6cf;--paperInk:#26343c;--stamp:#c8323a;--big:rgba(127,179,200,.94);--bigInk:#0b1a24;
+}
+html[data-style="heritage"]{--accent:#e05a4f;--big:rgba(214,72,60,.95);--bigInk:#fff6ee;--edge:rgba(255,200,190,.3)}
+html[data-style="tram"]{--accent:#d9a650;--big:rgba(214,166,80,.95);--bigInk:#2a1a08;--edge:rgba(240,210,160,.32);--paper:#f3e3c0}
+html[data-style="neon"]{--accent:#ff5fc8;--big:rgba(255,95,200,.92);--bigInk:#1a0614;--edge:rgba(120,230,255,.45);--glass:rgba(20,10,30,.72)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b121a;color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
+button,a.btn{font:inherit;color:var(--ink);touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;min-width:48px;padding:0 18px;
+  border-radius:999px;border:1.5px solid var(--edge);background:var(--glass);text-decoration:none;cursor:pointer;
+  font-size:16px;font-weight:650;letter-spacing:.01em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btn:focus-visible,.ver:focus-visible,.tog:focus-visible,.cell:focus-visible,.rt:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.btn.big{min-height:56px;font-size:19px;padding:0 30px;background:var(--big);color:var(--bigInk);border-color:rgba(255,255,255,.5)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default}
+.corner{position:fixed;z-index:20;top:calc(var(--sat) + 10px)}
+#hubBtn{left:calc(var(--sal) + 10px)}
+#menuBtn{right:calc(var(--sar) + 10px);width:48px;padding:0}
+.hidden{display:none!important}
+.modal.under{visibility:hidden}
+svg.ic{width:20px;height:20px;display:block;pointer-events:none;flex:none}
+/* version / changelog button: a little bus ticket */
+.ver{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;min-width:110px;padding:5px 16px 6px;
+  border:none;cursor:pointer;color:var(--paperInk);background:var(--paper);border-radius:6px;position:relative;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.ver::before,.ver::after{content:"";position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#0f1a22}
+.ver::before{left:-6px}.ver::after{right:-6px}
+.ver b{font-size:15px;letter-spacing:.08em}
+.ver small{font-size:11px;opacity:.75;font-family:ui-rounded,system-ui,sans-serif;font-weight:600}
+.coin{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-variant-numeric:tabular-nums}
+.coin::before{content:"";width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#e7b53c 55%,#a8761c);box-shadow:0 0 0 1.5px rgba(0,0,0,.25) inset}
+/* title */
+#title{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 40px);z-index:10;
+  width:min(460px,calc(100% - 28px - var(--sal) - var(--sar)));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#title .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#title p{margin:0;font-size:14px;line-height:1.4;color:var(--ink);background:rgba(8,16,22,.55);padding:8px 14px;border-radius:14px;max-width:380px}
+#routes{display:flex;gap:8px;justify-content:center}
+.rt{min-width:84px;min-height:52px;border-radius:12px;border:1.5px solid var(--edge);background:var(--glass);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:inherit}
+.rt b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:16px;letter-spacing:.06em}
+.rt small{font-size:11.5px;color:var(--dim);font-weight:600}
+.rt.on{background:var(--paper);color:var(--paperInk);border-color:#fff}.rt.on small{color:#4a5a62}
+.rt:disabled{opacity:.45;cursor:default}
+#routeSub{font-size:13px!important;opacity:.9;padding:4px 12px!important}
+#depotBtn .coin{color:var(--warm)}
+@media (max-height:520px){#title{bottom:calc(var(--sab) + 12px);gap:7px;width:min(640px,calc(100% - 28px))} #howTo,#routeSub{display:none} #title .btn.big{min-height:50px}}
+/* HUD bingo card */
+#hud{position:fixed;z-index:15;left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);top:calc(var(--sat) + 66px);pointer-events:none;display:flex;justify-content:center}
+#card{pointer-events:auto;width:100%;max-width:440px;background:var(--paper);color:var(--paperInk);border-radius:10px;padding:5px 7px 7px;
+  box-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 30px rgba(0,0,0,.35);position:relative}
+#cardTop{display:flex;align-items:center;gap:8px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;letter-spacing:.05em;height:20px}
+#rname{font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+#dots{display:flex;gap:4px;flex:none}
+#dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(38,52,60,.45)}
+#dots i.d{background:var(--paperInk);border-color:var(--paperInk)}
+#dots i.n{border-color:var(--stamp);animation:blink 1.2s infinite}
+@keyframes blink{50%{background:rgba(200,50,58,.35)}}
+#fares{font-family:ui-rounded,system-ui,sans-serif;font-size:13px;flex:none}
+#progBar{height:3px;border-radius:2px;background:rgba(38,52,60,.15);margin:2px 0 5px;overflow:hidden}
+#prog{display:block;height:100%;width:0;background:var(--paperInk);opacity:.6}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.cell{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 5px;border:none;border-radius:7px;background:rgba(38,52,60,.08);color:var(--paperInk);font:inherit;cursor:pointer;text-align:left;overflow:hidden}
+.cell canvas{width:34px;height:34px;flex:none;border-radius:5px;background:#16222c}
+.cell span{font-size:12px;font-weight:750;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cell.got{background:rgba(38,52,60,.04)}
+.cell.got span{opacity:.5}
+.cell.got::after{content:"";position:absolute;left:3px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;border:3px solid var(--stamp);
+  box-shadow:0 0 0 1.5px rgba(200,50,58,.35) inset;opacity:.85;transform:rotate(-14deg);background:radial-gradient(circle,rgba(200,50,58,.18),rgba(200,50,58,.05))}
+.cell.line{background:linear-gradient(135deg,#ffe28a,#f5c94a)}
+.cell.line span{opacity:.8}
+.cell.pop{animation:pop .55s}
+@keyframes pop{35%{transform:scale(1.12) rotate(-2deg)}}
+#hud.strip{top:calc(var(--sat) + 8px);left:calc(var(--sal) + 128px);right:calc(var(--sar) + 70px)}
+#hud.strip #card{max-width:900px;padding:3px 7px 5px}
+#hud.strip #cardTop{height:16px;font-size:11px}
+#hud.strip #progBar{margin:1px 0 3px}
+#hud.strip #grid{grid-template-columns:repeat(9,1fr);gap:3px}
+#hud.strip .cell{min-height:44px;padding:2px 4px;gap:4px}
+#hud.strip .cell:nth-child(3n){margin-right:5px}
+#hud.strip .cell:nth-child(9){margin-right:0}
+#hud.strip.tiny .cell{justify-content:center;padding:2px}
+#hud.strip.tiny .cell span{display:none}
+#hud.strip .cell canvas{width:30px;height:30px}
+#hud.strip .cell.got::after{left:50%;margin-left:-17px;width:34px;height:34px;margin-top:-17px}
+#hud.strip:not(.tiny) .cell.got::after{left:1px;margin-left:0}
+/* toast */
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--sab) + 24%);transform:translateX(-50%);background:rgba(10,18,24,.88);
+  border:1px solid var(--edge);padding:10px 16px;border-radius:999px;font-size:15px;font-weight:650;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+#toast.gold{background:linear-gradient(135deg,#ffe28a,#f0b93a);color:#2a1c04;border-color:#fff3c4;font-weight:850;font-size:17px}
+/* modal panels */
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);background:rgba(4,10,14,.5)}
+.card2{width:min(460px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(16,28,38,.97);border:1.5px solid var(--edge);
+  border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card2 h2{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:10px}
+.card2 h2 .coin{margin-left:auto;font-size:17px;color:var(--warm)}
+.card2 h3{margin:16px 0 6px;font-size:15px;color:var(--warm)}
+.card2 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:6px 4px;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.08);
+  color:var(--ink);font-size:16px;cursor:pointer;text-align:left}
+.tog i{flex:none;width:52px;height:30px;border-radius:15px;background:#33424c;position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e9f4f8;transition:transform .2s}
+.tog[aria-checked="true"] i{background:#4d9bb8}
+.tog[aria-checked="true"] i::after{transform:translateX(22px)}
+.tog small{display:block;color:var(--dim);font-size:12.5px}
+.setver{display:flex;align-items:center;gap:12px;margin-top:14px}
+.setver span{color:var(--dim);font-size:13px}
+#logList{margin:0;padding:0;list-style:none}
+#logList li.ent{padding:8px 0 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#logList .vv{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--warm)}
+#logList .dd{color:var(--dim);font-size:13px;margin-left:6px}
+#logList ul{margin:6px 0 0;padding-left:18px}
+#logList ul li{margin:3px 0;font-size:14.5px;line-height:1.4}
+.big-num{font-size:15px;color:var(--dim);margin:0}
+.keys{color:var(--dim);font-size:13px;line-height:1.5;margin:10px 0 0}
+/* results ticket */
+#resTicket{background:var(--paper);color:var(--paperInk);border-radius:10px;padding:8px;margin-top:10px}
+#resGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#resGrid .cell{cursor:default}
+#resFares{display:flex;justify-content:center;margin:12px 0 0;font-size:18px;color:var(--warm)}
+#resFares .coin::before{width:18px;height:18px}
+.tally{display:flex;flex-direction:column;gap:3px;margin:10px 0 0;font-size:14.5px}
+.tally div{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,.1);padding:3px 0}
+.tally b{color:var(--warm)}
+/* sketchbook */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.bk{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bk canvas{width:56px;height:56px;border-radius:8px}
+.bk span{font-size:12.5px;font-weight:700;line-height:1.2}
+.bk small{font-size:11px;color:var(--dim)}
+.bk.unk span{color:var(--dim)}
+/* depot */
+.shop{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.shop>div{flex:1 1 auto;min-width:0}
+.shop b{display:block;font-size:15.5px}
+.shop small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;margin-top:1px}
+.pips{display:flex;gap:4px;margin-top:5px}
+.pips u{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.pips u.on{background:var(--warm)}
+.btn.buy{min-width:96px;padding:0 12px;font-size:14.5px;flex:none}
+.swatch{flex:none;width:46px;height:46px;border-radius:10px;border:5px solid #1a1f26;background:#2a4a5c;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.sw-heritage{border-color:#a3241e;box-shadow:0 0 0 2px #d8d8d8}
+.sw-tram{border-color:#7a4a22;box-shadow:0 0 0 2px #c9a050}
+.sw-neon{border-color:#16081e;box-shadow:0 0 8px 2px #ff5fc8,0 0 0 2px #5fe0ff inset}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Fogged bus window. Drag to wipe, tap things on your bingo card."></canvas>
+
+<a class="btn corner" id="hubBtn" href="../../" aria-label="Back to games hub"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hubTxt">Games hub</span></a>
+<button class="btn corner" id="menuBtn" aria-label="Menu and settings"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+
+<div id="hud" class="hidden" aria-live="polite">
+  <div id="card">
+    <div id="cardTop"><span id="rname">N1</span><span id="dots"></span><span id="fares" class="coin">0</span></div>
+    <div id="progBar"><i id="prog"></i></div>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<div id="title">
+  <div id="routes" role="group" aria-label="Choose a bus route"></div>
+  <p id="routeSub"></p>
+  <button class="btn big" id="playBtn">Board the bus</button>
+  <div class="row">
+    <button class="btn" id="depotBtn" aria-label="Depot: upgrades and window styles">Depot <span class="coin" id="fareTxt">0</span></button>
+    <button class="btn" id="bookBtn">Sketchbook</button>
+    <button class="ver" id="verBtn"><b id="verTxt">v0.0.0</b><small>View changelog</small></button>
+  </div>
+  <p id="howTo">The street slides past. Wipe the fog to see what's coming and tap anything on your bingo card. Three in a row earns extra fares.</p>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div class="modal hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="card2">
+    <h2 id="setH">Settings</h2>
+    <button class="tog" data-k="sound" role="switch"><span>Sound</span><i></i></button>
+    <button class="tog" data-k="ambience" role="switch"><span>Rain and engine<small>Background sound</small></span><i></i></button>
+    <button class="tog" data-k="gentle" role="switch"><span>Gentle fog<small>Fog comes back more slowly and the bus drives slower</small></span><i></i></button>
+    <p class="keys"><b>Keyboard:</b> arrows or WASD move your finger, hold Space to wipe, Enter to tap, Esc for this menu.</p>
+    <div class="setver"><button class="ver" id="verBtn2"><b id="verTxt2">v0.0.0</b><small>View changelog</small></button><span>Glasshouse</span></div>
+    <div class="acts">
+      <button class="btn" id="quitBtn">Get off (title)</button>
+      <button class="btn big" id="resumeBtn">Back to the window</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="logPanel" role="dialog" aria-modal="true" aria-labelledby="logH">
+  <div class="card2">
+    <h2 id="logH">Changelog</h2>
+    <ul id="logList"></ul>
+    <div class="acts"><button class="btn big" id="logClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="result" role="dialog" aria-modal="true" aria-labelledby="resH">
+  <div class="card2">
+    <h2 id="resH">End of the line</h2>
+    <p class="big-num" id="resSub"></p>
+    <div id="resTicket"><div id="resGrid"></div></div>
+    <div class="tally" id="resTally"></div>
+    <p id="resFares"><span class="coin" id="resCoin">+0</span></p>
+    <div class="acts">
+      <button class="btn" id="resTitle">Title</button>
+      <button class="btn" id="resDepot">Depot</button>
+      <button class="btn big" id="resAgain">Ride again</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="depot" role="dialog" aria-modal="true" aria-labelledby="depH">
+  <div class="card2">
+    <h2 id="depH">The Depot <span class="coin" id="depFares">0</span></h2>
+    <p class="big-num">Spend the fares you earn on bingo squares, lines and rare sightings.</p>
+    <h3>Kit</h3>
+    <div id="upList"></div>
+    <h3>Window styles</h3>
+    <div id="styleList"></div>
+    <div class="acts"><button class="btn big" id="depClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="book" role="dialog" aria-modal="true" aria-labelledby="bookH">
+  <div class="card2">
+    <h2 id="bookH">Sketchbook</h2>
+    <p class="big-num" id="bookSub"></p>
+    <div class="bgrid" id="bookGrid"></div>
+    <h3>Rare sightings</h3>
+    <p class="keys" style="margin-top:0">Never on your card. Wipe in the right place at the right time and you might catch one.</p>
+    <div class="bgrid" id="rareGrid"></div>
+    <div class="acts"><button class="btn big" id="bookClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const VERSION='0.3.0';
+const CHANGELOG=[
+ {v:'0.3.0',d:'11 Dec 2026',items:[
+  'The bus keeps moving now. The street slides past the window, so you wipe ahead to see what is coming before it goes by. It slows down and waits at each bus stop.',
+  'Your ticket is a 3 by 3 bingo card. Each thing turns up twice somewhere along the route. Get three in a row for a line, or all nine for a full house.',
+  'Fares: every square, line, full house and rare sighting earns fares. Spend them in the new Depot.',
+  'The Depot sells kit (a woolly sleeve for wider wipes, a hand warmer so fog returns slower, a flask of tea for calmer breathing, a chatty driver who drives slower, a lucky ticket for more rare sightings) and four window styles: Night bus, Heritage red, Old tram and Neon liner.',
+  'Much sharper glass. The fog is worked out at about twice the detail, so wipe edges, drips and finger trails are crisp, including on iPhone.',
+  'Tap people and animals to say hello. People wave or call out, animals hop.',
+  'Routes are now one long ride through several kinds of street, with a stop on each.',
+  'Results show your stamped card, lines, and fares earned.'
+ ]},
+ {v:'0.2.1',d:'10 Dec 2026',items:['New camera button in the corner: save a picture of the game, turn on auto-sharing of screenshots to the Claude Games hub (off by default), turn on anonymous play data, and send feedback.']},
+ {v:'0.2.0',d:'10 Dec 2026',items:[
+  'Bus routes. Each ride is a route of 4 or 5 stops, and your ticket grows from 3 to 5 things as you go. Finish the N1 to unlock the N2 (Seafront), then the N3 (First Snow).',
+  'Four kinds of street: the high street, a night market with stalls and string lights, theatre row with marquee bulbs, and the seafront with the sea, the moon and a lit-up pier.',
+  'Weather: drizzle, rain, downpours, and snow (snow settles on ledges and flakes stick to the glass).',
+  'Ten new things to spot: a fox, a busker, someone on their phone, two under one umbrella, a taxi with its light on, a cyclist, a seagull, a snowman, someone reading a newspaper. Some of them move.',
+  'Rare sightings that are never on your ticket: an owl, a ghost, someone dancing in the rain, a runaway balloon, a leaping dolphin, a robin. Spot one for a special page.',
+  'Sketchbook: everything you have ever spotted, and question marks for what is still out there.',
+  'Wipe edges are smooth instead of blocky, and the fog gets a little quicker at later stops.',
+  'First-time hints, and nothing on screen gets text-highlighted when you tap on iPhone.'
+ ]},
+ {v:'0.1.1',d:'10 Dec 2026',items:['Drips now look like clear water instead of black specks, and there are fewer of them.','Things you need to find never sit right at the edge of the window or behind your ticket.','Softer reflections on the wet road.']},
+ {v:'0.1.0',d:'10 Dec 2026',items:[
+  'First ride. You sit on the top deck of a night bus with a fogged-up window.',
+  'Wipe the glass with a finger, the mouse, or the keyboard. The fog creeps back in from the cold edges, and every few seconds your own breath clouds it again.',
+  'The water you push aside piles up at the edge of each wipe and runs down as drips, clearing little tracks as they go.',
+  'Rain beads on the outside of the glass, hiding behind the fog like everything else.',
+  'One stop on a night high street: find the 3 things on your ticket before the bus pulls away. Tap each one once you can see it clearly.',
+  'Sound: rain, the bus engine, the squeak of a finger on wet glass, and the ding-ding as the bus leaves.'
+ ]}
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function rng(seed){let a=seed>>>0;return function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- settings ---------- */
+const SKEY='glasshouse.settings';
+const settings=Object.assign({sound:true,ambience:true,gentle:false},JSON.parse(localStorage.getItem(SKEY)||'{}'));
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+
+/* ---------- canvases ---------- */
+const cv=$('#c'),ctx=cv.getContext('2d');
+function mk(){const c=document.createElement('canvas');return [c,c.getContext('2d')]}
+const [sceneC,sctx]=mk(),[bgC,bctx]=mk(),[s1C,s1]=mk(),[s2C,s2]=mk(),[fogC,fctx]=mk(),[maskC,mctx]=mk(),[frameC,frc]=mk(),[speckC,spc]=mk();
+
+let W=0,H=0,DPR=1,U=6,R=20,CELL=4,GW=0,GH=0,dens=null,resid=null,edgeK=null,maskImg=null,titleMask=null;
+let speckPat=null,titleTxt=null;
+
+function buildSpeck(){
+  const S=Math.round(256*DPR);speckC.width=speckC.height=S;
+  const g=spc,r=rng(7);g.setTransform(DPR,0,0,DPR,0,0);
+  g.clearRect(0,0,256,256);
+  for(let i=0;i<1700;i++){
+    const x=r()*256,y=r()*256,rad=0.35+r()*r()*2.4;
+    g.fillStyle='rgba(10,20,30,'+(0.10+r()*0.12)+')';
+    g.beginPath();g.arc(x+rad*0.25,y+rad*0.35,rad,0,7);g.fill();
+    g.fillStyle='rgba(235,245,250,'+(0.22+r()*0.3)+')';
+    g.beginPath();g.arc(x,y,rad*0.8,0,7);g.fill();
+  }
+  speckPat=fctx.createPattern(speckC,'repeat');
+}
+
+let lastDPR=0;
+function resize(){
+  const oD=dens,oGW=GW,oGH=GH,oCell=CELL;
+  W=Math.max(200,innerWidth);H=Math.max(200,innerHeight);DPR=Math.min(2,window.devicePixelRatio||1);
+  for(const c of [cv,sceneC,bgC,fogC]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
+  s1C.width=Math.ceil(W/4);s1C.height=Math.ceil(H/4);
+  s2C.width=Math.ceil(W/16);s2C.height=Math.ceil(H/16);
+  U=clamp(Math.min(H/88,Math.sqrt(W*H)/92),4.2,9.5);
+  R=clamp(Math.min(W,H)*0.058,19,36)*(1+0.15*upg('sleeve'));
+  // sharper glass: much finer fog grid than before (was R/3.3), but keep the cell count sane on big screens
+  CELL=Math.max(3,Math.round(R/7.5));
+  while((W/CELL)*(H/CELL)>150000)CELL++;
+  GW=Math.ceil(W/CELL)+2;GH=Math.ceil(H/CELL)+2;
+  dens=new Float32Array(GW*GH);resid=new Float32Array(GW*GH);edgeK=new Float32Array(GW*GH);
+  const m=Math.min(W,H);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    if(oD){const ox=Math.min(oGW-1,Math.floor(x*CELL/oCell)),oy=Math.min(oGH-1,Math.floor(y*CELL/oCell));dens[i]=oD[oy*oGW+ox]}else dens[i]=1;
+    resid[i]=Math.random()*Math.random()*0.17;
+    const px=x*CELL,py=y*CELL;const e=Math.min(px,py,W-px,H-py)/(0.24*m);const k=clamp(1-e,0,1);
+    edgeK[i]=1+1.7*k*k;
+  }
+  maskC.width=GW;maskC.height=GH;maskImg=mctx.createImageData(GW,GH);
+  const md=maskImg.data;for(let i=0;i<md.length;i+=4){md[i]=md[i+1]=md[i+2]=255}
+  if(!speckPat||lastDPR!==DPR)buildSpeck(); else speckPat=fctx.createPattern(speckC,'repeat');
+  lastDPR=DPR;
+  layoutHud();
+  buildFrame();
+  if(typeof world!=='undefined'&&world.legs&&world.legs.length)relayoutWorld();
+  if(mode==='title')buildTitleMask();
+}
+/* the bingo card sits in a strip across the top in landscape, a 3x3 block in portrait */
+function layoutHud(){
+  const h=$('#hud');const strip=W>H*1.15;h.classList.toggle('strip',strip);
+  if(strip){const avail=W-198;h.classList.toggle('tiny',avail/9<92)}else h.classList.remove('tiny');
+}
+
+/* ---------- window frame overlay (changes with the window style you pick in the Depot) ---------- */
+const FRAMES={
+  night:{f:'#1a1f26',f2:'#262d36',line:'#07090c',hi:'rgba(255,255,255,.08)',glow:'rgba(255,214,160,0.07)'},
+  heritage:{f:'#8e1f1a',f2:'#b52c24',line:'#3a0b08',hi:'rgba(255,230,220,.25)',glow:'rgba(255,190,150,0.08)',rivet:'#d8d8d8'},
+  tram:{f:'#5a3518',f2:'#7a4a22',line:'#2a1608',hi:'rgba(255,220,160,.2)',glow:'rgba(255,200,120,0.1)',wood:true,brass:'#c9a050'},
+  neon:{f:'#120818',f2:'#1c0c26',line:'#000',hi:'rgba(120,230,255,.5)',glow:'rgba(255,95,200,0.08)',neon:['#ff5fc8','#5fe0ff']}
+};
+function rrect(g,x,y,w,h,r,keep){if(!keep)g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function buildFrame(){
+  const F=FRAMES[(typeof save!=='undefined'&&save.style)||'night']||FRAMES.night;
+  frameC.width=Math.round(W*DPR);frameC.height=Math.round(H*DPR);
+  const g=frc;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+  const B=clamp(Math.min(W,H)*0.022,8,18),rad=B*3.2;
+  let gr=g.createLinearGradient(0,0,0,H*0.5);gr.addColorStop(0,F.glow);gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H*0.5);
+  g.save();g.globalAlpha=0.035;g.fillStyle='#fff';g.beginPath();
+  g.moveTo(W*0.62,0);g.lineTo(W*0.74,0);g.lineTo(W*0.38,H);g.lineTo(W*0.3,H);g.closePath();g.fill();
+  g.beginPath();g.moveTo(W*0.79,0);g.lineTo(W*0.81,0);g.lineTo(W*0.47,H);g.lineTo(W*0.45,H);g.closePath();g.fill();g.restore();
+  gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.hypot(W,H)*0.62);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0.45)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.save();g.beginPath();g.rect(0,0,W,H);rrect(g,B,B,W-2*B,H-2*B,rad,true);
+  gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,F.f2);gr.addColorStop(0.5,F.f);gr.addColorStop(1,F.f2);g.fillStyle=gr;g.fill('evenodd');
+  if(F.wood){g.clip('evenodd');g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;const r=rng(3);for(let k=0;k<60;k++){const y=r()*H,x=r()*W;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(W*0.3,y+(r()-0.5)*8,W*0.6,y+(r()-0.5)*8,W,y+(r()-0.5)*4);g.stroke();g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+(r()-0.5)*6,H*0.4,x+(r()-0.5)*6,H*0.7,x,H);g.stroke()}}
+  g.restore();
+  rrect(g,B,B,W-2*B,H-2*B,rad);g.lineWidth=3;g.strokeStyle=F.line;g.stroke();
+  rrect(g,B-2.5,B-2.5,W-2*B+5,H-2*B+5,rad+2.5);g.lineWidth=1.2;g.strokeStyle=F.hi;g.stroke();
+  if(F.rivet){g.fillStyle=F.rivet;const st=Math.max(34,Math.min(W,H)/9);
+    for(let x=B*3;x<W-B*2;x+=st){for(const y of [B/2,H-B/2]){g.beginPath();g.arc(x,y,Math.max(1.5,B*0.16),0,7);g.fill()}}
+    for(let y=B*3;y<H-B*2;y+=st){for(const x of [B/2,W-B/2]){g.beginPath();g.arc(x,y,Math.max(1.5,B*0.16),0,7);g.fill()}}}
+  if(F.brass){rrect(g,B-1,B-1,W-2*B+2,H-2*B+2,rad+1);g.lineWidth=2.2;g.strokeStyle=F.brass;g.stroke()}
+  if(F.neon){F.neon.forEach((c,k)=>{const o=k?B*0.45:B-1.5;g.save();g.shadowColor=c;g.shadowBlur=14;g.strokeStyle=c;g.lineWidth=2.2;rrect(g,o,o,W-2*o,H-2*o,rad+(B-o));g.stroke();g.restore()})}
+}

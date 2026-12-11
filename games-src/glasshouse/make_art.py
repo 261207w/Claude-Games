@@ -13,7 +13,7 @@ def font(sz):
 async def shot(b,w,h,name,wipe):
   pg=await b.new_page(viewport={'width':w,'height':h})
   await pg.goto(GAME); await pg.wait_for_timeout(300)
-  await pg.evaluate("window.__gh.startRoute(0)"); await pg.evaluate(HIDE)
+  await pg.evaluate("window.__gh.startRoute(0);window.__gh.cam=window.__gh.SEGW*1.6;window.__gh.setPaused(true)"); await pg.evaluate(HIDE)
   await pg.wait_for_timeout(2500)
   await pg.evaluate(wipe); await pg.wait_for_timeout(700)
   await pg.screenshot(path=f'{TMP}/{name}.png'); await pg.close()
@@ -39,7 +39,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader'])
     lab=await shot(b,1000,800,'label',swoosh(1000,800,470,70))
-    title(lab,'GLASSHOUSE',500,610,96,'SEEK · WIPE THE FOG'); lab.save(OUT+'label.jpg',quality=88)
+    title(lab,'GLASSHOUSE',500,610,96,'NIGHT BUS BINGO'); lab.save(OUT+'label.jpg',quality=88)
     ban=await shot(b,1200,630,'banner',swoosh(1200,630,380,55))
     title(ban,'GLASSHOUSE',600,470,80); ban.save(OUT+'banner.jpg',quality=88)
     cov=await shot(b,900,900,'cover',swoosh(900,900,520,80))

@@ -120,11 +120,11 @@
     {
       "id": "glasshouse",
       "name": "Glasshouse",
-      "tag": "Seek · wipe the fog",
+      "tag": "Night bus bingo",
       "status": "live",
       "path": "games/glasshouse/",
-      "version": "0.2.1",
-      "updated": "2026-12-10T16:12:43Z",
+      "version": "0.3.0",
+      "updated": "2026-12-11T06:11:51Z",
       "spine": "games/glasshouse/spine.jpg",
       "label": "games/glasshouse/label.jpg",
       "back": "games/glasshouse/back.jpg",
@@ -132,12 +132,12 @@
       "banner": "games/glasshouse/banner.jpg",
       "color": "#7fb3c8",
       "color2": "#28465a",
-      "description": "You're on the top deck of a night bus with a fogged-up window. Wipe the glass with your finger to spot the things on your ticket in the street below before the fog comes back and the bus pulls away. Ride routes through markets, theatres, the seafront and snow, and fill your sketchbook. Works on phone and laptop.",
+      "description": "You're on the top deck of a night bus with a fogged-up window, and the street slides past. Wipe the glass to see what's coming and tap the things on your bingo card before they go by. Lines and full houses earn fares for upgrades and window styles in the Depot. Works on phone and laptop.",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 3,
+      "iterations": 4,
       "demo": true
     },
     {
