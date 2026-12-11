@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.9 (2026-12-11)
+- Glasshouse 0.3.0 (moving bus bingo, sharper glass, Depot). Version bump only.
+
 ## Hub v3.5.8 (2026-12-11)
 - Rattle 0.4.0 (Pig dice game). Version bump only.
 
