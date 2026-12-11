@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.10 (2026-12-11)
+- Flood your town 0.5.0 (disasters, medals, share card). Version bump only.
+
 ## Hub v3.5.9 (2026-12-11)
 - Glasshouse 0.3.0 (moving bus bingo, sharper glass, Depot). Version bump only.
 
