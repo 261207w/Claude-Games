@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.11 (2026-12-11)
+- Rattle 0.5.0 (Yatzy score card, custom dice colours). Version bump only.
+
 ## Hub v3.5.10 (2026-12-11)
 - Flood your town 0.5.0 (disasters, medals, share card). Version bump only.
 
