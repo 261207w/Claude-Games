@@ -1,5 +1,12 @@
 # Flood your town changelog
 
+## v0.5.0 (2026-12-11) — Disasters and medals
+- New Disasters button: Tsunami, Meteor shower (a dozen fireballs rain on the town), Earthquake (the tank shakes, tall buildings fall, the water sloshes) and Water bomb (drop a giant blob of water anywhere).
+- Medals for each town: Bronze, Silver, Gold and Platinum, earned by finishing missions. Your best damage for each place is remembered.
+- Share my score (in the Menu): makes a damage report picture of your town with the bill, buildings down, flooding and your medal, ready to share or save.
+- 3 new missions (14 in total) for earthquakes, meteors and water bombs.
+- Keys: M meteors, G earthquake, N water bomb.
+
 ## v0.4.0 (2026-12-11) — Arcade mode
 - New Arcade style (the default) and a Realistic toggle, on the title screen and in Settings.
 - Arcade: buildings are weaker, tsunamis are more than twice as big, and buildings topple over sideways instead of just sinking.

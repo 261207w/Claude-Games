@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const $ = (id) => document.getElementById(id);
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -731,8 +731,6 @@ async function buildWorld(ab, bg) {
     vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'uniform float time; varying vec2 vU; void main(){ float r=length(vU); float a=atan(vU.y,vU.x); float sp=sin(a*3.+r*14.-time*6.); float k=smoothstep(1.,0.2,r); gl_FragColor=vec4(mix(vec3(0.02,0.05,0.08),vec3(0.6,0.85,1.),0.35*(sp*0.5+0.5)*r),k*0.85); }' }));
   sinkMesh.rotation.x = -PI / 2; sinkMesh.visible = false; sinkMesh.renderOrder = 3; group.add(sinkMesh);
-  const cometMesh = new THREE.Mesh(new THREE.SphereGeometry(Math.max(3, H * 0.012), 20, 14), new THREE.MeshBasicMaterial({ color: '#e8fbff' }));
-  cometMesh.visible = false; group.add(cometMesh);
   let tallId = -1, tallH = 0; info.forEach((b, i) => { if (b.h > tallH) { tallH = b.h; tallId = i; } });
   scene.add(group);
   world = {
@@ -740,7 +738,7 @@ async function buildWorld(ab, bg) {
     tap: { x: 0, z: 0, on: false }, weather: 'clear', drain: false, poured: 0, rain, bolt, boltT: 0, nextBolt: 4, wave: null,
     parts: { pos: pp, col: pc, vel: new Float32Array(PMAX * 3), life: new Float32Array(PMAX), n: PMAX, head: 0, geo: pg },
     info, NB, BPs, bdata, bstate, dmg: new Float32Array(NB), down: 0, collapsing: new Set(), dirtyBake: false,
-    flo, sinkMesh, cometMesh, tallId, tool: 'tap', sink: null, cometFx: null, damage: 0, combo: 0, comboT: 0, bestCombo: 0, cometHits: 0, bestComet: 0, mDone: new Set(), ducks: 0, duckT: 2,
+    flo, sinkMesh, tallId, tool: 'tap', sink: null, projs: [], quake: null, byKind: {}, damage: 0, combo: 0, comboT: 0, bestCombo: 0, cometHits: 0, bestComet: 0, mDone: new Set(), ducks: 0, duckT: 2,
   };
   const d = H * 2.6; camera.near = Math.max(0.5, H / 400); camera.far = H * 80; camera.updateProjectionMatrix();
   skyMesh.scale.setScalar(H * 30);
@@ -1020,6 +1018,7 @@ function onCollapse(i, why) {
   SND.crumble(Math.min(1, 0.3 + b.h / 60));
   if (ARC()) for (let k = 0; k < 2; k++) addFloater(b.cx + (Math.random() - 0.5) * 10, b.cz + (Math.random() - 0.5) * 10, 1);
   if (why === 'comet') w.cometHits++;
+  w.byKind[why] = (w.byKind[why] || 0) + 1;
 }
 // missions
 const MISSIONS = [
@@ -1033,6 +1032,9 @@ const MISSIONS = [
   { t: 'Knock down 100 buildings', ok: (w) => w.down >= 100 },
   { t: 'Flood half the town', ok: (w) => sim && sim.stats.wet >= 0.5 },
   { t: 'Cause $1 billion of damage', ok: (w) => w.damage >= 1e9 },
+  { t: 'Shake down 15 buildings with earthquakes', ok: (w) => (w.byKind.quake || 0) >= 15 },
+  { t: 'Hit 10 buildings with meteors', ok: (w) => (w.byKind.meteor || 0) >= 10 },
+  { t: 'Flatten 5 buildings with water bombs', ok: (w) => (w.byKind.bomb || 0) >= 5 },
   { t: 'Wipe out half the buildings', ok: (w) => w.NB > 0 && w.down >= w.NB / 2 },
 ];
 function drawMissions() {
@@ -1040,7 +1042,7 @@ function drawMissions() {
   el.style.display = '';
   const open = MISSIONS.map((m, i) => i).filter((i) => !w.mDone.has(i)).slice(0, 3);
   el.innerHTML = '<div class="mh">Missions <span>' + w.mDone.size + '/' + MISSIONS.length + '</span></div>' + open.map((i) => '<div class="m"><i></i>' + MISSIONS[i].t + '</div>').join('') + (open.length ? '' : '<div class="m done"><i></i>All done. Town destroyed!</div>');
-  $('dmg').style.display = ''; $('dmg').innerHTML = 'Damage <b>' + fmtMoney(w.damage) + '</b>';
+  $('dmg').style.display = ''; $('dmg').innerHTML = 'Damage <b>' + fmtMoney(w.damage) + '</b>' + medalHTML();
 }
 function checkMissions() {
   const w = world; if (!w || !ARC()) return; let changed = false;
@@ -1048,34 +1050,129 @@ function checkMissions() {
   if (changed || sim.frame % 30 === 0) drawMissions();
 }
 // tools
-function setTool(t) { world.tool = t; for (const [id, k] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink']]) $(id).classList.toggle('on', t === k); toast(t === 'tap' ? 'Click the map to move the tap.' : t === 'comet' ? 'Click anywhere to drop an ice comet.' : 'Click to open a sinkhole that swallows water. Click it again to close.'); }
+function setTool(t) { world.tool = t; for (const [id, k] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink'], ['tBomb', 'bomb']]) $(id).classList.toggle('on', t === k); toast(t === 'tap' ? 'Click the map to move the tap.' : t === 'comet' ? 'Click anywhere to drop an ice comet.' : t === 'bomb' ? 'Click anywhere to drop a giant water bomb.' : 'Click to open a sinkhole that swallows water. Click it again to close.'); }
+function toggleDis(on) { const d = $('dis'); on = on === undefined ? d.style.display === 'none' : on; d.style.display = on ? 'grid' : 'none'; $('disBtn').setAttribute('aria-expanded', on); }
+// medals: earned by missions, best result kept per place
+const MEDALS = [[3, 'Bronze', '#d08a4a'], [7, 'Silver', '#cfd8e0'], [11, 'Gold', '#ffcf4a'], [14, 'Platinum', '#9ff0ff']];
+const medalOf = (n) => { let m = null; for (const x of MEDALS) if (n >= x[0]) m = x; return m; };
+function loadBest() { try { return JSON.parse(localStorage.getItem('fytBest') || '{}'); } catch (e) { return {}; } }
+function saveBest() {
+  const w = world; if (!w || !ARC()) return; const all = loadBest(); const k = w.name || 'town', o = all[k] || { dmg: 0, m: 0 };
+  if (w.damage > o.dmg || w.mDone.size > o.m) { all[k] = { dmg: Math.max(o.dmg, w.damage), m: Math.max(o.m, w.mDone.size) }; try { localStorage.setItem('fytBest', JSON.stringify(all)); } catch (e) {} }
+}
+function medalHTML() {
+  const w = world, m = medalOf(w.mDone.size), best = loadBest()[w.name || 'town'];
+  let h = m ? '<span id="medal"><i style="background:' + m[2] + '"></i>' + m[1] + '</span>' : '';
+  if (best && best.dmg > w.damage) h += '<span id="medal">best ' + fmtMoney(best.dmg) + '</span>';
+  return h;
+}
+// share card: a picture of the town with the damage report on it
+async function shareCard() {
+  const w = world; if (!w) return;
+  closeModal(); toggleDis(false);
+  renderer.render(scene, camera);
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const src = renderer.domElement, sr = src.width / src.height, tr = W / H;
+  let sw = src.width, sh = src.height, sx = 0, sy = 0; if (sr > tr) { sw = sh * tr; sx = (src.width - sw) / 2; } else { sh = sw / tr; sy = (src.height - sh) / 2; }
+  g.fillStyle = '#071019'; g.fillRect(0, 0, W, H); g.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+  const gr = g.createLinearGradient(0, 0, W * 0.75, 0); gr.addColorStop(0, 'rgba(4,10,20,.92)'); gr.addColorStop(0.55, 'rgba(4,10,20,.55)'); gr.addColorStop(1, 'rgba(4,10,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  try { await document.fonts.load('800 40px Unbounded'); } catch (e) {}
+  const hf = '"Unbounded", system-ui, sans-serif', bf = '"Inter", system-ui, sans-serif';
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#7fe0ff'; g.font = '700 22px ' + hf; g.fillText('FLOOD YOUR TOWN', 56, 78);
+  g.fillStyle = '#fff'; g.font = '800 46px ' + hf; let nm = w.name || 'My town'; while (g.measureText(nm).width > 640 && nm.length > 4) nm = nm.slice(0, -2); if (nm !== (w.name || 'My town')) nm += '…'; g.fillText(nm, 56, 140);
+  g.fillStyle = '#a9bccc'; g.font = '600 22px ' + bf; g.fillText('Damage bill', 56, 222);
+  g.fillStyle = '#ffd27a'; g.font = '800 88px ' + hf; g.fillText(fmtMoney(w.damage), 52, 312);
+  g.fillStyle = '#e6f2fb'; g.font = '600 26px ' + bf;
+  const wet = sim ? Math.round(sim.stats.wet * 100) : 0;
+  g.fillText(w.down + ' of ' + w.NB + ' buildings down', 56, 372); g.fillText(wet + '% of the town under water', 56, 412); g.fillText(w.mDone.size + ' of ' + MISSIONS.length + ' missions · best combo ×' + w.bestCombo, 56, 452);
+  const m = medalOf(w.mDone.size);
+  if (m) { g.beginPath(); g.arc(84, 518, 28, 0, PI * 2); g.fillStyle = m[2]; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); g.fillStyle = '#fff'; g.font = '800 30px ' + hf; g.fillText(m[1] + ' medal', 128, 530); }
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '600 18px ' + bf; g.fillText('261207w.github.io/Claude-Games', 56, H - 30);
+  const url = cv.toDataURL('image/jpeg', 0.9); $('shareImg').src = url; shareCard.url = url;
+  cv.toBlob((b) => { shareCard.blob = b; }, 'image/jpeg', 0.9);
+  $('shareGo').style.display = navigator.share ? '' : 'none';
+  openModal('shareM'); TL.d.shares = (TL.d.shares || 0) + 1;
+}
+async function shareGo() {
+  const b = shareCard.blob; const text = 'I did ' + fmtMoney(world.damage) + ' of flood damage to ' + (world.name || 'my town') + ' in Flood your town';
+  try { const f = b && new File([b], 'flood-your-town.jpg', { type: 'image/jpeg' }); if (f && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text }); else await navigator.share({ text, url: 'https://261207w.github.io/Claude-Games/games/flood-your-town/' }); } catch (e) {}
+}
+function shareDl() { const a = document.createElement('a'); a.href = shareCard.url; a.download = 'flood-your-town.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
 function useTool(x, z) {
   const w = world;
   if (w.tool === 'tap') { moveTap(x, z); TL.d.tapMoves++; }
   else if (w.tool === 'comet') comet(x, z);
+  else if (w.tool === 'bomb') waterBomb(x, z);
   else if (w.tool === 'sink') { if (w.sink && Math.hypot(w.sink.x - x, w.sink.z - z) < w.H * 0.06) { w.sink = null; w.sinkMesh.visible = false; } else { w.sink = { x, z }; w.sinkMesh.visible = true; w.sinkMesh.position.set(x, sim.groundAt((x + w.H) / (2 * w.H), 1 - (z + w.H) / (2 * w.H)) + 1, z); TL.d.sinks = (TL.d.sinks || 0) + 1; } }
 }
-function comet(x, z) {
-  const w = world; if (w.cometFx) return;
+// projectiles: ice comets, meteor showers, water bombs (several can fly at once)
+const projGeo = new THREE.SphereGeometry(1, 20, 14);
+const projMat = { comet: new THREE.MeshBasicMaterial({ color: '#e8fbff' }), meteor: new THREE.MeshBasicMaterial({ color: '#ffb36b' }), bomb: new THREE.MeshPhysicalMaterial({ color: '#4fc8ff', transparent: true, opacity: 0.85, roughness: 0.05, transmission: 0.3 }) };
+function launch(kind, x, z, delay) {
+  const w = world; if (!w || !sim) return;
   const g = sim.groundAt((x + w.H) / (2 * w.H), 1 - (z + w.H) / (2 * w.H));
-  w.cometFx = { x, z, g, t: 0, sx: x - w.H * 0.6, sy: w.wallTop + w.H * 1.2, sz: z - w.H * 0.4 }; w.cometMesh.visible = true; TL.d.comets = (TL.d.comets || 0) + 1; SND.whoosh();
+  const size = kind === 'bomb' ? w.H * 0.05 : kind === 'meteor' ? Math.max(2, w.H * 0.008) : Math.max(3, w.H * 0.012);
+  const m = new THREE.Mesh(projGeo, projMat[kind]); m.scale.setScalar(size); m.visible = false; w.group.add(m);
+  const a = Math.random() * 0.6 - 0.3;
+  const sx = x - w.H * (0.6 + a), sz = z - w.H * (0.4 - a);
+  w.projs.push({ kind, x, z, g, t: -(delay || 0), sx, sy: w.wallTop + w.H * 1.2, sz, m, dur: kind === 'bomb' ? 1.3 : 0.9 });
+  if (!delay) SND.whoosh();
 }
+function comet(x, z) { const w = world; if (w.projs.some((p) => p.kind === 'comet')) return; launch('comet', x, z); TL.d.comets = (TL.d.comets || 0) + 1; }
+function meteorShower() {
+  const w = world; if (!w || !sim) return;
+  const n = ARC() ? 14 : 6;
+  for (let i = 0; i < n; i++) launch('meteor', (Math.random() * 1.7 - 0.85) * w.H, (Math.random() * 1.7 - 0.85) * w.H, i * 0.28 + Math.random() * 0.2);
+  SND.whoosh(); toast('Meteor shower!'); TL.d.meteors = (TL.d.meteors || 0) + 1;
+}
+function waterBomb(x, z) { launch('bomb', x, z); TL.d.bombs = (TL.d.bombs || 0) + 1; }
 function updateComet(dt) {
-  const w = world, c = w.cometFx; if (!c) return;
-  c.t += dt / 0.9; const k = Math.min(1, c.t);
-  w.cometMesh.position.set(c.sx + (c.x - c.sx) * k, c.sy + (c.g - c.sy) * k, c.sz + (c.z - c.sz) * k);
-  for (let i = 0; i < 4; i++) spawn(w.cometMesh.position.x, w.cometMesh.position.y, w.cometMesh.position.z, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, 0.7, 0.9, 1, 0.7);
-  if (k < 1) return;
-  // impact
-  w.cometFx = null; w.cometMesh.visible = false;
-  const R = w.H * (ARC() ? 0.12 : 0.05);
-  sim.boom = { u: (c.x + w.H) / (2 * w.H), v: 1 - (c.z + w.H) / (2 * w.H), r: R / (2 * w.H), amt: ARC() ? 14 : 6 };
+  const w = world; if (!w || !w.projs.length) return;
+  for (let j = w.projs.length - 1; j >= 0; j--) {
+    const c = w.projs[j]; const was = c.t; c.t += dt / c.dur;
+    if (c.t < 0) continue;
+    if (was < 0 && c.kind === 'meteor' && Math.random() < 0.3) SND.whoosh();
+    const k = Math.min(1, c.t); c.m.visible = true;
+    c.m.position.set(c.sx + (c.x - c.sx) * k, c.sy + (c.g - c.sy) * k, c.sz + (c.z - c.sz) * k);
+    const P = c.m.position, tr = c.kind === 'meteor' ? [1, 0.6, 0.25] : c.kind === 'bomb' ? [0.4, 0.8, 1] : [0.7, 0.9, 1];
+    for (let i = 0; i < (c.kind === 'bomb' ? 2 : 4); i++) spawn(P.x, P.y, P.z, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, tr[0], tr[1], tr[2], 0.7);
+    if (k < 1) continue;
+    w.projs.splice(j, 1); w.group.remove(c.m); impact(c);
+  }
+}
+function impact(c) {
+  const w = world, u = (c.x + w.H) / (2 * w.H), v = 1 - (c.z + w.H) / (2 * w.H);
+  const big = ARC();
+  const R = c.kind === 'meteor' ? w.H * (big ? 0.05 : 0.025) : c.kind === 'bomb' ? w.H * (big ? 0.07 : 0.04) : w.H * (big ? 0.12 : 0.05);
+  const amt = c.kind === 'bomb' ? (big ? 60 : 30) : c.kind === 'meteor' ? (big ? 5 : 2) : (big ? 14 : 6);
+  // stack booms if two land in the same frame: keep the strongest
+  if (!sim.boom || sim.boom.amt < amt) sim.boom = { u, v, r: R / (2 * w.H), amt };
   let hits = 0;
-  w.info.forEach((b, i) => { const d = Math.hypot(b.cx - c.x, b.cz - c.z); if (d < R * 1.1 && w.bdata[i * 4] <= 0) { startCollapse(i, 'comet', (b.cx - c.x) / (d || 1), (b.cz - c.z) / (d || 1)); hits++; } });
-  w.bestComet = Math.max(w.bestComet, hits);
-  U.flash.value = Math.max(U.flash.value, 0.6); addShake(1.2); SND.boom();
-  for (let i = 0; i < 260; i++) { const a = Math.random() * PI * 2, s = 10 + Math.random() * 50; spawn(c.x, c.g + 2, c.z, Math.cos(a) * s, 15 + Math.random() * 50, Math.sin(a) * s, 0.85 + Math.random() * 0.15, 0.95, 1, 2.2); }
-  if (hits > 1) popup(c.x, c.g + w.H * 0.08, c.z, hits + ' buildings!', 'big');
+  w.info.forEach((b, i) => { const d = Math.hypot(b.cx - c.x, b.cz - c.z); if (d < R * 1.1 && w.bdata[i * 4] <= 0) { startCollapse(i, c.kind, (b.cx - c.x) / (d || 1), (b.cz - c.z) / (d || 1)); hits++; } });
+  if (c.kind === 'comet') w.bestComet = Math.max(w.bestComet, hits);
+  U.flash.value = Math.max(U.flash.value, c.kind === 'meteor' ? 0.25 : 0.6); addShake(c.kind === 'meteor' ? 0.4 : 1.2);
+  if (c.kind === 'bomb') SND.splash(); else SND.boom(c.kind === 'meteor' ? 0.5 : 1);
+  const n = c.kind === 'meteor' ? 90 : 260, col = c.kind === 'meteor' ? [1, 0.55, 0.2] : null;
+  for (let i = 0; i < n; i++) { const a = Math.random() * PI * 2, sp = 10 + Math.random() * 50; const r = col || [0.85 + Math.random() * 0.15, 0.95, 1]; spawn(c.x, c.g + 2, c.z, Math.cos(a) * sp, 15 + Math.random() * 50, Math.sin(a) * sp, r[0], r[1], r[2], 2.2); }
+  if (hits > 1 && c.kind !== 'meteor') popup(c.x, c.g + w.H * 0.08, c.z, hits + ' buildings!', 'big');
+}
+// earthquake: the tank shakes, tall and weak buildings fall in waves, water sloshes
+function earthquake() {
+  const w = world; if (!w || !sim || w.quake) return;
+  w.quake = { t: 0, dur: ARC() ? 5 : 3.5 }; toast('Earthquake!'); SND.rumble(w.quake.dur); TL.d.quakes = (TL.d.quakes || 0) + 1;
+}
+function updateQuake(dt) {
+  const w = world, q = w && w.quake; if (!q) return;
+  q.t += dt; const k = q.t / q.dur, env = Math.sin(Math.min(1, k) * PI);
+  if (S.shake) shake = Math.max(shake, env * 1.3); else shake = 0;
+  w.group.position.x = Math.sin(q.t * 37) * env * w.H * 0.004; w.group.position.z = Math.cos(q.t * 29) * env * w.H * 0.003;
+  // buildings: each frame a few may fall, taller ones more likely
+  const rate = (ARC() ? 0.06 : 0.012) * env * dt;
+  for (let i = 0; i < w.info.length; i++) { if (w.bdata[i * 4] > 0) continue; const b = w.info[i]; if (Math.random() < rate * (0.3 + b.h / 25) * (2 - S.bstr)) startCollapse(i, 'quake'); }
+  // slosh: random small booms
+  if (Math.random() < dt * 6 * env && !sim.boom) sim.boom = { u: Math.random(), v: Math.random(), r: 0.06, amt: ARC() ? 3 : 1.5 };
+  if (q.t >= q.dur) { w.quake = null; w.group.position.x = w.group.position.z = 0; }
 }
 // floaters: giant rubber ducks + crates that ride the current
 function addFloater(x, z, kind) {
@@ -1139,10 +1236,12 @@ const SND = {
   },
   vol() { if (this.out) this.out.gain.value = S.sound ? S.vol : 0; },
   set(node, v) { if (node) node.g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3); },
-  burst(f, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const s = c.createBufferSource(); s.buffer = this.nb; const fl = c.createBiquadFilter(); fl.type = type || 'lowpass'; fl.frequency.value = f; const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + dur); },
+  burst(f, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type || 'lowpass'; fl.frequency.value = f; const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + dur); },
   tone(f0, f1, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const o = c.createOscillator(); o.type = type || 'sine'; const g = c.createGain(); const t = c.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur); },
   crumble(s) { this.burst(300 + Math.random() * 300, 0.5 + s, 0.25 * s); this.burst(1200, 0.2, 0.05 * s, 'bandpass'); },
-  boom() { this.tone(90, 25, 1.6, 0.6); this.burst(500, 1.8, 0.6); },
+  boom(k = 1) { this.tone(90 / Math.sqrt(k), 25, 1.6 * k, 0.6 * k); this.burst(500, 1.8 * k, 0.6 * k); },
+  splash() { this.burst(900, 1.4, 0.5); this.burst(3000, 0.8, 0.25, 'highpass'); this.tone(140, 40, 0.8, 0.3); },
+  rumble(d) { this.burst(70, d, 0.7); this.burst(140, d * 0.8, 0.4); this.tone(45, 30, d, 0.4); },
   whoosh() { this.burst(2000, 0.9, 0.12, 'bandpass'); },
   thunder() { setTimeout(() => { this.burst(180, 3.2, 0.5); this.burst(90, 2.5, 0.4); }, 300 + Math.random() * 900); },
   squeak() { this.tone(1300, 1900, 0.12, 0.08, 'square'); setTimeout(() => this.tone(1500, 1100, 0.1, 0.06, 'square'), 120); },
@@ -1217,7 +1316,7 @@ function setDrain(on) { if (!world) return; world.drain = on; if (on) TL.d.drain
 function updFlow() { $('flowV').textContent = fmtNum(flowM3()) + ' m³/s'; }
 $('tapBtn').onclick = () => setTap(!world.tap.on);
 $('wClear').onclick = () => setWeather('clear'); $('wRain').onclick = () => setWeather('rain'); $('wStorm').onclick = () => setWeather('storm');
-$('waveBtn').onclick = () => tsunami();
+$('waveBtn').onclick = () => { tsunami(); toggleDis(false); };
 $('drainBtn').onclick = () => setDrain(!world.drain);
 $('clearBtn').onclick = () => { if (sim) { sim.clear(); TL.d.empties++; } };
 $('fixBtn').onclick = () => rebuildTown();
@@ -1251,7 +1350,7 @@ function initInput() {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
       const objs = [world.terrain]; if (world.bld) objs.push(world.bld);
       const hit = ray.intersectObjects(objs, false)[0];
-      if (hit) useTool(hit.point.x, hit.point.z);
+      toggleDis(false); if (hit) useTool(hit.point.x, hit.point.z);
     }
     down = null;
   });
@@ -1261,7 +1360,7 @@ function initInput() {
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); setTap(!world.tap.on); }
     else if (k === '1') setWeather('clear'); else if (k === '2' || k === 'r') setWeather(world.weather === 'rain' && k === 'r' ? 'clear' : 'rain'); else if (k === '3') setWeather('storm');
-    else if (k === 't') tsunami(); else if (k === 'z') setTool('tap'); else if (k === 'c') setTool('comet'); else if (k === 'v') setTool('sink'); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
+    else if (k === 't') tsunami(); else if (k === 'm') meteorShower(); else if (k === 'g') earthquake(); else if (k === 'n') setTool('bomb'); else if (k === 'z') setTool('tap'); else if (k === 'c') setTool('comet'); else if (k === 'v') setTool('sink'); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
     keys[k] = true; if (k.startsWith('arrow')) e.preventDefault();
   });
   addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -1290,7 +1389,7 @@ function loop(now) {
   if (screen === 'game') keyControls(dt);
   controls.update(); skyMesh.position.copy(camera.position);
   const w = world, t = now / 1000; U.time.value = t;
-  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt); updateComet(dt); SND.update();
+  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt); updateComet(dt); updateQuake(dt); SND.update();
   if (sim && !modalOpen) {
     sim.step(screen === 'title' ? Math.min(S.speed, 6) : S.speed);
     if (w.dirtyBake && sim.frame % 15 === 0) { sim.bake(false); w.dirtyBake = false; }
@@ -1337,9 +1436,15 @@ if (!initRenderer()) {
   $('startBtn').disabled = true; $('demoBtn').disabled = true;
 } else { initInput(); requestAnimationFrame(loop); setTimeout(() => startDemo(true), 50); }
 TL.init();
-for (const [id, t] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink']]) $(id).onclick = () => setTool(t);
+for (const [id, t] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink'], ['tBomb', 'bomb']]) $(id).onclick = () => { setTool(t); toggleDis(false); };
+$('disBtn').onclick = () => toggleDis();
+$('metBtn').onclick = () => { meteorShower(); toggleDis(false); };
+$('quakeBtn').onclick = () => { earthquake(); toggleDis(false); };
+$('mShare').onclick = () => shareCard();
+$('shareGo').onclick = shareGo; $('shareDl').onclick = shareDl; $('shareX').onclick = () => closeModal();
+setInterval(saveBest, 5000); addEventListener('pagehide', saveBest);
 $('modeArc').onclick = () => setMode('arcade'); $('modeReal').onclick = () => setMode('real');
 $('sndBtn').onclick = () => { S.sound = !S.sound; saveSettings(); SND.init(); SND.vol(); $('sndBtn').classList.toggle('off', !S.sound); };
 $('sndBtn').classList.toggle('off', !S.sound);
 setMode(S.mode);
-window.__fyt = { S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, comet, setTool, setMode, get camera() { return camera; }, get controls() { return controls; } };
+window.__fyt = { meteorShower, earthquake, waterBomb, shareCard, toggleDis, S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, comet, setTool, setMode, get camera() { return camera; }, get controls() { return controls; } };
