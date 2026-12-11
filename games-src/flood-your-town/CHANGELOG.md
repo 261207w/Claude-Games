@@ -1,5 +1,10 @@
 # Flood your town changelog
 
+## v0.6.0 (2026-12-11) — Night and the giant duck
+- Time of day: Day, Sunset or Night (the sun/moon button top right, key Y, or Settings). At night thousands of windows light up, and they go dark when a building falls or its floors flood. Starry sky, moonlit water.
+- New disaster: Giant duck. A rubber duck the size of a skyscraper wades in from one side and stomps straight across town, quacking.
+- New mission: let the giant duck stomp 15 buildings (15 missions now; Platinum needs all 15).
+
 ## v0.5.0 (2026-12-11) — Disasters and medals
 - New Disasters button: Tsunami, Meteor shower (a dozen fireballs rain on the town), Earthquake (the tank shakes, tall buildings fall, the water sloshes) and Water bomb (drop a giant blob of water anywhere).
 - Medals for each town: Bronze, Silver, Gold and Platinum, earned by finishing missions. Your best damage for each place is remembered.

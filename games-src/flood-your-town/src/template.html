@@ -102,7 +102,7 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
 .seg button.on{background:linear-gradient(180deg,#6fe3ff,#1aa3d8);color:#03141f}
 #stats{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 68px);padding:12px 14px;font-size:12px;color:var(--dim);z-index:4;pointer-events:none;line-height:1.55;width:220px}
 #stats:empty{display:none}
-#dis{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 112px);padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;animation:disIn .18s ease-out}
+#dis{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 112px);padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;animation:disIn .18s ease-out}
 #dis button{flex-direction:column;gap:4px;font-size:12px;min-width:96px;min-height:72px;padding:10px 8px;position:relative}
 #dis button svg{width:26px;height:26px}
 #dis small{position:absolute;top:4px;right:6px;font-size:9px;color:var(--dim)}
@@ -134,8 +134,8 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
 @media (max-width:1100px),(max-height:620px){#stats{display:none!important}}
 @media (max-width:860px){#missions{width:185px;font-size:11px;padding:8px 10px}#dmg{left:auto;right:calc(env(safe-area-inset-right) + 12px);transform:none}}
 @media (max-height:500px){#missions{display:none!important}#dmg{top:calc(env(safe-area-inset-top) + 12px);left:50%;right:auto;transform:translateX(-50%)}}
-@media (max-width:860px){#place{display:none}#dock{padding:5px;gap:4px;width:auto}#dock .sep{display:none}#dock button{min-width:46px!important;min-height:44px;padding:4px 5px;font-size:10px;gap:1px}#dock button svg{width:18px;height:18px}#tapBtn{min-width:64px!important;font-size:10px!important}.flow{padding:0 2px;font-size:10px}.flow b{font-size:11px}input[type=range]{width:84px}.seg{padding:2px;gap:2px}}@media (max-width:860px){#dis{bottom:calc(env(safe-area-inset-bottom) + 76px);grid-template-columns:repeat(4,1fr)}#dis button{min-width:72px;min-height:60px;font-size:10px}#dis small{display:none}}
-@media (max-width:560px){#dis{bottom:calc(env(safe-area-inset-bottom) + 132px);width:calc(100vw - 24px);grid-template-columns:repeat(2,1fr)}#dock{flex-wrap:wrap;width:calc(100vw - 16px);max-width:calc(100vw - 16px)}#tr .lb{display:none}#tr button{min-width:44px;padding:8px 10px}}
+@media (max-width:860px){#place{display:none}#dock{padding:5px;gap:4px;width:auto}#dock .sep{display:none}#dock button{min-width:46px!important;min-height:44px;padding:4px 5px;font-size:10px;gap:1px}#dock button svg{width:18px;height:18px}#tapBtn{min-width:64px!important;font-size:10px!important}.flow{padding:0 2px;font-size:10px}.flow b{font-size:11px}input[type=range]{width:84px}.seg{padding:2px;gap:2px}}@media (max-width:860px){#dis{bottom:calc(env(safe-area-inset-bottom) + 76px);grid-template-columns:repeat(5,1fr)}#dis button{min-width:72px;min-height:60px;font-size:10px}#dis small{display:none}}
+@media (max-width:560px){#dis{bottom:calc(env(safe-area-inset-bottom) + 132px);width:calc(100vw - 24px);grid-template-columns:repeat(3,1fr)}#dock{flex-wrap:wrap;width:calc(100vw - 16px);max-width:calc(100vw - 16px)}#tr .lb{display:none}#tr button{min-width:44px;padding:8px 10px}}
 @media (max-height:500px){#title .tbox{gap:10px}#title h1{font-size:40px}#title p{font-size:14px}}
 /* ---- modals */
 .modal{position:fixed;inset:0;background:rgba(2,8,16,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -171,6 +171,9 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
   <symbol id="i-fix" viewBox="0 0 24 24"><path d="M3 21h18M5 21V11l4-3v13M13 21V5l6 3v13"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-dusk" viewBox="0 0 24 24"><path d="M5 17a7 7 0 0 1 14 0M2 17h20M12 4v3M4.5 9.5l2 2M19.5 9.5l-2 2M5 21h14"/></symbol>
+  <symbol id="i-duck" viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 7.5 2H19l-2 2c1 3-1 7-6 7-4 0-7-2-7-5 0-2 2-3 4-3 1 0 1-1 0-3z"/><circle cx="11" cy="8" r=".6"/></symbol>
   <symbol id="i-meteor" viewBox="0 0 24 24"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="9" r="2"/><path d="M9 15l7-7M19 5l2-2M14 4l2-1M5 11l2-2"/></symbol>
   <symbol id="i-quake" viewBox="0 0 24 24"><path d="M2 12h4l2-5 3 10 3-12 3 9 2-2h3"/></symbol>
   <symbol id="i-bomb" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol>
@@ -237,7 +240,7 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
   <div id="missions" class="glass" style="display:none"></div>
   <div id="dmg" class="glass" style="display:none"></div>
   <div id="pops"></div>
-  <div class="hud" id="tr"><button id="sndBtn" aria-label="Sound on or off"><svg class="i"><use href="#i-snd"/></svg></button><button id="menuBtn" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg><span class="lb">Menu</span></button><button id="setBtn" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg><span class="lb">Settings</span></button></div>
+  <div class="hud" id="tr"><button id="todBtn" aria-label="Time of day"><svg class="i"><use href="#i-sun"/></svg></button><button id="sndBtn" aria-label="Sound on or off"><svg class="i"><use href="#i-snd"/></svg></button><button id="menuBtn" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg><span class="lb">Menu</span></button><button id="setBtn" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg><span class="lb">Settings</span></button></div>
   <div class="hud glass" id="dock">
     <button class="pri" id="tapBtn"><svg class="i"><use href="#i-tap"/></svg><span>Open tap</span></button>
     <div class="flow"><b id="flowV"></b><input type="range" id="flowR" min="0" max="1" step="0.001" aria-label="Tap flow">flow</div>
@@ -263,6 +266,7 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
     <button id="waveBtn"><svg class="i"><use href="#i-wave"/></svg>Tsunami<small>T</small></button>
     <button id="metBtn"><svg class="i"><use href="#i-meteor"/></svg>Meteor shower<small>M</small></button>
     <button id="quakeBtn"><svg class="i"><use href="#i-quake"/></svg>Earthquake<small>G</small></button>
+    <button id="duckBtn"><svg class="i"><use href="#i-duck"/></svg>Giant duck<small>K</small></button>
     <button id="tBomb"><svg class="i"><use href="#i-bomb"/></svg>Water bomb<small>N</small></button>
   </div>
   <div id="stats" class="glass"></div>
@@ -290,7 +294,7 @@ input[type=range]{accent-color:var(--acc);width:130px;min-height:30px}
     <button id="mRebuild">Rebuild with new settings</button>
     <button id="mTitle">Title screen</button>
     <a class="btn" href="../../"><svg class="i"><use href="#i-back"/></svg>Back to games hub</a>
-    <div class="note" style="margin-top:6px">Click the map to use the tool. Keys: Space tap · Z move tap · C comet · V sinkhole · WASD move tap · arrows orbit · Q/E zoom · 1/2/3 weather · T tsunami · M meteors · G quake · N water bomb · F drain · X empty · B rebuild · Esc menu</div>
+    <div class="note" style="margin-top:6px">Click the map to use the tool. Keys: Space tap · Z move tap · C comet · V sinkhole · WASD move tap · arrows orbit · Q/E zoom · 1/2/3 weather · Y time of day · T tsunami · M meteors · G quake · N water bomb · K giant duck · F drain · X empty · B rebuild · Esc menu</div>
   </div>
 </div></div>
 <div class="modal" id="shareM" role="dialog" aria-modal="true" aria-labelledby="shareH"><div class="card glass" style="width:min(560px,100%)">
