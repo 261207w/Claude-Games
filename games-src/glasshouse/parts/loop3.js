@@ -5,7 +5,7 @@ function update(dt){
   T+=dt;
   updateKeys(dt);
   if(mode==='play'||mode==='title'){breathT-=dt;if(breathT<=0){newBreath();breathT=(settings.gentle?6.5:4.6)*(1+0.2*upg('thermos'))+Math.random()*2.4}}
-  updateBus(dt);
+  updateBus(dt);updateExtras(dt);
   updateFog(dt);updateDrips(dt);updateRain(dt);
   for(const t of world.things){if(t.vx)t.x+=t.vx*dt;if(t.rise){t.y-=dt*H/40;if(t.y<-20)t.y=t.y0}}
   if(mode==='play'){headT-=dt;if(headT<=0){headT=0.25;updateCardHead();rainRate=(WX[legAt(cam+W/2).wx]||WX.rain).rain}}
@@ -22,6 +22,7 @@ function relayoutWorld(){
   world.stops.forEach((s,i)=>s.done=!!done[i]);
   cam=p*world.len;rings.length=0;
   if(wait>0){const st=world.stops.find(s=>!s.done);if(st)cam=st.x-W/2}
+  if(mode==='play'){planExtras();for(const m of world.moments)if(m.x<cam+W)m.t0=-999}
   if(mode==='title')vel=SEGW/14;
   else if(mode==='play'||mode==='ending')vel=Math.min(vel,SEGW/6.5);
 }
@@ -38,6 +39,7 @@ function render(){
   sctx.restore();
   const cl=cam-30*U,cr=cam+W+30*U;
   for(const t of world.things){if(t.x<cl||t.x>cr)continue;drawThing(sctx,t,T,cam)}
+  renderExtras(sctx);
   if(wx.snow){
     sctx.fillStyle='rgba(240,246,252,0.8)';
     for(let k=0;k<110;k++){const sp=0.35+(k%7)*0.08,x=((k*137.5+Math.sin(T*0.8+k)*18-cam*0.35)%W+W)%W,y=((k*97.3+T*H*0.09*sp)%(H+20))-10,r=0.8+(k%3)*0.7;sctx.beginPath();sctx.arc(x,y,r,0,7);sctx.fill()}
@@ -85,4 +87,4 @@ resize();applyStyle();startTitle();cv.focus({preventScroll:true});
 requestAnimationFrame(frame);
 window.__gh={get mode(){return mode},get world(){return world},get ride(){return ride},get run(){return run},get save(){return save},
   get cam(){return cam},set cam(v){cam=v},get vel(){return vel},set vel(v){vel=v},get dens(){return dens},get SEGW(){return SEGW},
-  wipeLine,trySpot,thingBox,screenBox,visOf,startRoute,startTitle,openBook,openDepot,closeDepot,endRide,setPaused(v){paused=v}};
+  wipeLine,trySpot,thingBox,spawnRequest,get moments(){return world.moments},screenBox,visOf,startRoute,startTitle,openBook,openDepot,closeDepot,endRide,setPaused(v){paused=v}};

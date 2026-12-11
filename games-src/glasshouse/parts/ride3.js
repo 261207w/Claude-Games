@@ -51,7 +51,7 @@ function pickCard(ri,r){
 function setupRide(ri,forTitle){
   routeIdx=ri;ride.seed=(Math.random()*1e9)|0;const r=rng(ride.seed);
   const words=[];for(const [t] of ROUTES[ri].legs)for(const w of THEMES[t].words)if(!words.includes(w))words.push(w);
-  ride.signWord=pick(r,words);ride.card=forTitle?[]:pickCard(ri,r);ride.marked={};ride.lines={};ride.fares=0;ride.rares=[];ride.wait=0;
+  ride.signWord=pick(r,words);world.moments=[];ride.req=null;ride.moments=[];ride.helped=0;ride.reqDone=[];ride.card=forTitle?[]:pickCard(ri,r);ride.marked={};ride.lines={};ride.fares=0;ride.rares=[];ride.wait=0;
   ride.hudBottom=hudBottom();
   SEGW=Math.round(clamp(W,420,1500));
   layoutLines();
@@ -114,7 +114,7 @@ function startRoute(ri){
   buildCard();
   ride.hudBottom=hudBottom();
   // rebuild now the card's height is known, so window things stay clear of it
-  buildWorld(ri,ride.seed,ride.card);segCache.clear();
+  buildWorld(ri,ride.seed,ride.card);segCache.clear();planExtras();
   run=newRun();run.t0=T;mode='play';
   rainRate=WX[legAt(1).wx].rain;
   for(let i=0;i<dens.length;i++)dens[i]=Math.max(dens[i],0.85);
@@ -163,7 +163,7 @@ function screenBox(t){const b=thingBox(t);return [b[0]-cam,b[1],b[2],b[3]]}
 function addRing(b,t){const cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,rad=Math.max(b[2],b[3])*0.62+8;const rg={wx:cx+cam,y:cy,r:rad,t0:T,keep:true,seed:Math.random()*10,t:t&&(t.vx||t.rise)?t:null};rings.push(rg);return rg}
 function trySpot(x,y){
   if(mode!=='play'||paused)return;
-  run.taps++;let best=null,bd=1e9;
+  run.taps++;if(extrasTap(x,y))return;let best=null,bd=1e9;
   const near=world.things.filter(t=>{const b=screenBox(t);return b[0]<W+40&&b[0]+b[2]>-40});
   const shops=blocksIn(cam-20,cam+W+20).map(b=>b.shop||b.kiosk).filter(s=>s&&!s.isTarget).map(s=>({kind:'sign',box:[s.sx,s.sy,s.sw,s.sh],role:'signdecoy',word:s.word}));
   for(const t of near.concat(shops)){
@@ -173,6 +173,8 @@ function trySpot(x,y){
   }
   if(!best)return;
   const b=screenBox(best),v=visOf(b);
+  if(best.role==='request'&&!best.found){if(v<0.45){run.foggy++;toast('Too foggy to be sure. Wipe it clearer.');sfx.soft();return}if(ride.req&&ride.req.thing===best)helpRequest(best);return}
+  if(best.role==='obus'){const m=world.moments.find(q=>q.bus===best);if(v<0.35)return;best.react=T;best.reactTxt='hi!';if(m&&!m.found)foundMoment(m);else sfx.boop();return}
   if(best.role==='rare'&&!best.found){
     if(v<0.4)return;
     best.found=true;ride.rares.push(best.key);run.rares.push(best.key);ride.fares+=5;save.rare[best.key]=(save.rare[best.key]||0)+1;saveGame();addRing(b,best);
@@ -206,7 +208,7 @@ function updateBus(dt){
     else{
       let target=cruise;
       if(st){const d=st.x-W/2-cam;target=d<0?cruise:Math.min(cruise,Math.sqrt(2*ACC*Math.max(0,d))+4);
-        if(d<=2){cam=st.x-W/2;vel=0;ride.wait=st.dur;sfx.ding();sfx.doors();toast('Stop: '+st.name,1500);updateCardHead();return}}
+        if(d<-SEGW*0.5){st.done=true;updateCardHead()}else if(d<=2){cam=st.x-W/2;vel=0;ride.wait=st.dur;sfx.ding();sfx.doors();toast('Stop: '+st.name,1500);updateCardHead();return}}
       vel+=clamp(target-vel,-ACC*dt*1.4,ACC*dt);
     }
     cam+=vel*dt;
@@ -214,7 +216,7 @@ function updateBus(dt){
   }
   if(mode==='ending'){cam+=vel*dt;vel=Math.max(0,vel-SEGW*0.3*dt);endT+=dt;if(endT>1.4)showResults()}
 }
-function endRide(){mode='ending';endT=0;sfx.bell();for(const rg of rings)rg.keep=false}
+function endRide(){mode='ending';ride.req=null;showReq();endT=0;sfx.bell();for(const rg of rings)rg.keep=false}
 function showResults(){
   mode='result';run.done=true;
   const R0=ROUTES[routeIdx];const sq=Object.keys(ride.marked).length,ln=Object.keys(ride.lines).length;
@@ -228,7 +230,7 @@ function showResults(){
   ride.card.forEach((k,i)=>{const d=document.createElement('div');d.className='cell'+(ride.marked[k]?' got':'');const inLine=LINES.some((ln2,li)=>ride.lines[li]&&ln2.includes(i));if(inLine)d.classList.add('line');d.appendChild(iconFor(k));const s=document.createElement('span');s.textContent=labelOf(k);d.appendChild(s);g.appendChild(d)});
   const nrare=ride.rares.length;
   $('#resTally').innerHTML='';const row=(a,b)=>{const d=document.createElement('div');const s=document.createElement('span');s.textContent=a;const v=document.createElement('b');v.textContent=b;d.appendChild(s);d.appendChild(v);$('#resTally').appendChild(d)};
-  row('Squares stamped ('+sq+' × 1)','+'+sq);if(ln)row('Lines ('+ln+' × 3)','+'+ln*3);if(sq===9)row('Full house','+10');if(nrare)row('Rare sighting'+(nrare>1?'s':'')+' ('+nrare+' × 5)','+'+nrare*5);
+  row('Squares stamped ('+sq+' × 1)','+'+sq);if(ln)row('Lines ('+ln+' × 3)','+'+ln*3);if(sq===9)row('Full house','+10');if(nrare)row('Rare sighting'+(nrare>1?'s':'')+' ('+nrare+' × 5)','+'+nrare*5);if(ride.moments.length)row('Moments caught ('+ride.moments.length+')','+'+ride.moments.reduce((a,k)=>a+MOMENTS[k].fares,0));if(ride.helped)row('Passengers helped ('+ride.helped+' × 4)','+'+ride.helped*4);
   $('#resCoin').textContent='+'+ride.fares+' fares · you have '+save.fares;
   $('#hud').classList.add('hidden');
   $('#resAgain').textContent=unlockedNew?'Ride the '+ROUTES[routeIdx+1].name:'Ride again';
@@ -242,8 +244,11 @@ function openBook(){
   for(const k of TKEYS){const n=save.seen[k]||0;if(n)seen++;grid.appendChild(mkCard(k,n,k==='sign'?'Neon sign':TARGETS[k].label))}
   const rg=$('#rareGrid');rg.innerHTML='';let rs=0;
   for(const k in RARES){const n=save.rare[k]||0;if(n)rs++;rg.appendChild(mkCard(k,n,RARES[k].label))}
+  const mg=$('#momGrid');mg.innerHTML='';const sm=save.moments||{};
+  for(const k in MOMENTS){const n=sm[k]||0;const d=document.createElement('div');d.className='bk'+(n?'':' unk');d.appendChild(momentIcon(k,!n));const s=document.createElement('span');s.textContent=n?MOMENTS[k].label:'???';d.appendChild(s);const c=document.createElement('small');c.textContent=n?('Seen '+n+(n>1?' times':' time')):'Not caught yet';d.appendChild(c);mg.appendChild(d)}
+  $('#helpedTxt').textContent=(save.helped?'You have helped '+save.helped+' passenger'+(save.helped>1?'s':'')+' find someone.':'Passengers behind you sometimes ask you to look out for someone. Help them for extra fares.');
   $('#bookSub').textContent=seen+' of '+TKEYS.length+' things · '+rs+' of '+Object.keys(RARES).length+' rare sightings';
-  paused=true;openModal('#book');$('#book .card').scrollTop=0;
+  paused=true;openModal('#book');$('#book .card2').scrollTop=0;
 }
 function openDepot(){
   $('#depFares').textContent=save.fares;

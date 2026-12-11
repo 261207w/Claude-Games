@@ -87,7 +87,7 @@ function buildWorld(ri,seed,card){
   }
   // one or two rare sightings
   const nr=1+(r()<0.35+0.15*(upg('lucky'))?1:0);world.rares=[];
-  for(let k=0;k<nr;k++){const i=2+Math.floor(r()*(world.nseg-3));const lg=segIndexLeg(i);const rp=Object.keys(RARES).filter(q=>RARES[q].ok(lg.theme,lg.wx));world.rares.push({seg:i,key:pick(r,rp)})}
+  for(let k=0;k<nr;k++){const i=2+Math.floor(r()*(world.nseg-3));const lg=segIndexLeg(i);const rp=Object.keys(RARES).filter(q=>RARES[q].ok(lg.theme,lg.wx)&&!world.rares.some(x=>x.key===q));if(rp.length)world.rares.push({seg:i,key:pick(r,rp)})}
 }
 function extendBlocks(toX){
   const r=world.r;

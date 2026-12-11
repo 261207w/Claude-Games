@@ -10,7 +10,7 @@ function closeSettings(){closeModal('#settings');if(!anyModal())paused=false;sfx
 function openLog(){
   const ul=$('#logList');ul.innerHTML='';
   for(const e of CHANGELOG){const li=document.createElement('li');li.className='ent';li.innerHTML='<span class="vv">v'+e.v+'</span><span class="dd">'+e.d+'</span>';const u2=document.createElement('ul');for(const it of e.items){const x=document.createElement('li');x.textContent=it;u2.appendChild(x)}li.appendChild(u2);ul.appendChild(li)}
-  paused=true;openModal('#logPanel');$('#logPanel .card').scrollTop=0;
+  paused=true;openModal('#logPanel');$('#logPanel .card2').scrollTop=0;
 }
 function closeLog(){closeModal('#logPanel');if(!anyModal())paused=false;else{const b=$('#settings .tog');if(b)b.focus()}}
 function closeBook(){closeModal('#book');if(!anyModal())paused=false;if(mode==='title')$('#bookBtn').focus({preventScroll:true})}

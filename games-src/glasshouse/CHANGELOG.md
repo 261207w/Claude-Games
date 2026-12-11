@@ -1,5 +1,11 @@
 # Glasshouse changelog (newest first)
 
+## 0.4.0 (11 Dec 2026)
+- Fleeting moments: fireworks over the rooftops, shooting stars, buses passing the other way (tap the waving passenger). Sounds hint where to wipe.
+- Passenger requests: someone behind you asks you to spot a person who is not on your card (green umbrella, kid with blue balloon, white dog...). +4 fares.
+- Sketchbook Moments page + passengers helped count; results tally lists moments and help.
+- Rain volume follows the weather. Fixes: bus no longer snaps back to a missed stop; sketchbook/changelog scroll error; no duplicate rare sightings.
+
 ## 0.3.0 (11 Dec 2026)
 - The bus keeps moving. The street slides past, so you wipe ahead to see what's coming. It slows and waits at each bus stop.
 - Ticket is now a 3x3 bingo card. Each thing turns up twice along the route. Lines (+3) and full house (+10).

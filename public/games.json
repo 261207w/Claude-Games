@@ -123,8 +123,8 @@
       "tag": "Night bus bingo",
       "status": "live",
       "path": "games/glasshouse/",
-      "version": "0.3.0",
-      "updated": "2026-12-11T06:11:51Z",
+      "version": "0.4.0",
+      "updated": "2026-12-11T15:49:25Z",
       "spine": "games/glasshouse/spine.jpg",
       "label": "games/glasshouse/label.jpg",
       "back": "games/glasshouse/back.jpg",
@@ -132,12 +132,12 @@
       "banner": "games/glasshouse/banner.jpg",
       "color": "#7fb3c8",
       "color2": "#28465a",
-      "description": "You're on the top deck of a night bus with a fogged-up window, and the street slides past. Wipe the glass to see what's coming and tap the things on your bingo card before they go by. Lines and full houses earn fares for upgrades and window styles in the Depot. Works on phone and laptop.",
+      "description": "You're on the top deck of a night bus with a fogged-up window, and the street slides past. Wipe the glass to see what's coming and tap the things on your bingo card before they go by. Catch fireworks and shooting stars, wave at passing buses, and help the passengers behind you. Spend fares in the Depot. Works on phone and laptop.",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 4,
+      "iterations": 5,
       "demo": true
     },
     {

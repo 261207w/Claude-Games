@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.13 (2026-12-11)
+- Glasshouse 0.4.0 (moments, passing buses, passenger requests). Version bump only.
+
 ## Hub v3.5.12 (2026-12-11)
 - Listening Post 0.1.0 replaces three demos (Spectrogram, Chladni, Interference merged into one game). Old demo links forward to it.
 

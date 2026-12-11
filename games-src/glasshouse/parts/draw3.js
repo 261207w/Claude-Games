@@ -223,11 +223,13 @@ function drawThing2(g,p,t,ox,x){
   else if(p.type==='dolphin')drawDolphin(g,p,x,p.y,p.s,t);
   else if(p.type==='lostballoon')drawLostBalloon(g,p,x,p.y,p.s,t);
   else if(p.type==='robin')drawRobin(g,p,x,p.y,p.s,t);
+  else if(p.type==='obus')drawOBus(g,p,x,p.y,p.s,t);
   else if(p.win){const w=p.win;const sv=w.x;w.x-=ox;drawWinThing(g,p,t);w.x=sv}
 }
 function thingBox(p){
   if(p.kind==='sign')return p.box;
   if(p.win)return [p.win.x,p.win.y,p.win.w,p.win.h];
+  if(p.type==='obus')return obusBox(p);
   if(p.type==='bike')return [p.x-p.s*0.5,p.y-p.s*0.6,p.s,p.s*0.6];
   if(p.type==='fox'||p.type==='pcat')return [p.x-p.s*0.38,p.y-p.s*0.36,p.s*0.76,p.s*0.36];
   if(p.type==='car')return [p.x-p.s*1.05,p.y-p.s*0.66,p.s*2.1,p.s*0.66];
