@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const $ = (id) => document.getElementById(id);
 const PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,6 +23,7 @@ const SETS = [
   { k: 'sound', lab: 'Sound', type: 'check', def: true },
   { k: 'vol', lab: 'Volume', type: 'range', min: 0, max: 1, step: 0.05, def: 0.6, fmt: (v) => Math.round(v * 100) + '%' },
   { k: 'shake', lab: 'Screen shake', type: 'check', def: true },
+  { k: 'tod', lab: 'Time of day', sub: 'At night every window lights up, and goes dark when its building falls or floods.', type: 'select', opts: [['day', 'Day'], ['dusk', 'Sunset'], ['night', 'Night']], def: 'day' },
   { g: 'Map (rebuild to apply)' },
   { k: 'area', lab: 'Area size', sub: 'Width of the square that gets built. 1 mile is about 1.6 km.', type: 'range', min: 400, max: 3200, devMax: 10000, step: 100, def: 1600, fmt: (v) => fmtDist(v), fetch: 1 },
   { k: 'img', lab: 'Satellite detail', type: 'select', opts: [[16, 'Low'], [17, 'Medium'], [18, 'High']], dev: [[19, 'Max (dev)']], def: 18, fetch: 1 },
@@ -188,7 +189,7 @@ function onSettingsClosed() {
   else if (needBuild) rebuild(false);
 }
 function liveApply() {
-  saveSettings(); SND.vol(); if (typeof U !== 'undefined') U.topple.value = S.mode !== 'real' ? 1 : 0;
+  saveSettings(); SND.vol(); if (typeof U !== 'undefined') { U.topple.value = S.mode !== 'real' ? 1 : 0; if (S.tod !== setTod.last) { setTod.last = S.tod; setTod(S.tod); } }
   if (renderer) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.pr));
   if (world) {
     if (world.glass) world.glass.visible = S.glass;
@@ -512,16 +513,19 @@ const U = {
   sunDir: { value: SUN }, storm: { value: 0 }, flash: { value: 0 }, time: { value: 0 }, dark: { value: 0 },
   cS: { value: new THREE.Vector3(0.1, 0.6, 0.8) }, cD: { value: new THREE.Vector3(0.01, 0.05, 0.2) }, murk: { value: 0.5 },
   tW: { value: null }, tG: { value: null }, px: { value: new THREE.Vector2(1 / 512, 1 / 512) }, hasW: { value: 0 }, causOn: { value: 1 },
-  bstate: { value: null }, bP: { value: 1 }, topple: { value: 1 },
+  bstate: { value: null }, bP: { value: 1 }, topple: { value: 1 }, night: { value: 0 }, dusk: { value: 0 },
 };
 const SKY_GLSL = `
 vec3 skyCol(vec3 d){ float y=d.y;
   vec3 top=mix(vec3(0.16,0.38,0.70),vec3(0.13,0.15,0.19),storm); vec3 hor=mix(vec3(0.74,0.85,0.96),vec3(0.33,0.36,0.41),storm);
+  top=mix(top,vec3(0.22,0.2,0.42)*(1.-0.5*storm),dusk); hor=mix(hor,vec3(1.,0.55,0.32)*(1.-0.5*storm),dusk);
+  top=mix(top,vec3(0.008,0.014,0.04),night); hor=mix(hor,vec3(0.05,0.07,0.14),night);
   vec3 c=mix(hor,top,pow(clamp(y,0.,1.),0.5)); c=mix(c,hor*0.5,clamp(-y*3.,0.,1.));
-  float s=max(dot(d,sunDir),0.); c+=vec3(1.,0.86,0.62)*(pow(s,800.)*6.+pow(s,10.)*0.22)*(1.-storm);
+  float s=max(dot(d,sunDir),0.); c+=mix(vec3(1.,0.86,0.62),vec3(0.8,0.85,1.),night)*(pow(s,mix(800.,3000.,night))*mix(6.,3.,night)+pow(s,10.)*0.22*(1.-0.8*night))*(1.-storm);
+  if(night>0.01 && y>0.){ vec3 q=floor(d*180.); float h=fract(sin(dot(q,vec3(12.9898,78.233,45.164)))*43758.5453); c+=vec3(0.9,0.95,1.)*step(0.997,h)*night*(1.-storm)*smoothstep(0.,0.3,y); }
   c+=flash*vec3(0.8,0.86,1.); return pow(c,vec3(2.2)); }`;
-const SHARED_GLSL = `uniform vec3 sunDir; uniform float storm, flash, time, dark, murk, hasW, causOn; uniform vec3 cS, cD; uniform sampler2D tW, tG; uniform vec2 px;
-vec3 light(vec3 col, vec3 n){ float d=max(dot(n,sunDir),0.); float hemi=0.5+0.5*n.y; return col*(0.42*hemi+0.18+0.78*d*(1.-0.7*dark))*(1.-0.3*dark)+col*flash*0.6; }
+const SHARED_GLSL = `uniform vec3 sunDir; uniform float storm, flash, time, dark, murk, hasW, causOn, night, dusk; uniform vec3 cS, cD; uniform sampler2D tW, tG; uniform vec2 px;
+vec3 light(vec3 col, vec3 n){ float d=max(dot(n,sunDir),0.); float hemi=0.5+0.5*n.y; vec3 tint=mix(mix(vec3(1.),vec3(1.12,0.82,0.66),dusk),vec3(0.45,0.55,0.85),night); return col*tint*(0.42*hemi*(1.-0.6*night)+0.18*(1.-0.7*night)+0.78*d*(1.-0.7*dark)*(1.-0.85*night))*(1.-0.3*dark)+col*flash*0.6; }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float caus(vec2 p,float t){ vec2 q=p*0.11; float c=0.; for(int i=0;i<3;i++){ q+=vec2(sin(q.y*1.7+t*0.7),cos(q.x*1.5-t*0.6))*0.7; c+=abs(sin(q.x+q.y)); } return pow(clamp(1.-c/3.,0.,1.),3.)*4.; }
@@ -567,21 +571,22 @@ function satMat(bld) {
     vertexShader: `${bld ? COLLAPSE_GLSL : 'varying float vC;'} varying vec3 vP; varying vec3 vN; ${bld ? 'attribute vec2 aw; varying vec2 vW;' : ''}
       void main(){ vec3 p=${bld ? 'collapse(position)' : 'position'}; ${bld ? '' : 'vC=0.;'} vec4 w=modelMatrix*vec4(p,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); ${bld ? 'vW=aw;' : ''} gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `${SHARED_GLSL} uniform sampler2D sat; uniform float H; varying vec3 vP; varying vec3 vN; varying float vC; ${bld ? 'varying vec2 vW;' : ''}
-      void main(){ vec2 uv=vec2((vP.x+H)/(2.*H),(vP.z+H)/(2.*H)); vec3 s=texture2D(sat,uv).rgb; vec3 n=normalize(vN);
+      void main(){ vec2 uv=vec2((vP.x+H)/(2.*H),(vP.z+H)/(2.*H)); vec3 s=texture2D(sat,uv).rgb; vec3 n=normalize(vN); vec3 em=vec3(0.);
       ${bld ? `
         if(n.y<0.6){ vec3 wall=mix(s,vec3(0.66,0.64,0.6),0.6); float f=fract(vW.y/3.2); float c=fract(vW.x/3.4);
           float win=step(0.3,f)*step(f,0.78)*step(0.2,c)*step(c,0.8); wall=mix(wall,vec3(0.16,0.2,0.27),0.45*win*step(2.5,vW.y));
+          if(night>0.01){ vec2 cell=floor(vec2(vW.x/3.4,vW.y/3.2)); float h=hash(cell+floor(vP.xz*0.02)*7.13); float lit=step(0.4,h)*(1.-step(0.03,vC)); em=mix(vec3(1.,0.48,0.16),vec3(0.45,0.65,1.),step(0.88,h))*win*lit*step(2.5,vW.y)*(1.1+0.25*sin(time*0.7+h*40.)); }
           wall*=0.55+0.45*smoothstep(0.,8.,vW.y); s=wall; } else { s*=1.08; }
         s=mix(s,vec3(0.42,0.39,0.35)*(0.6+0.5*noise(vP.xz*0.7+vP.y)),clamp(vC*1.4,0.,1.));` : ''}
       if(hasW>0.5){
         vec2 su=vec2(uv.x,1.-uv.y)+vec2(n.x,-n.z)*px*1.6*step(n.y,0.6);
         float d=texture2D(tW,su).r;
         if(d>0.05){ float sub=texture2D(tG,su).r+d-vP.y;
-          if(sub>0.){ s*=exp(-sub*(0.05+murk*0.22)*(vec3(1.)-cS*0.85)); s=mix(s,cD*0.7,1.-exp(-sub*0.035*(0.3+murk)));
+          if(sub>0.){ em*=0.; s*=exp(-sub*(0.05+murk*0.22)*(vec3(1.)-cS*0.85)); s=mix(s,cD*0.7,1.-exp(-sub*0.035*(0.3+murk)));
             if(causOn>0.5) s+=cS*caus(vP.xz,time)*0.3*exp(-sub*(0.1+murk*0.2))*max(n.y,0.35); }
           else if(sub>-0.8) s*=0.78; }
       }
-      gl_FragColor=vec4(light(s,n),1.);\n#include <colorspace_fragment>\n}`,
+      gl_FragColor=vec4(light(s,n)+em*night,1.);\n#include <colorspace_fragment>\n}`,
   });
 }
 
@@ -688,7 +693,7 @@ async function buildWorld(ab, bg) {
   wheel.rotation.x = PI / 2; wheel.position.y = beamR * 2; trolley.add(wheel);
   rig.add(trolley); rig.position.y = beamY; group.add(rig);
   const sunL = new THREE.DirectionalLight('#ffffff', 2.4); sunL.position.copy(SUN).multiplyScalar(1000); group.add(sunL);
-  const hemi = new THREE.HemisphereLight('#bcd8ff', '#3a3020', 1.0); group.add(hemi);
+  const hemi = new THREE.HemisphereLight('#bcd8ff', '#3a3020', 1.0); group.add(hemi); group.userData.lights = { sunL, hemi };
   // falling stream
   const stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, col: { value: new THREE.Color() } },
@@ -738,7 +743,7 @@ async function buildWorld(ab, bg) {
     tap: { x: 0, z: 0, on: false }, weather: 'clear', drain: false, poured: 0, rain, bolt, boltT: 0, nextBolt: 4, wave: null,
     parts: { pos: pp, col: pc, vel: new Float32Array(PMAX * 3), life: new Float32Array(PMAX), n: PMAX, head: 0, geo: pg },
     info, NB, BPs, bdata, bstate, dmg: new Float32Array(NB), down: 0, collapsing: new Set(), dirtyBake: false,
-    flo, sinkMesh, tallId, tool: 'tap', sink: null, projs: [], quake: null, byKind: {}, damage: 0, combo: 0, comboT: 0, bestCombo: 0, cometHits: 0, bestComet: 0, mDone: new Set(), ducks: 0, duckT: 2,
+    flo, sinkMesh, tallId, tool: 'tap', sink: null, projs: [], quake: null, kaiju: null, byKind: {}, damage: 0, combo: 0, comboT: 0, bestCombo: 0, cometHits: 0, bestComet: 0, mDone: new Set(), ducks: 0, duckT: 2,
   };
   const d = H * 2.6; camera.near = Math.max(0.5, H / 400); camera.far = H * 80; camera.updateProjectionMatrix();
   skyMesh.scale.setScalar(H * 30);
@@ -925,7 +930,7 @@ class Sim {
           vec3 V=normalize(cameraPosition-vP); float ndv=max(dot(n,V),0.); float fres=0.02+0.98*pow(1.-ndv,5.);
           vec3 R=reflect(-V,n); R.y=abs(R.y); vec3 refl=skyCol(R);
           vec3 body=mix(cD,cS,exp(-vD*0.08*(0.3+murk)));
-          float diff=max(dot(n,sunDir),0.)*0.55+0.45; vec3 col=body*diff*(1.-0.45*storm);
+          float diff=(max(dot(n,sunDir),0.)*0.55+0.45)*(1.-0.72*night); vec3 col=body*diff*(1.-0.45*storm)*mix(vec3(1.),vec3(1.15,0.85,0.7),dusk);
           col+=cS*0.3*pow(max(dot(V,-sunDir)*0.5+0.5,0.),3.)*clamp(g.x+g.y,0.,1.);
           col=mix(col,refl,fres*(1.-glow));
           float spec=pow(max(dot(R,sunDir),0.),260.)*4.*(1.-glow)*(1.-storm*0.85);
@@ -933,7 +938,7 @@ class Sim {
           fn=mix(0.5,fn,far); float foam=smoothstep(4.,11.,sp)*smoothstep(0.45,0.8,fn)*0.8+(1.-smoothstep(0.05,0.3,vD))*0.12*fn;
           float dt=length(vP.xz-tapP.xz); foam+=tapP.y*(exp(-dt*dt/(l*l*60.))*0.6*smoothstep(0.35,0.75,fn)+exp(-dt*dt/(l*l*10.))*0.6);
           foam=clamp(foam,0.,0.9);
-          col=mix(col,vec3(0.9,0.95,1.)*(1.-0.45*storm),foam*(1.-glow*0.7))+spec;
+          col=mix(col,vec3(0.9,0.95,1.)*(1.-0.45*storm)*(1.-0.65*night),foam*(1.-glow*0.7))+spec*(1.-0.6*night);
           col+=body*glow*(0.7+0.5*noise(vP.xz*0.08+time*0.3)); col=mix(col,vec3(0.08,0.03,0.02),glow*smoothstep(0.55,0.8,fn)*0.8);
           col+=flash*0.25;
           float a=1.-exp(-vD*(0.06+murk*0.45)); a=clamp(max(a,fres*0.85)+foam+spec,0.2,0.98);
@@ -1035,6 +1040,7 @@ const MISSIONS = [
   { t: 'Shake down 15 buildings with earthquakes', ok: (w) => (w.byKind.quake || 0) >= 15 },
   { t: 'Hit 10 buildings with meteors', ok: (w) => (w.byKind.meteor || 0) >= 10 },
   { t: 'Flatten 5 buildings with water bombs', ok: (w) => (w.byKind.bomb || 0) >= 5 },
+  { t: 'Let the giant duck stomp 15 buildings', ok: (w) => (w.byKind.duck || 0) >= 15 },
   { t: 'Wipe out half the buildings', ok: (w) => w.NB > 0 && w.down >= w.NB / 2 },
 ];
 function drawMissions() {
@@ -1053,7 +1059,7 @@ function checkMissions() {
 function setTool(t) { world.tool = t; for (const [id, k] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink'], ['tBomb', 'bomb']]) $(id).classList.toggle('on', t === k); toast(t === 'tap' ? 'Click the map to move the tap.' : t === 'comet' ? 'Click anywhere to drop an ice comet.' : t === 'bomb' ? 'Click anywhere to drop a giant water bomb.' : 'Click to open a sinkhole that swallows water. Click it again to close.'); }
 function toggleDis(on) { const d = $('dis'); on = on === undefined ? d.style.display === 'none' : on; d.style.display = on ? 'grid' : 'none'; $('disBtn').setAttribute('aria-expanded', on); }
 // medals: earned by missions, best result kept per place
-const MEDALS = [[3, 'Bronze', '#d08a4a'], [7, 'Silver', '#cfd8e0'], [11, 'Gold', '#ffcf4a'], [14, 'Platinum', '#9ff0ff']];
+const MEDALS = [[3, 'Bronze', '#d08a4a'], [7, 'Silver', '#cfd8e0'], [11, 'Gold', '#ffcf4a'], [15, 'Platinum', '#9ff0ff']];
 const medalOf = (n) => { let m = null; for (const x of MEDALS) if (n >= x[0]) m = x; return m; };
 function loadBest() { try { return JSON.parse(localStorage.getItem('fytBest') || '{}'); } catch (e) { return {}; } }
 function saveBest() {
@@ -1162,6 +1168,38 @@ function earthquake() {
   const w = world; if (!w || !sim || w.quake) return;
   w.quake = { t: 0, dur: ARC() ? 5 : 3.5 }; toast('Earthquake!'); SND.rumble(w.quake.dur); TL.d.quakes = (TL.d.quakes || 0) + 1;
 }
+// giant duck: wades in from one wall, stomps across town, leaves from the other side
+function giantDuck() {
+  const w = world; if (!w || !sim || w.kaiju) return;
+  const F = w.flo; const m = new THREE.Mesh(F.ducks.geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }));
+  const sc = w.H * (ARC() ? 0.22 : 0.12); m.scale.setScalar(sc); w.group.add(m);
+  const a = Math.random() * PI * 2, x0 = Math.cos(a) * w.H * 0.95, z0 = Math.sin(a) * w.H * 0.95;
+  const b = a + PI + (Math.random() - 0.5) * 1.2, x1 = Math.cos(b) * w.H * 0.95, z1 = Math.sin(b) * w.H * 0.95;
+  w.kaiju = { m, sc, x0, z0, x1, z1, t: 0, dur: ARC() ? 22 : 30, step: 0, foot: 0 };
+  toast('A giant duck is coming!'); SND.quack(); TL.d.kaiju = (TL.d.kaiju || 0) + 1;
+}
+function updateKaiju(dt) {
+  const w = world, K = w && w.kaiju; if (!K) return;
+  K.t += dt; const k = Math.min(1, K.t / K.dur);
+  const x = K.x0 + (K.x1 - K.x0) * k, z = K.z0 + (K.z1 - K.z0) * k;
+  const u = (x + w.H) / (2 * w.H), v = 1 - (z + w.H) / (2 * w.H);
+  const g = sim.groundAt(u, v), wd = sim.depthAt ? sim.depthAt(u, v) : 0;
+  const ph = K.t * 3.2, swim = wd > K.sc * 0.4;
+  const bob = swim ? Math.sin(ph) * K.sc * 0.03 : Math.abs(Math.sin(ph)) * K.sc * 0.12;
+  K.m.position.set(x, (swim ? g + wd - K.sc * 0.25 : g) + bob, z);
+  K.m.rotation.set(0, Math.atan2(K.x1 - K.x0, K.z1 - K.z0), swim ? 0 : Math.sin(ph) * 0.12);
+  // each footfall: shake, splash, crush what's underfoot
+  const st = Math.floor(ph / PI);
+  if (st !== K.step) { K.step = st;
+    const R = K.sc * 0.55; let hits = 0;
+    w.info.forEach((bd, i) => { const d = Math.hypot(bd.cx - x, bd.cz - z); if (d < R && w.bdata[i * 4] <= 0) { startCollapse(i, 'duck', (bd.cx - x) / (d || 1), (bd.cz - z) / (d || 1)); hits++; } });
+    addShake(swim ? 0.15 : 0.5); if (!swim) SND.boom(0.45);
+    if (!sim.boom) sim.boom = { u, v, r: R / (2 * w.H), amt: swim ? 4 : 2 };
+    if (Math.random() < 0.25) SND.quack();
+    for (let i = 0; i < 40; i++) { const a = Math.random() * PI * 2, sp = 8 + Math.random() * 20; spawn(x, g + 2, z, Math.cos(a) * sp, 6 + Math.random() * 14, Math.sin(a) * sp, 0.55, 0.5, 0.42, 1.6); }
+  }
+  if (k >= 1) { w.group.remove(K.m); K.m.material.dispose(); w.kaiju = null; }
+}
 function updateQuake(dt) {
   const w = world, q = w && w.quake; if (!q) return;
   q.t += dt; const k = q.t / q.dur, env = Math.sin(Math.min(1, k) * PI);
@@ -1217,6 +1255,24 @@ function makeFloaters(group) {
   ducks.count = 0; crates.count = 0; ducks.frustumCulled = false; crates.frustumCulled = false; group.add(ducks, crates);
   return { n, head: 0, x: new Float32Array(n), z: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vz: new Float32Array(n), yaw: new Float32Array(n), kind: new Uint8Array(n), alive: new Uint8Array(n), ducks, crates };
 }
+// time of day: day, sunset or night (sun/moon direction, light colours, glowing windows)
+const TOD = { day: [0.45, 0.8, 0.35, 0, 0], dusk: [0.85, 0.16, 0.3, 1, 0], night: [-0.4, 0.62, 0.3, 0, 1] };
+const todTarget = { d: 0, n: 0 };
+function setTod(t, instant) {
+  S.tod = TOD[t] ? t : 'day'; saveSettings(); const a = TOD[S.tod];
+  todTarget.d = a[3]; todTarget.n = a[4]; todTarget.dir = new THREE.Vector3(a[0], a[1], a[2]).normalize();
+  if (instant) { U.dusk.value = todTarget.d; U.night.value = todTarget.n; SUN.copy(todTarget.dir); }
+  const b = $('todBtn'); if (b) { b.querySelector('use').setAttribute('href', S.tod === 'night' ? '#i-moon' : S.tod === 'dusk' ? '#i-dusk' : '#i-sun'); b.setAttribute('aria-label', 'Time of day: ' + (S.tod === 'dusk' ? 'sunset' : S.tod)); }
+}
+function updateTod(dt) {
+  if (!todTarget.dir) return; const k = Math.min(1, dt * 1.2);
+  U.dusk.value += (todTarget.d - U.dusk.value) * k; U.night.value += (todTarget.n - U.night.value) * k; SUN.lerp(todTarget.dir, k).normalize();
+  const L = world && world.group.userData.lights; if (L) {
+    L.sunL.position.copy(SUN).multiplyScalar(1000); L.sunL.intensity = 2.4 * (1 - 0.85 * U.night.value) * (1 - 0.3 * U.dusk.value);
+    L.sunL.color.setRGB(1, 1 - 0.25 * U.dusk.value - 0.1 * U.night.value, 1 - 0.4 * U.dusk.value + 0.1 * U.night.value);
+    L.hemi.intensity = 1 - 0.7 * U.night.value;
+  }
+}
 function setMode(m) {
   S.mode = m; saveSettings();
   for (const [id, k] of [['modeArc', 'arcade'], ['modeReal', 'real'], ['gArc', 'arcade'], ['gReal', 'real']]) { const e = $(id); if (e) e.classList.toggle('on', S.mode === k); }
@@ -1240,6 +1296,7 @@ const SND = {
   tone(f0, f1, dur, amp, type) { const c = this.ctx; if (!c || !S.sound) return; const o = c.createOscillator(); o.type = type || 'sine'; const g = c.createGain(); const t = c.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur); },
   crumble(s) { this.burst(300 + Math.random() * 300, 0.5 + s, 0.25 * s); this.burst(1200, 0.2, 0.05 * s, 'bandpass'); },
   boom(k = 1) { this.tone(90 / Math.sqrt(k), 25, 1.6 * k, 0.6 * k); this.burst(500, 1.8 * k, 0.6 * k); },
+  quack() { const c = this.ctx; if (!c || !S.sound) return; const t = c.currentTime; const o = c.createOscillator(); o.type = 'sawtooth'; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.35); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.4); o.connect(f); f.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.45); },
   splash() { this.burst(900, 1.4, 0.5); this.burst(3000, 0.8, 0.25, 'highpass'); this.tone(140, 40, 0.8, 0.3); },
   rumble(d) { this.burst(70, d, 0.7); this.burst(140, d * 0.8, 0.4); this.tone(45, 30, d, 0.4); },
   whoosh() { this.burst(2000, 0.9, 0.12, 'bandpass'); },
@@ -1360,7 +1417,7 @@ function initInput() {
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); setTap(!world.tap.on); }
     else if (k === '1') setWeather('clear'); else if (k === '2' || k === 'r') setWeather(world.weather === 'rain' && k === 'r' ? 'clear' : 'rain'); else if (k === '3') setWeather('storm');
-    else if (k === 't') tsunami(); else if (k === 'm') meteorShower(); else if (k === 'g') earthquake(); else if (k === 'n') setTool('bomb'); else if (k === 'z') setTool('tap'); else if (k === 'c') setTool('comet'); else if (k === 'v') setTool('sink'); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
+    else if (k === 't') tsunami(); else if (k === 'm') meteorShower(); else if (k === 'g') earthquake(); else if (k === 'n') setTool('bomb'); else if (k === 'k') giantDuck(); else if (k === 'y') setTod(S.tod === 'day' ? 'dusk' : S.tod === 'dusk' ? 'night' : 'day'); else if (k === 'z') setTool('tap'); else if (k === 'c') setTool('comet'); else if (k === 'v') setTool('sink'); else if (k === 'f') setDrain(!world.drain); else if (k === 'x') sim && sim.clear(); else if (k === 'b') rebuildTown();
     keys[k] = true; if (k.startsWith('arrow')) e.preventDefault();
   });
   addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -1389,7 +1446,7 @@ function loop(now) {
   if (screen === 'game') keyControls(dt);
   controls.update(); skyMesh.position.copy(camera.position);
   const w = world, t = now / 1000; U.time.value = t;
-  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt); updateComet(dt); updateQuake(dt); SND.update();
+  updateWeather(dt, t); updateCollapse(dt); updateParticles(dt); updateComet(dt); updateQuake(dt); updateKaiju(dt); updateTod(dt); SND.update();
   if (sim && !modalOpen) {
     sim.step(screen === 'title' ? Math.min(S.speed, 6) : S.speed);
     if (w.dirtyBake && sim.frame % 15 === 0) { sim.bake(false); w.dirtyBake = false; }
@@ -1438,8 +1495,11 @@ if (!initRenderer()) {
 TL.init();
 for (const [id, t] of [['tTap', 'tap'], ['tComet', 'comet'], ['tSink', 'sink'], ['tBomb', 'bomb']]) $(id).onclick = () => { setTool(t); toggleDis(false); };
 $('disBtn').onclick = () => toggleDis();
+$('todBtn').onclick = () => setTod(S.tod === 'day' ? 'dusk' : S.tod === 'dusk' ? 'night' : 'day');
+setTod(S.tod, true);
 $('metBtn').onclick = () => { meteorShower(); toggleDis(false); };
 $('quakeBtn').onclick = () => { earthquake(); toggleDis(false); };
+$('duckBtn').onclick = () => { giantDuck(); toggleDis(false); };
 $('mShare').onclick = () => shareCard();
 $('shareGo').onclick = shareGo; $('shareDl').onclick = shareDl; $('shareX').onclick = () => closeModal();
 setInterval(saveBest, 5000); addEventListener('pagehide', saveBest);
@@ -1447,4 +1507,4 @@ $('modeArc').onclick = () => setMode('arcade'); $('modeReal').onclick = () => se
 $('sndBtn').onclick = () => { S.sound = !S.sound; saveSettings(); SND.init(); SND.vol(); $('sndBtn').classList.toggle('off', !S.sound); };
 $('sndBtn').classList.toggle('off', !S.sound);
 setMode(S.mode);
-window.__fyt = { meteorShower, earthquake, waterBomb, shareCard, toggleDis, S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, comet, setTool, setMode, get camera() { return camera; }, get controls() { return controls; } };
+window.__fyt = { giantDuck, setTod, meteorShower, earthquake, waterBomb, shareCard, toggleDis, S, get world() { return world; }, get sim() { return sim; }, startDemo, playDemo, loadPlace, setTap, moveTap, setWeather, tsunami, renderer, show, comet, setTool, setMode, get camera() { return camera; }, get controls() { return controls; } };
