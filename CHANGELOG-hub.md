@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.8 (2026-12-11)
+- Rattle 0.4.0 (Pig dice game). Version bump only.
+
 ## Hub v3.5.7 (2026-12-11)
 - Flood your town 0.4.0 (Arcade mode). Version bump only.
 

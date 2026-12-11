@@ -163,6 +163,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 10 | 2026-12-11 ~01:20 | (release merge; see git log) | hub 3.5.4 (ratings carry live hub version), Warhead 0.1.0 (new, not demo; 15 MB incl. on-device face scanner in games/warhead/mp/). |
 | 11 | 2026-12-11 ~03:55 | (release merge; see git log) | hub 3.5.5, Spectrogram 0.1.0 (demo; first cartridge from the idea-to-cartridge process, games-src/_templates/CARTRIDGE-PROCESS.md). |
 | 12 | 2026-12-11 ~04:50 | (Rattle thread, direct push) | hub 3.5.6, Rattle 0.3.0. |
+| 13 | 2026-12-11 ~04:45 | (Rattle thread, direct push) | hub 3.5.8, Rattle 0.4.0. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.

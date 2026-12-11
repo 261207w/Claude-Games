@@ -50,6 +50,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   background:rgba(17,21,31,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 14px;font-size:14px;color:var(--ink);opacity:0;transition:opacity .4s;pointer-events:none}
 #toast.on{opacity:1}
 body.intro .hud,body.intro #total{display:none}
+#hold,#pigBar{display:none}
+body.pig #hold{display:inline-flex;height:58px;border-radius:29px;padding:0 26px;font-size:17px}
+body.pig #trayBtn,body.pig #total{display:none}
+body.pig #pigBar{display:flex}
+#pigBar{position:fixed;z-index:5;top:calc(var(--st) + 66px);left:50%;transform:translateX(-50%);align-items:center;gap:8px;background:rgba(17,21,31,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 10px;width:max-content;max-width:calc(100vw - 20px)}
+.pgs,.pgmid{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:2px 8px;border-radius:12px}
+.pgs small,.pgmid small{color:var(--dim);font-size:12px}.pgs b,.pgmid b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.pgs.turn{background:rgba(255,122,89,.18);box-shadow:inset 0 0 0 1px var(--acc)}
+.pgmid b{color:var(--acc2)}#pgMsg{font-size:12px;color:var(--ink);white-space:nowrap}
+#pgQuit{min-width:44px;padding:0}
+#pigBtnT{margin-top:-4px}
+#roll:disabled{opacity:.5;filter:grayscale(.6)}
 #pipChip{gap:6px;padding:0 12px;font-variant-numeric:tabular-nums}
 #pipChip.pop{animation:pop .5s}
 @keyframes pop{30%{transform:scale(1.18)}}
@@ -156,6 +168,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div id="glass"></div>
 <div id="total" aria-live="polite"><b id="totN">7</b><small id="totF">3 + 4</small></div>
 <div id="toast"></div>
+<div id="pigBar"><div id="pgYouW" class="pgs"><small>You</small><b id="pgYou">0</b></div><div class="pgmid"><small>Pot</small><b id="pgPot">0</b><span id="pgMsg"></span></div><div id="pgBotW" class="pgs"><small>Goblin</small><b id="pgBot">0</b></div><button class="btn" id="pgQuit" aria-label="Quit Pig">✕</button></div>
 <div id="cele" aria-live="polite"><b></b><small></small></div>
 <div id="confetti" aria-hidden="true"></div>
 <div class="hud" id="tl"><a class="btn" href="../../" aria-label="Back to games hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Games</a></div>
@@ -164,6 +177,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <button class="btn" id="motPill" hidden>Enable tilt</button>
   <button class="btn" id="trayBtn" aria-label="Change what's in the tray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Tray</button>
   <button id="roll">Roll</button>
+  <button class="btn" id="hold">Hold</button>
 </div>
 
 <div class="ov" id="title">
@@ -173,6 +187,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <p class="plabel">Pick a tray</p>
     <div class="presets" id="homePresets"></div>
     <button id="start">Play</button>
+    <button class="btn" id="pigBtnT">Play Pig against the Goblin</button>
     <div class="hrow">
       <button class="btn" id="trayBtnT">Customise tray</button>
       <button class="btn" id="collBtnT">Collection</button>

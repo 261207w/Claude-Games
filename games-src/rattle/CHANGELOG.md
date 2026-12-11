@@ -1,5 +1,10 @@
 # Rattle changelog
 
+## v0.4.0 (11 Dec 2026) - Pig
+- New dice game: Pig, against the Goblin. Roll the real physics die to build up a pot, then Hold to bank it, but roll a 1 and the pot is gone. First to 50 wins. The Goblin plays with the same die and gets braver when it's losing.
+- Start it from the home screen. Space or R rolls, H holds.
+- Two new stickers: Pig champion and Road hog.
+
 ## v0.3.0 (11 Dec 2026) - Dice goblin update
 - New polyhedral dice: d8, d12 and d20, with sharp edges and proper numbering (opposite faces add up like real dice). They count towards the total.
 - Natural 20 sets off a confetti fanfare, a 1 on a d20 gets a sad trombone, and doubles sparkle.

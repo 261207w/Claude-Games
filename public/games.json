@@ -153,14 +153,14 @@
       "back": "games/rattle/back.jpg",
       "color": "#ff7a59",
       "color2": "#1a2236",
-      "description": "A glass box the size of your screen, full of little things: d6, d8, d12 and d20 dice, marbles, bouncy balls, coins and rubber ducks. Tilt or shake your phone, grab things with your finger, fill it with sloshing liquid and snow-globe glitter, collect stickers, beat daily challenges and unlock dice styles. Works on phone and laptop.",
-      "version": "0.3.0",
-      "updated": "2026-12-11T04:24:07Z",
+      "description": "A glass box the size of your screen, full of little things: d6, d8, d12 and d20 dice, marbles, bouncy balls, coins and rubber ducks. Tilt or shake your phone, grab things with your finger, fill it with sloshing liquid and snow-globe glitter, play Pig against the Goblin, collect stickers, beat daily challenges and unlock dice styles. Works on phone and laptop.",
+      "version": "0.4.0",
+      "updated": "2026-12-11T04:28:50Z",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 3,
+      "iterations": 4,
       "demo": false
     },
     {

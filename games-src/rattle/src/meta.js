@@ -35,6 +35,8 @@ export const STICKERS = [
   { id: 'moon', name: 'Moonwalk', desc: 'Roll in Moon gravity.', pips: 15, ev: 'roll', t: (c) => c.grav === 'Moon' },
   { id: 'splash', name: 'Big splash', desc: 'Make 20 splashes.', pips: 25, ev: 'splash', t: (c) => c.splashes >= 20 },
   { id: 'stylist', name: 'Stylist', desc: 'Buy a dice style.', pips: 20, ev: 'buy', t: (c) => c.bought >= 1 },
+  { id: 'pig', name: 'Pig champion', desc: 'Beat the Goblin at Pig.', pips: 80, ev: 'pig', t: (c) => (c.pigWins || 0) >= 1 },
+  { id: 'hog', name: 'Road hog', desc: 'Bank 25 or more in one Pig turn.', pips: 40, ev: 'pig', t: (c) => (c.pigBest || 0) >= 25 },
   { id: 'daily', name: 'Daily roller', desc: 'Finish all three of a day\'s challenges.', pips: 50, ev: 'chal', t: (c) => c.dailyDone >= 3 },
 ];
 

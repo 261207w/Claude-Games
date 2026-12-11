@@ -8,7 +8,7 @@ import { polyInfo, numberAtlas } from './poly.js';
 import { SKINS, STICKERS, todaysChallenges, dayKey } from './meta.js';
 import { Glitter, GLITTERS } from './glitter.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const $ = id => document.getElementById(id);
 const DEV = /[?&]dev\b/.test(location.search);
 const SHOT = (location.search.match(/[?&]shot=(\w+)/) || [])[1] || '';
@@ -508,7 +508,8 @@ addEventListener('keydown', e => {
   const ae = document.activeElement, onBtn = ae && ae.matches('button,a,input');
   if (!$('title').hidden) { if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); start(); } return; }
   if (KEYMAP[e.key]) { e.preventDefault(); if (!keys.has(e.key)) TL.d.tiltKeys++; keys.add(e.key); keyTilt(); hideHint(); return; }
-  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) roll(); }
+  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { if (!pig.on) roll(); else if (pig.turn === 'you' && !pig.busy) pigRoll(); } }
+  if (pig.on && (e.key === 'h' || e.key === 'H')) pigHold();
   if (e.key === 't' || e.key === 'T') openPanel('tray');
   if (e.key === 'c' || e.key === 'C') openPanel('coll');
 });
@@ -563,13 +564,13 @@ function checkSettle(dt) {
     for (const o of dice) { const v = dieValue(o, upv); r[o.type === 'die' ? 'd6' : o.type].push(v); r.all.push([o.type, v, o]); }
     const sum = r.all.reduce((a, x) => a + x[1], 0);
     TL.d.settles++; TL.d.totals[sum] = (TL.d.totals[sum] || 0) + 1; r.d6.forEach(v => TL.d.faces[v - 1]++);
-    if (S.total && $('title').hidden) {
+    if (S.total && $('title').hidden && !pig.on) {
       $('totN').textContent = sum;
       const parts = [...r.d6.map(String), ...r.d8.map(v => 'd8:' + v), ...r.d12.map(v => 'd12:' + v), ...r.d20.map(v => 'd20:' + v)];
       $('totF').textContent = r.all.length === 1 ? (r.d6.length ? 'one die' : parts[0].replace(':', ' ')) : parts.length > 6 ? parts.length + ' dice' : parts.join(' + ').replace(/:/g, ' ');
       $('total').classList.add('on'); snd.tick(1.6);
     }
-    onResult(r);
+    if ($('title').hidden && !SHOT) onResult(r); // the home screen's demo rolls don't count
   }
 }
 
@@ -594,6 +595,7 @@ function award(ev, r) {
 function chalState() { const k = dayKey(); if (!S.chal || S.chal.day !== k) S.chal = { day: k, done: [] }; return S.chal; }
 function onResult(r) {
   addPips(r.all.length);
+  if (pig.on) pigResult(r);
   // crits
   if (r.d20.includes(20)) { celebrate('Natural 20!', 'Critical hit', 'crit'); snd.fanfare(); }
   else if (r.d20.includes(1)) { celebrate('Critical fail', 'Rolled a 1', 'fail'); snd.womp(); }
@@ -602,6 +604,48 @@ function onResult(r) {
   for (const ch of todaysChallenges()) if (!cs.done.includes(ch.id) && ch.t(r)) { cs.done.push(ch.id); addPips(ch.pips); celebrate(`Challenge done: ${ch.name}`, `+${ch.pips} pips`, 'sticker'); award('chal'); }
   award('result', r); saveS();
 }
+
+// ---------- Pig: push-your-luck against the Goblin, played with the real dice ----------
+// Roll as often as you like, adding each roll to this turn's pot. Roll a 1 and the pot is lost.
+// Hold to bank it. First to 50 wins. The Goblin rolls the same physics die and holds at about 18.
+const pig = { on: false, you: 0, bot: 0, pot: 0, turn: 'you', target: 50, saved: null, busy: false };
+function pigUI() {
+  document.body.classList.toggle('pig', pig.on);
+  if (!pig.on) return;
+  $('pgYou').textContent = pig.you; $('pgBot').textContent = pig.bot; $('pgPot').textContent = pig.pot;
+  $('pgYouW').classList.toggle('turn', pig.turn === 'you'); $('pgBotW').classList.toggle('turn', pig.turn === 'bot');
+  $('pgMsg').textContent = pig.turn === 'you' ? (pig.pot ? 'Roll again or hold?' : 'Your turn: roll!') : 'The Goblin is rolling…';
+  $('hold').disabled = pig.turn !== 'you' || !pig.pot || pig.busy; $('roll').disabled = pig.turn !== 'you' || pig.busy;
+}
+function pigStart() {
+  pig.saved = { contents: S.contents, preset: S.preset }; S.contents = { die: 1 }; syncContents();
+  Object.assign(pig, { on: true, you: 0, bot: 0, pot: 0, turn: 'you', busy: false });
+  $('total').classList.remove('on'); pigUI(); toast('Pig: roll to build a pot, hold to bank it. A 1 loses the pot. First to 50.', 5000);
+}
+function pigQuit() { pig.on = false; S.contents = pig.saved ? pig.saved.contents : S.contents; S.preset = pig.saved ? pig.saved.preset : ''; syncContents(); pigUI(); $('roll').disabled = false; }
+function pigResult(r) {
+  const v = r.d6[0]; if (v == null) return; pig.busy = false;
+  if (v === 1) { celebrate(pig.turn === 'you' ? 'Pigged out!' : 'Goblin rolled a 1', pig.pot ? `Lost ${pig.pot}` : '', 'fail'); snd.womp(); pig.pot = 0; pigNext(); return; }
+  pig.pot += v; pigUI();
+  if (pig.turn === 'bot') {
+    const need = pig.target - pig.bot, behind = pig.you - pig.bot;
+    const stop = pig.pot >= need || pig.pot >= (behind > 15 ? 25 : pig.you >= 40 ? 30 : 18);
+    setTimeout(() => stop ? pigHold() : pigRoll(), 900);
+  }
+}
+function pigRoll() { if (!pig.on) return; pig.busy = true; pigUI(); roll(); }
+function pigHold() {
+  if (!pig.on || !pig.pot) return;
+  if (pig.turn === 'you') { S.cnt.pigBest = Math.max(S.cnt.pigBest || 0, pig.pot); award('pig'); }
+  pig[pig.turn] += pig.pot; snd.sparkle(); const who = pig.turn; pig.pot = 0;
+  if (pig[who] >= pig.target) {
+    if (who === 'you') { bump('pigWins'); addPips(60); celebrate('You beat the Goblin!', '+60 pips', 'crit'); snd.fanfare(); award('pig'); }
+    else { celebrate('The Goblin wins', `${pig.bot} to ${pig.you}`, 'fail'); snd.womp(); }
+    saveS(); setTimeout(() => { if (pig.on) { Object.assign(pig, { you: 0, bot: 0, pot: 0, turn: 'you' }); pigUI(); toast('New game. Your turn.'); } }, 3000); pigUI(); return;
+  }
+  pigNext();
+}
+function pigNext() { pig.turn = pig.turn === 'you' ? 'bot' : 'you'; pigUI(); if (pig.turn === 'bot') setTimeout(pigRoll, 1200); }
 
 // confetti + banner (DOM, cheap)
 function celebrate(title, sub, kind) {
@@ -784,7 +828,10 @@ function closeChanges() { $('changes').hidden = true; if (chReturn && chReturn.f
 $('verT').onclick = openChanges; $('verS').onclick = openChanges; $('chClose').onclick = closeChanges;
 $('changes').addEventListener('pointerdown', e => { if (e.target === $('changes')) closeChanges(); });
 $('verT').firstElementChild.textContent = 'v' + VERSION; $('verS').firstElementChild.textContent = 'v' + VERSION;
-$('roll').onclick = () => roll();
+$('roll').onclick = () => pig.on ? pigRoll() : roll();
+$('hold').onclick = () => pigHold();
+$('pgQuit').onclick = () => pigQuit();
+$('pigBtnT').onclick = () => { start(); pigStart(); };
 
 function start() {
   snd.init(S.sound); snd.start(); TL.begin();
