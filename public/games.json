@@ -176,14 +176,14 @@
       "back": "games/flood-your-town/back.jpg",
       "color": "#3fd0ff",
       "color2": "#1a4f8a",
-      "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Open the tap, drop comets, dig sinkholes, call a storm or send a tsunami, and rack up the damage bill as buildings topple. Arcade or Realistic style. Works on PC and phone.",
-      "version": "0.4.0",
-      "updated": "2026-12-11T04:26:24Z",
+      "description": "Pick anywhere on Earth and it gets built in a glass tank from real satellite photos, terrain and buildings. Open the tap, drop comets and water bombs, set off earthquakes and meteor showers, and rack up the damage bill for medals. Arcade or Realistic style. Works on PC and phone.",
+      "version": "0.5.0",
+      "updated": "2026-12-11T15:42:50Z",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 4
+      "iterations": 5
     },
     {
       "id": "interference",
