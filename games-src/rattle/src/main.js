@@ -8,7 +8,7 @@ import { polyInfo, numberAtlas } from './poly.js';
 import { SKINS, STICKERS, todaysChallenges, dayKey } from './meta.js';
 import { Glitter, GLITTERS } from './glitter.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const $ = id => document.getElementById(id);
 const DEV = /[?&]dev\b/.test(location.search);
 const SHOT = (location.search.match(/[?&]shot=(\w+)/) || [])[1] || '';
@@ -512,10 +512,17 @@ addEventListener('keydown', e => {
   if (anyPanel()) return;
   const ae = document.activeElement, onBtn = ae && ae.matches('button,a,input');
   if (!$('title').hidden) { if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); start(); } return; }
+  if (lr.on && !$('lrReveal').hidden && !onBtn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lrNext(); return; }
+  if (lr.on && lr.phase === 'bid') {
+    if (/^[2-6]$/.test(e.key)) { lrFace(+e.key); return; }
+    if (e.key === '+' || e.key === '=') { lrStep(1); return; } if (e.key === '-') { lrStep(-1); return; }
+    if (e.key === 'Enter' && !onBtn && lr.turn === 0) { lrBid(lr.q, lr.f); return; }
+    if ((e.key === 'l' || e.key === 'L') && lr.turn === 0) { lrCall(); return; }
+  }
   if (yz.on && /^[1-5]$/.test(e.key)) { const d = yzDice()[+e.key - 1]; if (d && !yz.rolling && yz.rolls > 0 && yz.rolls < 3) { yzHold(d, !d.held); snd.tick(); } return; }
   if (yz.on && (e.key === 's' || e.key === 'S')) { openSheet(); return; }
   if (KEYMAP[e.key]) { e.preventDefault(); if (!keys.has(e.key)) TL.d.tiltKeys++; keys.add(e.key); keyTilt(); hideHint(); return; }
-  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { if (yz.on) yzRoll(); else if (!pig.on) roll(); else if (pig.turn === 'you' && !pig.busy) pigRoll(); } }
+  if ((e.key === ' ' && !onBtn) || e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { if (yz.on) yzRoll(); else if (lr.on) lrRoll(); else if (!pig.on) roll(); else if (pig.turn === 'you' && !pig.busy) pigRoll(); } }
   if (pig.on && (e.key === 'h' || e.key === 'H')) pigHold();
   if (e.key === 't' || e.key === 'T') openPanel('tray');
   if (e.key === 'c' || e.key === 'C') openPanel('coll');
@@ -572,7 +579,7 @@ function checkSettle(dt) {
     for (const o of dice) { const v = dieValue(o, upv); r[o.type === 'die' ? 'd6' : o.type].push(v); r.all.push([o.type, v, o]); }
     const sum = r.all.reduce((a, x) => a + x[1], 0);
     TL.d.settles++; TL.d.totals[sum] = (TL.d.totals[sum] || 0) + 1; r.d6.forEach(v => TL.d.faces[v - 1]++);
-    if (S.total && $('title').hidden && !pig.on && !yz.on) {
+    if (S.total && $('title').hidden && !pig.on && !yz.on && !lr.on) {
       $('totN').textContent = sum;
       const parts = [...r.d6.map(String), ...r.d8.map(v => 'd8:' + v), ...r.d12.map(v => 'd12:' + v), ...r.d20.map(v => 'd20:' + v)];
       $('totF').textContent = r.all.length === 1 ? (r.d6.length ? 'one die' : parts[0].replace(':', ' ')) : parts.length > 6 ? parts.length + ' dice' : parts.join(' + ').replace(/:/g, ' ');
@@ -605,6 +612,7 @@ function onResult(r) {
   addPips(r.all.length);
   if (pig.on) pigResult(r);
   if (yz.on) yzResult(r);
+  if (lr.on) lrResult(r);
   // crits
   if (r.d20.includes(20)) { celebrate('Natural 20!', 'Critical hit', 'crit'); snd.fanfare(); }
   else if (r.d20.includes(1)) { celebrate('Critical fail', 'Rolled a 1', 'fail'); snd.womp(); }
@@ -730,6 +738,115 @@ function yzUI() {
   $('roll').disabled = yz.rolling || yz.rolls >= 3; $('roll').textContent = yz.rolls ? 'Roll again' : 'Roll';
   $('yzCard').disabled = !yz.vals && yz.rolls === 0 ? false : yz.rolling;
 }
+
+// ---------- Liar's Dice: you against two goblins. Your dice are the real ones in the tray; theirs stay hidden. ----------
+// Ones are wild. Bid "at least N dice show face F" across everyone's dice, or call Liar on the last bid.
+// Whoever is wrong loses a die. Last one with dice wins.
+const FACE_W = ['', 'ones', 'twos', 'threes', 'fours', 'fives', 'sixes'];
+const lr = { on: false, p: [], turn: 0, bid: null, phase: 'roll', rolling: false, q: 1, f: 2, saved: null, starter: 0, timer: 0 };
+function dieSVG(v, cls = '') {
+  const P = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[7, 7], [12, 12], [17, 17]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]], 6: [[7, 6], [17, 6], [7, 12], [17, 12], [7, 18], [17, 18]] }[v] || [];
+  return `<svg class="mdie ${cls}" viewBox="0 0 24 24" aria-label="${v}"><rect x="1.5" y="1.5" width="21" height="21" rx="5"/>${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3"/>`).join('')}</svg>`;
+}
+const lrAlive = () => lr.p.filter(x => x.n > 0);
+const lrTotal = () => lrAlive().reduce((a, x) => a + x.n, 0);
+const lrCount = f => lr.p.reduce((a, x) => a + x.dice.filter(v => v === f || v === 1).length, 0);
+const lrLegal = (q, f) => !lr.bid || q > lr.bid.q || (q === lr.bid.q && f > lr.bid.f);
+function lrNextSeat(i) { for (let k = 1; k <= lr.p.length; k++) { const j = (i + k) % lr.p.length; if (lr.p[j].n > 0) return j; } return i; }
+function lrStart() {
+  if (pig.on) pigQuit(); if (yz.on) yzQuit();
+  lr.saved = { contents: S.contents, preset: S.preset };
+  lr.p = [{ name: 'You', n: 5, dice: [] }, { name: 'Snag', n: 5, dice: [], bold: 0.9 }, { name: 'Mudge', n: 5, dice: [], bold: 0.35 }];
+  Object.assign(lr, { on: true, bid: null, phase: 'roll', rolling: false, starter: 0, turn: 0 });
+  S.contents = { die: 5 }; syncContents(); lrUI();
+  toast("Liar's Dice: roll, then bid on how many of a face are on the table, counting everyone's hidden dice. Ones are wild.", 6500);
+}
+function lrQuit() { clearTimeout(lr.timer); lr.on = false; if (lr.saved) { S.contents = lr.saved.contents; S.preset = lr.saved.preset; } syncContents(); $('lrReveal').hidden = true; lrUI(); $('roll').disabled = false; }
+function lrRoll() {
+  if (!lr.on || lr.phase !== 'roll' || lr.rolling) return;
+  lr.rolling = true; lrUI(); roll();
+  setTimeout(() => { if (lr.rolling && !settleArmed) armSettle(); }, 1500);
+}
+function lrResult(r) {
+  if (!lr.rolling) return;
+  lr.rolling = false; lr.p[0].dice = r.d6.slice(0, lr.p[0].n);
+  for (const g of lr.p.slice(1)) g.dice = Array.from({ length: g.n }, () => 1 + Math.floor(Math.random() * 6));
+  lr.bid = null; lr.phase = 'bid'; lr.turn = lr.p[lr.starter].n ? lr.starter : lrNextSeat(lr.starter);
+  const best = [2, 3, 4, 5, 6].sort((a, b) => lr.p[0].dice.filter(v => v === b || v === 1).length - lr.p[0].dice.filter(v => v === a || v === 1).length)[0];
+  lr.q = 1; lr.f = best; lrUI(); lrGoblinMaybe();
+}
+function lrBid(q, f) {
+  if (!lrLegal(q, f)) return;
+  lr.bid = { q, f, by: lr.turn }; snd.tick(1.2);
+  lr.turn = lrNextSeat(lr.turn); lrUI(); lrGoblinMaybe();
+}
+function lrGoblinMaybe() {
+  if (lr.phase !== 'bid' || lr.turn === 0) return;
+  clearTimeout(lr.timer); lr.timer = setTimeout(lrGoblin, 1100 + Math.random() * 700);
+}
+// Goblin brain: knows its own dice, guesses everyone else's at 1 in 3 (ones are wild), and bluffs a bit.
+function lrGoblin() {
+  if (!lr.on || lr.phase !== 'bid' || lr.turn === 0) return;
+  const g = lr.p[lr.turn], unknown = lrTotal() - g.n;
+  const own = f => g.dice.filter(v => v === f || v === 1).length, expect = f => own(f) + unknown / 3;
+  if (lr.bid) {
+    const doubt = lr.bid.q - expect(lr.bid.f);
+    if (lr.bid.q > lrTotal() || doubt > 1.2 + g.bold * Math.random() * 1.5) return lrCall();
+  }
+  let best = null;
+  for (let f = 2; f <= 6; f++) {
+    let q = lr.bid ? (f > lr.bid.f ? lr.bid.q : lr.bid.q + 1) : Math.max(1, Math.round(expect(f) * 0.7));
+    const score = expect(f) - q + Math.random() * (0.6 + g.bold) + own(f) * 0.15;
+    if (!best || score > best.s) best = { q, f, s: score };
+  }
+  if (lr.bid && best.s < -1.4) return lrCall();
+  lrBid(best.q, best.f);
+}
+function lrCall() {
+  if (lr.phase !== 'bid' || !lr.bid) return;
+  const caller = lr.turn, bidder = lr.bid.by, have = lrCount(lr.bid.f), ok = have >= lr.bid.q;
+  const loser = ok ? caller : bidder; lr.p[loser].n--; lr.phase = 'reveal'; lr.starter = loser;
+  if (caller === 0) { bump('lrCalls'); if (!ok) { bump('lrGoodCalls'); award('liar'); } }
+  const who = i => i === 0 ? 'You' : lr.p[i].name;
+  $('lrRvT').textContent = (caller === 0 ? 'You call' : lr.p[caller].name + ' calls') + ' Liar!';
+  $('lrRvS').innerHTML = `${who(bidder)} bid ${lr.bid.q} × ${FACE_W[lr.bid.f]}. There ${have === 1 ? 'was' : 'were'} <b>${have}</b>. <b>${who(loser)}</b> ${loser === 0 ? 'lose' : 'loses'} a die.`;
+  $('lrRvRows').innerHTML = lr.p.map((x, i) => `<div class="lrrv${i === loser ? ' lost' : ''}"><span>${x.name}</span><div>${x.dice.map(v => dieSVG(v, v === lr.bid.f || v === 1 ? 'hit' : '')).join('')}</div></div>`).join('');
+  if (loser === 0) { snd.womp(); } else snd.sparkle();
+  if (loser === 0 && lr.p[0].n > 0) { S.contents = { die: lr.p[0].n }; }
+  const out = lr.p[0].n === 0, won = lr.p.slice(1).every(x => x.n === 0);
+  $('lrNext').textContent = out || won ? 'New game' : 'Next round';
+  if (won) { bump('lrWins'); addPips(80); celebrate('You out-lied the goblins!', '+80 pips', 'crit'); snd.fanfare(); award('liar'); saveS(); }
+  else if (out) { celebrate('Out of dice', 'The goblins cackle', 'fail'); }
+  $('lrReveal').hidden = false; lrUI(); $('lrNext').focus({ preventScroll: true });
+}
+function lrNext() {
+  $('lrReveal').hidden = true;
+  if (lr.p[0].n === 0 || lr.p.slice(1).every(x => x.n === 0)) { const s = lr.saved; lrStart(); lr.saved = s; return; }
+  syncContents(); lr.phase = 'roll'; lr.bid = null; lr.p.forEach(x => x.dice = []); lrUI(); canvas.focus({ preventScroll: true });
+}
+function lrUI() {
+  document.body.classList.toggle('lr', lr.on);
+  if (!lr.on) return;
+  $('lrSeats').innerHTML = lr.p.map((x, i) => `<div class="pgs${lr.phase === 'bid' && lr.turn === i ? ' turn' : ''}${x.n ? '' : ' out'}"><small>${x.name}</small><b>${x.n}</b></div>`).join('');
+  const b = lr.bid, who = b ? (b.by === 0 ? 'You' : lr.p[b.by].name) : '';
+  $('lrMsg').innerHTML = lr.phase === 'roll' ? (lr.rolling ? 'Rolling…' : 'Tap Roll to shake your cup') : lr.phase === 'reveal' ? 'Reveal!' :
+    b ? `${who}: <b>${b.q} × ${dieSVG(b.f)}</b>` : (lr.turn === 0 ? 'You open the bidding' : `${lr.p[lr.turn].name} is thinking…`);
+  const myTurn = lr.on && lr.phase === 'bid' && lr.turn === 0;
+  $('roll').disabled = lr.phase !== 'roll' || lr.rolling;
+  $('lrPanel').hidden = lr.phase !== 'bid';
+  if (lr.phase === 'bid') {
+    if (!lrLegal(lr.q, lr.f)) { lr.q = lr.bid ? (lr.f > lr.bid.f ? lr.bid.q : lr.bid.q + 1) : 1; }
+    $('lrMine').innerHTML = '<small>Your dice</small>' + lr.p[0].dice.map(v => dieSVG(v, v === lr.f || v === 1 ? 'hit' : '')).join('');
+    $('lrQ').textContent = lr.q;
+    [...$('lrFaces').children].forEach(el => el.setAttribute('aria-pressed', String(+el.dataset.f === lr.f)));
+    $('lrBidB').innerHTML = `Bid ${lr.q} × ${FACE_W[lr.f]}`; $('lrBidB').disabled = !myTurn || !lrLegal(lr.q, lr.f);
+    $('lrCallB').disabled = !myTurn || !lr.bid; $('lrMinus').disabled = !myTurn; $('lrPlus').disabled = !myTurn || lr.q >= lrTotal();
+    $('lrPanel').classList.toggle('wait', !myTurn);
+    $('lrHint').textContent = myTurn ? `${lrTotal()} dice on the table. Ones are wild.` : 'Wait for your turn…';
+  }
+}
+function lrStep(d) { if (lr.phase !== 'bid' || lr.turn !== 0) return; lr.q = clamp(lr.q + d, 1, lrTotal()); snd.tick(1 + d * 0.1); lrUI(); }
+function lrFace(f) { if (lr.phase !== 'bid') return; lr.f = f; if (!lrLegal(lr.q, f) && lr.bid) lr.q = f > lr.bid.f ? lr.bid.q : lr.bid.q + 1; snd.tick(); lrUI(); }
 
 // confetti + banner (DOM, cheap)
 function celebrate(title, sub, kind) {
@@ -914,12 +1031,18 @@ function closeChanges() { $('changes').hidden = true; if (chReturn && chReturn.f
 $('verT').onclick = openChanges; $('verS').onclick = openChanges; $('chClose').onclick = closeChanges;
 $('changes').addEventListener('pointerdown', e => { if (e.target === $('changes')) closeChanges(); });
 $('verT').firstElementChild.textContent = 'v' + VERSION; $('verS').firstElementChild.textContent = 'v' + VERSION;
-$('roll').onclick = () => pig.on ? pigRoll() : yz.on ? yzRoll() : roll();
+$('roll').onclick = () => pig.on ? pigRoll() : yz.on ? yzRoll() : lr.on ? lrRoll() : roll();
 $('yzCard').onclick = () => openSheet(); $('yzQuit').onclick = () => yzQuit(); $('yzClose').onclick = () => { $('yzSheet').hidden = true; };
-$('yzBtnT').onclick = () => { start(); yzStart(); };
+$('yzBtnT').onclick = () => { start(); if (lr.on) lrQuit(); yzStart(); };
 $('hold').onclick = () => pigHold();
 $('pgQuit').onclick = () => pigQuit();
-$('pigBtnT').onclick = () => { start(); if (yz.on) yzQuit(); pigStart(); };
+$('pigBtnT').onclick = () => { start(); if (yz.on) yzQuit(); if (lr.on) lrQuit(); pigStart(); };
+$('lrBtnT').onclick = () => { start(); lrStart(); };
+$('lrQuit').onclick = () => lrQuit(); $('lrNext').onclick = () => lrNext();
+$('lrMinus').onclick = () => lrStep(-1); $('lrPlus').onclick = () => lrStep(1);
+$('lrFaces').innerHTML = [2, 3, 4, 5, 6].map(f => `<button class="btn lrf" data-f="${f}" aria-label="${FACE_W[f]}">${dieSVG(f)}</button>`).join('');
+[...$('lrFaces').children].forEach(b => b.onclick = () => lrFace(+b.dataset.f));
+$('lrBidB').onclick = () => { if (lr.turn === 0) lrBid(lr.q, lr.f); }; $('lrCallB').onclick = () => { if (lr.turn === 0) lrCall(); };
 
 function start() {
   snd.init(S.sound); snd.start(); TL.begin();

@@ -39,6 +39,8 @@ export const STICKERS = [
   { id: 'hog', name: 'Road hog', desc: 'Bank 25 or more in one Pig turn.', pips: 40, ev: 'pig', t: (c) => (c.pigBest || 0) >= 25 },
   { id: 'yatzy', name: 'Score card', desc: 'Finish a game of Yatzy.', pips: 40, ev: 'yatzy', t: (c) => (c.yzGames || 0) >= 1 },
   { id: 'yatzy200', name: 'Two hundred club', desc: 'Score 200 or more in Yatzy.', pips: 100, ev: 'yatzy', t: (c) => (c.yzBest || 0) >= 200 },
+  { id: 'liarcall', name: 'Caught you', desc: "Call Liar on a goblin and be right.", pips: 30, ev: 'liar', t: (c) => (c.lrGoodCalls || 0) >= 1 },
+  { id: 'liarwin', name: 'Silver tongue', desc: "Beat both goblins at Liar's Dice.", pips: 120, ev: 'liar', t: (c) => (c.lrWins || 0) >= 1 },
   { id: 'daily', name: 'Daily roller', desc: 'Finish all three of a day\'s challenges.', pips: 50, ev: 'chal', t: (c) => c.dailyDone >= 3 },
 ];
 

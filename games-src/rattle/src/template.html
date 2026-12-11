@@ -68,6 +68,36 @@ body.yz #yzBar{display:flex}
 .cpick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
 .cpick input{width:44px;height:44px;border:2px solid rgba(255,255,255,.2);border-radius:12px;background:none;padding:2px}
 @media (max-width:380px){#yzRows{grid-template-columns:1fr}}
+#lrBar,#lrPanel{display:none}
+body.lr #trayBtn,body.lr #total{display:none}
+body.lr #lrBar{display:flex}
+body.lr #lrPanel:not([hidden]){display:flex}
+body.lr #lrPanel:not([hidden])~#bc,body.lr:has(#lrPanel:not([hidden])) #bc{display:none}
+#lrBar{position:fixed;z-index:5;top:calc(var(--st) + 66px);left:50%;transform:translateX(-50%);align-items:center;gap:6px;background:rgba(17,21,31,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:6px;width:max-content;max-width:calc(100vw - 20px)}
+#lrSeats{display:flex;gap:2px}#lrSeats .pgs{min-width:52px;padding:2px 6px}#lrSeats .pgs.out{opacity:.35}
+#lrMsg{font-size:13px;min-width:120px;max-width:40vw;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+#lrMsg .mdie{width:22px;height:22px}
+#lrQuit{min-width:44px;padding:0}
+.mdie{width:26px;height:26px;flex:none}.mdie rect{fill:#f4efe6;stroke:rgba(0,0,0,.25)}.mdie circle{fill:#1b1d24}
+.mdie.hit rect{fill:#ffd9c9;stroke:var(--acc);stroke-width:1.6}
+#lrPanel{position:fixed;z-index:6;left:50%;bottom:calc(var(--sb) + 10px);transform:translateX(-50%);width:min(440px,calc(100vw - 20px));flex-direction:column;gap:8px;background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:10px 12px 12px;box-shadow:0 16px 50px rgba(0,0,0,.5);animation:rise .25s}
+#lrPanel.wait .lrctl{opacity:.45}
+#lrMine{display:flex;align-items:center;gap:4px;flex-wrap:wrap}#lrMine small{color:var(--dim);font-size:12px;margin-right:4px}
+.lrctl{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.lrstep{display:flex;align-items:center;gap:4px}.lrstep .btn{min-width:44px;padding:0;font-size:22px}
+#lrQ{min-width:30px;text-align:center;font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}
+#lrFaces{display:flex;gap:4px}.lrf{min-width:44px;padding:0}.lrf[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);background:rgba(255,122,89,.18)}
+.lrbtns{display:flex;gap:8px}.lrbtns button{flex:1;height:52px;border-radius:26px;font-size:16px;font-weight:800}
+#lrBidB{background:linear-gradient(180deg,var(--acc2),var(--acc) 55%);color:#1b0f0a;border:0}
+#lrCallB{background:#2a1d2b;border:1px solid #ff4f6d;color:#ffb3c0}
+.lrbtns button:disabled{opacity:.45;filter:grayscale(.5)}
+#lrHint{font-size:12px;color:var(--dim);text-align:center}
+#lrReveal{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 20px));max-height:calc(100% - var(--st) - var(--sb) - 40px);overflow:auto;background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;animation:rise .25s}
+#lrReveal h2{margin:0 0 6px;font-size:22px}#lrRvS{font-size:14px;color:var(--dim);margin:0 0 12px}#lrRvS b{color:var(--ink)}
+.lrrv{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;margin-bottom:4px}.lrrv span{min-width:54px;text-align:left;font-size:13px;color:var(--dim)}.lrrv div{display:flex;gap:4px;flex-wrap:wrap}
+.lrrv.lost{background:rgba(255,79,109,.12);box-shadow:inset 0 0 0 1px rgba(255,79,109,.5)}
+#lrNext{margin-top:10px;height:50px;padding:0 28px;border-radius:25px;font-weight:800}
+@media (max-width:400px){.lrf{min-width:40px}.lrstep .btn{min-width:40px}}
 #hold,#pigBar{display:none}
 body.pig #hold{display:inline-flex;height:58px;border-radius:29px;padding:0 26px;font-size:17px}
 body.pig #trayBtn,body.pig #total{display:none}
@@ -186,6 +216,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div id="glass"></div>
 <div id="total" aria-live="polite"><b id="totN">7</b><small id="totF">3 + 4</small></div>
 <div id="toast"></div>
+<div id="lrBar"><div id="lrSeats"></div><span id="lrMsg"></span><button class="btn" id="lrQuit" aria-label="Quit Liar's Dice">✕</button></div>
+<div id="lrPanel" hidden><div id="lrMine"></div><div class="lrctl"><div class="lrstep"><button class="btn" id="lrMinus" aria-label="Fewer">−</button><span id="lrQ">1</span><button class="btn" id="lrPlus" aria-label="More">+</button></div><span aria-hidden="true">×</span><div id="lrFaces"></div></div><div class="lrbtns"><button id="lrBidB">Bid</button><button id="lrCallB">Liar!</button></div><div id="lrHint"></div></div>
+<div id="lrReveal" hidden><h2 id="lrRvT"></h2><p id="lrRvS"></p><div id="lrRvRows"></div><button class="btn" id="lrNext">Next round</button></div>
 <div id="yzBar"><div class="pgmid"><small>Yatzy</small><b id="yzScore">0</b></div><span id="yzInfo"></span><button class="btn" id="yzQuit" aria-label="Quit Yatzy">✕</button></div>
 <div id="yzSheet" hidden><div class="phead"><h2>Score card</h2><span class="note" style="width:auto">Total <b id="yzTot">0</b> · best <b id="yzBest">0</b></span><button class="btn" id="yzClose">Back to dice</button></div><div id="yzRows"></div></div>
 <div id="pigBar"><div id="pgYouW" class="pgs"><small>You</small><b id="pgYou">0</b></div><div class="pgmid"><small>Pot</small><b id="pgPot">0</b><span id="pgMsg"></span></div><div id="pgBotW" class="pgs"><small>Goblin</small><b id="pgBot">0</b></div><button class="btn" id="pgQuit" aria-label="Quit Pig">✕</button></div>
@@ -208,7 +241,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <p class="plabel">Pick a tray</p>
     <div class="presets" id="homePresets"></div>
     <button id="start">Play</button>
-    <div class="hrow"><button class="btn" id="yzBtnT">Play Yatzy</button><button class="btn" id="pigBtnT">Pig vs the Goblin</button></div>
+    <p class="plabel" style="margin:4px 0 -4px">Dice games</p>
+    <div class="hrow"><button class="btn" id="yzBtnT">Yatzy</button><button class="btn" id="pigBtnT">Pig vs the Goblin</button><button class="btn" id="lrBtnT">Liar's Dice</button></div>
     <div class="hrow">
       <button class="btn" id="trayBtnT">Customise tray</button>
       <button class="btn" id="collBtnT">Collection</button>

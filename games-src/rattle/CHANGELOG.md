@@ -1,5 +1,10 @@
 # Rattle changelog
 
+## v0.6.0 (2026-12-11)
+- New dice game: Liar's Dice against two goblins, Snag (bold) and Mudge (careful). Everyone rolls in secret. Your dice are the real ones in the tray, and theirs stay hidden. Bid on how many of a face are on the table across all dice (ones are wild), or call Liar. Whoever is wrong loses a die, and the last one with dice wins.
+- Bid with the stepper and face buttons, or on a keyboard: 2-6 picks the face, + and - change the number, Enter bids, L calls Liar.
+- Two new stickers: Caught you and Silver tongue.
+
 ## v0.5.0 (11 Dec 2026) - Yatzy
 - New dice game: Yatzy. Five dice, up to three rolls a turn. Tap dice (or press 1-5) to hold them, and held dice stay put while the rest fly. Fill all 13 boxes on the score card, including the upper bonus. Your best score is saved.
 - Custom dice colours: pick any body and pip colour in Settings.
