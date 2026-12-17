@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.16 (2026-12-17)
+- Listening Post 0.2.0 (night conditions, badges, streaks). Version bump only.
+
 ## Hub v3.5.15 (2026-12-11)
 - Flood your town 0.6.0 (night mode, giant duck). Version bump only.
 

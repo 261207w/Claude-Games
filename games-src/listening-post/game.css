@@ -123,7 +123,7 @@ body.reply #panels{top:calc(env(safe-area-inset-top) + 116px)}
 #nList{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;text-align:left}
 #nList div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#10182a;font-size:14px}
 #nList span{color:#ffc46b;letter-spacing:2px}
-#coach{position:fixed;z-index:14;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);padding:8px 14px;border-radius:12px;background:rgba(255,196,107,.95);color:#1a1206;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;animation:bob 1.6s ease-in-out infinite;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#coach{position:fixed;z-index:14;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 114px);padding:8px 14px;border-radius:12px;background:rgba(255,196,107,.95);color:#1a1206;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;animation:bob 1.6s ease-in-out infinite;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #coach[hidden]{display:none}
 @keyframes bob{50%{transform:translate(-50%,4px)}}
 button:disabled{opacity:.4;cursor:default}
@@ -139,3 +139,11 @@ button:disabled{opacity:.4;cursor:default}
 }
 @media (min-width:900px) and (min-height:601px){#panels{flex-direction:row;max-width:1300px;margin:0 auto}}
 @media (orientation:portrait){#pDec{top:calc(env(safe-area-inset-top) + 90px);bottom:calc(env(safe-area-inset-bottom) + 80px);height:min(calc(100% - 180px),calc((100vw - 24px)*.95));margin:auto 0}}
+.badge{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px;border-radius:12px;background:#10182a;text-align:center;opacity:.5}
+.badge.on{opacity:1;box-shadow:inset 0 0 0 1.5px rgba(255,196,107,.5)}
+.badge i{font-style:normal;font-size:22px;color:#ffc46b;line-height:1}.badge b{font-size:13px}.badge small{font-size:11px;color:#a9b8cf;line-height:1.3}
+#cond{position:fixed;z-index:13;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 82px);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.06em;background:rgba(10,16,30,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);color:#c9d3e2;pointer-events:none;white-space:nowrap}
+#cond.aurora{color:#7dffc0}#cond.storm{color:#ff9a7a}#cond.moon{color:#fff3c9}#cond.meteors{color:#bcd6ff}
+body:not([data-scene=sky]) #cond{display:none!important}
+@media (max-height:500px){#cond{top:calc(env(safe-area-inset-top) + 40px);left:auto;right:calc(env(safe-area-inset-right) + 70px);transform:none}}
+#catGrid .badge small{letter-spacing:0;color:#a9b8cf}

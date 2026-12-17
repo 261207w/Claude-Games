@@ -1,3 +1,10 @@
+## v0.2.0 (2026-12-17) Every night is different
+- Night conditions from night 2: Aurora (nature signals pay 1.5x, green lights ripple across the sky), Full moon (human-made signals pay 1.5x), Solar storm (more static, rare signals 3x as likely), Meteor shower (shooting stars, a guaranteed meteor ping that pays double), or a plain clear night. The night shows as a chip under the steps.
+- 16 badges in a new Badges tab in the log. Each one is +3% data on every catch, forever. One is a secret.
+- Streaks: back-to-back 3-star catches add up to +50% data.
+- Locking on now has a moment: a flash, rings and a chime before the receiver opens.
+- Catching a signal right next to interference earns "Through the noise".
+
 ## v0.1.0 (2026-12-11) First night on the hill
 - One game made from three demos. Spectrogram, Chladni and Interference are now the three jobs of a night shift at an old radio telescope.
 - Aim: your dishes are wave sources. Drag across the sky (or ← →) and the beam swings, with the real ripple pattern and lobe drawn over the stars. Hold it on a blinking signal to lock on. Interference sources (a microwave oven, a phone mast, an airport radar) add static from night 3.
