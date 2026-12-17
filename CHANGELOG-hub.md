@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.17 (2026-12-17)
+- Listening Post 0.3.0 (Wanted signal each night, 6 new signals). Version bump only.
+
 ## Hub v3.5.16 (2026-12-17)
 - Listening Post 0.2.0 (night conditions, badges, streaks). Version bump only.
 

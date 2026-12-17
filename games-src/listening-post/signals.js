@@ -33,6 +33,12 @@ var LP_SIGNALS=(function(){
   {id:"meteor",name:"Meteor ping",cat:"nature",kind:"star",base:12,
    blurb:"A grain of space dust burns up and leaves a trail that reflects radio for a moment. Radio hams bounce messages off them on purpose, and in Belgium a radar beam pings every meteor over Europe.",
    draw:function(x){x.beginPath();x.arc(40,24,6,0,7);x.fill();var gr=x.createLinearGradient(40,24,120,24);gr.addColorStop(0,"rgba(255,255,255,.9)");gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.fillRect(40,21,84,6);x.fillStyle="#fff";x.beginPath();x.arc(14,46,3,0,7);x.fill();x.fillRect(14,45,30,2)}},
+  {id:"frb",name:"Fast radio burst",cat:"nature",kind:"star",base:22,rare:1,
+   blurb:"A flash lasting a thousandth of a second, from a galaxy billions of light years away, carrying as much energy as the Sun puts out in days. Nobody knew they existed until 2007. One source, FRB 121102, repeats, and still nobody is sure why.",
+   draw:function(x){x.lineWidth=3;x.beginPath();for(var t=0;t<=60;t++){var y=2+t,xx=30+Math.pow(t/60,2)*70;x.lineTo(xx,y)}x.stroke();x.globalAlpha=.4;x.lineWidth=6;x.stroke();x.globalAlpha=1}},
+  {id:"quasar",name:"Quasar hiss",cat:"nature",kind:"star",base:12,
+   blurb:"A black hole a billion times the Sun's mass, swallowing gas so fast it outshines its whole galaxy. In radio it's a steady, flat roar. Quasars are so far away and so still that they're used as fixed points to measure the Earth's wobble.",
+   draw:function(x){var r=rng(21);for(var i=0;i<1400;i++){var yy=8+r()*48;x.globalAlpha=.15+.5*(1-Math.abs(yy-32)/24);x.fillRect(r()*128,yy,1.5,1.5)}x.globalAlpha=1}},
   {id:"magnetar",name:"Magnetar flare",cat:"nature",kind:"star",base:20,rare:1,
    blurb:"A magnetar is a dead star with a magnetic field a thousand trillion times Earth's. When its crust cracks, it lets out a flash brighter than whole galaxies. In 2020 one in our own galaxy was caught making a fast radio burst.",
    draw:function(x){x.fillRect(30,0,7,64);for(var i=0;i<6;i++){x.globalAlpha=1-i*.15;x.fillRect(38,8+i*9,90-i*12,3)}x.globalAlpha=1}},
@@ -61,6 +67,18 @@ var LP_SIGNALS=(function(){
   {id:"clock",name:"Time signal",cat:"human",kind:"earth",base:10,
    blurb:"Radio-controlled clocks set themselves from long-wave stations that send one pulse a second from an atomic clock. A longer pulse marks the minute. Your kitchen clock might be listening right now.",
    draw:function(x){for(var i=0;i<12;i++){var w=i===0?12:i%3===0?6:3;x.fillRect(4+i*10.4,24,w,16)}}},
+  {id:"arecibo",name:"The Arecibo message",cat:"human",kind:"star",base:20,rare:1,
+   blurb:"In 1974 the Arecibo dish in Puerto Rico beamed a picture at a star cluster 25,000 light years away: numbers, DNA, a little person and the telescope itself, in 1,679 bits. It won't arrive for a very long time. This is its echo, bounced back to you.",
+   draw:function(x){var r=rng(9);for(var k=0;k<10;k++)for(var j=0;j<5;j++)if(r()<.5)x.fillRect(4+k*5,4+j*5,4,4);figure(x,64,false,.9);x.lineWidth=2;x.beginPath();x.arc(104,52,12,Math.PI,0);x.stroke();x.fillRect(103,30,2,22)}},
+  {id:"sputnik",name:"Sputnik's beep",cat:"human",kind:"sat",base:14,
+   blurb:"In 1957 the first satellite went up with nothing but a radio that went beep, beep, beep. People all over the world tuned in to hear it pass. This is a replica beacon radio hams launched to celebrate it.",
+   draw:function(x){for(var i=0;i<9;i++)x.fillRect(4+i*14,26,7,12)}},
+  {id:"plane",name:"Aircraft ping",cat:"human",kind:"sat",base:10,
+   blurb:"Every airliner shouts its position, height and speed a couple of times a second. With a cheap radio you can draw every plane in the sky on a map. This one's on its way to somewhere warm.",
+   draw:function(x){x.beginPath();x.moveTo(20,34);x.lineTo(108,30);x.lineTo(114,34);x.lineTo(108,38);x.closePath();x.fill();x.beginPath();x.moveTo(58,32);x.lineTo(44,8);x.lineTo(54,8);x.lineTo(76,32);x.fill();x.beginPath();x.moveTo(58,36);x.lineTo(44,60);x.lineTo(54,60);x.lineTo(76,36);x.fill();x.fillRect(14,24,8,10)}},
+  {id:"cat",name:"Slow-scan cat",cat:"human",kind:"earth",base:16,
+   blurb:"Radio hams swap pictures over the air with a slow-scan TV mode that takes a minute a picture. By far the most popular subject? Their cats.",
+   draw:function(x){x.beginPath();x.arc(64,36,20,0,7);x.fill();x.beginPath();x.moveTo(46,26);x.lineTo(50,6);x.lineTo(60,18);x.fill();x.beginPath();x.moveTo(82,26);x.lineTo(78,6);x.lineTo(68,18);x.fill();x.globalCompositeOperation="destination-out";x.fillRect(54,30,5,6);x.fillRect(70,30,5,6);x.fillRect(62,40,5,3);x.globalCompositeOperation="source-over"}},
   {id:"peryton",name:"The kitchen microwave",cat:"human",kind:"earth",base:18,rare:1,
    blurb:"For 17 years the Parkes telescope in Australia caught mystery bursts called perytons. In 2015 they found the source: staff opening the staff-room microwave before it finished. Now you've caught one too.",
    draw:function(x){x.lineWidth=3;x.strokeRect(24,10,80,44);x.strokeRect(30,16,52,32);x.beginPath();x.arc(92,24,3,0,7);x.arc(92,36,3,0,7);x.fill()}},
@@ -86,7 +104,7 @@ var LP_SIGNALS=(function(){
    draw:function(x){figure(x,22,true,.9);figure(x,106,true,.9);x.beginPath();x.moveTo(64,52);x.bezierCurveTo(36,34,46,10,64,22);x.bezierCurveTo(82,10,92,34,64,52);x.fill()}}
   ];
   /* receiver plate modes and tuning frequencies, spread so neighbours aren't close */
-  var MODES=[[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,5],[3,5],[4,5],[2,7],[3,7],[5,6],[1,6],[4,7],[2,9],[5,8],[3,8],[1,7],[6,7],[4,9],[2,3],[1,8],[5,7],[3,10],[6,11]];
+  var MODES=[[2,9],[1,9],[4,7],[3,9],[5,9],[6,7],[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,5],[3,5],[4,5],[2,7],[3,7],[5,6],[1,6],[4,7],[2,9],[5,8],[3,8],[1,7],[6,7],[4,9],[2,3],[1,8],[5,7],[3,10],[6,11]];
   L.forEach(function(s,i){s.mode=MODES[i%MODES.length];var h=0;for(var k=0;k<s.id.length;k++)h=(h*31+s.id.charCodeAt(k))>>>0;var u=.06+.88*((h%997)/997);s.f=110*Math.pow(16,u)});
   return L;
 })();

@@ -49,7 +49,7 @@ var GAME=(function(){
     {id:"n3",name:"Night owl",desc:"Reach night 3."},
     {id:"n10",name:"Old hand",desc:"Reach night 10."},
     {id:"log10",name:"Collector",desc:"Log 10 different signals."},
-    {id:"logall",name:"The whole sky",desc:"Log all 25 signals."},
+    {id:"logall",name:"The whole sky",desc:"Log every signal in the sky."},
     {id:"rare",name:"Lucky ear",desc:"Catch a rare signal."},
     {id:"noise",name:"Through the noise",desc:"Lock on with interference right next to the signal."},
     {id:"reply",name:"Hello back",desc:"Send them a reply."},
@@ -138,8 +138,8 @@ var GAME=(function(){
       var blips=picks.map(function(id,i){var s=BY[id];return {id:id,th:ths[i],r:.55+r()*.38,w:s.kind==="sat"?(r()<.5?-1:1)*(.035+r()*.03):(r()<.5?-1:1)*.004,solved:false}});
       var tries,th,jam=[],nj=n>=3?(n>=5?2:1):0,types=["oven","mast","radar"];
       for(var k=0;k<nj;k++){for(tries=0;tries<40;tries++){th=(r()*2-1)*1.05;if(blips.every(function(b){return Math.abs(b.th-th)>.4})&&jam.every(function(j){return Math.abs(j.th-th)>.3}))break}jam.push({type:types[(n+k)%3],th:th,r:.3+r()*.25})}
-      S.tonight={night:n,blips:blips,jam:jam,got:[],cond:cd};persist();if(n>1)setTimeout(function(){SHELL.toast(CONDS[cd].name)},400)}
-    function condChip(){var c=cond(),e=$("#cond");e.hidden=c==="clear";e.className=c;e.textContent=CONDS[c].name}
+      var wanted=picks.filter(function(id){return BY[id].cat!=="mystery"});S.tonight={night:n,blips:blips,jam:jam,got:[],cond:cd,want:n>1&&wanted.length?wanted[Math.floor(r()*wanted.length)]:null};persist();if(n>1)setTimeout(function(){SHELL.toast(CONDS[cd].name)},400)}
+    function condChip(){var c=cond(),e=$("#cond"),w=S.tonight&&S.tonight.want;e.hidden=c==="clear"&&!w;e.className=c;e.textContent=(c!=="clear"?CONDS[c].name:"")+(w?(c!=="clear"?" · ":"")+"Wanted: "+(S.cat[w]?BY[w].name:"a "+{nature:"nature",human:"human-made"}[BY[w].cat]+" signal")+" x3":"")}
     function enter(){layout();if(!S.tonight||S.tonight.night!==S.night)genNight();condChip();st.lockT=0;st.qa=[];st.attract=false;hud();$("#spreadRow").hidden=!S.up.spread;$("#spread").value=Math.round((st.spread-.5)/.6*100);
       $("#bNext").hidden=!(S.tonight.got.length>0);if(!S.coach.aim)coach(PHONE?"Drag across the sky to aim the dishes":"Move the mouse or use ← → to aim the dishes");
       if(S.needReply)coach("They're waiting for your reply: Bench → Transmitter")}
@@ -193,6 +193,7 @@ var GAME=(function(){
           var q=b.q||0,ph2=((st.t*.8+b.th)%1+1)%1,mys=s.cat==="mystery";ctx.strokeStyle=mys?"rgba(210,170,255,"+(1-ph2)*.8+")":"rgba(255,230,180,"+(1-ph2)*.7+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,5+ph2*18,0,7);ctx.stroke();
           var on=s.kind==="sat"?(st.t*2%1<.5):true;ctx.fillStyle=mys?"#e2ccff":"#fff2d6";ctx.shadowColor=mys?"#c48cff":"#ffc46b";ctx.shadowBlur=8+q*20;ctx.beginPath();ctx.arc(p.x,p.y,on?2.6+q*3.2:1.6,0,7);ctx.fill();ctx.shadowBlur=0;
           if(st.best===b&&q>.3){ctx.strokeStyle="rgba(255,255,255,"+(.3+.7*Math.min(1,st.lockT/LOCK))+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,16,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,st.lockT/LOCK));ctx.stroke()}
+          if(S.tonight.want===b.id){ctx.strokeStyle="rgba(255,196,107,.9)";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.stroke();ctx.setLineDash([])}
           if(S.up.map&&S.cat[b.id]){ctx.fillStyle="rgba(220,235,255,.7)";ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillText(s.name,p.x,p.y-14)}else if(S.up.map&&s.rare){ctx.fillStyle="#ffc46b";ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.fillText("rare",p.x,p.y-14)}})}
       if(st.locking){var lp=pos(st.locking.b),lt=st.locking.t/.55;ctx.save();ctx.strokeStyle="rgba(255,240,200,"+(1-lt)+")";ctx.lineWidth=3;ctx.shadowColor="#ffc46b";ctx.shadowBlur=20;for(var ri=0;ri<3;ri++){ctx.beginPath();ctx.arc(lp.x,lp.y,10+lt*(60+ri*40),0,7);ctx.stroke()}ctx.globalAlpha=(1-lt)*.5;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(geo.cx,geo.by-14);ctx.lineTo(lp.x,lp.y);ctx.stroke();ctx.restore();ctx.fillStyle="rgba(255,240,210,"+(.25*(1-lt))+")";ctx.fillRect(0,0,W,H)}
       /* dishes, pointing along the beam */
@@ -328,14 +329,14 @@ var GAME=(function(){
     function frame(){if(an.playing){an.listen();an.draw()}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#04060d";ctx.fillRect(0,0,W,H)}
     function stars(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":"<i>★</i>";return s}
     function result(){if($("#resultL").classList.contains("show"))return;var s=st.arg.sig,c=Math.round(st.clar*100),n=c>=74?3:c>=52?2:1,prev=S.cat[s.id],first=!prev;
-      var cd=cond(),cm=(cd==="aurora"&&s.cat==="nature")||(cd==="moon"&&s.cat==="human")?1.5:(cd==="meteors"&&s.id==="meteor")?2:1;S.streak=n===3?(S.streak||0)+1:0;var sm=1+.1*Math.min(5,Math.max(0,S.streak-1)),gain=Math.round((s.base*n*cm*sm+(first?20:0))*bonus());S.data+=gain;S.earned+=gain;stats.signals++;stats.clar.push(c);if(n===3)stats.stars3++;
+      var cd=cond(),cm=(cd==="aurora"&&s.cat==="nature")||(cd==="moon"&&s.cat==="human")?1.5:(cd==="meteors"&&s.id==="meteor")?2:1;S.streak=n===3?(S.streak||0)+1:0;var wm=S.tonight.want===s.id?3:1;cm*=wm;var sm=1+.1*Math.min(5,Math.max(0,S.streak-1)),gain=Math.round((s.base*n*cm*sm+(first?20:0))*bonus());S.data+=gain;S.earned+=gain;stats.signals++;stats.clar.push(c);if(n===3)stats.stars3++;
       if(!prev)prev=S.cat[s.id]={n:0,best:0,stars:0,first:S.night};prev.n++;var better=c>prev.best;prev.best=Math.max(prev.best,c);prev.stars=Math.max(prev.stars,n);
       var tc=$("#rImg");an.thumb(tc);if(better)try{prev.img=tc.toDataURL("image/jpeg",.72)}catch(e){}
       st.arg.blip.solved=true;S.tonight.got.push({id:s.id,stars:n,gain:gain});
       var chainNext=false;if(s.cat==="mystery"&&s.chain===S.chain){S.chain++;S.chainNight=S.night+1;if(s.reply)S.needReply=true;chainNext=true}
       persist();hud(true);coin();
       $("#rKick").textContent=first?"NEW SIGNAL":"SIGNAL LOGGED";$("#rName").textContent=s.name;var cc=$("#rCat");cc.textContent={nature:"Nature",human:"Human-made",mystery:"Mystery"}[s.cat]+(s.rare?" · rare":"");cc.className="chip "+s.cat;
-      $("#rStars").innerHTML=stars(n);$("#rLine").textContent="Clarity "+c+"% · +"+gain+" data"+(first?" · first catch":"")+(cm>1?" · "+CONDS[cd].name+" x"+cm:"")+(sm>1?" · streak x"+sm.toFixed(1):"");
+      $("#rStars").innerHTML=stars(n);$("#rLine").textContent="Clarity "+c+"% · +"+gain+" data"+(first?" · first catch":"")+(wm>1?" · wanted x3":"")+(cm/wm>1?" · "+CONDS[cd].name+" x"+(cm/wm):"")+(sm>1?" · streak x"+sm.toFixed(1):"");
       badge("first");if(n===3)badge("perfect");if(S.streak>=3)badge("streak3");if(s.rare)badge("rare");if(cd==="aurora")badge("aurora");if(st.arg.blip.noisy)badge("noise");var lg=SIG.filter(function(q){return S.cat[q.id]}).length;if(lg>=10)badge("log10");if(lg>=SIG.length)badge("logall");if(s.id==="m6")badge("ending");$("#rBlurb").textContent=s.blurb;
       $("#rReply").hidden=!(s.reply&&S.needReply);$("#rGo").textContent=s.id==="m6"?"Continue":"Back to the sky";
       $("#rGo").onclick=function(){layer("#resultL",false);if(s.id==="m6"&&!S.ended){S.ended=true;persist();story("THE END… FOR NOW","They're not alone any more","You answered a voice from the dark, and it answered back. The station's still yours: the sky keeps talking every night, rare signals keep turning up, and the log isn't full yet. Thank you for listening.",afterResult)}else if(s.reply&&S.needReply){story("A QUESTION","They want an answer","Open the Bench, pick the Transmitter, and paint a reply. Anything you like: your name, a face, a drawing. Then press Transmit and listen again tomorrow night.",afterResult)}else afterResult()};

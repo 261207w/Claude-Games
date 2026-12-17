@@ -147,3 +147,4 @@ button:disabled{opacity:.4;cursor:default}
 body:not([data-scene=sky]) #cond{display:none!important}
 @media (max-height:500px){#cond{top:calc(env(safe-area-inset-top) + 40px);left:auto;right:calc(env(safe-area-inset-right) + 70px);transform:none}}
 #catGrid .badge small{letter-spacing:0;color:#a9b8cf}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 178px)}@media (max-height:500px){.toast{bottom:calc(env(safe-area-inset-bottom) + 20px);left:40%}}#cond{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}

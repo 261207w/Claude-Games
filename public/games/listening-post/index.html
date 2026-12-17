@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#ffc46b">
-<script src="cg-kit.js" data-game="listening-post" data-version="0.2.0" data-dy="56"></script>
+<script src="cg-kit.js" data-game="listening-post" data-version="0.3.0" data-dy="56"></script>
 <title>Listening Post · Claude Games</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -185,6 +185,7 @@ button:disabled{opacity:.4;cursor:default}
 body:not([data-scene=sky]) #cond{display:none!important}
 @media (max-height:500px){#cond{top:calc(env(safe-area-inset-top) + 40px);left:auto;right:calc(env(safe-area-inset-right) + 70px);transform:none}}
 #catGrid .badge small{letter-spacing:0;color:#a9b8cf}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 178px)}@media (max-height:500px){.toast{bottom:calc(env(safe-area-inset-bottom) + 20px);left:40%}}#cond{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 
 </style>
 </head>
@@ -331,7 +332,7 @@ body:not([data-scene=sky]) #cond{display:none!important}
   <button class="pri" id="startBtn" style="min-width:200px;font-size:18px">Start the night</button>
   <div class="row" id="titleExtra"></div>
   <p class="hint">Swing the dishes onto a signal, tune the receiver until the sand dances, then watch the picture hidden in the sound. Keyboard: ← → aim, ↑ ↓ tune, Enter plays.</p>
-  <button class="verbtn" data-log>v0.2.0<small>View changelog</small></button>
+  <button class="verbtn" data-log>v0.3.0<small>View changelog</small></button>
 </div></div>
 <div class="layer" id="settings"><div class="card">
   <h2 style="margin:0 0 8px">Settings</h2>
@@ -343,14 +344,14 @@ body:not([data-scene=sky]) #cond{display:none!important}
 <div class="set"><span>Start over (wipes your log)</span><button id="wipeBtn">Reset</button></div>
 
   <div class="row"><button data-close>Close</button><a class="btn" href="../../">Back to games hub</a></div>
-  <button class="verbtn" data-log>Listening Post v0.2.0<small>View changelog</small></button>
+  <button class="verbtn" data-log>Listening Post v0.3.0<small>View changelog</small></button>
 </div></div>
-<div class="layer" id="logL"><div class="card"><h2 style="margin:0">Changelog</h2><div id="log"><h3>v0.2.0 (2026-12-17) Every night is different</h3><ul><li>Night conditions from night 2: Aurora (nature signals pay 1.5x, green lights ripple across the sky), Full moon (human-made signals pay 1.5x), Solar storm (more static, rare signals 3x as likely), Meteor shower (shooting stars, a guaranteed meteor ping that pays double), or a plain clear night. The night shows as a chip under the steps.</li><li>16 badges in a new Badges tab in the log. Each one is +3% data on every catch, forever. One is a secret.</li><li>Streaks: back-to-back 3-star catches add up to +50% data.</li><li>Locking on now has a moment: a flash, rings and a chime before the receiver opens.</li><li>Catching a signal right next to interference earns &quot;Through the noise&quot;.</li></ul><h3>v0.1.0 (2026-12-11) First night on the hill</h3><ul><li>One game made from three demos. Spectrogram, Chladni and Interference are now the three jobs of a night shift at an old radio telescope.</li><li>Aim: your dishes are wave sources. Drag across the sky (or ← →) and the beam swings, with the real ripple pattern and lobe drawn over the stars. Hold it on a blinking signal to lock on. Interference sources (a microwave oven, a phone mast, an airport radar) add static from night 3.</li><li>Tune: the receiver is a sand plate. Slide the dial; the hum beats against the signal&#x27;s note and slows as you close in, and the sand jumps into the signal&#x27;s own pattern when you hit it.</li><li>Decode: the signal plays, and a real spectrum analyser draws the picture hidden in the sound. Sloppy aim or tuning adds real noise, so the picture comes out fuzzy. Clarity gives 1 to 3 stars.</li><li>25 signals to log, all based on real radio: pulsars, whistlers, dawn chorus, Jupiter&#x27;s storms, weather satellites, numbers stations, Voyager, the Parkes microwave, and more. Each has a short true story.</li><li>A six-part mystery told across nights. One of them wants a reply.</li><li>Station: 12 upgrades in three branches (Array, Receiver, Decoder), plus styles: 5 plate sands and 5 decoder colour schemes.</li><li>Test bench: the original three toys live on as the Transmitter (paint a sound, secret links, .wav), the Ripple tank and the Sand plate (12 patterns to collect).</li><li>Saves on this device. Touch, mouse, or keyboard only.</li></ul><h3>v0.0.0 (2026-12-11) The merge: three demos, one game</h3><ul><li>Wes asked for Spectrogram, Chladni and Interference to become one fun game. Four ways were weighed:</li><li>1) A lab with three toy tabs. Easy, but it&#x27;s still three toys with a menu.</li><li>2) A puzzle book: match a target shape with each toy in turn. Clear goals, but every level feels like homework.</li><li>3) Cymatics composer: paint a chord, see it on the plate as sand. Beautiful, but no reason to keep playing.</li><li>4) A radio telescope night shift: aim (interference), tune (resonance), decode (spectrogram), with a catalogue, upgrades and a mystery. Picked: each toy becomes one step of a real job, it has a reason to come back (collect them all, what&#x27;s the mystery?), and it&#x27;s built on real physics, which Wes&#x27;s favourite games share.</li><li>Inspiration from outside games: SETI and the 1977 Wow! signal, Jocelyn Bell Burnell&#x27;s pulsar, natural VLF radio (whistlers, dawn chorus), amateur weather-satellite catching, musicians hiding pictures in songs, phased-array radar.</li></ul><h3>v-0.1 (2026-12-11) Before the merge</h3><ul><li>Spectrogram 0.1.0, Chladni 0.1.1 and Interference 0.1.1 were separate demos on the shelf. Their changelogs live in games-src/&lt;id&gt;/CHANGELOG.md.</li></ul></div><div class="row"><button data-close>Close</button></div></div></div>
+<div class="layer" id="logL"><div class="card"><h2 style="margin:0">Changelog</h2><div id="log"><h3>v0.3.0 (2026-12-17) Wanted, and 6 new signals</h3><ul><li>Wanted: from night 2 one signal each night is circled in gold and pays 3x. The chip under the steps says what it is (or what kind, if you&#x27;ve never caught it).</li><li>6 new signals, 31 in all: fast radio bursts, quasar hiss, the 1974 Arecibo message coming back, Sputnik&#x27;s beep, an airliner&#x27;s position ping and, by popular demand on ham radio, a slow-scan cat.</li><li>The receiver plate uses a few new patterns, so more signals look different on the sand.</li></ul><h3>v0.2.0 (2026-12-17) Every night is different</h3><ul><li>Night conditions from night 2: Aurora (nature signals pay 1.5x, green lights ripple across the sky), Full moon (human-made signals pay 1.5x), Solar storm (more static, rare signals 3x as likely), Meteor shower (shooting stars, a guaranteed meteor ping that pays double), or a plain clear night. The night shows as a chip under the steps.</li><li>16 badges in a new Badges tab in the log. Each one is +3% data on every catch, forever. One is a secret.</li><li>Streaks: back-to-back 3-star catches add up to +50% data.</li><li>Locking on now has a moment: a flash, rings and a chime before the receiver opens.</li><li>Catching a signal right next to interference earns &quot;Through the noise&quot;.</li></ul><h3>v0.1.0 (2026-12-11) First night on the hill</h3><ul><li>One game made from three demos. Spectrogram, Chladni and Interference are now the three jobs of a night shift at an old radio telescope.</li><li>Aim: your dishes are wave sources. Drag across the sky (or ← →) and the beam swings, with the real ripple pattern and lobe drawn over the stars. Hold it on a blinking signal to lock on. Interference sources (a microwave oven, a phone mast, an airport radar) add static from night 3.</li><li>Tune: the receiver is a sand plate. Slide the dial; the hum beats against the signal&#x27;s note and slows as you close in, and the sand jumps into the signal&#x27;s own pattern when you hit it.</li><li>Decode: the signal plays, and a real spectrum analyser draws the picture hidden in the sound. Sloppy aim or tuning adds real noise, so the picture comes out fuzzy. Clarity gives 1 to 3 stars.</li><li>25 signals to log, all based on real radio: pulsars, whistlers, dawn chorus, Jupiter&#x27;s storms, weather satellites, numbers stations, Voyager, the Parkes microwave, and more. Each has a short true story.</li><li>A six-part mystery told across nights. One of them wants a reply.</li><li>Station: 12 upgrades in three branches (Array, Receiver, Decoder), plus styles: 5 plate sands and 5 decoder colour schemes.</li><li>Test bench: the original three toys live on as the Transmitter (paint a sound, secret links, .wav), the Ripple tank and the Sand plate (12 patterns to collect).</li><li>Saves on this device. Touch, mouse, or keyboard only.</li></ul><h3>v0.0.0 (2026-12-11) The merge: three demos, one game</h3><ul><li>Wes asked for Spectrogram, Chladni and Interference to become one fun game. Four ways were weighed:</li><li>1) A lab with three toy tabs. Easy, but it&#x27;s still three toys with a menu.</li><li>2) A puzzle book: match a target shape with each toy in turn. Clear goals, but every level feels like homework.</li><li>3) Cymatics composer: paint a chord, see it on the plate as sand. Beautiful, but no reason to keep playing.</li><li>4) A radio telescope night shift: aim (interference), tune (resonance), decode (spectrogram), with a catalogue, upgrades and a mystery. Picked: each toy becomes one step of a real job, it has a reason to come back (collect them all, what&#x27;s the mystery?), and it&#x27;s built on real physics, which Wes&#x27;s favourite games share.</li><li>Inspiration from outside games: SETI and the 1977 Wow! signal, Jocelyn Bell Burnell&#x27;s pulsar, natural VLF radio (whistlers, dawn chorus), amateur weather-satellite catching, musicians hiding pictures in songs, phased-array radar.</li></ul><h3>v-0.1 (2026-12-11) Before the merge</h3><ul><li>Spectrogram 0.1.0, Chladni 0.1.1 and Interference 0.1.1 were separate demos on the shelf. Their changelogs live in games-src/&lt;id&gt;/CHANGELOG.md.</li></ul></div><div class="row"><button data-close>Close</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 /* Listening Post shell (from the shared demo shell): title, settings, changelog, back to hub, sound gate, anonymous play stats */
 var SHELL=(function(){
-  var ID="listening-post",VERSION="0.2.0";
+  var ID="listening-post",VERSION="0.3.0";
   var $=function(s){return document.querySelector(s)};
   var st={sound:true};try{st.sound=localStorage.getItem(ID+":sound")!=="0"}catch(e){}
   var ac=null,master=null;
@@ -419,6 +420,12 @@ var LP_SIGNALS=(function(){
   {id:"meteor",name:"Meteor ping",cat:"nature",kind:"star",base:12,
    blurb:"A grain of space dust burns up and leaves a trail that reflects radio for a moment. Radio hams bounce messages off them on purpose, and in Belgium a radar beam pings every meteor over Europe.",
    draw:function(x){x.beginPath();x.arc(40,24,6,0,7);x.fill();var gr=x.createLinearGradient(40,24,120,24);gr.addColorStop(0,"rgba(255,255,255,.9)");gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.fillRect(40,21,84,6);x.fillStyle="#fff";x.beginPath();x.arc(14,46,3,0,7);x.fill();x.fillRect(14,45,30,2)}},
+  {id:"frb",name:"Fast radio burst",cat:"nature",kind:"star",base:22,rare:1,
+   blurb:"A flash lasting a thousandth of a second, from a galaxy billions of light years away, carrying as much energy as the Sun puts out in days. Nobody knew they existed until 2007. One source, FRB 121102, repeats, and still nobody is sure why.",
+   draw:function(x){x.lineWidth=3;x.beginPath();for(var t=0;t<=60;t++){var y=2+t,xx=30+Math.pow(t/60,2)*70;x.lineTo(xx,y)}x.stroke();x.globalAlpha=.4;x.lineWidth=6;x.stroke();x.globalAlpha=1}},
+  {id:"quasar",name:"Quasar hiss",cat:"nature",kind:"star",base:12,
+   blurb:"A black hole a billion times the Sun's mass, swallowing gas so fast it outshines its whole galaxy. In radio it's a steady, flat roar. Quasars are so far away and so still that they're used as fixed points to measure the Earth's wobble.",
+   draw:function(x){var r=rng(21);for(var i=0;i<1400;i++){var yy=8+r()*48;x.globalAlpha=.15+.5*(1-Math.abs(yy-32)/24);x.fillRect(r()*128,yy,1.5,1.5)}x.globalAlpha=1}},
   {id:"magnetar",name:"Magnetar flare",cat:"nature",kind:"star",base:20,rare:1,
    blurb:"A magnetar is a dead star with a magnetic field a thousand trillion times Earth's. When its crust cracks, it lets out a flash brighter than whole galaxies. In 2020 one in our own galaxy was caught making a fast radio burst.",
    draw:function(x){x.fillRect(30,0,7,64);for(var i=0;i<6;i++){x.globalAlpha=1-i*.15;x.fillRect(38,8+i*9,90-i*12,3)}x.globalAlpha=1}},
@@ -447,6 +454,18 @@ var LP_SIGNALS=(function(){
   {id:"clock",name:"Time signal",cat:"human",kind:"earth",base:10,
    blurb:"Radio-controlled clocks set themselves from long-wave stations that send one pulse a second from an atomic clock. A longer pulse marks the minute. Your kitchen clock might be listening right now.",
    draw:function(x){for(var i=0;i<12;i++){var w=i===0?12:i%3===0?6:3;x.fillRect(4+i*10.4,24,w,16)}}},
+  {id:"arecibo",name:"The Arecibo message",cat:"human",kind:"star",base:20,rare:1,
+   blurb:"In 1974 the Arecibo dish in Puerto Rico beamed a picture at a star cluster 25,000 light years away: numbers, DNA, a little person and the telescope itself, in 1,679 bits. It won't arrive for a very long time. This is its echo, bounced back to you.",
+   draw:function(x){var r=rng(9);for(var k=0;k<10;k++)for(var j=0;j<5;j++)if(r()<.5)x.fillRect(4+k*5,4+j*5,4,4);figure(x,64,false,.9);x.lineWidth=2;x.beginPath();x.arc(104,52,12,Math.PI,0);x.stroke();x.fillRect(103,30,2,22)}},
+  {id:"sputnik",name:"Sputnik's beep",cat:"human",kind:"sat",base:14,
+   blurb:"In 1957 the first satellite went up with nothing but a radio that went beep, beep, beep. People all over the world tuned in to hear it pass. This is a replica beacon radio hams launched to celebrate it.",
+   draw:function(x){for(var i=0;i<9;i++)x.fillRect(4+i*14,26,7,12)}},
+  {id:"plane",name:"Aircraft ping",cat:"human",kind:"sat",base:10,
+   blurb:"Every airliner shouts its position, height and speed a couple of times a second. With a cheap radio you can draw every plane in the sky on a map. This one's on its way to somewhere warm.",
+   draw:function(x){x.beginPath();x.moveTo(20,34);x.lineTo(108,30);x.lineTo(114,34);x.lineTo(108,38);x.closePath();x.fill();x.beginPath();x.moveTo(58,32);x.lineTo(44,8);x.lineTo(54,8);x.lineTo(76,32);x.fill();x.beginPath();x.moveTo(58,36);x.lineTo(44,60);x.lineTo(54,60);x.lineTo(76,36);x.fill();x.fillRect(14,24,8,10)}},
+  {id:"cat",name:"Slow-scan cat",cat:"human",kind:"earth",base:16,
+   blurb:"Radio hams swap pictures over the air with a slow-scan TV mode that takes a minute a picture. By far the most popular subject? Their cats.",
+   draw:function(x){x.beginPath();x.arc(64,36,20,0,7);x.fill();x.beginPath();x.moveTo(46,26);x.lineTo(50,6);x.lineTo(60,18);x.fill();x.beginPath();x.moveTo(82,26);x.lineTo(78,6);x.lineTo(68,18);x.fill();x.globalCompositeOperation="destination-out";x.fillRect(54,30,5,6);x.fillRect(70,30,5,6);x.fillRect(62,40,5,3);x.globalCompositeOperation="source-over"}},
   {id:"peryton",name:"The kitchen microwave",cat:"human",kind:"earth",base:18,rare:1,
    blurb:"For 17 years the Parkes telescope in Australia caught mystery bursts called perytons. In 2015 they found the source: staff opening the staff-room microwave before it finished. Now you've caught one too.",
    draw:function(x){x.lineWidth=3;x.strokeRect(24,10,80,44);x.strokeRect(30,16,52,32);x.beginPath();x.arc(92,24,3,0,7);x.arc(92,36,3,0,7);x.fill()}},
@@ -472,7 +491,7 @@ var LP_SIGNALS=(function(){
    draw:function(x){figure(x,22,true,.9);figure(x,106,true,.9);x.beginPath();x.moveTo(64,52);x.bezierCurveTo(36,34,46,10,64,22);x.bezierCurveTo(82,10,92,34,64,52);x.fill()}}
   ];
   /* receiver plate modes and tuning frequencies, spread so neighbours aren't close */
-  var MODES=[[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,5],[3,5],[4,5],[2,7],[3,7],[5,6],[1,6],[4,7],[2,9],[5,8],[3,8],[1,7],[6,7],[4,9],[2,3],[1,8],[5,7],[3,10],[6,11]];
+  var MODES=[[2,9],[1,9],[4,7],[3,9],[5,9],[6,7],[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,5],[3,5],[4,5],[2,7],[3,7],[5,6],[1,6],[4,7],[2,9],[5,8],[3,8],[1,7],[6,7],[4,9],[2,3],[1,8],[5,7],[3,10],[6,11]];
   L.forEach(function(s,i){s.mode=MODES[i%MODES.length];var h=0;for(var k=0;k<s.id.length;k++)h=(h*31+s.id.charCodeAt(k))>>>0;var u=.06+.88*((h%997)/997);s.f=110*Math.pow(16,u)});
   return L;
 })();
@@ -481,7 +500,7 @@ var LP_SIGNALS=(function(){
    then decode the signal (a real FFT spectrum analyser draws the picture hidden in the sound). */
 var GAME=(function(){
   "use strict";
-  var VERSION="0.2.0";
+  var VERSION="0.3.0";
   var $=function(s){return document.querySelector(s)};
   var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=0,H=0,dpr=1;
   var SIG=LP_SIGNALS,BY={};SIG.forEach(function(s){BY[s.id]=s});
@@ -528,7 +547,7 @@ var GAME=(function(){
     {id:"n3",name:"Night owl",desc:"Reach night 3."},
     {id:"n10",name:"Old hand",desc:"Reach night 10."},
     {id:"log10",name:"Collector",desc:"Log 10 different signals."},
-    {id:"logall",name:"The whole sky",desc:"Log all 25 signals."},
+    {id:"logall",name:"The whole sky",desc:"Log every signal in the sky."},
     {id:"rare",name:"Lucky ear",desc:"Catch a rare signal."},
     {id:"noise",name:"Through the noise",desc:"Lock on with interference right next to the signal."},
     {id:"reply",name:"Hello back",desc:"Send them a reply."},
@@ -617,8 +636,8 @@ var GAME=(function(){
       var blips=picks.map(function(id,i){var s=BY[id];return {id:id,th:ths[i],r:.55+r()*.38,w:s.kind==="sat"?(r()<.5?-1:1)*(.035+r()*.03):(r()<.5?-1:1)*.004,solved:false}});
       var tries,th,jam=[],nj=n>=3?(n>=5?2:1):0,types=["oven","mast","radar"];
       for(var k=0;k<nj;k++){for(tries=0;tries<40;tries++){th=(r()*2-1)*1.05;if(blips.every(function(b){return Math.abs(b.th-th)>.4})&&jam.every(function(j){return Math.abs(j.th-th)>.3}))break}jam.push({type:types[(n+k)%3],th:th,r:.3+r()*.25})}
-      S.tonight={night:n,blips:blips,jam:jam,got:[],cond:cd};persist();if(n>1)setTimeout(function(){SHELL.toast(CONDS[cd].name)},400)}
-    function condChip(){var c=cond(),e=$("#cond");e.hidden=c==="clear";e.className=c;e.textContent=CONDS[c].name}
+      var wanted=picks.filter(function(id){return BY[id].cat!=="mystery"});S.tonight={night:n,blips:blips,jam:jam,got:[],cond:cd,want:n>1&&wanted.length?wanted[Math.floor(r()*wanted.length)]:null};persist();if(n>1)setTimeout(function(){SHELL.toast(CONDS[cd].name)},400)}
+    function condChip(){var c=cond(),e=$("#cond"),w=S.tonight&&S.tonight.want;e.hidden=c==="clear"&&!w;e.className=c;e.textContent=(c!=="clear"?CONDS[c].name:"")+(w?(c!=="clear"?" · ":"")+"Wanted: "+(S.cat[w]?BY[w].name:"a "+{nature:"nature",human:"human-made"}[BY[w].cat]+" signal")+" x3":"")}
     function enter(){layout();if(!S.tonight||S.tonight.night!==S.night)genNight();condChip();st.lockT=0;st.qa=[];st.attract=false;hud();$("#spreadRow").hidden=!S.up.spread;$("#spread").value=Math.round((st.spread-.5)/.6*100);
       $("#bNext").hidden=!(S.tonight.got.length>0);if(!S.coach.aim)coach(PHONE?"Drag across the sky to aim the dishes":"Move the mouse or use ← → to aim the dishes");
       if(S.needReply)coach("They're waiting for your reply: Bench → Transmitter")}
@@ -672,6 +691,7 @@ var GAME=(function(){
           var q=b.q||0,ph2=((st.t*.8+b.th)%1+1)%1,mys=s.cat==="mystery";ctx.strokeStyle=mys?"rgba(210,170,255,"+(1-ph2)*.8+")":"rgba(255,230,180,"+(1-ph2)*.7+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,5+ph2*18,0,7);ctx.stroke();
           var on=s.kind==="sat"?(st.t*2%1<.5):true;ctx.fillStyle=mys?"#e2ccff":"#fff2d6";ctx.shadowColor=mys?"#c48cff":"#ffc46b";ctx.shadowBlur=8+q*20;ctx.beginPath();ctx.arc(p.x,p.y,on?2.6+q*3.2:1.6,0,7);ctx.fill();ctx.shadowBlur=0;
           if(st.best===b&&q>.3){ctx.strokeStyle="rgba(255,255,255,"+(.3+.7*Math.min(1,st.lockT/LOCK))+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,16,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,st.lockT/LOCK));ctx.stroke()}
+          if(S.tonight.want===b.id){ctx.strokeStyle="rgba(255,196,107,.9)";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.stroke();ctx.setLineDash([])}
           if(S.up.map&&S.cat[b.id]){ctx.fillStyle="rgba(220,235,255,.7)";ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillText(s.name,p.x,p.y-14)}else if(S.up.map&&s.rare){ctx.fillStyle="#ffc46b";ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.fillText("rare",p.x,p.y-14)}})}
       if(st.locking){var lp=pos(st.locking.b),lt=st.locking.t/.55;ctx.save();ctx.strokeStyle="rgba(255,240,200,"+(1-lt)+")";ctx.lineWidth=3;ctx.shadowColor="#ffc46b";ctx.shadowBlur=20;for(var ri=0;ri<3;ri++){ctx.beginPath();ctx.arc(lp.x,lp.y,10+lt*(60+ri*40),0,7);ctx.stroke()}ctx.globalAlpha=(1-lt)*.5;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(geo.cx,geo.by-14);ctx.lineTo(lp.x,lp.y);ctx.stroke();ctx.restore();ctx.fillStyle="rgba(255,240,210,"+(.25*(1-lt))+")";ctx.fillRect(0,0,W,H)}
       /* dishes, pointing along the beam */
@@ -807,14 +827,14 @@ var GAME=(function(){
     function frame(){if(an.playing){an.listen();an.draw()}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#04060d";ctx.fillRect(0,0,W,H)}
     function stars(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":"<i>★</i>";return s}
     function result(){if($("#resultL").classList.contains("show"))return;var s=st.arg.sig,c=Math.round(st.clar*100),n=c>=74?3:c>=52?2:1,prev=S.cat[s.id],first=!prev;
-      var cd=cond(),cm=(cd==="aurora"&&s.cat==="nature")||(cd==="moon"&&s.cat==="human")?1.5:(cd==="meteors"&&s.id==="meteor")?2:1;S.streak=n===3?(S.streak||0)+1:0;var sm=1+.1*Math.min(5,Math.max(0,S.streak-1)),gain=Math.round((s.base*n*cm*sm+(first?20:0))*bonus());S.data+=gain;S.earned+=gain;stats.signals++;stats.clar.push(c);if(n===3)stats.stars3++;
+      var cd=cond(),cm=(cd==="aurora"&&s.cat==="nature")||(cd==="moon"&&s.cat==="human")?1.5:(cd==="meteors"&&s.id==="meteor")?2:1;S.streak=n===3?(S.streak||0)+1:0;var wm=S.tonight.want===s.id?3:1;cm*=wm;var sm=1+.1*Math.min(5,Math.max(0,S.streak-1)),gain=Math.round((s.base*n*cm*sm+(first?20:0))*bonus());S.data+=gain;S.earned+=gain;stats.signals++;stats.clar.push(c);if(n===3)stats.stars3++;
       if(!prev)prev=S.cat[s.id]={n:0,best:0,stars:0,first:S.night};prev.n++;var better=c>prev.best;prev.best=Math.max(prev.best,c);prev.stars=Math.max(prev.stars,n);
       var tc=$("#rImg");an.thumb(tc);if(better)try{prev.img=tc.toDataURL("image/jpeg",.72)}catch(e){}
       st.arg.blip.solved=true;S.tonight.got.push({id:s.id,stars:n,gain:gain});
       var chainNext=false;if(s.cat==="mystery"&&s.chain===S.chain){S.chain++;S.chainNight=S.night+1;if(s.reply)S.needReply=true;chainNext=true}
       persist();hud(true);coin();
       $("#rKick").textContent=first?"NEW SIGNAL":"SIGNAL LOGGED";$("#rName").textContent=s.name;var cc=$("#rCat");cc.textContent={nature:"Nature",human:"Human-made",mystery:"Mystery"}[s.cat]+(s.rare?" · rare":"");cc.className="chip "+s.cat;
-      $("#rStars").innerHTML=stars(n);$("#rLine").textContent="Clarity "+c+"% · +"+gain+" data"+(first?" · first catch":"")+(cm>1?" · "+CONDS[cd].name+" x"+cm:"")+(sm>1?" · streak x"+sm.toFixed(1):"");
+      $("#rStars").innerHTML=stars(n);$("#rLine").textContent="Clarity "+c+"% · +"+gain+" data"+(first?" · first catch":"")+(wm>1?" · wanted x3":"")+(cm/wm>1?" · "+CONDS[cd].name+" x"+(cm/wm):"")+(sm>1?" · streak x"+sm.toFixed(1):"");
       badge("first");if(n===3)badge("perfect");if(S.streak>=3)badge("streak3");if(s.rare)badge("rare");if(cd==="aurora")badge("aurora");if(st.arg.blip.noisy)badge("noise");var lg=SIG.filter(function(q){return S.cat[q.id]}).length;if(lg>=10)badge("log10");if(lg>=SIG.length)badge("logall");if(s.id==="m6")badge("ending");$("#rBlurb").textContent=s.blurb;
       $("#rReply").hidden=!(s.reply&&S.needReply);$("#rGo").textContent=s.id==="m6"?"Continue":"Back to the sky";
       $("#rGo").onclick=function(){layer("#resultL",false);if(s.id==="m6"&&!S.ended){S.ended=true;persist();story("THE END… FOR NOW","They're not alone any more","You answered a voice from the dark, and it answered back. The station's still yours: the sky keeps talking every night, rare signals keep turning up, and the log isn't full yet. Thank you for listening.",afterResult)}else if(s.reply&&S.needReply){story("A QUESTION","They want an answer","Open the Bench, pick the Transmitter, and paint a reply. Anything you like: your name, a face, a drawing. Then press Transmit and listen again tomorrow night.",afterResult)}else afterResult()};

@@ -1,3 +1,8 @@
+## v0.3.0 (2026-12-17) Wanted, and 6 new signals
+- Wanted: from night 2 one signal each night is circled in gold and pays 3x. The chip under the steps says what it is (or what kind, if you've never caught it).
+- 6 new signals, 31 in all: fast radio bursts, quasar hiss, the 1974 Arecibo message coming back, Sputnik's beep, an airliner's position ping and, by popular demand on ham radio, a slow-scan cat.
+- The receiver plate uses a few new patterns, so more signals look different on the sand.
+
 ## v0.2.0 (2026-12-17) Every night is different
 - Night conditions from night 2: Aurora (nature signals pay 1.5x, green lights ripple across the sky), Full moon (human-made signals pay 1.5x), Solar storm (more static, rare signals 3x as likely), Meteor shower (shooting stars, a guaranteed meteor ping that pays double), or a plain clear night. The night shows as a chip under the steps.
 - 16 badges in a new Badges tab in the log. Each one is +3% data on every catch, forever. One is a secret.

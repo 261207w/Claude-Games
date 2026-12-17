@@ -243,14 +243,14 @@
       "back": "games/listening-post/back.jpg",
       "color": "#ffc46b",
       "color2": "#57e3d2",
-      "description": "Night shift at an old radio telescope. Swing the dishes onto a signal, tune the receiver until the sand dances into a pattern, then watch a real spectrum analyser pull a picture out of the sound. 25 real radio signals to log, a mystery told across nights, upgrades and styles. Made from three demos: Spectrogram, Chladni and Interference.",
-      "version": "0.2.0",
-      "updated": "2026-12-17T01:08:52Z",
+      "description": "Night shift at an old radio telescope. Swing the dishes onto a signal, tune the receiver until the sand dances into a pattern, then watch a real spectrum analyser pull a picture out of the sound. 31 real radio signals to log, a mystery told across nights, upgrades and styles. Made from three demos: Spectrogram, Chladni and Interference.",
+      "version": "0.3.0",
+      "updated": "2026-12-17T01:12:36Z",
       "platforms": [
         "pc",
         "mobile"
       ],
-      "iterations": 5
+      "iterations": 6
     }
   ]
 }
