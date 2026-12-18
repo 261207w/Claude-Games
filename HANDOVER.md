@@ -171,6 +171,7 @@ Pages is served from a **subpath** (`/Claude-Games/`), so every link must be rel
 | 18 | 2026-12-11 | (Listening Post thread) | hub 3.5.12, Listening Post 0.1.0 (merges Spectrogram, Chladni, Interference). |
 | 19 | 2026-12-11 | (Glasshouse thread) | hub 3.5.13, Glasshouse 0.4.0. |
 | 20 | 2026-12-11 ~16:10 | (Rattle thread, direct push) | hub 3.5.14, Rattle 0.6.0 (Liar's Dice). |
+| 21+ | 2026-12-18 ~01:00 | (Rattle thread, direct push) | hub 3.5.18, Rattle 0.7.0 (toy box pack). Earlier hub 3.5.15-3.5.17 publishes by Flood/Listening Post threads. |
 
 ### Offline zip
 `python3 tools/offline.py <public dir> <zip>` builds a copy that works from disk (file://). It inlines games.json and ideas.json into the hub, points Play at `games/<id>/index.html`, patches back links, and keeps votes local. Pages serves it as `/claude-games.zip`, and the hub's Settings > Download all games links to it.

@@ -1,5 +1,8 @@
 # Hub changelog (public/index.html)
 
+## Hub v3.5.18 (2026-12-18)
+- Rattle 0.7.0 (toy box pack). Version bump only.
+
 ## Hub v3.5.17 (2026-12-17)
 - Listening Post 0.3.0 (Wanted signal each night, 6 new signals). Version bump only.
 
